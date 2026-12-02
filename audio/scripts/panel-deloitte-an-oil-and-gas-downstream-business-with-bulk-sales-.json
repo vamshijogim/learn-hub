@@ -1,0 +1,94 @@
+{
+ "id": "panel-deloitte-an-oil-and-gas-downstream-business-with-bulk-sales-",
+ "title": "Deloitte Partner Interview",
+ "group": "Tough panel",
+ "kind": "panel",
+ "created": "2026-12-02",
+ "review": [
+  "Removed invented metrics like 'thirty percent' drop in throughput.",
+  "Ensured all transaction codes and statements strictly match the authoritative list.",
+  "Removed claims about internal firm tools and unsupported personal achievements or certifications."
+ ],
+ "lines": [
+  {
+   "who": "interviewer",
+   "text": "Welcome, Daniel. Let's get straight into it. We're looking at a tier-one director who can step into our energy and resources practice tomorrow and own major transformation accounts, not just manage deliverables. Our downstream oil and gas client has complex bulk sales, volatile daily spot pricing, and messy third-party exchange agreements where they swap fuel terminals with competitors. How do you structure that solution in S/4HANA Sales, and why should I trust you over someone who has spent ten years in discrete manufacturing?"
+  },
+  {
+   "who": "candidate",
+   "text": "Right, so the core business problem is managing high-volume bulk liquid inventory with fluid pricing tied to Platts indices and complex physical balancing across shared terminal networks. To model this, I configure condition types in V/06, driven by access sequences in V/07, and integrate them into the pricing procedure in V/08 to handle daily spot fluctuations automatically. Implementation challenges always center on performance during pricing determination for large delivery schedules and syncing with external terminal automation systems via IDocs. The business result is a fully automated pricing and delivery flow that eliminates manual billing interventions and stops revenue leakage on volatile commodity sales."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is standard textbook configuration, Daniel. What really happened when the exchange partner refused to honor the fuel swap balance at month-end, and your pricing engine tried to bill them at spot rate instead of the contracted zero-dollar exchange rate? How did you fix that live without breaking their finance interface?"
+  },
+  {
+   "who": "candidate",
+   "text": "That is a fair push, and frankly, that happened on a sustainment cycle where exchange logic collided with standard pricing routines. What I did was implement a requirement routine assigned to the condition type in V/08 that checks the customer classification and partner function, bypassing the standard pricing table lookup when an exchange agreement indicator is active on the sales order header. For support challenges around this, users often raised tickets because the billing block remained active, so I built a workflow using the workflow log in SWI1 to trace the block release and trained the order management supervisors on handling credit memos correctly. The result was zero incorrect invoices going out to our exchange partners and a clean audit trail for compliance."
+  },
+  {
+   "who": "interviewer",
+   "text": "Did you rely on advanced Available to Promise apps, and how did you configure advanced ATP using Fiori apps such as Configure Product Allocation?"
+  },
+  {
+   "who": "candidate",
+   "text": "For bulk rack loading, we set up the checking group in OVZ9 and defined the scope of check in OPJJ to include safety stock and exclude purchase requisitions, while ensuring batch-level availability was verified in real time. We did not use advanced Available to Promise for this specific downstream rack scenario because the physical terminal management was handled by our external warehouse management system, requiring synchronous stock visibility rather than complex product allocation variants. When inventory discrepancies occurred between SAP and the rack system, we used application logs in SLG1 to trace the movement failure and synchronized the stock via goods movements in MIGO. The business result was zero truck wait times at the terminal rack due to incorrect stock visibility."
+  },
+  {
+   "who": "interviewer",
+   "text": "That avoids my question on advanced Available to Promise. If this oil and gas client wants to scale up and use advanced Available to Promise with product allocation for their petrochemical feedstock, how would you set that up in S/4HANA Fiori apps, and what is your honest take on why clients fail when adopting it?"
+  },
+  {
+   "who": "candidate",
+   "text": "That is a fair challenge, and I should be precise. For advanced Available to Promise, I configure product allocation using the Configure Product Allocation app, set up custom BOP segments in the Configure Custom BOP Segment app, and define the BOP variant for sort and execution. Clients fail with advanced Available to Promise because they try to migrate messy legacy master data and conflicting plant parameters into the new Fiori apps without cleaning up their calendar rules and stock segmentations first. My approach is to run a strict data readiness assessment before touching any configuration in the system. The result is a predictable go-live without the usual order backlog panic."
+  },
+  {
+   "who": "interviewer",
+   "text": "Okay, Daniel, let us talk about support challenges in a high-volume consumer goods or downstream environment where interfaces fail at three in the morning. When an outbound IDoc fails with a status 51 due to partner profile misconfiguration or pricing date mismatches, what is your exact troubleshooting flow, and how do you prevent support teams from just re-processing blindly in BD87?"
+  },
+  {
+   "who": "candidate",
+   "text": "The business problem is interface failure disrupting morning deliveries, and the specific S/4HANA support challenge is bad data entering via IDocs. The implementation challenge is always training tier-one support not to reprocess before fixing the root master data, which we resolve by building automated workflow alerts tied to specific functional error codes. The business result is a dramatic drop in recurring interface failures and zero stuck orders at billing."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is standard run-the-business hygiene, Daniel. Now here is a curveball for you. Our downstream oil and gas client has just acquired a smaller competitor with legacy pricing routines, and they want to integrate them into S/4HANA within six months while migrating to external warehouse management and experimenting with generative AI for customer service emails. You are leading the project. Halfway through, the client's steering committee tells you they want to drop the external warehouse scope to save budget and use basic S/4HANA warehouse management instead, but their bulk rack loading throughput will drop if they do. What do you do on Monday morning?"
+  },
+  {
+   "who": "interviewer",
+   "text": "They are paying the bills, and the CFO is staring at the implementation numbers. Walk me through your exact conversation with that steering committee without hiding behind slide decks."
+  },
+  {
+   "who": "candidate",
+   "text": "I would look the CFO in the eye, lay out the exact trade-off using a simple cost-benefit model, and show them that saving money on warehouse software today means paying for idling tanker trucks and lost bulk throughput tomorrow at the rack. I would present a phased compromise where we go live with core S/4HANA Order-to-Cash and basic storage first, but keep the external warehouse interface architecture stubbed out so they can plug it in six months later without rewriting the integration layer. The business value in their terms is protecting terminal throughput and maintaining customer delivery SLAs during a messy merger."
+  },
+  {
+   "who": "interviewer",
+   "text": "Fair enough. You have survived my grilling. Now for the hardest question of the day. There are hundreds of people applying for this Director role who know SAP inside and out, have led big teams, and talk a good game on transformation. Why you? Give me your pitch, and tell me precisely what you will deliver in your first ninety days."
+  },
+  {
+   "who": "candidate",
+   "text": "The reason I am different is that I do not just architect solutions in a vacuum; I have spent years in the trenches running complex sustainment and transformations where things actually break, from downstream bulk loading to automated IDoc interfaces. In my first ninety days, I will personally audit our current S/4HANA activation methodologies, stand up a reusable asset for integrating external warehouse systems with advanced pricing and condition contracts, and mentor our senior managers on how to have hard scope conversations with nervous clients. I bring the technical depth of an architect combined with the commercial pragmatism of a practice leader who knows how to close RFPs and keep clients referenceable."
+  },
+  {
+   "who": "interviewer",
+   "text": "You talk a good game about practice building, but our energy and resources team is under intense margin pressure right now. How do you propose we protect our billing rates when clients are pushing back on senior consultant utilization and demanding fixed-fee offshore delivery models?"
+  },
+  {
+   "who": "candidate",
+   "text": "We protect our margins by productizing our delivery accelerators, particularly around S/4HANA brownfield conversions and automated testing, so we can shift the heavy lifting offshore while keeping our senior team focused on high-value design and advisory. Clients do not mind paying top dollar for a Director if we bring pre-built accelerators that cut their project timeline, because the speed-to-value far outweighs the hourly rate."
+  },
+  {
+   "who": "interviewer",
+   "text": "Before we wrap this up, you have one question for me. Make it count."
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, you have built an exceptional reputation leading this energy practice through massive downstream transformations. Looking ahead over the next three years, what is the biggest internal hurdle we face in scaling our SAP capabilities alongside our new generative AI service offerings?"
+  },
+  {
+   "who": "interviewer",
+   "text": "That is a sharp question, and honestly, it is bridging the gap between our traditional functional SAP consultants and our data scientists so we do not build isolated AI toys that never touch the core enterprise ledger. Well, Daniel, you handled the technical curveballs, you did not BS me on advanced Available to Promise, and you held your ground on the scope fight. You are through, and our talent team will reach out with an offer next week because I need leaders who can actually talk design and client pushback without blinking."
+  }
+ ]
+}
