@@ -1,0 +1,93 @@
+{
+ "id": "interview-inquiry-and-quotation",
+ "title": "Mock interview: Inquiry and Quotation Process Family",
+ "group": "Interview",
+ "kind": "interview",
+ "created": "2026-12-02",
+ "lines": [
+  {
+   "who": "interviewer",
+   "text": "Hi Daniel, I am Maya. Let us dive straight into our mock interview on the Inquiry and Quotation process family in SAP S/4HANA Sales, starting with why we use quotations instead of just creating sales orders directly."
+  },
+  {
+   "who": "pause",
+   "text": ""
+  },
+  {
+   "who": "candidate",
+   "text": "Hi Maya. Inquiry and quotation processing provides a legally binding pre-sales framework that protects company margins without committing physical inventory or generating financial liabilities. SAP handles this via sales document category A for inquiries and B for quotations, which execute dynamic availability checks, or A T P, and pricing without triggering delivery creation or accounting postings. This approach safeguards inventory, reduces order cancellation rates, and maintains clean audit trails for revenue forecasting. Next, we will review how validity dates enforce strict commercial boundaries. The weak answer is that sales orders take too long to create so quotations are just faster drafts."
+  },
+  {
+   "who": "coach",
+   "text": "That was strong because it tied the business reason of protecting margins directly to the correct SAP document categories and A T P mechanics."
+  },
+  {
+   "who": "interviewer",
+   "text": "Makes sense. Now, how do we handle value-based and free-of-charge quotations without compromising our standard pricing and tax controls?"
+  },
+  {
+   "who": "pause",
+   "text": ""
+  },
+  {
+   "who": "candidate",
+   "text": "Value-based quotations aggregate total anticipated order value across variable product lines, while free-of-charge quotations use dedicated pricing procedures to zero out net prices while preserving cost accounting visibility. In S/4HANA, this is configured via sales document types I Q for Inquiry, Q T for Quotation, W V for Value Quotation, and F Q for Free-of-Charge Quotation mapped to specific pricing procedures like R V A A zero one. This configuration ensures accurate profitability analysis via Margin Analysis in Controlling Profitability Analysis while preventing unauthorized revenue leakage. Next, we will validate the pricing condition exclusion groups. The weak answer is that we manually delete prices on the quotation item level whenever items are free."
+  },
+  {
+   "who": "coach",
+   "text": "Great job naming the exact document types and pricing procedures while keeping the financial impact clear."
+  },
+  {
+   "who": "interviewer",
+   "text": "Alright, what happens to open inventory and credit exposure when a customer accepts a quotation?"
+  },
+  {
+   "who": "pause",
+   "text": ""
+  },
+  {
+   "who": "candidate",
+   "text": "Quotation conversion transfers the pre-sales commitment into a sales order through standard copy control routines that update document flow and release reserved A T P quantities. SAP uses copy control from header using transaction code V T A A and item using transaction code V T L A level to map requirement types from quotation categories, such as requirement class zero eleven for standard quotations, to sales order requirement classes. This mechanism updates available-to-promise stock and feeds open commitments into SAP Credit Management. Next, we will configure automatic expiration jobs to clear stale commitments. The weak answer is that quotations hold inventory indefinitely until someone manually deletes them."
+  },
+  {
+   "who": "coach",
+   "text": "Mentioning copy control transactions V T A A and V T L A showed deep technical knowledge of the document flow."
+  },
+  {
+   "who": "interviewer",
+   "text": "Here is a production issue for you. Users report they cannot create a sales order referencing an existing quotation because the system throws an error stating that the validity period has expired. How do we troubleshoot and fix this?"
+  },
+  {
+   "who": "pause",
+   "text": ""
+  },
+  {
+   "who": "candidate",
+   "text": "To troubleshoot this, I would execute transaction V A two three to view the quotation header details, check the valid-to date in the fields, and attempt reference creation via transaction V A zero one. Quotation validity dates must be strictly enforced through copy control date checks and automated background jobs that set rejection reasons on past-due documents. In SAP S/4HANA, copy control routine zero five one, which checks the validity period and is assigned in transaction V T L A, prevents creation of sales orders when the system date exceeds the quotation valid-to date. This control protects gross margins against inflationary price shifts and raw material cost spikes. Next, we will implement the SAP job schedule template S A P underscore S D underscore Q U O T underscore S Q U E to mass-reject expired records."
+  },
+  {
+   "who": "coach",
+   "text": "Handling the scenario step by step using the exact transaction codes V A two three and V A zero one made this a production-grade answer."
+  },
+  {
+   "who": "interviewer",
+   "text": "Let us do one final question. How do inquiries and quotations integrate with SAP S/4HANA Sales pricing and external Configure, Price, and Quote engines?"
+  },
+  {
+   "who": "pause",
+   "text": ""
+  },
+  {
+   "who": "candidate",
+   "text": "Pre-sales documents execute standard S/4HANA pricing conditions, like P R zero zero, taxes, and rebates, or ingest complex configurable bundles from external C P Q tools via SAP API Business Hub services. SAP uses condition technique architecture in pricing procedure R V A A zero one to determine net value, feeding conditions into the document pricing element table P R C D underscore E L E M E N T S. This integration ensures unified pricing logic across e-commerce, C P Q, and direct sales channels. Next, we will monitor integration error logs via transaction A I F. The weak answer is that pricing is hardcoded in quotations and recalculated from scratch when the order is placed."
+  },
+  {
+   "who": "coach",
+   "text": "Brilliant finish by bringing in the condition technique and database table P R C D underscore E L E M E N T S."
+  },
+  {
+   "who": "coach",
+   "text": "To wrap up, remember these three things: first, always anchor pre-sales documents to document categories A and B to protect inventory and credit without financial postings; second, use proper sales document types like I Q, Q T, W V, and F Q mapped to pricing procedure R V A A zero one; and third, enforce strict validity checks using routine zero five one in transaction V T L A to protect your gross margins."
+  }
+ ]
+}
