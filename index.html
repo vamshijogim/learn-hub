@@ -65,7 +65,7 @@ body{font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
 header{background:none;color:var(--ink);display:block;padding:18px 16px 4px;max-width:1100px;margin:0 auto;border-bottom:1px solid var(--line)}
 header .kick{font-size:12px;letter-spacing:.12em;color:var(--mut);font-weight:700}header .kick span{letter-spacing:0;font-weight:400;margin-left:12px}
 header h1{font-size:24px;margin:14px 0 2px;color:var(--mut)}header p{margin:0 0 8px;color:var(--mut);font-size:13.5px}header .legend{font-size:13px;color:var(--ink);margin:6px 0 8px}header .legend b{color:var(--pri)}
-nav{grid-template-columns:repeat(5,1fr);gap:8px;padding:14px 16px 6px}
+nav{grid-template-columns:repeat(6,1fr);gap:8px;padding:14px 16px 6px}
 nav button{border:1px solid var(--line);border-radius:8px;padding:9px 12px;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:12.5px}
 nav button b{font-size:15px}nav button.on{background:var(--card);border:1.5px solid var(--pri)}nav button.on b,nav button.on span{color:var(--pri)}
 .card{border-radius:10px;padding:14px 18px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
@@ -1352,7 +1352,7 @@ async function sendChat(){
   const t=clean(U.m.chatIn);if(!t)return;U.m.chatIn='';S.chat.push({r:'u',t});S.chat=S.chat.slice(-60);save();
   await run('Mentor is thinking…',async()=>{
     const hist=S.chat.slice(-12).map(m=>({role:m.r==='u'?'user':'model',text:m.t}));while(hist.length&&hist[0].role!=='user')hist.shift();
-    const reply=await at('',{contents:hist,temp:0.6,search:!!S.set.research,sys:`Learner progress on the OTC roadmap: ${allTopics().filter(isDone).length} of ${allTopics().length} core topics done; most recent done: ${allTopics().filter(isDone).slice(-3).join('; ')||'none yet'}; next planned: ${nextTopic()||'finished'}. `+'You are chatting as the mentor. Answer in under 170 words: first the simple explanation with an analogy, then the real SAP detail (tcode/app/config), then how to say it in an executive interview. End with one question that checks understanding or one next step.'});
+    const reply=await at('',{contents:hist,temp:0.6,search:!!S.set.research,sys:`Learner progress on the OTC roadmap: ${allTopics().filter(isDone).length} of ${allTopics().length} core topics done; most recent done: ${allTopics().filter(isDone).slice(-3).join('; ')||'none yet'}; next planned: ${nextTopic()||'finished'}. `+'You are chatting as the mentor. '+MENTOR_SCOPE+' For SAP questions, answer in under 170 words: first the simple explanation with an analogy, then the real SAP detail (tcode/app/config), then how to say it in an executive interview. End with one question that checks understanding or one next step.'});
     S.chat.push({r:'m',t:reply,src:LASTSRC.slice(0,4)});S.chat=S.chat.slice(-60);save();
   });
 }
@@ -1437,7 +1437,7 @@ function lessonHtml2(it){
   ${arr(d.video_resources).filter(v=>v&&/^https?:\/\//.test(str(v.url))).length?`<div class="card"><h3>Free videos</h3>${arr(d.video_resources).filter(v=>v&&/^https?:\/\//.test(str(v.url))).map(v=>`<div>${link(str(v.url),str(v.title))} <span class="mut">${esc(str(v.platform))}</span></div>`).join('')}<p class="mut">${link('https://www.youtube.com/results?search_query='+encodeURIComponent('SAP '+it.topic),'Search YouTube for more')}</p></div>`:''}`;
 }
 views.mentor=()=>{
-  const it=getOpen('lesson'),topics=[...new Set(PATH0.concat(SOPE.STAGES.flatMap(s=>s[2])))];
+  const it=getOpen('lesson'),topics=[...new Set(PATH0.concat(SOPE.STAGES.flatMap(s=>s[2])).concat(CAREER.map(c=>c[1])))];
   return `<div class="card"><p style="font-size:16px">Mentor mode teaches the topic end to end, like a private training session — concept, business case, and configuration, with nothing assumed.</p>
   <div class="row" style="align-items:flex-start"><div style="flex:3 1 380px"><div class="mut" style="font-weight:700;letter-spacing:.06em">SUBJECT SELECTION</div>
    <label>Topic area * — pick a suggestion or type any topic</label><input data-m="mTopic" list="mTopics" value="${M('mTopic')}" placeholder="e.g. SD enterprise structure, pricing, EDI, leadership, negotiation" data-en="mTeach"><datalist id="mTopics">${topics.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
@@ -1635,9 +1635,75 @@ function panelHtml(){
 {const _iv=views.interview;views.interview=()=>panelHtml()+`<details class="card"><summary>Listen to a scripted sample interview instead (two voices)</summary>${_iv()}</details>`;}
 
 
+/* ============ career + voice talk ============ */
+
+/* ============ V7: career mentor episodes + voice conversation with the mentor ============ */
+const CAREER=[
+ ['Interviews','Telling your career story in 90 seconds for a senior SAP role'],
+ ['Interviews','Answering "Why should we hire you?" as an SAP OTC lead'],
+ ['Interviews','Handling a question you cannot answer, without losing the panel'],
+ ['Interviews','Five STAR stories every SAP OTC lead should have ready'],
+ ['Salary','Researching your market rate as an SAP OTC consultant, lead or architect'],
+ ['Salary','Salary negotiation, word for word: from "what are your expectations?" to the offer'],
+ ['Salary','Negotiating the whole package: bonus, equity, title, notice, remote work, learning budget'],
+ ['Salary','Responding to a low offer or an exploding deadline'],
+ ['Promotion','Building a promotion case to solution architect or lead'],
+ ['Promotion','Asking for a raise: the evidence, the meeting and the follow-up'],
+ ['Promotion','When the answer is no: turning it into a plan with dates'],
+ ['Progression','From consultant to architect to Director or VP: what changes at each step'],
+ ['Progression','Executive presence for SAP leaders: how to speak to a CIO and a CFO'],
+ ['Progression','Building your personal brand: LinkedIn, SAP Community, speaking'],
+ ['Technology','SAP BTP and clean core: the skills an OTC consultant should add next'],
+ ['Technology','Becoming the AI-in-Order-to-Cash person: Joule, Business AI and agents'],
+ ['Technology','Data skills that build on SAP: Business Data Cloud, Datasphere, analytics'],
+ ['Technology','Integration Suite and event-driven architecture for OTC leads'],
+ ['Technology','Moving from SAP delivery into pre-sales, product management or advisory'],
+ ['Technology','Choosing an industry to specialise in and becoming the go-to person'],
+];
+const EP_PROMPT=topic=>`You are the learner's personal career mentor and a senior SAP leader, recording a short spoken audio episode they will listen to while driving, walking or at the gym. Topic: "${topic}". The learner: target role ${S.set.role}; level: ${LEVELS[S.set.level||'scratch']}; background: ${S.set.background||'not given'}; focus area: ${S.set.focus||'SAP Order-to-Cash'}${S.client&&S.client.name?'; preparing for '+S.client.name:''}.
+RULES: written for the EAR — short sentences, no lists or symbols, no markdown, no tables, no URLs, no abbreviations without saying them in full once. Warm, direct, practical, like a mentor in the passenger seat. Use concrete scripts the learner can say word for word. Tie it to their SAP experience wherever it fits. MONEY: never invent salary figures, percentages or market rates; explain how to find current numbers for their country and role (recruiters, salary surveys, levels and job sites, peers) and how to use them. Never promise outcomes.
+Return ONLY JSON: {"title":"short episode title","segments":[{"heading":"","text":"80-150 spoken words"}],"scripts":[{"situation":"when you'd say it","say_this":"the exact words, first person"}],"roleplay":[{"who":"other side (manager, recruiter, interviewer, director) or you","text":"one line"}],"practice":{"question":"a question to answer out loud","strong_answer":"a strong spoken answer, 3-5 sentences"},"recap":"3 sentences","next_step":"one concrete thing to do this week"}. 4-6 segments, 3-5 scripts, a 6-10 line roleplay that shows the skill done well.`;
+async function buildEpisode(topic){
+  const d=await aj(EP_PROMPT(topic),{nocache:true,temp:0.6});
+  if(!arr(d.segments).length)throw new Error('BADJSON');
+  const it={id:uid(),kind:'episode',title:str(d.title)||topic,topic,created:dkey(),data:d};S.lib.unshift(it);save();return it;
+}
+function episodeItems(e){
+  const d=e.data,o=[];
+  arr(d.segments).forEach(s=>{o.push({text:str(s.heading)});o.push({text:str(s.text)})});
+  if(arr(d.scripts).length){o.push({text:'Here are lines you can use, word for word.'});arr(d.scripts).forEach(s=>{o.push({text:'When '+str(s.situation).replace(/^when\s+/i,'')+', say:'});o.push({text:str(s.say_this),role:'b'})})}
+  if(arr(d.roleplay).length){o.push({text:'Now listen to how it sounds in a real conversation.'});arr(d.roleplay).forEach(r=>o.push({text:str(r.text),role:/^you/i.test(str(r.who))?'b':'a'}))}
+  if(d.practice&&d.practice.question){o.push({text:'Your turn. '+str(d.practice.question),role:'a'},{pause:9000},{text:'A strong answer sounds like this. '+str(d.practice.strong_answer),role:'b'})}
+  o.push({text:'To recap. '+str(d.recap)});if(d.next_step)o.push({text:'Your next step this week: '+str(d.next_step)});
+  return o.filter(x=>x.pause||str(x.text).trim());
+}
+const MENTOR_SCOPE='You are also their personal career mentor: interviews, salary negotiation, promotions and raises, career progression to lead, architect, Director and VP, and new technologies and roles that build on their SAP experience. For career questions give concrete words to say and one next step; never invent salary numbers or market rates, explain how to check current data instead.';
+/* voice conversation, hands-free */
+const TALK={on:false,misses:0};
+function talkStart(){DRV.list='talk';DRV.tracks=[];DRV.on=true;TALK.on=true;TALK.misses=0;mediaOn();mediaMeta('Talking with your mentor');if(U.tab==='drive')render();
+  play([{text:"I'm listening. Ask me anything about your interview, your salary, your next role, or SAP. Say stop when you're done."}],'Mentor',talkListen)}
+function talkStop(msg){TALK.on=false;DRV.on=false;if(msg)play([{text:msg}],'Mentor');if(U.tab==='drive')render()}
+function talkListen(){
+  if(!TALK.on)return;const SR=SRX();if(!SR)return talkStop('Voice input is not available in this browser. Use Chrome on your phone.');
+  const r=new SR();r.lang='en-US';r.interimResults=false;r.continuous=false;let said='';
+  r.onresult=e=>{said=String(e.results[0][0].transcript||'')};r.onerror=()=>{};
+  r.onend=async()=>{if(!TALK.on)return;said=said.trim();
+    if(!said){TALK.misses++;return TALK.misses>=2?talkStop("I'll be here. Press play when you want to talk again."):talkListen()}
+    TALK.misses=0;if(/^(stop|that's all|that is all|goodbye|bye|end)\b/i.test(said))return talkStop('Good session. Talk soon.');
+    S.chat.push({r:'u',t:clean(said)});S.chat=S.chat.slice(-60);save();if(U.tab==='drive')render();
+    try{
+      const hist=S.chat.slice(-12).map(m=>({role:m.r==='u'?'user':'model',text:m.t}));while(hist.length&&hist[0].role!=='user')hist.shift();
+      const reply=await at('',{contents:hist,temp:0.6,sys:'The learner is talking to you by voice while driving, walking or at the gym, and will HEAR your answer. '+MENTOR_SCOPE+' SAP topics: explain simply, then the key SAP detail, then how to say it in an interview. Reply in under 130 spoken words, plain sentences only: no lists, symbols, markdown or URLs. End with one short question back to them.'});
+      S.chat.push({r:'m',t:reply});S.chat=S.chat.slice(-60);save();if(U.tab==='drive')render();
+      play([{text:reply,role:'b'}],'Mentor',talkListen);
+    }catch(e){play([{text:'I could not reach the coach just now. '+errMsg(e).replace(/^\S+\s/,'')}],'Mentor',talkListen)}
+  };
+  try{r.start()}catch(e){talkStop('I could not start the microphone.')}
+}
+
 /* ============ V6: Drive mode (hands-free audio, car controls) + Knowledge base + floating mentor ============ */
 const DRV={tracks:[],i:0,list:'',on:false};
-const DRIVE_LISTS=[['mix','Everything, mixed'],['lessons','My lessons'],['sop','SOP library'],['qlisten','Practice: listen to Q&A'],['qanswer','Practice: answer out loud, get coached'],['panel','Panel questions'],['whatsnew',"What's New in SAP"],['notes','My Notes']];
+const DRIVE_LISTS=[['talk','Talk to my mentor (voice conversation)'],['career','Career mentor episodes'],['mix','Everything, mixed'],['lessons','My lessons'],['sop','SOP library'],['qlisten','Practice: listen to Q&A'],['qanswer','Practice: answer out loud, get coached'],['panel','Panel questions'],['whatsnew',"What's New in SAP"],['notes','My Notes']];
 const SRX=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
 let SIL=null;
 function silent(){if(SIL)return SIL;const sr=8000,n=sr,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
@@ -1671,6 +1737,7 @@ function panelTracks(fams){
 const qOrder=()=>QB.list.slice().sort((a,b)=>(b.flag?1:0)-(a.flag?1:0)||(a.seen||0)-(b.seen||0));
 async function driveTracks(list){
   const T=[];
+  if(list==='career'||list==='mix')libOf('episode').forEach(e=>T.push({title:'Mentor: '+e.title,kind:'episode',items:episodeItems(e)}));
   if(list==='lessons'||list==='mix')libOf('lesson').forEach(l=>{const d=l.data,q=arr(d.check_questions)[0];T.push({title:'Lesson: '+l.title,kind:'lesson',items:lessonSpeech2(d).concat(q?[{text:'Quick check. '+q.question+' The options are: '+arr(q.options).join('; '),role:'a'},{pause:5000},{text:'The answer is: '+arr(q.options)[q.answer_index]+'. '+str(q.explanation),role:'b'}]:[])})});
   let fams=[];if(['sop','panel','mix'].includes(list))fams=await familiesWithContent();
   if(list==='sop'||list==='mix')fams.forEach(f=>{const t=sopTrack(f);if(t)T.push(t)});
@@ -1684,8 +1751,9 @@ async function driveTracks(list){
   return T.map(t=>Object.assign(t,{items:arr(t.items).filter(x=>x.pause||str(x.text).trim())}));
 }
 async function driveStart(list){
-  DRV.list=list;let T=[];
-  await run('Preparing your drive playlist…',async()=>{T=await driveTracks(list)});
+  if(list==='talk')return talkStart();
+  TALK.on=false;DRV.list=list;let T=[];
+  await run('Preparing your drive playlist…',async()=>{T=await driveTracks(list);if(list==='career'&&!T.length){const e=await buildEpisode(CAREER[5][1]);T=[{title:'Mentor: '+e.title,kind:'episode',items:episodeItems(e)}]}});
   if(!T.length)return toast('Nothing to play in this list yet. Build some lessons, SOPs or questions first.',true);
   DRV.tracks=T;DRV.i=Math.min((S.drivePos||{})[list]||0,T.length-1);DRV.on=true;mediaOn();drivePlay();
 }
@@ -1697,7 +1765,7 @@ function drivePlay(){
   play([{text:t.title}].concat(t.items),t.title,driveAfter);
 }
 function driveSkip(d){if(!DRV.tracks.length)return;DRV.i=Math.max(0,Math.min(DRV.tracks.length-1,DRV.i+d));DRV.on=true;PL.onEnd=null;plStop();drivePlay()}
-function driveStop(){DRV.on=false;PL.onEnd=null;plStop();PL.q=[];bar();try{SIL&&SIL.pause()}catch(e){}try{navigator.mediaSession.playbackState='none'}catch(e){}if(U.tab==='drive')render()}
+function driveStop(){TALK.on=false;DRV.on=false;PL.onEnd=null;plStop();PL.q=[];bar();try{SIL&&SIL.pause()}catch(e){}try{navigator.mediaSession.playbackState='none'}catch(e){}if(U.tab==='drive')render()}
 function driveAfter(){
   if(!DRV.on)return;
   if(!S.set.driveVoice||!SRX()){DRV.i++;return drivePlay()}
@@ -1728,12 +1796,15 @@ function driveListenAnswer(q){
 }
 views.drive=()=>{
   const t=DRV.tracks[DRV.i];
-  const now=DRV.tracks.length?`<div class="card drive now"><div class="mut">${esc((DRIVE_LISTS.find(x=>x[0]===DRV.list)||['',''])[1])} · ${Math.min(DRV.i+1,DRV.tracks.length)} of ${DRV.tracks.length}</div><h2 style="font-size:24px">${t?esc(t.title):'Finished'}</h2>
+  const now=DRV.list==='talk'?`<div class="card drive now"><div class="mut">Voice conversation with your mentor</div><h2 style="font-size:22px">${TALK.on?(PL.on?'Mentor is speaking…':'Listening… ask your question'):'Conversation ended'}</h2><div class="dctl"><button class="dbig main" data-a="${TALK.on?'drvStop':'talkGo'}">${TALK.on?'⏹':'🎙'}</button></div>${S.chat.slice(-4).map(m=>`<div class="mut" style="margin:4px 0"><b>${m.r==='u'?'You':'Mentor'}:</b> ${esc(m.t.slice(0,220))}</div>`).join('')}</div>`:DRV.tracks.length?`<div class="card drive now"><div class="mut">${esc((DRIVE_LISTS.find(x=>x[0]===DRV.list)||['',''])[1])} · ${Math.min(DRV.i+1,DRV.tracks.length)} of ${DRV.tracks.length}</div><h2 style="font-size:24px">${t?esc(t.title):'Finished'}</h2>
   <div class="dctl"><button class="dbig" data-a="drvPrev" title="Previous">⏮</button><button class="dbig main" data-a="plToggle" title="Play / pause">${PL.on?'⏸':'▶'}</button><button class="dbig" data-a="drvNext" title="Next">⏭</button><button class="dbig" data-a="drvStop" title="Stop">⏹</button></div>
   <h3>Up next</h3>${DRV.tracks.slice(DRV.i+1,DRV.i+6).map((x,k)=>`<div class="mut">${DRV.i+k+2}. ${esc(x.title)}</div>`).join('')||'<div class="mut">Nothing after this.</div>'}</div>`:'';
   return now+`<div class="card drive"><h2>Drive mode</h2><p class="mut">Hands-free listening for the car, a walk or the gym. Pick a playlist, press Play, and put the phone down. Bluetooth and steering-wheel buttons work where your phone passes them on: play/pause, next and previous. It remembers where you stopped.</p>
   <div class="fb info"><b>Safety:</b> set it up before you drive and don't look at or touch the screen while driving. "Answer out loud" listens through the microphone, so use it only where talking is safe for you.</div>
   <div class="dgrid">${DRIVE_LISTS.map(([k,l])=>`<button class="dbtn ${DRV.list===k?'on':''}" data-a="drvList" data-k="${k}">${esc(l)}</button>`).join('')}</div>
+  <h3>Career mentor episodes</h3><p class="mut">Short spoken episodes on interviews, salary negotiation, promotions and raises, career progression and new technologies that build on your SAP experience. New ones are written in the background; ${libOf('episode').length} ready.</p>
+  <div>${CAREER.map(c=>`<button class="tag" data-a="epMake" data-t="${esc(c[1])}" title="${esc(c[0])}">${libOf('episode').some(e=>e.topic===c[1])?'✓ ':''}${esc(c[1])}</button>`).join('')}</div>
+  <div class="row" style="margin-top:6px">${inp('epQ','Or any topic — e.g. negotiating a counter-offer, moving to a VP role','epMake')}<button class="btn" data-a="epMake">Make an episode</button></div>
   <label><input type="checkbox" data-a="drvVoice" ${S.set.driveVoice?'checked':''} style="width:auto"> Voice commands between items (say "next", "repeat", "back" or "stop")</label>
   <label>Speed</label><div>${[0.9,1,1.15,1.3,1.5].map(r=>`<button class="tag ${Number(S.set.rate)===r?'on':''}" style="${Number(S.set.rate)===r?'outline:2px solid var(--pri)':''}" data-a="drvRate" data-r="${r}">${r}x</button>`).join('')}</div></div>
 `;
@@ -1768,7 +1839,7 @@ views.knowledge=()=>{
 };
 
 /* ============ LIBRARY + SETTINGS ============ */
-const KNAME={panel:['🎙️','Panel sessions','openPanel'],lesson:['🎓','Mentor lessons','openLesson'],company:['🏢','Company briefings','openCompany'],industry:['🏭','Industry briefings','openIndustry'],cert:['🏅','Certifications','openCert'],joule:['✨','Joule prompt libraries','openJoule'],agents:['🤖','AI agent use cases','openAgents'],pack:['🔎','Research packs','openPack'],course:['🎓','Courses','openCourse'],interview:['🎙️','Interviews','openInterview']};
+const KNAME={episode:['🎧','Career episodes','openEpisode'],panel:['🎙️','Panel sessions','openPanel'],lesson:['🎓','Mentor lessons','openLesson'],company:['🏢','Company briefings','openCompany'],industry:['🏭','Industry briefings','openIndustry'],cert:['🏅','Certifications','openCert'],joule:['✨','Joule prompt libraries','openJoule'],agents:['🤖','AI agent use cases','openAgents'],pack:['🔎','Research packs','openPack'],course:['🎓','Courses','openCourse'],interview:['🎙️','Interviews','openInterview']};
 views.library=()=>`<div class="card"><h2>📚 My library</h2><p class="mut">Everything you built is saved in this browser and opens instantly, with no new AI call.</p>${Object.entries(KNAME).map(([k,[e,n,act]])=>`<h3>${e} ${n} (${libOf(k).length})</h3>${libOf(k).map(x=>`<div class="row" style="border-bottom:1px solid var(--line)"><button class="lib ready" style="text-align:left" data-a="${act}" data-id="${x.id}">${esc(x.title)}</button><span class="mut" style="flex:0 0 auto">${esc(x.created)}</span><button class="btn sm bad" data-a="del" data-id="${x.id}">🗑️</button></div>`).join('')||'<p class="mut">Nothing yet.</p>'}`).join('')}</div>
   <div class="card"><h2>💾 Backup (move to phone or another laptop)</h2><button class="btn" data-a="backup">⬇️ Download backup</button><label>Restore from a backup file</label><input type="file" accept=".json,application/json" id="restore"></div>`;
 views.settings=()=>{
@@ -1789,6 +1860,7 @@ views.settings=()=>{
 const BG={busy:false,now:'',last:'',note:''};
 const BG_MS=window.__fcBgMs||30000;
 function otherJob(){
+  {const n=libOf('episode').length,nt=CAREER.map(c=>c[1]).find(t=>!libOf('episode').some(e=>e.topic===t)&&!((S.epFail||{})[t]>=2));if(nt&&n<CAREER.length)return {tab:'drive',label:'Career episode: '+nt,fn:()=>buildEpisode(nt),fail:()=>{S.epFail=S.epFail||{};S.epFail[nt]=(S.epFail[nt]||0)+1}}}
   {const ready=libOf('lesson').filter(l=>l.auto&&!l.opened).length;const nt=ready<3&&pathStages().flatMap(s=>s[1]).find(t=>!isDone(t)&&!libOf('lesson').some(l=>SOPE.lc(l.topic)===SOPE.lc(t))&&!((S.lessonFail||{})[norm(t)]>=2));
    if(nt)return {tab:'mentor',label:'Mentor lesson: '+nt,fn:async()=>{const it=await buildMentorLesson(nt,'','Either',S.set.focus);it.auto=true;save()},fail:()=>{S.lessonFail=S.lessonFail||{};S.lessonFail[norm(nt)]=(S.lessonFail[norm(nt)]||0)+1}}}
   for(const c of libOf('company')){for(const p of arr(c.procs)){const sec=!p.build?'build':!p.support?'support':'';if(sec&&(p.tries||0)<3)return {tab:'company',label:str(p.data.process_name||p.typed)+' — '+(sec==='build'?'configuration and implementation':'support and panel'),fn:()=>procSection(c,p,sec),fail:()=>{p.tries=(p.tries||0)+1}}}}
@@ -1826,8 +1898,8 @@ function bgLine(){
 }
 
 /* ============ render + events ============ */
-const TABS=[['prep','🧭','Prep Plan','Start from zero → panel ready, any industry'],['qbank','✏️','Practice','Get asked a hard question'],['interview','🎙️','Panel Session','A tough live panel, start to finish'],['mentor','🧑‍🏫','Mentor','Be taught the topic'],['sop','📋','SOP Builder','Scenario → config, errors, fixes'],['cert','🏅','Certification','Exam-style practice + learning path'],['whatsnew','📰',"What's New in SAP",'Joule, new releases, roadmap'],['company','🏢','Company Prep','Tailor everything to a client'],['notes','🗒️','My Notes','Review what you saved'],['roadmap','🗺️','Learning path','Know what to study, step by step']];
-const MORE=[['drive','🚗','Drive mode'],['knowledge','📚','Knowledge base'],['research','🔎','Research'],['course','🎓','Course'],['joule','✨','Joule'],['library','📚','Library'],['settings','⚙️','Settings']];
+const TABS=[['prep','🧭','Prep Plan','Start from zero → panel ready, any industry'],['qbank','✏️','Practice','Get asked a hard question'],['interview','🎙️','Panel Session','A tough live panel, start to finish'],['mentor','🧑‍🏫','Mentor','Be taught the topic'],['sop','📋','SOP Builder','Scenario → config, errors, fixes'],['cert','🏅','Certification','Exam-style practice + learning path'],['whatsnew','📰',"What's New in SAP",'Joule, new releases, roadmap'],['company','🏢','Company Prep','Tailor everything to a client'],['notes','🗒️','My Notes','Review what you saved'],['roadmap','🗺️','Learning path','Know what to study, step by step'],['drive','🚗','Drive mode','Listen and talk: car, walk, gym']];
+const MORE=[['knowledge','📚','Knowledge base'],['research','🔎','Research'],['course','🎓','Course'],['joule','✨','Joule'],['library','📚','Library'],['settings','⚙️','Settings']];
 function render(){
   for(const k in SPK)delete SPK[k];
   const y=window.scrollY;
@@ -1843,6 +1915,9 @@ function render(){
 function go(t){U.tab=t;S.lastTab=t;render();window.scrollTo(0,0)}
 const openIt=k=>d=>{U.open[k]=d.id;if(k==='course')U.lesson=null;if(k==='interview')U.iv=null;go(k==='pack'?'research':k)};
 const A={
+  epMake:d=>{const t=clean(d.t||U.m.epQ);if(!t)return toast('Pick or type a topic',true);U.m.epQ='';return run('Writing your episode…',async()=>{const e=libOf('episode').find(x=>x.topic===t)||await buildEpisode(t);DRV.list='career';DRV.tracks=[{title:'Mentor: '+e.title,kind:'episode',items:episodeItems(e)}];DRV.i=0;DRV.on=true;TALK.on=false;mediaOn();drivePlay()})},
+  talkGo:()=>talkStart(),
+  openEpisode:d=>{const e=S.lib.find(x=>x.id===d.id);if(!e)return;DRV.list='career';DRV.tracks=[{title:'Mentor: '+e.title,kind:'episode',items:episodeItems(e)}];DRV.i=0;DRV.on=true;mediaOn();go('drive');drivePlay()},
   tab:d=>{if(d.t==='knowledge')U.kbIdx=null;go(d.t)},
   drvList:d=>driveStart(d.k),drvNext:()=>driveSkip(1),drvPrev:()=>driveSkip(-1),drvStop:driveStop,
   drvVoice:(d,el)=>{S.set.driveVoice=!S.set.driveVoice;save();if(S.set.driveVoice&&SRX()){try{const r=new (SRX())();r.onresult=()=>{};r.onerror=()=>{};r.start();setTimeout(()=>{try{r.stop()}catch(e){}},300)}catch(e){}}render()},

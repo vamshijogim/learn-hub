@@ -1,0 +1,41 @@
+name: drive-demo
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/drive_demo.mjs'
+      - '.github/workflows/drive-demo.yml'
+permissions:
+  contents: write
+concurrency:
+  group: drive-demo
+  cancel-in-progress: false
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install the test browser, speech and video tools
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq espeak-ng ffmpeg >/dev/null
+          npm init -y >/dev/null
+          npm install playwright@1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Validate drive mode with the real key and record the demo
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node tools/drive_demo.mjs
+      - name: Save the demo to the repo
+        run: |
+          git config user.name "demo-bot"
+          git config user.email "demo-bot@users.noreply.github.com"
+          git add demo
+          if git diff --cached --quiet; then echo "No demo"; exit 0; fi
+          git commit -m "Drive mode demo recording"
+          git pull --rebase origin main
+          git push origin main
