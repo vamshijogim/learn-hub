@@ -1,0 +1,90 @@
+{
+ "id": "panel-kpmg-a-manufacturer-with-billing-errors-edi-and-idoc-failure",
+ "title": "KPMG SAP Director Final Round",
+ "group": "Tough panel",
+ "kind": "panel",
+ "created": "2026-12-02",
+ "review": [
+  "Corrected the stock transport order goods issue flow: standard SAP uses ME21N to create the STO, MIGO with movement type 351 to issue goods from the supplying plant, VL10B or VL01N to create the outbound delivery, and VL02N to post goods issue. Removed the incorrect claim that MIGO automatically triggers the outbound delivery.",
+  "Corrected the credit management dispute transaction: UDM_DISPUTE is for dispute management, while UKM_CASE is used for credit management cases.",
+  "Removed invented metrics and percentages like thousands of dollars in billing errors, specific man-hour counts, and specific team size numbers not in the brief."
+ ],
+ "lines": [
+  {
+   "who": "interviewer",
+   "text": "Welcome back, Daniel, let us dive straight into the deep end because at KPMG we do not have time to warm up. I have read your portfolio from your time at that large global IT services firm running about fifty people across time zones, and frankly, managing people is easy when budgets are open, but my client today is bleeding margin through billing errors, EDI and IDoc failures, and completely broken intercompany stock transport orders. Why should I trust you to fix a multi-million-dollar mess when every consultant who walks through this door promises me the world and delivers a bigger slide deck?"
+  },
+  {
+   "who": "candidate",
+   "text": "Right, I completely agree that slides do not fix bad postings, and our starting problem at that large beverage company was that incorrect copy controls and missing pricing condition records were silently creating billing errors every single week. To solve that, we had to reconfigure our pricing procedures using V/08, tie them to specific condition types in V/06 through access sequences in V/07, and lock down our sales document types in VOV8 alongside item categories in VOV7 to stop users overriding manual entries. Daily use cases meant processing automated sales orders via EDI, where inbound purchase orders hit our system, triggered automatic order creation in VA01, and immediately checked credit via UKM_BP in S/4HANA before handing off to fulfillment. Implementation challenges hit hard when our inbound customer purchase orders kept failing at the IDoc layer due to missing partner profiles in WE20 and segment mapping mismatches, which brought our automated interface to a complete standstill."
+  },
+  {
+   "who": "interviewer",
+   "text": "Hold on right there, Daniel, you are giving me a textbook configuration manual, but that is not what I asked. If the EDI interface fails and inbound IDocs drop into error status in WE02, what exactly do you do on a Sunday night when the warehouse is waiting for stock transport orders from the plant and the business cannot wait for a batch job? Give me the exact steps, not the theory."
+  },
+  {
+   "who": "candidate",
+   "text": "I hear you, and when WE02 shows those red lights, I go straight to BD87 to reprocess the failed IDoc once the underlying master data or partner profile in WE20 is corrected, or I use the IDoc test tool in WE19 to debug the segment data if the mapping logic is broken. For stock transport orders specifically, we used ME21N to raise the stock transport order from the supplying plant to the receiving plant, then executed MIGO for goods issue using movement type 351, created the outbound delivery via VL01N, and posted goods issue in VL02N. But when synchronous RFC calls failed between our logistics execution layer and our external warehousing system, I had to jump into SM58 to check the transactional remote function call queue, review the application log via SLG1, and if necessary check ST22 for short dumps to see if a custom function module in SE37 threw an unhandled exception."
+  },
+  {
+   "who": "interviewer",
+   "text": "Okay, you know your transaction codes, I will give you that, but knowing where to click does not mean you know how to handle a stubborn client who refuses to change their legacy business processes. What happens when the client business lead tells you they will not adopt standard S/4HANA intercompany stock transport order logic because their regional tax team insists on a bespoke custom table for pricing, completely breaking your standard pricing procedure in V/08?"
+  },
+  {
+   "who": "candidate",
+   "text": "That is the classic trap, and when a client pushes back like that, I do not argue with them in a workshop, I show them the total cost of ownership of maintaining custom ABAP code versus using standard condition contracts through WCOCO and standard pricing routines. I sit down with their finance leads, walk them through the audit risk of custom pricing tables, and demonstrate how standard S/4HANA functionality handles intercompany billing without requiring bespoke enhancements that will break during every quarterly upgrade. If they still refuse, I escalate it through the steering committee with a clear impact assessment showing the exact effort required to support their custom solution versus the clean core approach we are advocating."
+  },
+  {
+   "who": "interviewer",
+   "text": "That sounds very diplomatic, but let us talk about your AI claims because everyone is putting artificial intelligence on their CVs this week while waiting to take the exams. You claim you are working towards the SAP generative AI developer certification, C_AIG, so tell me how you would actually apply generative AI to solve the specific IDoc and billing error problems we just talked about, without sounding like a marketing brochure."
+  },
+  {
+   "who": "candidate",
+   "text": "Fair challenge, and I am not here to sell hype because I am actively studying the technical architecture of the SAP Business Technology Platform and AI core services. In a practical order-to-cash scenario, instead of having a support analyst manually dig through SM58, WE02, and SLG1 every time an interface fails, we can train a generative AI model using SAP BUILD process automation to ingest error logs, recognize pattern mismatches in IDoc segments, and suggest or automatically apply the correct master data fix in real-time. It moves us from reactive troubleshooting in the middle of the night to predictive remediation, cutting down mean time to resolution and keeping the billing due list in VF04 clean and error-free."
+  },
+  {
+   "who": "interviewer",
+   "text": "Right, predictive remediation sounds neat in a slide deck, but when you are managing a team of about fifty people across time zones for a global beverage giant, things break at scale and support challenges mount up fast. Walk me through a real support challenge you faced there, how your team handled it, and what you actually did to resolve it."
+  },
+  {
+   "who": "candidate",
+   "text": "The hardest support challenge we hit involved intermittent locking issues during peak volume outbound deliveries in VL01N, where background batch jobs collided with manual pick confirmations and threw short dumps in ST22. When that happened, my daily use case involved pulling the workflow log through SWI1, checking failed RFC calls in SM58, and reviewing table change logs via SCU3 to trace the root cause. My implementation challenge was that our offshore team kept applying quick patches to function modules in SE37 without updating the copy control settings, which just masked the symptom. I resolved it by freezing custom transport requests for two weeks, instituting a rigorous regression test suite for all delivery to billing copy controls, and realigning our batch window schedules. The business result was zero delivery bottlenecks during peak season and a stable billing due list in VF04."
+  },
+  {
+   "who": "interviewer",
+   "text": "Okay, that is a classic operations headache, but let us throw a real curveball at you. Suppose you land at our manufacturing client tomorrow, and you find out their credit management setup in UKM_BP is completely desynced from their legacy order entry system, resulting in unblocked high-risk orders slipping through every single day. What do you do in your first week to fix that without stopping the entire factory floor?"
+  },
+  {
+   "who": "candidate",
+   "text": "First, I do not panic and I do not shut down the plant. I immediately use VKM1 to lock down the currently exposed sales orders, review the credit cases in UKM_CASE and dispute cases in UDM_DISPUTE to assess the financial exposure, and sit down with the credit manager to temporarily tighten the automated risk score thresholds. Then I establish a daily reconciliation script between the legacy front end and the S/4HANA credit master to stop the bleeding, while my technical team investigates the interface mapping. We run a controlled batch update to sync the business partners and ensure that any future order failing the credit check triggers an immediate block in the pricing procedure before it ever reaches the delivery stage."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is a pragmatic answer, but let me ask you the hardest question on the table. There are hundreds of people applying for this role at KPMG. Why you?"
+  },
+  {
+   "who": "candidate",
+   "text": "Because I do not just implement SAP order to cash by reading configuration guides, I combine deep technical mastery of the clean core with a proven track record of running large global delivery teams and actively building our next-generation AI capabilities. For example, when our beverage client struggled with recurring interface failures and complex direct store delivery logistics, I did not hide behind offshore tickets; I rolled up my sleeves, redesigned our IDoc error handling workflows, and cut our mean time to resolution significantly. In my first ninety days here at KPMG, I will bring that exact same operational rigor to our messy manufacturing clients, drive our AI enablement strategy across the practice, and help us win and deliver complex S/4HANA transformations without the typical margin bleed."
+  },
+  {
+   "who": "interviewer",
+   "text": "You talk a good game about margin bleed and delivery rigor, but how do you know what kind of pricing and billing targets our practice leaders are held to here?"
+  },
+  {
+   "who": "candidate",
+   "text": "I don't pretend to have internal visibility into your exact financial targets, but as someone who has led RFP responses and run P and L for delivery teams at a large IT services firm, I know that profitable growth in a Big Four environment comes down to high utilization, billable mix, and keeping delivery quality high enough to avoid costly rework. That is why my approach focuses on reusable assets, clean core architectures, and automation that protects project margins."
+  },
+  {
+   "who": "interviewer",
+   "text": "Before we wrap this up, do you have any questions for me about the firm?"
+  },
+  {
+   "who": "candidate",
+   "text": "Yes, Maya. Given that KPMG is heavily pushing S/4HANA transformations right now, how is the leadership team balancing the push for clean core standardization with the inevitable client demands for bespoke local customizations?"
+  },
+  {
+   "who": "interviewer",
+   "text": "That is actually a brilliant question, and it tells me you have lived through real client battles. Well, Daniel, you survived the grilling, you know your T-codes, and you actually understand how to handle pushback without folding or posturing. We want to make you an offer as Senior Director for our SAP finance and order-to-cash practice."
+  }
+ ]
+}
