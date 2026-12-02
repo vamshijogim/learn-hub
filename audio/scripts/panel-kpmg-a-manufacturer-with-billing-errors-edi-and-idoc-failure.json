@@ -23,7 +23,7 @@
   },
   {
    "who": "candidate",
-   "text": "Right, so the business problem is that stock transfers between company codes fail financial reconciliation when delivery documents and purchase orders are not synchronized. In S/4HANA, you set up the stock transport order using transaction ME21N, create the outbound delivery using VL01N, and execute the post goods issue in transaction VL02N using movement type 641, which then triggers the inbound goods receipt via goods movement. Daily use cases involve monitoring cross-company shipments and handling freight condition types in pricing. Implementation challenges usually stem from incorrect customer-vendor links in business partner master data and missing tax classifications for intercompany billing. Support challenges hit when background jobs fail or when users reverse goods movements out of sequence. The business result is a clean audit trail and accurate intercompany margin reporting."
+   "text": "Right, so the business problem is that stock transfers between company codes fail financial reconciliation when delivery documents and purchase orders are not synchronized. In S/4HANA, you set up the stock transport order using transaction ME21N, create the outbound delivery using VL01N, and execute the post goods issue in transaction VL02N using movement type 641, and the receiving plant then posts the goods receipt in MIGO. Daily use cases involve monitoring cross-company shipments and handling freight condition types in pricing. Implementation challenges usually stem from incorrect customer-vendor links in business partner master data and missing tax classifications for intercompany billing. Support challenges hit when background jobs fail or when users reverse goods movements out of sequence. The business result is a clean audit trail and accurate intercompany margin reporting."
   },
   {
    "who": "interviewer",
@@ -47,15 +47,7 @@
   },
   {
    "who": "candidate",
-   "text": "That is where many traditional consultants stumble because they keep looking for output management in S/4HANA, which relies on BRF+ rather than older tools. In S/4HANA, output control relies on BRF plus and enterprise search applications, where determination rules are driven by business rules frameworks rather than condition tables alone. When an intercompany billing output fails, the daily use case requires checking the application log and the output management monitor in Fiori to see which rule evaluated to false. The implementation challenge is migrating legacy output condition records into the new BRF plus structure without breaking existing form templates. When resolving these issues, I work alongside the technical team to adjust the decision table rules and verify that the correct Adobe form is assigned to the billing output type. The business result is a fully automated, modern output process that complies with S/4HANA standards and eliminates manual print interventions."
-  },
-  {
-   "who": "interviewer",
-   "text": "Right, you survived the output management shift. Now let us look at your support challenge experience, specifically around intercompany stock transport orders that get stuck between plants without delivery documents. How do you handle that in a live support environment when the business is screaming because the trucks are loading?"
-  },
-  {
-   "who": "candidate",
-   "text": "The business problem is that inventory stalls mid-transit between company codes, causing severe fulfillment delays. For daily operations, we monitor stock transport orders using transaction ME21N and delivery monitors, ensuring goods issue movement types are executed correctly. The support challenge is that users often try to bypass standard delivery creation and attempt raw goods movements in transaction MIGO without a delivery document, which breaks the intercompany billing chain. To resolve this, I enforce strict system validation rules, check application logs in transaction SLG1, and train the warehouse teams on the proper sequence of creating the outbound delivery, posting the goods issue, and then processing the inbound goods receipt. The business result is a clean, fully traceable intercompany pipeline with zero phantom inventory."
+   "text": "That is where many traditional consultants stumble because they keep looking for output management in S/4HANA, which relies on BRF+ rather than older tools. In S/4HANA, output control relies on BRF plus, where determination rules sit in decision tables rather than in the old condition-record output determination. When an intercompany billing output fails, the daily use case requires checking the application log and the output management monitor in Fiori to see which rule evaluated to false. The implementation challenge is migrating legacy output condition records into the new BRF plus structure without breaking existing form templates. When resolving these issues, I work alongside the technical team to adjust the decision table rules and verify that the correct Adobe form is assigned to the billing output type. The business result is a fully automated, modern output process that complies with S/4HANA standards and eliminates manual print interventions."
   },
   {
    "who": "interviewer",
@@ -63,7 +55,7 @@
   },
   {
    "who": "candidate",
-   "text": "I would tell the CFO directly that turning off pricing entirely is a dangerous path because it will break statutory compliance, distort general ledger postings, and fail audit requirements. Instead, I would immediately pull up the pricing procedure configuration in transaction V/08, inspect the condition types and access sequences in transaction V/06, and isolate the exact step where the duplicate condition type is triggering. The trade-off is taking an hour to correct the condition record assignment versus hours of cleanup from posting incorrect accounting entries. We correct the access sequence, reprice the open billing documents using transaction VF04, and ensure the tax jurisdiction code pulls correctly from the customer master. The business result is a compliant, accurate billing run that satisfies both the tax team and the external auditors without resorting to risky quick fixes."
+   "text": "I would tell the CFO directly that turning off pricing entirely is a dangerous path because it will break statutory compliance, distort general ledger postings, and fail audit requirements. Instead, I would immediately pull up the pricing procedure configuration in transaction V/08, inspect the condition types in V/06 and the access sequences in V/07, and isolate the exact step where the duplicate condition type is triggering. The trade-off is taking an hour to correct the condition record assignment versus hours of cleanup from posting incorrect accounting entries. We correct the access sequence, reprice the open sales orders, cancel and re-create the affected invoices, release the clean ones from the billing due list in VF04, and ensure the tax jurisdiction code pulls correctly from the customer master. The business result is a compliant, accurate billing run that satisfies both the tax team and the external auditors without resorting to risky quick fixes."
   },
   {
    "who": "interviewer",
@@ -80,14 +72,6 @@
   {
    "who": "candidate",
    "text": "Because I do not just advise on SAP architecture from an ivory tower, I lead complex transformations from the trenches while actively building the future of our practice with emerging technology like generative artificial intelligence. In my current role at a large IT services firm, I ran a global team across time zones, successfully delivering sustainment and enhancement for Direct Store Delivery at a very large beverage company while keeping margins intact. In my first ninety days here, I will stabilize this manufacturing client's struggling billing and interface issues, mentor our junior consultants on best practices, and help drive our AI-enabled delivery offerings. You need someone who can command a room of skeptical plant managers, talk architecture with enterprise architects, and drive revenue for the firm without needing hand-holding, and that is precisely what I deliver."
-  },
-  {
-   "who": "interviewer",
-   "text": "You talk a big game about generative artificial intelligence and practice building, but our internal transformation initiatives often get bogged down by partner politics and legacy account structures. How do you plan to actually drive AI adoption when half the partners just want to sell traditional staffing augmentation?"
-  },
-  {
-   "who": "candidate",
-   "text": "You drive adoption by tying artificial intelligence directly to billable delivery outcomes and margin protection, rather than pitching it as a standalone, abstract research project. When clients see that automated test script generation or intelligent error log analysis cuts their project delivery timeline, the partner politics melt away because the business case becomes undeniable. I am already working towards my SAP generative AI developer certification, C_AIG, to ensure I can bridge the gap between high-level advisory and hands-on technical execution. We do not need to rewrite the firm strategy overnight, we just need to prove value on one complex client implementation and let the results speak for themselves."
   },
   {
    "who": "interviewer",
