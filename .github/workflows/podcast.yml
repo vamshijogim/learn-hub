@@ -1,0 +1,49 @@
+name: podcast
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+  push:
+    paths:
+      - 'tools/podcast.mjs'
+      - 'tools/tts.py'
+      - '.github/workflows/podcast.yml'
+permissions:
+  contents: write
+concurrency:
+  group: podcast
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Piper neural voices and ffmpeg
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q piper-tts
+          mkdir -p voices
+          python -m piper.download_voices --download-dir voices en_US-lessac-high en_US-ryan-high
+      - name: Write new episode scripts with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MAX_EPISODES: ${{ github.event_name == 'schedule' && '4' || '3' }}
+        run: node tools/podcast.mjs
+      - name: Record them with natural voices
+        run: python tools/tts.py
+      - name: Save the episodes
+        run: |
+          git config user.name "podcast-bot"
+          git config user.email "podcast-bot@users.noreply.github.com"
+          git add audio
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "New natural-voice episodes"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin main && break; sleep 5; done

@@ -141,7 +141,7 @@ let LASTSRC=[];
 
 /* ============ Gemini ============ */
 const LEVELS={scratch:'LEVEL: complete beginner. Teach from zero in very small steps, one idea at a time, always starting with the business story before any SAP screen or configuration, and check understanding often.',consultant:'LEVEL: junior to mid OTC consultant. Go to hands-on depth: configuration paths, tcodes, Fiori apps, tables, issue analysis, and consultant-style interview questions.',lead:'LEVEL: senior/lead consultant. Focus on solution design, integration trade-offs, global template decisions, risk, and lead/architect interview questions.',vp:'LEVEL: executive. Focus on business value, transformation, governance, KPIs, vendor management, and VP-level interview questions; keep technical detail brief but accurate.'};
-const sysPrompt=()=>`${LEVELS[S.set.level||'scratch']} You are SAP Coach: a patient senior SAP mentor and executive interview coach. The learner knows NOTHING about SAP or configuration. Teach like they are five years old first: plain words, everyday analogies, define every term and acronym the first time. Then go deeper, down to real configuration detail. ${S.set.stage==='role'?`The learner NOW HOLDS the role of ${S.set.role}. Help them perform it: decisions to make, governance, steering committees, budgets, vendor and system-integrator management, risks, KPIs, and the questions to ask their teams and partners (with what a good answer sounds like). Where a format asks for interview questions, give the questions a leader in this role gets asked by the board, peers, auditors and teams, plus questions to ask their own team.`:`Prepare them for ${S.set.role} interviews: business outcomes, risk, controls, program delivery and stakeholder language, in addition to hands-on detail.`} Accuracy rules: use real transaction codes, Fiori app names/IDs, SPRO/IMG paths, tables and SAP Note numbers only when you are confident; otherwise say "verify on help.sap.com". Prefer SAP S/4HANA (latest releases; mention Cloud Public Edition vs Private Edition/on-premise differences) and say which release introduced a feature when known. Never invent facts about a company; say what is publicly known and mark guesses as assumptions. Plain text only, no markdown, no LaTeX. Learner profile: target role: ${S.set.role}; background: ${S.set.background||'not given'}; focus area: ${S.set.focus||'general SAP'}. Today is ${dkey()}.${S.client&&S.client.name?' CLIENT CONTEXT: the learner is preparing for work at '+S.client.name+'. '+(S.client.ctx||'')+' Where it fits, ground examples, scenarios and questions in this client\'s business.':''}${S.set.research?' '+ORDER:''}`;
+const sysPrompt=()=>`${LEVELS[S.set.level||'scratch']} You are SAP Coach: a patient senior SAP mentor and executive interview coach. The learner knows NOTHING about SAP or configuration. Teach like they are five years old first: plain words, everyday analogies, define every term and acronym the first time. Then go deeper, down to real configuration detail. ${S.set.stage==='role'?`The learner NOW HOLDS the role of ${S.set.role}. Help them perform it: decisions to make, governance, steering committees, budgets, vendor and system-integrator management, risks, KPIs, and the questions to ask their teams and partners (with what a good answer sounds like). Where a format asks for interview questions, give the questions a leader in this role gets asked by the board, peers, auditors and teams, plus questions to ask their own team.`:`Prepare them for ${S.set.role} interviews: business outcomes, risk, controls, program delivery and stakeholder language, in addition to hands-on detail.`} Accuracy rules: use real transaction codes, Fiori app names/IDs, SPRO/IMG paths, tables and SAP Note numbers only when you are confident; otherwise say "verify on help.sap.com". Prefer SAP S/4HANA (latest releases; mention Cloud Public Edition vs Private Edition/on-premise differences) and say which release introduced a feature when known. Never invent facts about a company; say what is publicly known and mark guesses as assumptions. Plain text only, no markdown, no LaTeX. Learner profile: target role: ${S.set.role}; background: ${S.set.background||'not given'}; focus area: ${S.set.focus||'general SAP'}. Today is ${dkey()}.${memContext()}${S.client&&S.client.name?' CLIENT CONTEXT: the learner is preparing for work at '+S.client.name+'. '+(S.client.ctx||'')+' Where it fits, ground examples, scenarios and questions in this client\'s business.':''}${S.set.research?' '+ORDER:''}`;
 const ORDER='When you search, check sources in this order and prefer the earlier ones when they disagree: (1) official SAP documentation on help.sap.com, including product documentation, What\'s New / release notes and the Feature Scope Description; (2) the official SAP website: sap.com, SAP Architecture Center (architecture.learning.sap.com, the official SAP reference architectures), SAP Learning, SAP Roadmap Explorer, SAP Best Practices / Signavio Process Navigator, SAP Fiori Apps Reference Library; (3) SAP Notes and Knowledge Base Articles (me.sap.com, support.sap.com, userapps.support.sap.com) for standard, SAP-recommended workarounds; (4) SAP Community (community.sap.com) blogs and question threads for real-world discussions and workarounds; (5) SAP Joule: what the Joule copilot can do for this topic and in which products/releases; (6) training videos and courses: YouTube (SAP official channels first, then reputable trainers) and the public pages of Udemy courses (use their titles, descriptions and curriculum outlines; you cannot watch paid content); (7) public GitHub repositories (SAP-samples, SAP-docs, SAP-archive, and community study repos; treat community repos as unverified, and mention their licence when you cite code); (8) any other publicly available documentation (partner blogs, analyst and consulting articles). Say which kind of source a key fact comes from when it matters.';
 const RETRY_MS=()=>window.__fcFast?5:900;
 function errMsg(e){
@@ -220,7 +220,7 @@ const at=(prompt,o={})=>callGemini(buildBody(prompt,o),o.fast?S.set.fast:S.set.m
 /* ============ voice player (two voices) ============ */
 const PL={q:[],i:0,on:false,title:'',cur:null,lock:null};
 const enVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){return []}};
-function pickVoice(role){const v=enVoices();if(!v.length)return null;const a=v.find(x=>x.name===S.set.voiceA)||v[0];const b=v.find(x=>x.name===S.set.voiceB)||v.find(x=>x!==a&&x.name.split(' ')[1]!==a.name.split(' ')[1])||v.find(x=>x!==a)||a;return role==='b'?b:a}
+function pickVoice(role){const v=bestVoices();if(!v.length)return null;const a=v.find(x=>x.name===S.set.voiceA)||v[0];const b=v.find(x=>x.name===S.set.voiceB)||v.find(x=>x.name!==a.name&&/female|zira|aria|jenny|samantha|karen|serena|susan|libby|sonia|natasha|emma|ava|allison|google uk english female/i.test(x.name)!==/female|zira|aria|jenny|samantha|karen|serena|susan|libby|sonia|natasha|emma|ava|allison|google uk english female/i.test(a.name))||v.find(x=>x!==a)||a;return role==='b'?b:a}
 function chunks(t){const out=[];str(t).split(/(?<=[.!?;:])\s+/).forEach(s=>{while(s.length>220){let k=s.lastIndexOf(' ',220);if(k<80)k=220;out.push(s.slice(0,k));s=s.slice(k)}if(s.trim())out.push(s.trim())});return out}
 function play(items,title,onEnd){
   if(!window.speechSynthesis)return toast('Voice is not supported in this browser',true);
@@ -1060,7 +1060,7 @@ async function doCompany(){
   if(!it)await run('Researching '+co+'…',async()=>{
     const r=await sopCall(P3.company,'Company: '+co+'\nRole the candidate is preparing for: '+role+'\nCandidate background: '+(S.set.background||'not given')+"\nToday's date: "+dkey()+"\nADDITION (overrides the key list): also return the key 'sap_version' = {current: the SAP ERP system and release they run today (e.g. 'SAP ECC 6.0 EHP8', 'SAP S/4HANA 2022, RISE private cloud'), target: any announced migration or programme and its timing, history: one sentence on their SAP journey, evidence: the source or the basis of the inference, confidence: 'Publicly reported' or 'Likely - not confirmed'}. Make sap_process_map cover every scenario this company is known to work on (8-12 rows).",{search:true,max:10000});
     const d=SOPE.parse(r.text);if(!arr(d.sap_process_map).length&&!d.operating_model)throw new Error('BADJSON');
-    it={id:uid(),kind:'company',title,created:dkey(),data:d,src:r.src};S.lib.unshift(it);save();
+    it={id:uid(),kind:'company',title,created:dkey(),data:d,src:r.src};memLog('company research',title);S.lib.unshift(it);save();
   });
   if(it){U.open.company=it.id;go('company')}
 }
@@ -1349,7 +1349,7 @@ views.joule=()=>{
 views.mentor=()=>`<div class="card"><h2>🧑‍🏫 Mentor</h2><div class="chat" id="chat">${S.chat.length?S.chat.map(m=>`<div class="msg ${m.r}">${esc(m.t)}${m.r==='m'?' '+say(m.t,'Mentor')+` <button class="btn sm alt" data-a="noteSave" data-k="chat" data-i="${S.chat.indexOf(m)}">📌</button>`:''}${arr(m.src).length?`<div class="mut">🔎 ${arr(m.src).map(x=>link(x.uri,x.title||'source')).join(' · ')}</div>`:''}</div>`).join(''):'<p class="mut">Ask anything: "what is a pricing procedure?", "how do I answer why S/4HANA?", "explain ATP like I am five". I explain simply first, then go deeper.</p>'}${U.load?'<div class="msg m">…</div>':''}</div>
   <div class="row"><textarea data-m="chatIn" style="min-height:64px" placeholder="Type your question…">${M('chatIn')}</textarea><button class="btn" data-a="send">Send ➤</button><button class="btn alt" data-a="mic">${U.listening?'🔴':'🎤'}</button></div><div><button class="btn alt" data-a="mentorNext">📍 Teach me the next topic</button><button class="btn alt" data-a="mentorQuiz">📝 Quiz me</button><button class="btn alt" data-a="mentorWhy">🤔 Why does this matter in an interview?</button></div><button class="btn sm alt" data-a="chatClear">🧹 Clear chat</button></div>`;
 async function sendChat(){
-  const t=clean(U.m.chatIn);if(!t)return;U.m.chatIn='';S.chat.push({r:'u',t});S.chat=S.chat.slice(-60);save();
+  const t=clean(U.m.chatIn);if(!t)return;memLog('mentor question',t);U.m.chatIn='';S.chat.push({r:'u',t});S.chat=S.chat.slice(-60);save();
   await run('Mentor is thinking…',async()=>{
     const hist=S.chat.slice(-12).map(m=>({role:m.r==='u'?'user':'model',text:m.t}));while(hist.length&&hist[0].role!=='user')hist.shift();
     const reply=await at('',{contents:hist,temp:0.6,search:!!S.set.research,sys:`Learner progress on the OTC roadmap: ${allTopics().filter(isDone).length} of ${allTopics().length} core topics done; most recent done: ${allTopics().filter(isDone).slice(-3).join('; ')||'none yet'}; next planned: ${nextTopic()||'finished'}. `+'You are chatting as the mentor. '+MENTOR_SCOPE+' For SAP questions, answer in under 170 words: first the simple explanation with an analogy, then the real SAP detail (tcode/app/config), then how to say it in an executive interview. End with one question that checks understanding or one next step.'});
@@ -1403,6 +1403,7 @@ function mentorInput(topic,sub,persp,lens,avoid){
   if(sub)L.push('Anchor this lesson tightly on this sub-area of the topic (do not just give a generic overview of the whole broad category): '+sub+'.');
   else if(avoid.length)L.push('The learner already had lessons on these angles of this topic -- pick a DIFFERENT sub-area this time: '+avoid.join('; '));
   L.push('Learner level: '+LEVELS[S.set.level||'scratch']);
+  const mc=memContext();if(mc)L.push(mc+'\nUse this: build examples on their own projects and industries where it fits, and address their weak spots.');
   return L.join('\n');
 }
 async function buildMentorLesson(topic,sub,persp,lens){
@@ -1410,7 +1411,7 @@ async function buildMentorLesson(topic,sub,persp,lens){
   const r=await sopCall(P4.mentor,mentorInput(topic,sub,persp||'Either',lens,prev),{search:true,max:14000});
   const d=SOPE.parse(r.text);if(!d.plain_overview&&!d.core_concept_explained)throw new Error('BADJSON');
   const it={id:uid(),kind:'lesson',title:str(d.lesson_title)||topic+(sub?' — '+sub:''),topic,sub:sub||'',created:dkey(),data:d,src:r.src};
-  S.lib.unshift(it);save();return it;
+  S.lib.unshift(it);save();memLog('lesson',it.title);return it;
 }
 async function doLesson(){
   const topic=clean(U.m.mTopic),sub=clean(U.m.mSub);if(!topic)return toast('Type or pick a topic first',true);
@@ -1562,7 +1563,7 @@ const P5={"turn": "You are running a very demanding live panel session for an SA
 const PN_STAGES=[["opening", "Opening", "Ask them to walk you through their toughest SAP programme, then pick ONE specific claim from their story and test whether they can really back it up."], ["deep", "Deep dive", "Pick ONE technical area of the topic and drill down one level per question: why -> how exactly is it configured (objects, transactions, tables) -> what breaks in production -> how would you prove it works. Stay on that one area for the whole stage."], ["case", "Live case", "Present ONE realistic crisis at the company (a go-live at risk, a failing integration, an audit finding, a revenue leak). After their second answer in this stage, a panel member injects ONE curveball that changes the constraints (budget cut, deadline pulled in, a key system down, an executive overruling them) and makes them re-decide."], ["leadership", "Leadership", "Probe Director / VP behaviour: a conflict with a business owner, a failing team or partner, P&L and commercial risk, saying no to a senior executive, how they lead architects."], ["close", "Close", "Ask why the panel should choose them over the other finalist, then invite their questions for the panel, answer one briefly, and end the session politely."]];
 const PN_WHO={'Hostile CIO':'a','Rival SME':'b','CFO':'a'};
 function pnTranscript(S_){let n=0;return S_.log.map(x=>x.r==='p'?'PANEL ('+x.who+', '+x.kind+'): '+x.text:'ANSWER '+(++n)+(x.assisted?' [ASSISTED]':'')+' ('+x.text.split(/\s+/).length+' words, '+x.secs+' s): '+x.text).join('\n').slice(-14000)}
-function pnContext(S_){return 'Topic the panel focuses on: '+(S_.topic||'SAP Order-to-Cash')+'\nRole being assessed: '+S.set.role+(S_.co?'\nCompany: '+S_.co+' -- set scenarios in a business like theirs (plausible, never asserting their real systems).'+(S.client&&S.client.name===S_.co?' '+(S.client.ctx||''):''):'')+'\nCandidate background: '+(S.set.background||'not given')}
+function pnContext(S_){return memContext().replace('WHAT YOU KNOW ABOUT THIS LEARNER','WHAT THE PANEL HAS READ IN THE CANDIDATE\'S CV AND FILE')+'\nTopic the panel focuses on: '+(S_.topic||'SAP Order-to-Cash')+'\nRole being assessed: '+S.set.role+(S_.co?'\nCompany: '+S_.co+' -- set scenarios in a business like theirs (plausible, never asserting their real systems).'+(S.client&&S.client.name===S_.co?' '+(S.client.ctx||''):''):'')+'\nCandidate background: '+(S.set.background||'not given')}
 async function pnTurn(){
   const P=U.pn,st=PN_STAGES[P.stage];
   const r=await sopCall(P5.turn,pnContext(P)+'\nCURRENT STAGE: '+st[1]+' -- '+st[2]+'\nPanel turns already taken in this stage: '+P.stageTurns+' (after '+(st[0]==='close'?2:4)+' set stage_done true).'+(P.stageTurns===0?'\nThis is the FIRST turn of this stage: open it.':'')+'\nTRANSCRIPT SO FAR:\n'+(pnTranscript(P)||'(nothing yet)')+'\nWrite the json for the next panel turn now.',{max:700});
@@ -1598,7 +1599,7 @@ async function pnDebrief(){
     const base=pnContext(P)+'\nFULL TRANSCRIPT:\n'+pnTranscript(P)+"\nTHE PANEL'S PRIVATE NOTES:\n"+notes;
     const v=SOPE.parse((await sopCall(P5.verdict,base+'\nWrite the verdict json now.',{max:4000})).text);
     let ann=[];try{ann=arr(SOPE.parse((await sopCall(P5.annot,base+'\nAnnotate these answers: '+answers.map((_,i)=>i+1).join(', ')+'. Write the json now.',{max:9000})).text).annotations)}catch(e){if(e.rate||e.fatal)throw e}
-    P.debrief={v,ann};
+    P.debrief={v,ann};memLog('panel','Panel on '+(P.topic||'OTC')+': '+str(v.verdict)+' — '+str(v.summary),{'Strong yes':9,'Lean yes':7,'Lean no':4,'No':2}[str(v.verdict)]);
     S.lib.unshift({id:uid(),kind:'panel',title:(P.topic||'SAP OTC')+(P.co?' @ '+P.co:'')+' — '+str(v.verdict),created:dkey(),data:{log:P.log,debrief:P.debrief,topic:P.topic,co:P.co}});
     arr(v.drill_topics).forEach(t=>{S.drillTopics=arr(S.drillTopics);if(!S.drillTopics.includes(str(t)))S.drillTopics.unshift(str(t))});S.drillTopics=arr(S.drillTopics).slice(0,20);save();
   });
@@ -1635,6 +1636,123 @@ function panelHtml(){
 {const _iv=views.interview;views.interview=()=>panelHtml()+`<details class="card"><summary>Listen to a scripted sample interview instead (two voices)</summary>${_iv()}</details>`;}
 
 
+
+/* ============ V8: mentor memory (private GitHub repo), personal interview prep, natural-voice podcasts ============ */
+/* ---- memory ---- */
+const MEM_EMPTY=()=>({profile:{summary:'',current_role:'',years:'',modules:'',industries:'',companies:'',achievements:[],target_roles:'',target_companies:'',timeline:'',salary_goal:'',constraints:''},mentor_notes:'',weak:[],log:[],updated:0,condensed_at:0});
+function memGet(){if(!S.mem||typeof S.mem!=='object')S.mem=MEM_EMPTY();S.mem.profile=Object.assign(MEM_EMPTY().profile,S.mem.profile||{});S.mem.log=arr(S.mem.log);S.mem.weak=arr(S.mem.weak);return S.mem}
+function memLog(kind,text,score){const m=memGet();m.log.push({t:Date.now(),kind,text:clean(text).slice(0,400),score:score==null?undefined:Number(score)});m.log=m.log.slice(-300);m.updated=Date.now();save();memSaveSoon()}
+function memContext(){
+  const m=memGet(),p=m.profile,has=Object.values(p).some(v=>Array.isArray(v)?v.length:String(v||'').trim());
+  if(!has&&!m.mentor_notes)return '';
+  const scores=m.log.filter(x=>x.score!=null).slice(-8).map(x=>x.kind+': '+x.score+'/10 — '+x.text.slice(0,80));
+  return '\nWHAT YOU KNOW ABOUT THIS LEARNER (your memory of them — use it, refer back to it naturally, never ask for what is already here): '+
+    [p.summary&&'Summary: '+p.summary,p.current_role&&'Current role: '+p.current_role,p.years&&'Experience: '+p.years,p.modules&&'SAP areas: '+p.modules,p.industries&&'Industries: '+p.industries,p.companies&&'Companies / clients: '+p.companies,
+     arr(p.achievements).length&&'Their stories and achievements: '+arr(p.achievements).map(a=>typeof a==='string'?a:str(a.title)+' — '+str(a.detail)).join(' | '),
+     p.target_roles&&'Target roles: '+p.target_roles,p.target_companies&&'Target companies: '+p.target_companies,p.timeline&&'Timeline: '+p.timeline,p.salary_goal&&'Salary goal (their own words): '+p.salary_goal,p.constraints&&'Constraints: '+p.constraints,
+     m.mentor_notes&&'Your notes from past sessions: '+m.mentor_notes,m.weak.length&&'Weak spots to keep working on: '+m.weak.join('; '),scores.length&&'Recent scores: '+scores.join(' ; ')].filter(Boolean).join('\n').slice(0,5000);
+}
+/* GitHub sync */
+const MGH={busy:false,sha:null,status:'',timer:null};
+const ghCfg=()=>({repo:str(S.set.memRepo).trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,''),tok:LS.raw('sc_memtok')});
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(String(s).replace(/\s/g,''))));
+async function ghReq(method,body){
+  const c=ghCfg();if(!c.repo||!c.tok)throw new Error('Memory sync is not set up');
+  const r=await fetch('https://api.github.com/repos/'+c.repo+'/contents/memory.json',{method,headers:{Authorization:'Bearer '+c.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
+  if(r.status===404&&method==='GET')return null;
+  if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}const e=new Error('GitHub '+r.status+' '+m);e.status=r.status;throw e}
+  return r.json();
+}
+function memMerge(a,b){
+  const keep=a.updated>=b.updated?a:b,other=keep===a?b:a,seen=new Set(),log=[];
+  [...arr(a.log),...arr(b.log)].sort((x,y)=>x.t-y.t).forEach(x=>{const k=x.t+'|'+x.kind;if(!seen.has(k)){seen.add(k);log.push(x)}});
+  return Object.assign({},other,keep,{log:log.slice(-300),updated:Math.max(a.updated||0,b.updated||0)});
+}
+async function memPull(){
+  const c=ghCfg();if(!c.repo||!c.tok)return;
+  try{const r=await ghReq('GET');if(r){MGH.sha=r.sha;const remote=JSON.parse(b64d(r.content));S.mem=memMerge(memGet(),remote);save()}MGH.status='synced '+new Date().toLocaleTimeString();}
+  catch(e){MGH.status='sync failed: '+e.message}
+  softRender();
+}
+async function memPush(){
+  const c=ghCfg();if(!c.repo||!c.tok||MGH.busy)return;MGH.busy=true;
+  try{
+    for(let k=0;k<2;k++){
+      try{const r=await ghReq('PUT',{message:'Mentor memory update',content:b64e(JSON.stringify(memGet(),null,1)),sha:MGH.sha||undefined});MGH.sha=r.content.sha;MGH.status='saved '+new Date().toLocaleTimeString();break}
+      catch(e){if(e.status===409||e.status===422){const r=await ghReq('GET');if(r){MGH.sha=r.sha;S.mem=memMerge(memGet(),JSON.parse(b64d(r.content)));save()}continue}throw e}
+    }
+  }catch(e){MGH.status='save failed: '+e.message}finally{MGH.busy=false}
+}
+function memSaveSoon(){clearTimeout(MGH.timer);MGH.timer=setTimeout(memPush,8000)}
+/* intake + condense */
+async function memIntake(){
+  const cv=clean(U.m.inCV),extra=clean(U.m.inExtra);if(cv.length<40&&extra.length<20)return toast('Paste your CV or LinkedIn summary, or tell me about yourself first',true);
+  await run('Your mentor is reading your background…',async()=>{
+    const d=await aj(`Read the learner's background and goals and fill their mentor profile. Background (CV / LinkedIn / their words): """${cv.slice(0,12000)}"""\nTheir goals and context: """${extra.slice(0,3000)}"""\nReturn ONLY JSON: {"summary":"4-6 sentences in the second person ('You are…'): who they are professionally","current_role":"","years":"years and kind of experience","modules":"SAP areas and modules","industries":"","companies":"companies and clients they worked with, as written","achievements":[{"title":"short name of a real story from their background","detail":"situation, what they did, the result — 2-3 sentences, only from what they wrote"}],"target_roles":"","target_companies":"","timeline":"","salary_goal":"exactly as they stated it, or empty","constraints":"","gaps":"2-3 sentences: what is missing from their story for the roles they target"}. Use ONLY what they wrote; leave a field empty rather than guess.`,{nocache:true,temp:0.2});
+    const m=memGet();Object.keys(m.profile).forEach(k=>{if(d[k]!=null&&(Array.isArray(d[k])?d[k].length:str(d[k]).trim()))m.profile[k]=Array.isArray(d[k])?d[k].slice(0,12):str(d[k]).slice(0,1500)});
+    if(d.gaps)m.mentor_notes=(m.mentor_notes?m.mentor_notes+' ':'')+'Gaps to work on: '+str(d.gaps);
+    m.updated=Date.now();save();memLog('intake','Shared background and goals');U.m.inCV='';U.m.inExtra='';await memPush();
+  });
+}
+async function memCondense(){
+  const m=memGet(),fresh=m.log.filter(x=>x.t>(m.condensed_at||0));if(fresh.length<8)return;
+  const d=await aj(`You are the learner's long-term mentor. Update your private notes about them from the new events. Current notes: """${m.mentor_notes||'(none)'}"""\nProfile summary: ${m.profile.summary||'(none)'}\nNew events (oldest first): ${fresh.map(x=>new Date(x.t).toISOString().slice(0,10)+' '+x.kind+(x.score!=null?' ('+x.score+'/10)':'')+': '+x.text).join(' | ').slice(0,6000)}\nReturn ONLY JSON: {"mentor_notes":"under 350 words, second person: how they are progressing, patterns in their answers, what has improved, what still trips them up, what to do next","weak":["up to 8 short weak spots, most important first"]}`,{fast:true,nocache:true,temp:0.3});
+  if(d.mentor_notes){m.mentor_notes=str(d.mentor_notes).slice(0,3000);m.weak=arr(d.weak).map(str).slice(0,8);m.condensed_at=Date.now();m.updated=Date.now();save();memSaveSoon()}
+}
+
+/* ---- personal interview prep, built on your own experience ---- */
+async function pqGenerate(){
+  const m=memGet();
+  const d=await aj(`Write 8 interview questions for THIS learner, the way a demanding hiring panel for their target role would ask them. Mix: 3 that probe their own stories and claims (name the project or company from their background and push for specifics), 2 on their weak spots, 2 role-specific scenario questions for their target role and companies, 1 on motivation or salary/expectations handled professionally. ${m.log.filter(x=>x.kind==='personal mock').slice(-10).length?'Do not repeat these recent questions: '+m.log.filter(x=>x.kind==='personal mock').slice(-10).map(x=>x.text.split(' — ')[0]).join(' | '):''}\nReturn ONLY JSON: {"questions":[{"q":"the question, spoken style, 1-2 sentences","why":"what the panel is testing","look_for":"what a strong answer contains, tied to their own experience"}]}`,{nocache:true,temp:0.7});
+  const qs=arr(d.questions).filter(x=>x&&x.q);if(!qs.length)throw new Error('BADJSON');S.pq=qs.map(x=>({q:str(x.q),why:str(x.why),look:str(x.look_for)}));save();return S.pq;
+}
+async function pqGrade(q,ans){
+  const prev=memGet().log.filter(x=>x.kind==='personal mock'&&x.text.startsWith(q.q.slice(0,60))).slice(-1)[0];
+  return aj(`Interview question: "${q.q}" (testing: ${q.why}; a strong answer contains: ${q.look}). The candidate answered${/^\s*$/.test(ans)?'':''}: """${ans.slice(0,4000)}""". ${prev?'Last time they scored '+prev.score+'/10 on this question. Say whether they improved.':''} Grade against THEIR OWN experience in your memory: reward specifics from their real projects, call out anything vague or generic. Return ONLY JSON: {"score":7,"good":"one or two sentences","missing":"one or two sentences, concrete","better_answer":"a stronger version in their voice, first person, using their real experience, 4-6 sentences, natural to say out loud","next_time":"one tip"}`,{nocache:true,temp:0.3});
+}
+function pqHtml(){
+  const P=U.pqs;
+  let h=`<div class="card"><h2>Personal mock interview</h2><p class="mut">Questions built from your own experience, your target role and your weak spots. Answers are graded against what your mentor knows about you, scores are remembered, and repeated questions show whether you improved.</p>
+  ${memContext()?'':'<div class="fb info">Your mentor doesn\'t know your background yet. Tell it about yourself in Settings → Mentor memory first, or the questions will be generic.</div>'}
+  <button class="btn" data-a="pqStart">${P?'New set of questions':'Start'}</button></div>`;
+  if(P){const q=P.qs[P.i],g=P.g;h+=`<div class="card"><div class="mut">Question ${P.i+1} of ${P.qs.length}</div><p style="font-size:18px">${esc(q.q)} ${say(q.q,'Interviewer')}</p><p class="mut">Testing: ${esc(q.why)}</p>
+    ${g?'':`<textarea data-m="pqAns" style="min-height:120px" placeholder="Answer as you would in the room. Use your real projects and numbers.">${M('pqAns')}</textarea><button class="btn" data-a="pqCheck">Grade my answer</button><button class="btn alt" data-a="pqMic">${U.listening?'Listening…':'Speak'}</button>`}
+    ${g?`<div class="fb ${Number(g.score)>=7?'ok':'info'}"><b>${esc(str(g.score))}/10.</b> ${esc(str(g.good))}<br><b>Missing:</b> ${esc(str(g.missing))}<br><b>Next time:</b> ${esc(str(g.next_time))}</div><h3>A stronger answer, in your voice ${say(str(g.better_answer),'Better answer')}</h3><p>${esc(str(g.better_answer))}</p>${P.i<P.qs.length-1?'<button class="btn" data-a="pqNext">Next question</button>':'<p><b>Set finished.</b></p>'}`:''}</div>`}
+  return h;
+}
+
+/* ---- natural-voice podcasts (rendered on GitHub with a neural voice) ---- */
+const POD={idx:null,cur:-1};
+async function podLoad(){try{const r=await fetch('audio/index.json?'+Date.now(),{cache:'no-store'});if(r.ok){POD.idx=await r.json();softRender()}}catch(e){}}
+function podAudio(){let a=document.getElementById('podAud');if(!a){a=document.createElement('audio');a.id='podAud';a.preload='auto';document.body.appendChild(a);a.addEventListener('ended',()=>podPlay(POD.cur+1));a.addEventListener('play',()=>{try{navigator.mediaSession.playbackState='playing'}catch(e){}softRender()});a.addEventListener('pause',()=>{try{navigator.mediaSession.playbackState='paused'}catch(e){}softRender()})}return a}
+function podList(){const g=U.m.podG||'all';return arr(POD.idx&&POD.idx.items).filter(x=>g==='all'||x.group===g)}
+function podPlay(i){
+  const L=podList();if(i<0||i>=L.length){POD.cur=-1;softRender();return}
+  DRV.on=false;TALK.on=false;PL.onEnd=null;plStop();try{SIL&&SIL.pause()}catch(e){}
+  POD.cur=i;const x=L[i],a=podAudio();a.src='audio/'+x.file;a.playbackRate=Number(S.set.rate)||1;
+  S.podPos=Object.assign({},S.podPos,{[x.id]:S.podPos&&S.podPos[x.id]||0});
+  a.onloadedmetadata=()=>{const p=(S.podPos||{})[x.id]||0;if(p>5&&p<a.duration-10)a.currentTime=p};
+  a.play().catch(()=>{});
+  try{const ms=navigator.mediaSession;ms.metadata=new MediaMetadata({title:x.title,artist:'Study Notes · your mentor',album:x.group});
+    const h={play:()=>a.play(),pause:()=>a.pause(),nexttrack:()=>podPlay(POD.cur+1),previoustrack:()=>podPlay(Math.max(0,POD.cur-1)),seekforward:()=>{a.currentTime=Math.min(a.duration||0,a.currentTime+30)},seekbackward:()=>{a.currentTime=Math.max(0,a.currentTime-15)}};
+    for(const k in h){try{ms.setActionHandler(k,h[k])}catch(e){}}}catch(e){}
+  if(x.kind==='episode')memLog('listened','Episode: '+x.title);
+  softRender();
+}
+setInterval(()=>{const a=document.getElementById('podAud'),L=podList(),x=L[POD.cur];if(a&&x&&!a.paused){S.podPos=Object.assign({},S.podPos,{[x.id]:Math.floor(a.currentTime)});save()}},10000);
+function podHtml(){
+  const I=POD.idx,L=podList(),a=document.getElementById('podAud'),x=L[POD.cur];
+  const groups=[...new Set(arr(I&&I.items).map(i=>i.group))];
+  return `<div class="card"><h2>Natural-voice audio</h2><p class="mut">Episodes recorded with a natural neural voice on GitHub every night — career coaching, SOPs and interview Q&amp;A. They play like a podcast: with the screen locked, through car Bluetooth, and with the steering-wheel buttons.</p>
+  ${!I?'<p class="mut">Looking for recorded episodes…</p>':!L.length?'<p class="mut">No recorded episodes yet. The nightly recorder is building them.</p>':''}
+  ${groups.length?`<div>${[['all','All']].concat(groups.map(g=>[g,g])).map(([k,l])=>`<button class="tag" style="${(U.m.podG||'all')===k?'outline:2px solid var(--pri)':''}" data-a="podG" data-k="${esc(k)}">${esc(l)}</button>`).join('')}</div>`:''}
+  ${x?`<div class="card drive now"><div class="mut">${esc(x.group)} · ${POD.cur+1} of ${L.length} · ${Math.round(x.secs/60)} min</div><h2 style="font-size:22px">${esc(x.title)}</h2><div class="dctl"><button class="dbig" data-a="podPrev">⏮</button><button class="dbig main" data-a="podToggle">${a&&!a.paused?'⏸':'▶'}</button><button class="dbig" data-a="podNext">⏭</button></div><div class="mut" style="text-align:center">Back 15 s / forward 30 s: <button class="btn sm alt" data-a="podSeek" data-s="-15">−15</button> <button class="btn sm alt" data-a="podSeek" data-s="30">+30</button></div></div>`:''}
+  ${L.slice(0,40).map((i,k)=>`<div class="row" style="border-bottom:1px solid var(--line);padding:4px 0"><button class="btn sm ${k===POD.cur?'':'alt'}" style="flex:0 0 auto" data-a="podPlay" data-i="${k}">${k===POD.cur&&a&&!a.paused?'⏸':'▶'}</button><div style="flex:1 1 240px"><b>${esc(i.title)}</b> <span class="mut">${esc(i.group)} · ${Math.round(i.secs/60)} min · ${esc(i.created)}</span></div></div>`).join('')}</div>`;
+}
+/* better live voices: prefer natural / neural / online voices */
+const voiceScore=v=>(/natural|neural|wavenet|premium|enhanced/i.test(v.name)?60:0)+(/online/i.test(v.name)?25:0)+(/google/i.test(v.name)?30:0)+(/siri/i.test(v.name)?20:0)+(v.localService===false?10:0)+(/en-US/i.test(v.lang)?5:/en-GB|en-IN|en-AU/i.test(v.lang)?3:0)-(/espeak|compact|desktop/i.test(v.name)?25:0);
+function bestVoices(){const v=enVoices().slice().sort((a,b)=>voiceScore(b)-voiceScore(a));return v}
+
 /* ============ career + voice talk ============ */
 
 /* ============ V7: career mentor episodes + voice conversation with the mentor ============ */
@@ -1661,7 +1779,7 @@ const CAREER=[
  ['Technology','Choosing an industry to specialise in and becoming the go-to person'],
 ];
 const EP_PROMPT=topic=>`You are the learner's personal career mentor and a senior SAP leader, recording a short spoken audio episode they will listen to while driving, walking or at the gym. Topic: "${topic}". The learner: target role ${S.set.role}; level: ${LEVELS[S.set.level||'scratch']}; background: ${S.set.background||'not given'}; focus area: ${S.set.focus||'SAP Order-to-Cash'}${S.client&&S.client.name?'; preparing for '+S.client.name:''}.
-RULES: written for the EAR — short sentences, no lists or symbols, no markdown, no tables, no URLs, no abbreviations without saying them in full once. Warm, direct, practical, like a mentor in the passenger seat. Use concrete scripts the learner can say word for word. Tie it to their SAP experience wherever it fits. MONEY: never invent salary figures, percentages or market rates; explain how to find current numbers for their country and role (recruiters, salary surveys, levels and job sites, peers) and how to use them. Never promise outcomes.
+RULES: written for the EAR — short sentences, no lists or symbols, no markdown, no tables, no URLs, no abbreviations without saying them in full once. Warm, direct, practical, like a mentor in the passenger seat. Use concrete scripts the learner can say word for word. Tie it to their SAP experience wherever it fits. MONEY: never invent salary figures, percentages or market rates; explain how to find current numbers for their country and role (recruiters, salary surveys, levels and job sites, peers) and how to use them. Never promise outcomes.${memContext()?' Make it personal: use what you know about the learner below — their real projects, target roles and weak spots.'+memContext():''}
 Return ONLY JSON: {"title":"short episode title","segments":[{"heading":"","text":"80-150 spoken words"}],"scripts":[{"situation":"when you'd say it","say_this":"the exact words, first person"}],"roleplay":[{"who":"other side (manager, recruiter, interviewer, director) or you","text":"one line"}],"practice":{"question":"a question to answer out loud","strong_answer":"a strong spoken answer, 3-5 sentences"},"recap":"3 sentences","next_step":"one concrete thing to do this week"}. 4-6 segments, 3-5 scripts, a 6-10 line roleplay that shows the skill done well.`;
 async function buildEpisode(topic){
   const d=await aj(EP_PROMPT(topic),{nocache:true,temp:0.6});
@@ -1689,7 +1807,7 @@ function talkListen(){
   r.onresult=e=>{said=String(e.results[0][0].transcript||'')};r.onerror=()=>{};
   r.onend=async()=>{if(!TALK.on)return;said=said.trim();
     if(!said){TALK.misses++;return TALK.misses>=2?talkStop("I'll be here. Press play when you want to talk again."):talkListen()}
-    TALK.misses=0;if(/^(stop|that's all|that is all|goodbye|bye|end)\b/i.test(said))return talkStop('Good session. Talk soon.');
+    TALK.misses=0;if(said&&!/^(stop|that's all|that is all|goodbye|bye|end)\b/i.test(said))memLog('voice question',said);if(/^(stop|that's all|that is all|goodbye|bye|end)\b/i.test(said))return talkStop('Good session. Talk soon.');
     S.chat.push({r:'u',t:clean(said)});S.chat=S.chat.slice(-60);save();if(U.tab==='drive')render();
     play([{text:'Let me think about that.'}],'Mentor');
     try{
@@ -1704,7 +1822,7 @@ function talkListen(){
 
 /* ============ V6: Drive mode (hands-free audio, car controls) + Knowledge base + floating mentor ============ */
 const DRV={tracks:[],i:0,list:'',on:false};
-const DRIVE_LISTS=[['talk','Talk to my mentor (voice conversation)'],['career','Career mentor episodes'],['mix','Everything, mixed'],['lessons','My lessons'],['sop','SOP library'],['qlisten','Practice: listen to Q&A'],['qanswer','Practice: answer out loud, get coached'],['panel','Panel questions'],['whatsnew',"What's New in SAP"],['notes','My Notes']];
+const DRIVE_LISTS=[['talk','Talk to my mentor (voice conversation)'],['personal','Personal mock interview (answer out loud)'],['career','Career mentor episodes'],['mix','Everything, mixed'],['lessons','My lessons'],['sop','SOP library'],['qlisten','Practice: listen to Q&A'],['qanswer','Practice: answer out loud, get coached'],['panel','Panel questions'],['whatsnew',"What's New in SAP"],['notes','My Notes']];
 const SRX=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
 let SIL=null;
 function silent(){if(SIL)return SIL;const sr=8000,n=sr,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
@@ -1738,6 +1856,7 @@ function panelTracks(fams){
 const qOrder=()=>QB.list.slice().sort((a,b)=>(b.flag?1:0)-(a.flag?1:0)||(a.seen||0)-(b.seen||0));
 async function driveTracks(list){
   const T=[];
+  if(list==='personal'){const qs=arr(S.pq).length?S.pq:await pqGenerate();qs.forEach(q=>T.push({title:'Personal mock interview',kind:'pq',q}));S.pq=[]}
   if(list==='career'||list==='mix')libOf('episode').forEach(e=>T.push({title:'Mentor: '+e.title,kind:'episode',items:episodeItems(e)}));
   if(list==='lessons'||list==='mix')libOf('lesson').forEach(l=>{const d=l.data,q=arr(d.check_questions)[0];T.push({title:'Lesson: '+l.title,kind:'lesson',items:lessonSpeech2(d).concat(q?[{text:'Quick check. '+q.question+' The options are: '+arr(q.options).join('; '),role:'a'},{pause:5000},{text:'The answer is: '+arr(q.options)[q.answer_index]+'. '+str(q.explanation),role:'b'}]:[])})});
   let fams=[];if(['sop','panel','mix'].includes(list))fams=await familiesWithContent();
@@ -1762,6 +1881,7 @@ function drivePlay(){
   const t=DRV.tracks[DRV.i];
   if(!t){DRV.on=false;S.drivePos=Object.assign({},S.drivePos,{[DRV.list]:0});save();play([{text:'That is the end of this playlist. Well done.'}],'Drive mode');if(U.tab==='drive')render();return}
   S.drivePos=Object.assign({},S.drivePos,{[DRV.list]:DRV.i});save();mediaMeta(t.title);if(U.tab==='drive')render();
+  if(t.kind==='pq')return play([{text:'Interview question. '+t.q.q,role:'a'},{text:'Take your time. Answer out loud, and say done when you finish.'}],t.title,()=>driveListenAnswer(Object.assign({},t.q,{answer_summary:t.q.look}),true));
   if(t.kind==='answer')return play([{text:'Practice question. '+t.q.q,role:'a'},{text:'Answer out loud now. Say done when you have finished.'}],t.title,()=>driveListenAnswer(t.q));
   play([{text:t.title}].concat(t.items),t.title,driveAfter);
 }
@@ -1777,7 +1897,7 @@ function driveAfter(){
     try{r.start()}catch(e){DRV.i++;drivePlay()}
   });
 }
-function driveListenAnswer(q){
+function driveListenAnswer(q,personal){
   if(!DRV.on)return;const SR=SRX();
   const fallback=pre=>play([{text:(pre||'')+' A strong answer would be: '+(q.interview_answer||q.answer_summary),role:'b'}],'Model answer',driveAfter);
   if(!SR)return fallback('Voice input is not available in this browser.');
@@ -1787,9 +1907,11 @@ function driveListenAnswer(q){
   r.onend=async()=>{clearTimeout(stopT);if(!DRV.on)return;said=said.replace(/\b(done|finished|that's it|that is it)\s*\.?\s*$/i,'').trim();
     if(said.length<8&&Date.now()-t0<15000){try{return r.start()}catch(e){}}
     if(said.length<8)return fallback("I didn't catch an answer.");
+    if(personal){try{const g=await pqGrade(q,said);memLog('personal mock',q.q.slice(0,120)+' — '+str(g.missing),g.score);
+        return play([{text:'You scored '+(Number(g.score)||0)+' out of 10. '+str(g.good)},{text:'What was missing: '+str(g.missing)},{text:'Here is a stronger version, in your own words.'},{text:str(g.better_answer),role:'b'},{text:'Next time: '+str(g.next_time)}],'Coaching',driveAfter)}catch(e){return fallback('I could not reach the coach right now.')}}
     try{
       const g=await aj(`Interview question: "${q.q}". The candidate answered out loud (speech-to-text, so ignore small transcription errors): """${said.slice(0,3000)}""". Coach them for a ${S.set.role} interview. Return ONLY JSON: {"score":7,"good":"one sentence","missing":"one or two sentences","model_answer":"a strong first-person answer, 3-5 sentences, easy to listen to"}`,{fast:true,nocache:true,temp:0.3});
-      q.seen=(q.seen||0)+1;if(Number(g.score)<6)weakAdd(q.q,q.options||[],[q.correct_index||0],q.answer_summary,q.cat);DB.put('qbank',QB.list);
+      memLog('spoken answer',q.q.slice(0,120),g.score);q.seen=(q.seen||0)+1;if(Number(g.score)<6)weakAdd(q.q,q.options||[],[q.correct_index||0],q.answer_summary,q.cat);DB.put('qbank',QB.list);
       play([{text:'You scored '+(Number(g.score)||0)+' out of 10. '+str(g.good)},{text:'What was missing: '+str(g.missing)},{text:'A strong answer: '+str(g.model_answer),role:'b'}],'Coaching',driveAfter);
     }catch(e){fallback('I could not reach the coach right now.')}
   };
@@ -1797,9 +1919,9 @@ function driveListenAnswer(q){
 }
 views.drive=()=>{
   const t=DRV.tracks[DRV.i];
-  const now=DRV.list==='talk'?`<div class="card drive now"><div class="mut">Voice conversation with your mentor</div><h2 style="font-size:22px">${TALK.on?(PL.on?'Mentor is speaking…':'Listening… ask your question'):'Conversation ended'}</h2><div class="dctl"><button class="dbig main" data-a="${TALK.on?'drvStop':'talkGo'}">${TALK.on?'⏹':'🎙'}</button></div>${S.chat.slice(-4).map(m=>`<div class="mut" style="margin:4px 0"><b>${m.r==='u'?'You':'Mentor'}:</b> ${esc(m.t.slice(0,220))}</div>`).join('')}</div>`:DRV.tracks.length?`<div class="card drive now"><div class="mut">${esc((DRIVE_LISTS.find(x=>x[0]===DRV.list)||['',''])[1])} · ${Math.min(DRV.i+1,DRV.tracks.length)} of ${DRV.tracks.length}</div><h2 style="font-size:24px">${t?esc(t.title):'Finished'}</h2>
+  const now=podHtml()+(DRV.list==='talk'?`<div class="card drive now"><div class="mut">Voice conversation with your mentor</div><h2 style="font-size:22px">${TALK.on?(PL.on?'Mentor is speaking…':'Listening… ask your question'):'Conversation ended'}</h2><div class="dctl"><button class="dbig main" data-a="${TALK.on?'drvStop':'talkGo'}">${TALK.on?'⏹':'🎙'}</button></div>${S.chat.slice(-4).map(m=>`<div class="mut" style="margin:4px 0"><b>${m.r==='u'?'You':'Mentor'}:</b> ${esc(m.t.slice(0,220))}</div>`).join('')}</div>`:DRV.tracks.length?`<div class="card drive now"><div class="mut">${esc((DRIVE_LISTS.find(x=>x[0]===DRV.list)||['',''])[1])} · ${Math.min(DRV.i+1,DRV.tracks.length)} of ${DRV.tracks.length}</div><h2 style="font-size:24px">${t?esc(t.title):'Finished'}</h2>
   <div class="dctl"><button class="dbig" data-a="drvPrev" title="Previous">⏮</button><button class="dbig main" data-a="plToggle" title="Play / pause">${PL.on?'⏸':'▶'}</button><button class="dbig" data-a="drvNext" title="Next">⏭</button><button class="dbig" data-a="drvStop" title="Stop">⏹</button></div>
-  <h3>Up next</h3>${DRV.tracks.slice(DRV.i+1,DRV.i+6).map((x,k)=>`<div class="mut">${DRV.i+k+2}. ${esc(x.title)}</div>`).join('')||'<div class="mut">Nothing after this.</div>'}</div>`:'';
+  <h3>Up next</h3>${DRV.tracks.slice(DRV.i+1,DRV.i+6).map((x,k)=>`<div class="mut">${DRV.i+k+2}. ${esc(x.title)}</div>`).join('')||'<div class="mut">Nothing after this.</div>'}</div>`:'');
   return now+`<div class="card drive"><h2>Drive mode</h2><p class="mut">Hands-free listening for the car, a walk or the gym. Pick a playlist, press Play, and put the phone down. Bluetooth and steering-wheel buttons work where your phone passes them on: play/pause, next and previous. It remembers where you stopped.</p>
   <div class="fb info"><b>Safety:</b> set it up before you drive and don't look at or touch the screen while driving. "Answer out loud" listens through the microphone, so use it only where talking is safe for you.</div>
   <div class="dgrid">${DRIVE_LISTS.map(([k,l])=>`<button class="dbtn ${DRV.list===k?'on':''}" data-a="drvList" data-k="${k}">${esc(l)}</button>`).join('')}</div>
@@ -1839,6 +1961,22 @@ views.knowledge=()=>{
   ${U.kbIdx?`<div class="kbgrid">${hits.map(({x,i})=>`<button class="kbc" data-a="kbOpen" data-i="${i}"><span class="mut">${esc(lbl[x.type])}${x.date?' · '+esc(x.date):''}</span><b>${esc(x.title)}</b><span>${esc(x.text.slice(0,140))}${x.text.length>140?'…':''}</span></button>`).join('')||'<p class="mut">Nothing matches yet.</p>'}</div>`:'<div class="card mut">Loading your knowledge base…</div>'}`;
 };
 
+
+function memoryCard(){
+  const m=memGet(),p=m.profile,c=ghCfg(),F=[['summary','Who you are'],['current_role','Current role'],['years','Experience'],['modules','SAP areas'],['industries','Industries'],['companies','Companies / clients'],['target_roles','Target roles'],['target_companies','Target companies'],['timeline','Timeline'],['salary_goal','Salary goal (your words)'],['constraints','Constraints']];
+  return `<div class="card" id="memory"><h2>Mentor memory</h2><p class="mut">Everything your mentor knows about you: your background, goals, every graded answer, panel verdicts and weak spots. It's used in every lesson, question, episode and conversation, and kept in your private GitHub repo so your phone and laptop share it.</p>
+  <h3>Sync across devices</h3><div class="row"><div><label>Private repo (owner/name)</label><input data-m="memRepo" value="${esc(U.m.memRepo??S.set.memRepo??'')}" placeholder="vamshijogim/mentor-memory"></div><div><label>Access token for that repo only</label><input type="password" data-m="memTok" value="${M('memTok')}" placeholder="${c.tok?'●●●● saved (paste to replace)':'github_pat_…'}" autocomplete="off"></div><button class="btn" data-a="memConnect">Connect</button></div>
+  <div class="mut">${c.repo&&c.tok?'Connected to '+esc(c.repo)+' · '+esc(MGH.status||''):'Not connected: memory stays on this device only.'}</div>
+  <h3>Tell your mentor about yourself</h3><label>Paste your CV, LinkedIn "About" and experience, or describe your background</label><textarea data-m="inCV" style="min-height:140px" placeholder="Roles, projects, companies, modules, results…">${M('inCV')}</textarea>
+  <label>Your goals: target roles, companies, timeline, salary expectations, anything that matters</label><textarea data-m="inExtra" style="min-height:80px">${M('inExtra')}</textarea><button class="btn" data-a="memIntake">Save to my mentor's memory</button>
+  <h3>What your mentor knows about you</h3>${F.map(([k,l])=>`<label>${l}</label><textarea data-mp="${k}" style="min-height:${k==='summary'?90:44}px">${esc(str(p[k]))}</textarea>`).join('')}
+  <label>Your stories and achievements</label><textarea data-mp="achievements" style="min-height:90px">${esc(arr(p.achievements).map(a=>typeof a==='string'?a:str(a.title)+' — '+str(a.detail)).join('\n'))}</textarea>
+  <button class="btn alt" data-a="memEdit">Save my edits</button>
+  ${m.mentor_notes?`<h3>Your mentor's notes from past sessions</h3><p>${esc(m.mentor_notes)}</p>`:''}${m.weak.length?`<h3>Weak spots it keeps working on</h3>${li(m.weak)}`:''}
+  <p class="mut">${m.log.length} sessions remembered${m.log.length?', last '+new Date(m.log[m.log.length-1].t).toLocaleString():''}. Your background is sent to Google's Gemini with each request so the answers can use it.</p>
+  <button class="btn sm bad" data-a="memForget">Forget everything</button></div>`;
+}
+
 /* ============ LIBRARY + SETTINGS ============ */
 const KNAME={episode:['🎧','Career episodes','openEpisode'],panel:['🎙️','Panel sessions','openPanel'],lesson:['🎓','Mentor lessons','openLesson'],company:['🏢','Company briefings','openCompany'],industry:['🏭','Industry briefings','openIndustry'],cert:['🏅','Certifications','openCert'],joule:['✨','Joule prompt libraries','openJoule'],agents:['🤖','AI agent use cases','openAgents'],pack:['🔎','Research packs','openPack'],course:['🎓','Courses','openCourse'],interview:['🎙️','Interviews','openInterview']};
 views.library=()=>`<div class="card"><h2>📚 My library</h2><p class="mut">Everything you built is saved in this browser and opens instantly, with no new AI call.</p>${Object.entries(KNAME).map(([k,[e,n,act]])=>`<h3>${e} ${n} (${libOf(k).length})</h3>${libOf(k).map(x=>`<div class="row" style="border-bottom:1px solid var(--line)"><button class="lib ready" style="text-align:left" data-a="${act}" data-id="${x.id}">${esc(x.title)}</button><span class="mut" style="flex:0 0 auto">${esc(x.created)}</span><button class="btn sm bad" data-a="del" data-id="${x.id}">🗑️</button></div>`).join('')||'<p class="mut">Nothing yet.</p>'}`).join('')}</div>
@@ -1861,6 +1999,7 @@ views.settings=()=>{
 const BG={busy:false,now:'',last:'',note:''};
 const BG_MS=window.__fcBgMs||30000;
 function otherJob(){
+  {const m=memGet();if(m.log.filter(x=>x.t>(m.condensed_at||0)).length>=8)return {tab:'mentor',label:'updating what your mentor knows about you',fn:memCondense,fail:()=>{m.condensed_at=Date.now()}}}
   {const n=libOf('episode').length,nt=CAREER.map(c=>c[1]).find(t=>!libOf('episode').some(e=>e.topic===t)&&!((S.epFail||{})[t]>=2));if(nt&&n<CAREER.length)return {tab:'drive',label:'Career episode: '+nt,fn:()=>buildEpisode(nt),fail:()=>{S.epFail=S.epFail||{};S.epFail[nt]=(S.epFail[nt]||0)+1}}}
   {const ready=libOf('lesson').filter(l=>l.auto&&!l.opened).length;const nt=ready<3&&pathStages().flatMap(s=>s[1]).find(t=>!isDone(t)&&!libOf('lesson').some(l=>SOPE.lc(l.topic)===SOPE.lc(t))&&!((S.lessonFail||{})[norm(t)]>=2));
    if(nt)return {tab:'mentor',label:'Mentor lesson: '+nt,fn:async()=>{const it=await buildMentorLesson(nt,'','Either',S.set.focus);it.auto=true;save()},fail:()=>{S.lessonFail=S.lessonFail||{};S.lessonFail[norm(nt)]=(S.lessonFail[norm(nt)]||0)+1}}}
@@ -1901,6 +2040,9 @@ function bgLine(){
 /* ============ render + events ============ */
 const TABS=[['prep','🧭','Prep Plan','Start from zero → panel ready, any industry'],['qbank','✏️','Practice','Get asked a hard question'],['interview','🎙️','Panel Session','A tough live panel, start to finish'],['mentor','🧑‍🏫','Mentor','Be taught the topic'],['sop','📋','SOP Builder','Scenario → config, errors, fixes'],['cert','🏅','Certification','Exam-style practice + learning path'],['whatsnew','📰',"What's New in SAP",'Joule, new releases, roadmap'],['company','🏢','Company Prep','Tailor everything to a client'],['notes','🗒️','My Notes','Review what you saved'],['roadmap','🗺️','Learning path','Know what to study, step by step'],['drive','🚗','Drive mode','Listen and talk: car, walk, gym']];
 const MORE=[['knowledge','📚','Knowledge base'],['research','🔎','Research'],['course','🎓','Course'],['joule','✨','Joule'],['library','📚','Library'],['settings','⚙️','Settings']];
+{const _st=views.settings;views.settings=()=>memoryCard()+_st();
+ const _qb2=views.qbank;views.qbank=()=>pqHtml()+_qb2();
+ const _mn=views.mentor;views.mentor=()=>(memContext()?'':'<div class="card fb info"><b>Your mentor doesn\'t know you yet.</b> Tell it about your background and goals once, and every lesson, mock interview and episode will be built around you. <button class="btn sm" data-a="tab" data-t="settings">Tell my mentor</button></div>')+_mn();}
 function render(){
   for(const k in SPK)delete SPK[k];
   const y=window.scrollY;
@@ -1919,6 +2061,16 @@ const A={
   epMake:d=>{const t=clean(d.t||U.m.epQ);if(!t)return toast('Pick or type a topic',true);U.m.epQ='';return run('Writing your episode…',async()=>{const e=libOf('episode').find(x=>x.topic===t)||await buildEpisode(t);DRV.list='career';DRV.tracks=[{title:'Mentor: '+e.title,kind:'episode',items:episodeItems(e)}];DRV.i=0;DRV.on=true;TALK.on=false;mediaOn();drivePlay()})},
   talkGo:()=>talkStart(),
   openEpisode:d=>{const e=S.lib.find(x=>x.id===d.id);if(!e)return;DRV.list='career';DRV.tracks=[{title:'Mentor: '+e.title,kind:'episode',items:episodeItems(e)}];DRV.i=0;DRV.on=true;mediaOn();go('drive');drivePlay()},
+  memConnect:()=>{const r=clean(U.m.memRepo??S.set.memRepo??''),t=(U.m.memTok||'').trim();S.set.memRepo=r;save();if(t){LS.setRaw('sc_memtok',t);U.m.memTok=''}
+    return run('Connecting to your memory repo…',async()=>{await memPull();if(/failed/.test(MGH.status))throw new Error(MGH.status+'. Check the repo name and that the token can read and write its contents.');await memPush();toast('Memory connected: '+MGH.status)})},
+  memIntake:memIntake,
+  memEdit:()=>{const m=memGet();document.querySelectorAll('[data-mp]').forEach(el=>{const k=el.dataset.mp;m.profile[k]=k==='achievements'?el.value.split('\n').map(x=>x.trim()).filter(Boolean):el.value.trim()});m.updated=Date.now();save();memPush();toast('Saved')},
+  memForget:()=>{if(!confirm('Erase everything your mentor remembers about you, on this device and in your memory repo?'))return;S.mem=MEM_EMPTY();S.mem.updated=Date.now();save();memPush();render()},
+  pqStart:()=>run('Writing questions from your own experience…',async()=>{const qs=await pqGenerate();U.pqs={qs,i:0,g:null};U.m.pqAns='';S.pq=[]}),
+  pqCheck:()=>{const P=U.pqs,a=clean(U.m.pqAns);if(a.length<10)return toast('Answer first',true);return run('Grading against your experience…',async()=>{P.g=await pqGrade(P.qs[P.i],a);memLog('personal mock',P.qs[P.i].q.slice(0,120)+' — '+str(P.g.missing),P.g.score)})},
+  pqNext:()=>{U.pqs.i++;U.pqs.g=null;U.m.pqAns='';render()},pqMic:()=>listen(t=>{U.m.pqAns=(U.m.pqAns?U.m.pqAns+' ':'')+t;render()}),
+  podPlay:d=>podPlay(+d.i),podNext:()=>podPlay(POD.cur+1),podPrev:()=>podPlay(Math.max(0,POD.cur-1)),podG:d=>{U.m.podG=d.k;POD.cur=-1;render()},
+  podToggle:()=>{const a=podAudio();if(a.paused)a.play().catch(()=>{});else a.pause()},podSeek:d=>{const a=podAudio();a.currentTime=Math.max(0,a.currentTime+Number(d.s))},
   tab:d=>{if(d.t==='knowledge')U.kbIdx=null;go(d.t)},
   drvList:d=>driveStart(d.k),drvNext:()=>driveSkip(1),drvPrev:()=>driveSkip(-1),drvStop:driveStop,
   drvVoice:(d,el)=>{S.set.driveVoice=!S.set.driveVoice;save();if(S.set.driveVoice&&SRX()){try{const r=new (SRX())();r.onresult=()=>{};r.onerror=()=>{};r.start();setTimeout(()=>{try{r.stop()}catch(e){}},300)}catch(e){}}render()},
@@ -1988,7 +2140,7 @@ const A={
   sopListen:()=>play(sopSpeech(),U.sop.fam),
   sopPdf:d=>{const x=sopDocFor(d.k);if(x)printHtml(x.html,x.name)},sopWord:d=>{const x=sopDocFor(d.k);if(x)dlDoc(x.html,x.name)},
   qbNext:()=>{const q=qbPick();if(!q)return toast('No questions match this filter yet',true);q.seen=(q.seen||0)+1;U.qb={cur:q.id,sel:null,show:false};DB.put('qbank',QB.list);render()},
-  qbSel:d=>{const q=QB.list.find(x=>x.id===U.qb.cur);if(!q)return;U.qb.sel=+d.i;if(U.qb.sel===q.correct_index)q.right=(q.right||0)+1;else weakAdd(q.q,q.options,[q.correct_index],q.answer_summary,q.cat);DB.put('qbank',QB.list);render()},
+  qbSel:d=>{const q=QB.list.find(x=>x.id===U.qb.cur);if(!q)return;memLog('practice',q.q.slice(0,120)+(+d.i===q.correct_index?' — right':' — wrong'),+d.i===q.correct_index?8:3);U.qb.sel=+d.i;if(U.qb.sel===q.correct_index)q.right=(q.right||0)+1;else weakAdd(q.q,q.options,[q.correct_index],q.answer_summary,q.cat);DB.put('qbank',QB.list);render()},
   qbShow:()=>{U.qb.show=true;render()},
   qbFlag:()=>{const q=QB.list.find(x=>x.id===U.qb.cur);if(!q)return;q.flag=!q.flag;DB.put('qbank',QB.list);render()},
   qbGen:()=>{const cat=(U.m.qCat&&U.m.qCat!=='all')?U.m.qCat:'OTC',diff=(U.m.qDiff&&U.m.qDiff!=='all')?U.m.qDiff:'H';return run('Writing 5 '+cat+' questions…',async()=>{const n=await qbGen(cat,diff,5);toast(n?n+' questions added':'No valid new questions came back. Try again.',!n)})},
@@ -2036,7 +2188,7 @@ if(S.lastTab&&views[S.lastTab])U.tab=S.lastTab;
 if(!hasKey())U.tab='settings';
 render();bar();
 DB.open().then(async()=>{for(const k of [...DB.keys])if(k.indexOf(SOPE.V+'|variants|')===0)await DB.get(k);await qbLoad();render()});
-loadShared();setInterval(loadShared,10*60*1000);
+loadShared();setInterval(loadShared,10*60*1000);podLoad();memPull();setInterval(memPull,5*60*1000);
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.sec&&U.sop)U.sop.sec[d.dataset.sec]=d.open;if(d&&d.dataset&&d.dataset.lib)U.libOpen=d.open},true);
 U.prev=S.lastVisit||Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){S.lastVisit=Date.now();save()}else{U.prev=S.lastVisit||U.prev;softRender()}});
