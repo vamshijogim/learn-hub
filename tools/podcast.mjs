@@ -24,8 +24,13 @@ async function aj(prompt) {
       if (r.ok) {
         const j = await r.json();
         const t = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
-        const s = t.indexOf('{'), e = t.lastIndexOf('}');
-        return JSON.parse(t.slice(s, e + 1));
+        const s = t.indexOf('{');
+        try { return JSON.parse(t.slice(s, t.lastIndexOf('}') + 1)); } catch (err) {
+          let dep = 0, q = false, esc = false;
+          for (let k = s; k < t.length; k++) { const ch = t[k];
+            if (q) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') q = false; continue; }
+            if (ch === '"') q = true; else if (ch === '{') dep++; else if (ch === '}' && --dep === 0) return JSON.parse(t.slice(s, k + 1)); }
+          throw err; }
       }
       last = new Error(`HTTP ${r.status} [${model}]: ${(await r.text()).slice(0, 200)}`);
       if ((r.status === 429 || r.status >= 500) && model !== FALLBACK) { console.log(`${model}: ${r.status}, switching to ${FALLBACK}`); model = FALLBACK; continue; }
@@ -121,6 +126,7 @@ const LINT = [
   [/(aATP|advanced A?TP|advanced available)[^.]{0,120}(OVZ9|OPJJ)|(OVZ9|OPJJ)[^.]{0,120}(aATP|advanced available)/i, 'aATP set up in OVZ9/OPJJ'],
   [/VKM1[^.]{0,80}(approv|credit memo)|(approv|credit memo)[^.]{0,80}VKM1/i, 'VKM1 as approval step'],
   [/(ATP|availability check|OVZ9|OPJJ|checking group)[^.]{0,140}(truck|weight|volume capacity)/i, 'ATP checks truck capacity'],
+  [/^(?![^.]*for example)[^.]*\b(\d+|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[ -]?(percent|%)|^(?![^.]*for example)[^.]*\b(cut|cuts|reduced|slashed)[^.]{0,60}\b(in half|from [\w ]{1,20} (down )?to)\b/im, 'invented result numbers (say "for example" or keep it qualitative)'],
   [/FD32[^.]{0,60}S\/4HANA/i, 'FD32 in S/4HANA'],
   [/NACE[^.]{0,40}S\/4HANA(?! uses BRF)/i, 'NACE in S/4HANA'],
 ];

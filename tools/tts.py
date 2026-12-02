@@ -23,6 +23,7 @@ SAY_AS_WORD = {'HANA', 'BAPI', 'WRICEF', 'OK', 'NATO', 'SWOT', 'STAR', 'KPI', 'K
 
 def speakable(t):
     t = re.sub(r'[*_#`>\[\]{}]', ' ', t)
+    t = re.sub(r'\b[Tt]ransaction( code)?s? (?=[A-Z/_0-9]{3,})', '', t)
     t = re.sub(r'S slash (4|four) ?H ?A ?N ?A', 'S/4HANA', t, flags=re.I)
     t = re.sub(r'\b([A-Z]{1,5})/(\d{1,3})\b', lambda m: ' '.join(m.group(1)) + ' ' + ' '.join('zero' if d == '0' else d for d in m.group(2)), t)
     t = re.sub(r'\bIDocs?\b', lambda m: 'I doc' + ('s' if m.group(0).endswith('s') else ''), t)
@@ -30,7 +31,7 @@ def speakable(t):
     t = re.sub(r'\be\.g\.', 'for example', t); t = re.sub(r'\bi\.e\.', 'that is', t)
     t = re.sub(r'\bvs\b\.?', 'versus', t)
     # transaction codes like VA01, VK11, F2100 -> letters and digits spoken one by one
-    t = re.sub(r'\b([A-Z]{1,4})(\d{1,4})\b', lambda m: ' '.join(m.group(1)) + ' ' + ' '.join('zero' if d == '0' else d for d in m.group(2)), t)
+    t = re.sub(r'\b([A-Z]{1,4})(\d{1,4})([A-Z]?)\b', lambda m: ' '.join(m.group(1)) + ' ' + ' '.join('zero' if d == '0' else d for d in m.group(2)) + (' ' + m.group(3) if m.group(3) else ''), t)
     t = t.replace('_', ' ').replace('aATP', 'advanced A T P').replace('PwC', 'P W C')
     t = re.sub(r'\b[A-Z]{2,6}\b', lambda m: m.group(0) if m.group(0) in SAY_AS_WORD else ' '.join(m.group(0)), t)
     for a, b in CONTRACT:
