@@ -79,8 +79,9 @@ const PANEL = [
   ['EY', 'Director, SAP order-to-cash, retail and wholesale', 'a wholesaler moving from batch EDI to real-time integration with SAP Integration Suite and event-driven order updates'],
 ];
 const TCODES = `VA01/VA02 sales order; VA21 quotation; VA41 contract; VL01N/VL02N outbound delivery and post goods issue; VL06O delivery monitor; VF01 billing; VF04 billing due list; VF31 output from billing; VK11 condition records; V/08 pricing procedure; V/06 condition types; V/07 access sequences; VOV8 sales document types; VOV7 item categories; VOV6 schedule line categories; VOFA billing types; VTLA copy control order to delivery; VTFA copy control order to billing; VTFL copy control delivery to billing; OVZ9 availability checking group; OPJJ scope of check; ME21N stock transport order; MIGO goods movements; WE20 partner profiles; WE02 or WE05 IDoc display; BD87 reprocess IDocs; WE19 IDoc test tool; SM58 failed RFC calls; SM37 background jobs; SLG1 application log; ST22 short dumps; SWI1 workflow log; SE37 function modules; SCU3 table change logs; UKM_BP credit master in S/4HANA; UKM_CASE credit cases; UDM_DISPUTE dispute cases; WCOCO condition contracts; VKM1 blocked SD documents; BP business partner; NACE output in ECC (S/4HANA uses BRF+ output management).`;
+const FACTS = `Post goods issue for a delivery is done on the delivery (VL02N or the Fiori outbound delivery apps), never in MIGO. A stock transport order with delivery runs ME21N, then the delivery (VL10B or VL01N), then post goods issue in VL02N (movement type 641 or 643), then goods receipt in MIGO (101); MIGO with movement type 351 is the alternative route WITHOUT a delivery, never combined with it. OVZ9 and OPJJ are classic ATP settings; advanced ATP (aATP) is set up in Fiori apps such as Configure Product Allocation, Configure Custom BOP Segment, Configure BOP Variant and alternative-based confirmation. ATP checks material availability, not truck weight or volume. VKM1 releases sales documents blocked by credit management; it is not an approval step for credit memos (credit memo requests are released by removing the billing block). S/4HANA credit management is FIN-FSCM credit management (UKM_BP, UKM_CASE, documented credit decisions); FD32 is ECC only. Condition contract types are set up in Customizing; WCOCO is where condition contracts are maintained. Rebates in S/4HANA use condition contracts and settlement management, not the old SD rebate agreements (VBO1). Output in S/4HANA uses BRF+ output management; NACE is ECC. IDoc status 51 means application error, 64 means ready to be processed, 03 means passed to port.`;
 const SHAPE = `FORMAT: a realistic, tough final-round interview, recorded as a podcast. Two speakers only: "interviewer" (Maya, senior partner at the firm, sharp, sceptical, polite but relentless) and "candidate" (Daniel, the learner). Maya tries hard to make Daniel fail: she probes every claim, asks "how exactly", "what would you do differently", "that's textbook, what really happened", "what if the client refuses", "why should I believe you", challenges numbers, interrupts with a curveball. Daniel stays calm, admits limits honestly when cornered, and answers back strongly with real detail.
-Daniel's answers follow this shape when a topic opens: a one-line overview of the business problem, then the specific SAP configuration (real objects, settings, transactions or Fiori apps), daily use cases, implementation challenges, support challenges, how he resolves them, and the business result. SAP ACCURACY: this is a mock exam written by an expert, so every SAP fact must be right. Use transaction codes ONLY from this verified list, with exactly this meaning: ${TCODES} For anything not on the list, name the Fiori app or the configuration area in words, without a code. Write SAP terms normally (S/4HANA, VA01, V/08, IDoc, aATP); do not spell them out letter by letter.
+Daniel's answers follow this shape when a topic opens: a one-line overview of the business problem, then the specific SAP configuration (real objects, settings, transactions or Fiori apps), daily use cases, implementation challenges, support challenges, how he resolves them, and the business result. SAP ACCURACY: this is a mock exam written by an expert, so every SAP fact must be right. Use transaction codes ONLY from this verified list, with exactly this meaning: ${TCODES} For anything not on the list, name the Fiori app or the configuration area in words, without a code. Facts experts check (never contradict them): ${FACTS} A Director does NOT reel off transaction codes: at most one or two codes in any single answer; talk in design decisions, trade-offs, business rules and outcomes, and name objects only where they prove depth. Write SAP terms normally (S/4HANA, VA01, V/08, IDoc, aATP); do not spell them out letter by letter.
 HONESTY: never invent achievements, team results, percentages, money amounts or counts for Daniel beyond the CANDIDATE brief. When he tells a story, describe what he did and the qualitative result; if a number helps, he says "for example" and keeps it clearly illustrative. Never claim insider knowledge of the firm's internal tools; use only widely known public facts about the firm. Never invent salary numbers.
 ${EAR.replace(/Say transaction codes letter by letter[^.]*\.\)?/, '')}
 CANDIDATE (use naturally; never mention a real employer or client name, say "a large IT services firm" and "a large beverage company"): ${CANDIDATE}`;
@@ -114,26 +115,41 @@ for (let i = 0; i < Math.max(career.length, famList.length); i++) {
   }
 }
 
+const LINT = [
+  [/MIGO[^.]{0,80}(post(ing)? goods issue|goods issue)[^.]{0,40}deliver|deliver[^.]{0,80}goods issue[^.]{0,30}MIGO/i, 'post goods issue for deliveries in MIGO'],
+  [/351[^.]{0,200}VL0[12]N|VL0[12]N[^.]{0,200}351/i, 'mixes MIGO 351 with a delivery'],
+  [/(aATP|advanced A?TP|advanced available)[^.]{0,120}(OVZ9|OPJJ)|(OVZ9|OPJJ)[^.]{0,120}(aATP|advanced available)/i, 'aATP set up in OVZ9/OPJJ'],
+  [/VKM1[^.]{0,80}(approv|credit memo)|(approv|credit memo)[^.]{0,80}VKM1/i, 'VKM1 as approval step'],
+  [/(ATP|availability check|OVZ9|OPJJ|checking group)[^.]{0,140}(truck|weight|volume capacity)/i, 'ATP checks truck capacity'],
+  [/FD32[^.]{0,60}S\/4HANA/i, 'FD32 in S/4HANA'],
+  [/NACE[^.]{0,40}S\/4HANA(?! uses BRF)/i, 'NACE in S/4HANA'],
+];
+const lint = lines => { const out = []; for (const l of lines) for (const [r, m] of LINT) if (r.test(l.text || '')) out.push(m); for (const l of lines) if (l.who === 'candidate' && ((l.text || '').match(/\b(?:[A-Z]{1,5}\/\d{2}|[A-Z]{2,5}\d{1,3}[A-Z]?|VOFA|VTLA|VTFA|VTFL|OPJJ|WCOCO|UKM_\w+|UDM_\w+)\b/g) || []).length > 3) out.push('code dump'); return [...new Set(out)]; };
 let made = 0;
 for (const j of jobs) {
   if (made >= MAX_EP) break;
   if (have.has(j.id) || (j.need && !j.need())) continue;
   try {
-    let d;
-    if (j.panel) {
+    let d, tries = 0;
+    if (j.panel) for (;;) {
       const [firm, role, client] = j.panel, mat = j.material ? j.material() : '';
       const a = await aj(panelPart(1, firm, role, client, mat));
       const last = (a.lines || []).slice(-4).map(l => `${l.who}: ${l.text}`).join(' | ');
       const b = await aj(panelPart(2, firm, role, client, mat, last));
       d = { title: String(a.title || b.title || '').replace(/[,:\-–]?\s*part\s*(1|one|i)\b.*$/i, '').trim(), lines: [...(a.lines || []), ...(b.lines || [])].filter(l => /interviewer|candidate/.test(l.who)) };
       try {   // expert review: fix wrong SAP facts and invented achievements, keep everything else
-        const c = await aj(`You are a senior SAP S/4HANA Order-to-Cash solution architect reviewing a mock-interview script before it is published as exam preparation. Correct every wrong SAP statement (transaction codes must match this verified list exactly: ${TCODES}; anything else must be named in words without a code), remove invented achievements or numbers for the candidate that are not in this brief (${CANDIDATE}) unless clearly marked "for example", and remove claims about the firm's internal tools. Keep the wording, tone, speakers and length otherwise unchanged. Return ONLY JSON {"changes":["what you corrected"],"lines":[{"who":"","text":""}]}.\nSCRIPT: ${JSON.stringify(d.lines)}`);
+        const c = await aj(`You are a senior SAP S/4HANA Order-to-Cash solution architect reviewing a mock-interview script before it is published as exam preparation. Correct every wrong SAP statement (these facts are authoritative: ${FACTS}; transaction codes must match this verified list exactly: ${TCODES}; anything else must be named in words without a code), remove invented achievements or numbers for the candidate that are not in this brief (${CANDIDATE}) unless clearly marked "for example", and remove claims about the firm's internal tools. Keep the wording, tone, speakers and length otherwise unchanged. Return ONLY JSON {"changes":["what you corrected"],"lines":[{"who":"","text":""}]}.\nSCRIPT: ${JSON.stringify(d.lines)}`);
         const words = x => x.map(l => l.text || '').join(' ').split(/\s+/).length;
         const cl = (c.lines || []).filter(l => /interviewer|candidate/.test(l.who) && String(l.text || '').trim());
         if (cl.length >= d.lines.length - 2 && words(cl) >= words(d.lines) * 0.85) { d.lines = cl; d.review = c.changes || []; console.log(`  reviewed: ${(c.changes || []).length} corrections`); }
         else console.log('  review discarded (it shortened the script)');
       } catch (e) { console.log('  review failed: ' + e.message); }
-    } else d = await aj(j.make());
+      const bad = lint(d.lines);
+      if (!bad.length) break;
+      console.log(`  expert check failed (${bad.join('; ')})${tries < 2 ? ', rewriting' : ''}`);
+      if (++tries > 2) throw new Error('failed the expert check 3 times: ' + bad.join('; '));
+    }
+    else d = await aj(j.make());
     const lines = (d.lines || []).filter(l => l && (l.who === 'pause' || String(l.text || '').trim()));
     const nw = lines.map(l => l.text || '').join(' ').split(/\s+/).length;
     if (j.panel ? nw < 1100 : lines.length < 10) throw new Error(`script too short: ${lines.length} lines, ${nw} words`);
