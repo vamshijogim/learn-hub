@@ -1691,9 +1691,10 @@ function talkListen(){
     if(!said){TALK.misses++;return TALK.misses>=2?talkStop("I'll be here. Press play when you want to talk again."):talkListen()}
     TALK.misses=0;if(/^(stop|that's all|that is all|goodbye|bye|end)\b/i.test(said))return talkStop('Good session. Talk soon.');
     S.chat.push({r:'u',t:clean(said)});S.chat=S.chat.slice(-60);save();if(U.tab==='drive')render();
+    play([{text:'Let me think about that.'}],'Mentor');
     try{
       const hist=S.chat.slice(-12).map(m=>({role:m.r==='u'?'user':'model',text:m.t}));while(hist.length&&hist[0].role!=='user')hist.shift();
-      const reply=await at('',{contents:hist,temp:0.6,sys:'The learner is talking to you by voice while driving, walking or at the gym, and will HEAR your answer. '+MENTOR_SCOPE+' SAP topics: explain simply, then the key SAP detail, then how to say it in an interview. Reply in under 130 spoken words, plain sentences only: no lists, symbols, markdown or URLs. End with one short question back to them.'});
+      const reply=await at('',{contents:hist,temp:0.6,fast:true,sys:'The learner is talking to you by voice while driving, walking or at the gym, and will HEAR your answer. '+MENTOR_SCOPE+' SAP topics: explain simply, then the key SAP detail, then how to say it in an interview. Reply in under 130 spoken words, plain sentences only: no lists, symbols, markdown or URLs. End with one short question back to them.'});
       S.chat.push({r:'m',t:reply});S.chat=S.chat.slice(-60);save();if(U.tab==='drive')render();
       play([{text:reply,role:'b'}],'Mentor',talkListen);
     }catch(e){play([{text:'I could not reach the coach just now. '+errMsg(e).replace(/^\S+\s/,'')}],'Mentor',talkListen)}
