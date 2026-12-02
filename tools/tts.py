@@ -33,6 +33,7 @@ def speakable(t):
     # transaction codes like VA01, VK11, F2100 -> letters and digits spoken one by one
     t = re.sub(r'\b([A-Z]{1,4})(\d{1,4})([A-Z]?)\b', lambda m: ' '.join(m.group(1)) + ' ' + ' '.join('zero' if d == '0' else d for d in m.group(2)) + (' ' + m.group(3) if m.group(3) else ''), t)
     t = t.replace('_', ' ').replace('aATP', 'advanced A T P').replace('PwC', 'P W C')
+    t = re.sub(r'\b([A-Z]{2,5})s\b', lambda m: ' '.join(m.group(1)) + 's', t)
     t = re.sub(r'\b[A-Z]{2,6}\b', lambda m: m.group(0) if m.group(0) in SAY_AS_WORD else ' '.join(m.group(0)), t)
     for a, b in CONTRACT:
         t = re.sub(r'\b' + a + r'(?= \w)', b, t)
