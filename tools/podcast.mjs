@@ -124,7 +124,25 @@ const LINT = [
   [/FD32[^.]{0,60}S\/4HANA/i, 'FD32 in S/4HANA'],
   [/NACE[^.]{0,40}S\/4HANA(?! uses BRF)/i, 'NACE in S/4HANA'],
 ];
-const lint = lines => { const out = []; for (const l of lines) for (const [r, m] of LINT) if (r.test(l.text || '')) out.push(m); for (const l of lines) if (l.who === 'candidate' && ((l.text || '').match(/\b(?:[A-Z]{1,5}\/\d{2}|[A-Z]{2,5}\d{1,3}[A-Z]?|VOFA|VTLA|VTFA|VTFL|OPJJ|WCOCO|UKM_\w+|UDM_\w+)\b/g) || []).length > 3) out.push('code dump'); return [...new Set(out)]; };
+const CODE_RE = /\b(?:[A-Z]{1,5}\/\d{2}|[A-Z]{2,5}\d{1,3}[A-Z]?|VOFA|VTLA|VTFA|VTFL|OPJJ|WCOCO|UKM_\w+|UDM_\w+)\b/g;
+const lintLine = l => { const p = LINT.filter(([r]) => r.test(l.text || '')).map(([, m]) => m); if (l.who === 'candidate' && ((l.text || '').match(CODE_RE) || []).length > 3) p.push('more than two transaction codes in one answer'); return p; };
+const lint = lines => [...new Set(lines.flatMap(lintLine))];
+async function repair(lines) {
+  for (let round = 0; round < 3; round++) {
+    const bad = lines.map((l, i) => ({ i, who: l.who, text: l.text, problems: lintLine(l) })).filter(x => x.problems.length);
+    if (!bad.length) return lines;
+    console.log(`  repair round ${round + 1}: ${bad.length} lines (${[...new Set(bad.flatMap(x => x.problems))].join('; ')})`);
+    try {
+      const r = await aj(`You are a senior SAP S/4HANA Order-to-Cash architect fixing lines in a mock-interview script. These facts are authoritative: ${FACTS} Rewrite each line below to fix the listed problem. Keep the speaker, tone, meaning and roughly the same length. Use at most two transaction codes per line, from this list only: ${TCODES}; otherwise describe the step in words. Return ONLY JSON {"fixes":[{"i":0,"text":""}]}.\nLINES: ${JSON.stringify(bad)}`);
+      for (const f of r.fixes || []) if (lines[f.i] && String(f.text || '').trim().length > 20) lines[f.i] = { ...lines[f.i], text: String(f.text) };
+    } catch (e) { console.log('  repair failed: ' + e.message); }
+  }
+  // last resort: drop only the sentences that still break a rule
+  return lines.map(l => { if (!lintLine(l).length) return l;
+    let sents = String(l.text).split(/(?<=[.!?])\s+/).filter(x => !LINT.some(([r]) => r.test(x)));
+    while (l.who === 'candidate' && (sents.join(' ').match(CODE_RE) || []).length > 3 && sents.length > 1) { const k = sents.findLastIndex(x => CODE_RE.test(x)); CODE_RE.lastIndex = 0; if (k < 0) break; sents.splice(k, 1); }
+    return { ...l, text: sents.join(' ') || l.text }; });
+}
 let made = 0;
 for (const j of jobs) {
   if (made >= MAX_EP) break;
@@ -144,10 +162,11 @@ for (const j of jobs) {
         if (cl.length >= d.lines.length - 2 && words(cl) >= words(d.lines) * 0.85) { d.lines = cl; d.review = c.changes || []; console.log(`  reviewed: ${(c.changes || []).length} corrections`); }
         else console.log('  review discarded (it shortened the script)');
       } catch (e) { console.log('  review failed: ' + e.message); }
+      d.lines = await repair(d.lines);
       const bad = lint(d.lines);
       if (!bad.length) break;
-      console.log(`  expert check failed (${bad.join('; ')})${tries < 2 ? ', rewriting' : ''}`);
-      if (++tries > 2) throw new Error('failed the expert check 3 times: ' + bad.join('; '));
+      console.log(`  expert check still failing (${bad.join('; ')})`);
+      if (++tries > 0) throw new Error('failed the expert check: ' + bad.join('; '));
     }
     else d = await aj(j.make());
     const lines = (d.lines || []).filter(l => l && (l.who === 'pause' || String(l.text || '').trim()));
