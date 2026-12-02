@@ -60,21 +60,54 @@ MATERIAL: ${ctx}
 Return ONLY JSON: {"title":"Mock interview: <family>","lines":[{"who":"interviewer|candidate|coach|pause","text":""}]}.`;
 }
 
+
+// ---------- Tough panel interviews: the main format ----------
+// Anonymised candidate brief (public repo: no name, employer, client or city).
+const CANDIDATE = `Principal-level SAP Order-to-Cash consultant and package project lead at a large global IT services firm, running a team of about fifty people across time zones. Years of sustainment and enhancement for Direct Store Delivery at a very large beverage company: pricing, deliveries, billing, WRICEF objects, EDI and IDoc interfaces, stock transport orders, goods issue, available to promise, and Blue Yonder warehouse management integration. Recently led RFP responses for large S/4HANA plus Blue Yonder WMS implementations. Aiming for Senior Director and Big 4 partner track, and positioning as an SAP plus AI leader (working towards the SAP generative AI developer certification, C_AIG).`;
+const PANEL = [
+  ['Deloitte', 'Director, SAP Order-to-Cash, consumer products practice', 'a beverage bottler moving Direct Store Delivery from ECC to S/4HANA, with route settlement and handhelds'],
+  ['PwC', 'Director, SAP Sales and Distribution transformation', 'a consumer goods company whose rebates and trade promotions leak margin; condition contracts and settlement management'],
+  ['EY', 'Senior Manager to Director, SAP supply chain execution', 'a retailer integrating advanced ATP with Blue Yonder WMS and suffering from over-promised orders'],
+  ['KPMG', 'Director, SAP finance and order-to-cash integration', 'a manufacturer with billing errors, EDI and IDoc failures and messy intercompany stock transport orders'],
+  ['Deloitte', 'Senior Director, partner track, SAP enterprise applications', 'growing an account: winning RFPs, pricing a fixed-bid S/4HANA programme, building a team of fifty'],
+  ['PwC', 'Director, SAP Business AI', 'an order-to-cash function that wants Joule, SAP Business AI and agents to cut order handling and dispute effort'],
+  ['EY', 'Director, SAP delivery', 'a failing S/4HANA order-to-cash go-live: billing backlog, blocked deliveries, angry CFO, hypercare'],
+  ['KPMG', 'Director, SAP clean core and BTP', 'rationalising three hundred custom WRICEF objects in order-to-cash into clean-core BTP extensions'],
+  ['Deloitte', 'Director, SAP energy and resources', 'an oil and gas downstream business with bulk sales, dynamic pricing and exchange agreements'],
+  ['PwC', 'Director, SAP order-to-cash', 'a distributor with rising bad debt: credit management, collections and dispute management in S/4HANA'],
+  ['KPMG', 'Senior Director, client executive panel', 'a CIO and CFO asking for the business case, value realisation and the roadmap for an S/4HANA order-to-cash programme'],
+  ['EY', 'Director, SAP order-to-cash, retail and wholesale', 'a wholesaler moving from batch EDI to real-time integration with SAP Integration Suite and event-driven order updates'],
+];
+const SHAPE = `FORMAT: a realistic, tough final-round interview, recorded as a podcast. Two speakers only: "interviewer" (Maya, senior partner at the firm, sharp, sceptical, polite but relentless) and "candidate" (Daniel, the learner). Maya tries hard to make Daniel fail: she probes every claim, asks "how exactly", "what would you do differently", "that's textbook, what really happened", "what if the client refuses", "why should I believe you", challenges numbers, interrupts with a curveball. Daniel stays calm, admits limits honestly when cornered, and answers back strongly with real detail.
+Daniel's answers follow this shape when a topic opens: a one-line overview of the business problem, then the specific SAP configuration (real objects, settings, transactions or Fiori apps), daily use cases, implementation challenges, support challenges, how he resolves them, and the business result. Use only real SAP objects and widely known public facts about the firm; if unsure, keep it general rather than invent. Never invent salary numbers.
+${EAR}
+CANDIDATE (use naturally; never mention a real employer or client name, say "a large IT services firm" and "a large beverage company"): ${CANDIDATE}`;
+function panelPart(part, firm, role, client, material, prev) {
+  return `${SHAPE}
+Firm: ${firm}. Role: ${role}. Client scenario used in the interview: ${client}.${material ? '\nUse this material for the SAP detail: ' + material : ''}
+${part === 1 ? `Write PART 1 of 2 (about 5 minutes, 700 to 800 words): Maya opens with the firm's context and what they need from this hire, then tests Daniel on the client scenario: overview, configuration, daily use cases and implementation challenges, with at least four hard follow-up probes.`
+  : `Write PART 2 of 2 (about 5 minutes, 700 to 800 words), continuing straight on from where part 1 ended (last lines below). Cover support challenges and how he resolves them, one curveball scenario, the business value in the client's terms, then Maya's hardest question: "There are hundreds of people applying for this. Why you?" Daniel answers with a specific, memorable pitch (his differentiators, a story with a result, what he will deliver in the first 90 days). Maya pushes back once more, Daniel answers. Then Daniel asks Maya one smart question about the firm. End with Maya telling him he is through and they want to make him an offer, and one line on what convinced her.
+PART 1 ENDED WITH: ${prev}`}
+Return ONLY JSON: {"title":"short episode title naming the firm and topic","lines":[{"who":"interviewer|candidate","text":"one turn, 1 to 6 sentences"}]}.`;
+}
+
 let index = { items: [] };
 try { index = JSON.parse(fs.readFileSync('audio/index.json', 'utf8')); } catch {}
 const have = new Set([...index.items.map(x => x.id), ...fs.readdirSync('audio/scripts').map(f => f.replace(/\.json$/, ''))]);
 
 const jobs = [];
+for (const [firm, role, client] of PANEL) jobs.push({ id: 'panel-' + slug(firm + ' ' + client).slice(0, 60), group: 'Tough panel', kind: 'panel', panel: [firm, role, client] });
 const fams = (() => { try { return JSON.parse(fs.readFileSync('library/sop2/index.json', 'utf8')).families || {}; } catch { return {}; } })();
 const famList = Object.entries(fams);
 for (let i = 0; i < Math.max(career.length, famList.length); i++) {
   if (career[i]) { const [g, t] = career[i]; jobs.push({ id: 'career-' + slug(t), group: g, kind: 'career', make: () => careerPrompt(g, t) }); }
   if (famList[i]) {
     const [fam, f] = famList[i];
-    jobs.push({ id: 'interview-' + slug(fam), group: 'Interview', kind: 'interview', make: () => {
+    jobs.push({ id: 'panel-sop-' + slug(fam), group: 'SOP interviews', kind: 'panel', panel: [['Deloitte','PwC','EY','KPMG'][i % 4], 'Director, SAP Order-to-Cash', 'a client with problems in ' + (f.name || fam)], material: () => {
       const d = JSON.parse(fs.readFileSync('library/sop2/' + f.file, 'utf8')), k = Object.keys(d);
-      const pick = t => d[k.find(x => x.startsWith(`g1|${t}|`)) || ''];
-      return familyPrompt(f.name || fam, { panel: pick('panel'), practice: pick('practice'), variants: pick('variants') });
+      const pick = t => d[k.find(x => x.startsWith(`g1|${t}|`)) || ''] || {};
+      const pn = pick('panel'), pr = pick('practice'), v = pick('variants');
+      return JSON.stringify({ family: v.family_title || fam, summary: v.summary, why: pn.otc_impact, qa: (pn.panel_qa || []).slice(0, 4).map(q => ({ q: q.question, a: q.how_to_answer })), issues: (pr.production_issues || []).slice(0, 2).map(x => ({ title: x.title, symptom: x.symptom, how_to_find: x.how_to_find })) }).slice(0, 9000);
     }, need: () => { try { return Object.keys(JSON.parse(fs.readFileSync('library/sop2/' + f.file, 'utf8'))).some(x => x.includes('|panel|')); } catch { return false; } } });
   }
 }
@@ -84,9 +117,16 @@ for (const j of jobs) {
   if (made >= MAX_EP) break;
   if (have.has(j.id) || (j.need && !j.need())) continue;
   try {
-    const d = await aj(j.make());
+    let d;
+    if (j.panel) {
+      const [firm, role, client] = j.panel, mat = j.material ? j.material() : '';
+      const a = await aj(panelPart(1, firm, role, client, mat));
+      const last = (a.lines || []).slice(-4).map(l => `${l.who}: ${l.text}`).join(' | ');
+      const b = await aj(panelPart(2, firm, role, client, mat, last));
+      d = { title: a.title || b.title, lines: [...(a.lines || []), ...(b.lines || [])].filter(l => /interviewer|candidate/.test(l.who)) };
+    } else d = await aj(j.make());
     const lines = (d.lines || []).filter(l => l && (l.who === 'pause' || String(l.text || '').trim()));
-    if (lines.length < 10) throw new Error('script too short: ' + lines.length);
+    if (lines.length < (j.panel ? 24 : 10)) throw new Error('script too short: ' + lines.length);
     fs.writeFileSync(`audio/scripts/${j.id}.json`, JSON.stringify({ id: j.id, title: d.title || j.id, group: j.group, kind: j.kind, created: today(), lines }, null, 1));
     console.log(`script: ${j.id} (${lines.length} lines) [${model}]`);
     made++;

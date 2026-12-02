@@ -17,6 +17,8 @@ def voice(name):
         _loaded[name] = PiperVoice.load(f'{VOICES}/{name}.onnx')
     return _loaded[name]
 
+CONTRACT = [(a, b) for a, b in [('I am', "I'm"), ('let us', "let's"), ('do not', "don't"), ('does not', "doesn't"), ('did not', "didn't"), ('is not', "isn't"), ('are not', "aren't"), ('cannot', "can't"), ('will not', "won't"), ('would not', "wouldn't"), ('could not', "couldn't"), ('should not', "shouldn't"), ('was not', "wasn't"), ('it is', "it's"), ('that is', "that's"), ('we are', "we're"), ('you are', "you're"), ('they are', "they're"), ('we will', "we'll"), ('I will', "I'll"), ('you will', "you'll"), ('I would', "I'd"), ('what is', "what's"), ('there is', "there's"), ('here is', "here's"), ('I have been', "I've been"), ('we have been', "we've been")]]
+
 def speakable(t):
     t = re.sub(r'[*_#`>\[\]{}]', ' ', t)
     t = t.replace('S/4HANA', 'S 4 HANA').replace('S/4', 'S 4').replace('&', ' and ').replace('/', ' ')
@@ -24,6 +26,9 @@ def speakable(t):
     t = re.sub(r'\bvs\b\.?', 'versus', t)
     # transaction codes like VA01, VK11, F2100 -> letters and digits spoken one by one
     t = re.sub(r'\b([A-Z]{1,4})(\d{1,4})\b', lambda m: ' '.join(m.group(1)) + ' ' + ' '.join('zero' if d == '0' else d for d in m.group(2)), t)
+    for a, b in CONTRACT:
+        t = re.sub(r'\b' + a + r'(?= \w)', b, t)
+        t = re.sub(r'\b' + a.capitalize() + r'(?= \w)', b[0].upper() + b[1:], t)
     return re.sub(r'\s+', ' ', t).strip()
 
 def render(script, out_mp3):

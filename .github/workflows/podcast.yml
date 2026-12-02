@@ -1,6 +1,10 @@
 name: podcast
 on:
   workflow_dispatch:
+    inputs:
+      episodes:
+        description: How many new episodes to record
+        default: '6'
   schedule:
     - cron: '17 3 * * *'
   push:
@@ -16,7 +20,7 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -35,7 +39,7 @@ jobs:
       - name: Write new episode scripts with Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          MAX_EPISODES: ${{ github.event_name == 'schedule' && '4' || '3' }}
+          MAX_EPISODES: ${{ github.event.inputs.episodes || '4' }}
         run: node tools/podcast.mjs
       - name: Record them with natural voices
         run: python tools/tts.py
