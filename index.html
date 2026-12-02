@@ -89,6 +89,19 @@ details{border-radius:8px}code{background:#f2f3f7;color:#273469}
 .pt button.t.done{border-color:var(--ok)}.pt button.t.here{border:2px solid var(--pri);font-weight:700}.pt button.s{border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;font-size:12px;padding:2px 6px;color:var(--mut)}
 @media (max-width:900px){.path{grid-template-columns:repeat(2,1fr)}nav{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:640px){.path{grid-template-columns:1fr}nav{grid-template-columns:repeat(2,1fr)}.pcol::after{display:none}}
+
+.fab{position:fixed;right:18px;bottom:76px;width:54px;height:54px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;z-index:40}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}.dbtn{min-height:64px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;padding:8px}.dbtn.on{border-color:var(--pri);background:var(--pri2);color:var(--pri)}
+.drive.now{background:#14161f;color:#f3f4f8;border-color:#14161f}.drive.now .mut{color:#aab}.drive.now h3{color:#ccd}
+.dctl{display:flex;gap:14px;justify-content:center;margin:16px 0}.dbig{width:86px;height:86px;border-radius:50%;border:2px solid #5a5f78;background:#20243a;color:#fff;font-size:34px;cursor:pointer}.dbig.main{width:110px;height:110px;background:var(--pri);border-color:var(--pri);font-size:44px}
+.sugg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.sq{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--pri);padding:12px;font-size:13.5px;text-align:center;cursor:pointer;line-height:1.4}
+.kbgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.kbc{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:left;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);min-height:110px}.kbc b{font-size:14.5px}.kbc span{font-size:12.5px;color:var(--mut)}
+@media (max-width:900px){.dgrid{grid-template-columns:repeat(2,1fr)}.kbgrid,.sugg{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.kbgrid,.sugg{grid-template-columns:1fr}.dbig{width:72px;height:72px}.dbig.main{width:92px;height:92px}}
+
+@media (max-width:640px){header{padding:10px 12px 2px}header h1{font-size:19px;margin:4px 0 0}header p,header .legend,header .kick span{display:none}
+nav{display:flex;overflow-x:auto;gap:6px;padding:8px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav button{flex:0 0 auto;padding:7px 11px}nav button span{display:none}nav button b{font-size:13.5px;white-space:nowrap}
+.subnav{display:flex;overflow-x:auto;white-space:nowrap;gap:4px;padding:0 12px}.subnav .tag{flex:0 0 auto}main{padding:4px 12px 30px}.fab{bottom:90px;right:12px}}
 </style>
 </head>
 <body>
@@ -209,16 +222,17 @@ const PL={q:[],i:0,on:false,title:'',cur:null,lock:null};
 const enVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){return []}};
 function pickVoice(role){const v=enVoices();if(!v.length)return null;const a=v.find(x=>x.name===S.set.voiceA)||v[0];const b=v.find(x=>x.name===S.set.voiceB)||v.find(x=>x!==a&&x.name.split(' ')[1]!==a.name.split(' ')[1])||v.find(x=>x!==a)||a;return role==='b'?b:a}
 function chunks(t){const out=[];str(t).split(/(?<=[.!?;:])\s+/).forEach(s=>{while(s.length>220){let k=s.lastIndexOf(' ',220);if(k<80)k=220;out.push(s.slice(0,k));s=s.slice(k)}if(s.trim())out.push(s.trim())});return out}
-function play(items,title){
+function play(items,title,onEnd){
   if(!window.speechSynthesis)return toast('Voice is not supported in this browser',true);
-  speechSynthesis.cancel();PL.q=[];arr(items).forEach((it,n)=>chunks(it.text).forEach(c=>PL.q.push({t:c,r:it.role||'a',n})));
-  if(!PL.q.length)return;PL.i=0;PL.on=true;PL.title=title||'Listening';
+  PL.onEnd=onEnd||null;speechSynthesis.cancel();PL.q=[];arr(items).forEach((it,n)=>{if(it&&it.pause)PL.q.push({pause:it.pause,n});else chunks(it&&it.text).forEach(c=>PL.q.push({t:c,r:it.role||'a',n}))});
+  if(!PL.q.length){if(PL.onEnd){const f=PL.onEnd;PL.onEnd=null;f()}return}PL.i=0;PL.on=true;PL.title=title||'Listening';
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>PL.lock=l).catch(()=>{})}catch(e){}
   speakNext();
 }
 function speakNext(){
   if(!PL.on)return bar();
-  if(PL.i>=PL.q.length){PL.on=false;PL.i=0;try{PL.lock&&PL.lock.release()}catch(e){}return bar()}
+  if(PL.i>=PL.q.length){PL.on=false;PL.i=0;const f=PL.onEnd;PL.onEnd=null;if(f){bar();return f()}try{PL.lock&&PL.lock.release()}catch(e){}return bar()}
+  if(PL.q[PL.i].pause){const tok={};PL.cur=tok;bar();setTimeout(()=>{if(PL.cur!==tok||!PL.on)return;PL.i++;speakNext()},PL.q[PL.i].pause);return}
   const c=PL.q[PL.i],u=new SpeechSynthesisUtterance(c.t),v=pickVoice(c.r);
   if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
   u.rate=Number(S.set.rate)||1;u.pitch=c.r==='b'?1.2:0.9;
@@ -948,7 +962,7 @@ function qbCsv(){
 /* ============ V3: your layout (tab set, status strip, SOP status board, stage cards, weekly check) ============ */
 const P3={"weekly": "You run the WEEKLY CHECK of an SAP Order-to-Cash (OTC) SOP library. Today's date is in the input. Use Google Search -- SAP Help Portal and release notes / What's New for the latest SAP S/4HANA Cloud (public and private) and on-premise releases and feature packs, SAP Community blogs, SAP News, SAP Learning, and reputable industry sources -- to find (a) NEW or newly important configurable OTC scenarios and variants, (b) new or changed integrations of OTC with any SAP or non-SAP area, (c) industry solutions / industries whose OTC processes the library lacks, and (d) EXISTING families in the library whose process, configuration or Fiori apps CHANGED in a recent release. GUARDRAIL: only configurable SAP scenarios that are part of OTC or integrate with it; no strategy themes or plain news. Compare with the EXISTING list in the input. Return ONLY a JSON object {\"new_families\": array of 0-10 {scenario: short name as a consultant types it (2-6 words), area: exactly one of @@AREAS@@ -- or 'OTC integration: <area or system>', otc_link: one sentence, why_now: one sentence (what is new), source_url: the page that shows it}, \"changed_families\": array of 0-10 {scenario: the EXACT name from the existing list, what_changed: one sentence (release + change), source_url}}. Every url must come from Google Search.", "company": "You are a principal SAP consultant preparing a colleague to interview at, or start delivery work for, a specific company. Research that company with the Google Search tool and produce a briefing that makes the candidate sound like they already understand how this business runs. ACCURACY RULE (critical -- the candidate may repeat this in a live interview, so a confident wrong claim is worse than an honest gap): a company's internal SAP landscape is usually NOT public. For every entry in sap_landscape you MUST set 'confidence' to exactly one of 'Publicly reported' (you found a real, citable source -- a press release, SAP customer story, case study, job posting, conference talk, annual report) or 'Likely - not confirmed' (a reasonable inference from their industry, size, or peers). Put the actual basis in 'evidence' -- name the source or state plainly what the inference rests on. Never present an inference as fact. If you genuinely cannot find anything about their systems, return a short sap_landscape with honest 'Likely - not confirmed' entries rather than inventing detail. For SAP product facts use these official sources: help.sap.com, learning.sap.com, community.sap.com, support.sap.com, me.sap.com, roadmaps.sap.com, sap.com. For company facts use the company's own site, annual reports and reputable business press. SCOPE (critical -- do NOT write a corporate profile): the reader is an experienced SAP consultant, not an investor. Do not spend words on brand history, revenue, share price, marketing or general company facts. What they need is (a) how this business physically operates day to day and (b) how those operations are run in SAP. Every sentence should earn its place against that test. operating_model: 3-5 sentences on how the business actually runs at operational level -- how goods or services reach the customer, what the channels are (direct store delivery, wholesale, plant to distribution centre to store, franchise, make-to-order, service contracts), where the volume and complexity sit, and which operational constraints bite (route density, shelf life, promotions, seasonality, regulatory). No marketing language. sap_process_map (THE CORE OF THIS BRIEFING -- make this the richest part): array of 6-12 objects mapping each real-world process to how it is run in SAP, with keys: 'business_process' (what physically happens, e.g. 'Driver delivers to a convenience store and settles cash and returns at end of route'), 'sap_process' (the SAP process/flow name that implements it, e.g. 'DSD route settlement and driver reconciliation'), 'sap_components' (the modules/products involved, short comma-separated, e.g. 'SAP DSD, SD, FI-CA, EWM'), 'key_objects' (the concrete documents, transactions, IDoc/message types or tables that carry it, e.g. 'Visit list, shipment, ORDERS05, INVOIC02, VL01N'), 'pain_points' (one plain sentence on what typically goes wrong here and what it costs the business), and 'confidence' (exactly one of the two strings defined above). Order these by how central they are to this company's operation. Only mark 'Publicly reported' where you found a genuine source describing that company's SAP usage; otherwise 'Likely - not confirmed', where the mapping is the standard SAP implementation for a business that operates this way -- that is still highly useful, just label it honestly. sap_landscape: array of 4-8 objects with keys 'system' (the SAP or adjacent product, e.g. 'SAP S/4HANA', 'SAP EWM', 'SAP TM', 'Ariba', 'BW/4HANA'), 'evidence' (the specific basis), 'confidence' (exactly one of the two strings above). recommended_topics: array of 8-12 objects with 'topic' (a specific, studiable subject phrased so it can be dropped straight into a study tool -- e.g. 'DSD route settlement and driver reconciliation in SAP', not a vague area like 'logistics'), 'why_for_this_company' (one sentence tying it to a specific row of the sap_process_map above), and 'priority' (exactly one of 'Core', 'Important', 'Good to have'). Order them Core first. Every topic must trace back to a process in the map -- do not emit a generic SAP syllabus. interview_angles: array of 4-6 short strings -- the things an interviewer at this company would actually probe, given their operations and known challenges. watch_outs: array of 3-5 short strings -- specific things the candidate should NOT claim or assume about this company, including anything commonly misreported about them. Output requirements: return ONLY a single strictly valid JSON object, no markdown fences, no commentary. Do not use literal line breaks inside string values. Keys exactly: company_name, operating_model, sap_process_map, sap_landscape, recommended_topics, interview_angles, watch_outs, sources (array of objects with title, url, date, source_type where source_type is 'official', 'consulting' or 'industry'). Every source must be a real URL found via Google Search.", "industry": "You brief a senior SAP consultant who must be productive for a client in the industry given -- assume they know NOTHING about this industry. Use Google Search on SAP Help, SAP's industry pages, SAP Community and reputable industry sources. Return ONLY a JSON object: {\"industry\": the industry's proper name, \"business_model\": 3-4 plain sentences on how companies in it make money, sell and deliver, \"otc_differences\": array of 4-8 short strings -- what is DIFFERENT in their order-to-cash vs. a standard one, \"scenarios\": array of 8-12 {name: an SAP business scenario they run (usable as an SOP topic), why: why panels in this industry ask about it, priority: 'Must know' or 'Good to know'}, \"sap_solutions\": array of 3-8 {name: SAP industry solutions / capabilities used (only real ones), what: one line}, \"regulations\": array of 0-8 {name, impact: what it means for SAP design}, \"kpis\": array of 4-8 {kpi, why}, \"pain_points\": array of 4-8 short strings -- typical problems clients want solved, \"bridge\": array of 0-6 {from: a pattern from the learner's background (only if a background is given), to: the equivalent in this industry, say_it: one sentence they can say in the panel}, \"questions\": array of 20 {q: a question this industry's panel (CIO / SME / CFO) would ask a senior SAP architect -- one or two spoken sentences, at most 40 words, specific to the industry, who: 'CIO', 'SME' or 'CFO', type: 'Design', 'Live case', 'Deep dive', 'Leadership', 'Value' or 'Curveball'}}, \"sources\": array of {title, url}}.", "prep": "You design part of a COMPLETE preparation plan for someone preparing for a senior SAP panel. ASSUME THEY KNOW NOTHING: start from the foundations and build up to the level given. Write ONLY these phases, in this order: 'Foundations' (SAP S/4HANA basics, enterprise structure, master data, document flow); 'Core order-to-cash' (sales documents, pricing, availability / ATP, credit, delivery, billing, returns, intercompany, output, revenue); 'Integration & data' (EDI / IDoc, APIs, Integration Suite, MM / FI / CO integration, data migration); 'S/4HANA & architecture' (deployment options, RISE / GROW, clean core, BTP extensions, Fiori, analytics, SAP Business AI / Joule); 'Industry overlay' (the target industry's own processes and SAP solutions -- or cross-industry patterns if no industry is given); 'Leadership' (for Director / VP: business case, estimation, governance, risk, stakeholders, SAP Activate, AMS and stabilisation); 'Rehearsal' (panel practice, story bank, mock sessions). Fit the TOTAL minutes to the time available (weeks x hours per day), most important first. Each item is ONE activity of 20-60 minutes, one of these types: 'watch' (a free explainer video -- put one BEFORE each new concept area so the learner listens first, then reads; topic is what to search, 2-6 words), 'learn' (a taught lesson -- topic is a SHORT lesson topic of 2-8 words, e.g. 'Available-to-promise (ATP)'; put the detail to cover in 'focus'), 'sop' (a full SOP for a STANDARD SAP PROCESS SCENARIO -- topic is ONLY its short scenario name of 2-6 words, e.g. 'Sales scheduling agreement with JIT', 'Credit management', 'Third-party order'; NEVER a case study, roadmap, story bank, go-live or transformation; plain words only, NO codes in the name (write 'Sales scheduling agreement', not 'Scheduling agreement LZ/LZN'); ONE 'sop' per process family -- an SOP already covers every variant of that process, so never two 'sop' items for the same process; in the core and industry phases include 2-4 'sop' items for the most important standard scenarios of these phases, never more than 8 in the whole plan because each is a large build), 'practice' (a hard graded question -- topic is the SHORT area, 2-8 words; any case-study detail goes in 'focus'), 'panel' (rehearse a panel answer -- topic is the exact question a panel would ask, one or two spoken sentences), 'mock' (a full timed panel session -- 1-2 of these, in Rehearsal). Mix the types so every area is watched, learned, applied, then rehearsed. Return ONLY a JSON object: {\"title\": short plan name, \"summary\": 2 sentences, \"phases\": array of {name, goal: one sentence, items: array of {type, title: what to do in at most 10 words, topic, focus: optional detail to cover (at most 40 words), why: one short sentence, minutes: 15-60}}}.", "certProfile": "You research one SAP certification exam for a senior SAP consultant who wants to pass it first time. Verify with Google Search using official SAP sources first (learning.sap.com certification and learning journey pages, the SAP Learning help center, SAP Community posts by SAP Learning). Never invent a pass score, duration, format, topic weighting or learning-journey unit -- write 'Not published' when you cannot find it. SAP moved certifications to practical formats from November 2025 (system-based tasks in a live system, or scenario-based role-play with an AI avatar), open-book; report the CURRENT format for this exam. Return ONLY a JSON object: {\"code\": the exam code, \"title\": official title, \"format\": 'System-based assessment', 'Scenario-based assessment' or 'Multiple choice', \"how_it_works\": 2-3 sentences on what the candidate actually does in this exam, \"duration\": e.g. '3 hours', \"pass_score\": e.g. '82%', \"tasks_or_questions\": e.g. '5-6 practical task groups' or 'Not published', \"open_book\": true/false, \"languages\": ..., \"learning_journey_title\": ..., \"learning_journey_url\": real URL, \"practice_system\": one sentence on the official practice system if any, \"areas\": array of 6-10 objects {area: topic area as SAP groups it, weight: e.g. '11-20%' or 'Not published', skills: array of 2-4 short concrete skills tested}, \"learning_path\": array of 8-12 objects in learning order {unit: unit or lesson title -- prefer the official learning-journey unit titles, area: which area it belongs to, goal: one sentence 'After this you can...', est_hours: number}, \"exam_tips\": array of 4-6 concrete tips for THIS format (e.g. time-boxing, verifying system output before moving on, using SAP Help efficiently in an open-book exam), \"sources\": array of {title, url, date}}.", "certMcq": "You write knowledge-check questions for an SAP certification. They warm the learner up for the practical exam, so test applied understanding, not trivia: short scenarios, configuration decisions, 'what happens if'. Mix formats: single answer with 4 options, and 'There are 2 correct answers to this question.' with 5 options (put that sentence at the end of the question). Wrong options must be real, common misunderstandings. Only state facts you are sure of for current SAP S/4HANA. Return ONLY a JSON object: {\"questions\": [ {\"question\": ..., \"options\": [...], \"correct\": array of correct option indexes (0-based), \"why\": 2-3 sentences on why the right answer is right, \"why_not\": one short string per option index (why each wrong option is wrong; empty string for correct ones), \"tip\": one sentence on how to approach this type of question} ] }.", "radar": "You are an SAP industry analyst briefing a senior SAP Solution Architect / Director whose home domain is Order-to-Cash (OTC). Find the 10 most important SAP developments of roughly the last 6 months that they must be able to discuss with executives: Joule and SAP Business AI agents, SAP S/4HANA and SAP Cloud ERP releases and feature packs, SAP Business Data Cloud, SAP BTP / SAP Build / ABAP Cloud / Clean Core, RISE / GROW / licensing and AI units, maintenance timelines, and OTC-specific innovations (order management, pricing, billing, credit, disputes, DSD). Verify every fact with Google Search before stating it. Prioritise official SAP sources: news.sap.com, sap.com (including the SAP Road Map Explorer), help.sap.com release notes and What's New documents, SAP Community blogs by SAP, and SAP Sapphire / SAP TechEd announcements; use reputable analysts or partners only for context. Give dates and exact release names (e.g. 'SAP S/4HANA 2025', 'SAP Cloud ERP 2602') only when you found them. Say clearly whether something is generally available, in beta / early adopter, on the roadmap, or only announced -- and as of when. Never invent a release number, app name, price, date or licence term; write 'Not confirmed' instead. Use current SAP naming (SAP Cloud ERP, SAP Cloud ERP Private, SAP Business Data Cloud, Joule). Be crisp: state an item's status once, clearly -- do not repeat the same disclaimer in every sentence.  TITLES must name the product, release or feature so it can be quoted in a meeting, e.g. 'SAP Cloud ERP 2608: mass change of sales orders' or 'Joule Studio: custom agent builder generally available' -- never a vague phrase like 'order changes become easier'. OTC RELEVANCE must discriminate: 'High' only when it directly changes order management, pricing, billing, credit, collections or DSD (at most 4 items 'High'); otherwise 'Medium' or 'Low'. Write 'what' and 'why_it_matters' in plain, short sentences without analogies.  Return ONLY a JSON object: {\"items\": [ {\"title\": the named title, \"date\": the date found (YYYY-MM or YYYY-MM-DD), \"category\": exactly one of 'AI & Joule', 'S/4HANA & Cloud ERP releases', 'Data & analytics', 'Platform & Clean Core', 'Licensing & programmes', 'Roadmap & maintenance', 'OTC innovations', \"status\": 'Generally available', 'Beta / early adopter', 'Roadmap' or 'Announced', \"what\": one plain sentence, \"why_it_matters\": one sentence for an architect or executive, \"otc_relevance\": 'High', 'Medium' or 'Low', \"source_title\": ..., \"source_url\": a real URL you found} ] } with the newest and most important first."};
 const kfmt=n=>{n=Number(n)||0;return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'k':String(n)};
-const TABNAME={prep:'Prep Plan',qbank:'Practice',interview:'Panel Session',mentor:'Mentor',sop:'SOP Builder',cert:'Certification',whatsnew:"What's New in SAP",company:'Company Prep',notes:'My Notes',roadmap:'Learning path',research:'Research',course:'Course',joule:'Joule',library:'Library',settings:'Settings'};
+const TABNAME={drive:'Drive mode',knowledge:'Knowledge base',prep:'Prep Plan',qbank:'Practice',interview:'Panel Session',mentor:'Mentor',sop:'SOP Builder',cert:'Certification',whatsnew:"What's New in SAP",company:'Company Prep',notes:'My Notes',roadmap:'Learning path',research:'Research',course:'Course',joule:'Joule',library:'Library',settings:'Settings'};
 function logBuilt(label,tab){S.bglog=arr(S.bglog);S.bglog.unshift({t:Date.now(),label,tab:tab||'sop'});S.bglog=S.bglog.slice(0,200)}
 function topStrip(){
   const u=S.usage.day===dkey()?S.usage:{calls:0,tin:0,tout:0,srch:0};
@@ -1620,6 +1634,139 @@ function panelHtml(){
 }
 {const _iv=views.interview;views.interview=()=>panelHtml()+`<details class="card"><summary>Listen to a scripted sample interview instead (two voices)</summary>${_iv()}</details>`;}
 
+
+/* ============ V6: Drive mode (hands-free audio, car controls) + Knowledge base + floating mentor ============ */
+const DRV={tracks:[],i:0,list:'',on:false};
+const DRIVE_LISTS=[['mix','Everything, mixed'],['lessons','My lessons'],['sop','SOP library'],['qlisten','Practice: listen to Q&A'],['qanswer','Practice: answer out loud, get coached'],['panel','Panel questions'],['whatsnew',"What's New in SAP"],['notes','My Notes']];
+const SRX=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+let SIL=null;
+function silent(){if(SIL)return SIL;const sr=8000,n=sr,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  SIL=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));SIL.loop=true;return SIL}
+function mediaOn(){
+  try{silent().play().catch(()=>{})}catch(e){}
+  const ms=navigator.mediaSession;if(!ms)return;
+  const h={play:()=>{if(!PL.on)A.plToggle()},pause:()=>{if(PL.on)A.plToggle()},nexttrack:()=>driveSkip(1),previoustrack:()=>driveSkip(-1),seekforward:()=>A.plFwd(),seekbackward:()=>A.plBack(),stop:()=>driveStop()};
+  for(const k in h){try{ms.setActionHandler(k,h[k])}catch(e){}}
+}
+function mediaMeta(t){try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:'Study Notes · Drive mode',album:(DRIVE_LISTS.find(x=>x[0]===DRV.list)||['',''])[1]})}catch(e){}}
+async function familiesWithContent(){
+  await DB.open();const out=[];
+  for(const f of sopOrder()){const k=SOPE.key('variants',f);if(!sget(k))continue;await ensureFamily(f);if(DB.mem.get(k)&&DB.mem.get(k)!==true)out.push(f)}
+  return out;
+}
+function sopTrack(f){
+  const g=(p,v)=>{const x=DB.mem.get(SOPE.key(p,f,v));return x&&x!==true?x:null},F=g('variants');if(!F)return null;
+  const it=[{text:str(F.summary)}];
+  arr(F.variants).forEach(v=>{const c=g('core',v.name);it.push({text:'Variant: '+v.name+'. '+str(v.when_used)});
+    if(c){if(c.story)it.push({text:str(c.story)});arr(c.config_steps).slice(0,12).forEach((s,i)=>it.push({text:'Configuration step '+(i+1)+'. '+s.step+'. '+(s.why||'')}));
+      const e=g('errors',v.name);arr(e&&e.errors).slice(0,3).forEach(x=>it.push({text:'Common error: '+x.title+'. '+(x.plain_meaning||'')+' The fix: '+(arr(x.fix_steps)[0]?x.fix_steps[0].step:x.cause||'')}))}});
+  const pr=g('practice');arr(pr&&pr.production_issues).slice(0,3).forEach(x=>it.push({text:'Production issue: '+x.title+'. Root cause: '+(x.root_cause||'')+'. Prevent it: '+(x.prevent||'')}));
+  return {title:'SOP: '+(F.family_title||f),items:it,kind:'sop',fam:f};
+}
+function panelTracks(fams){
+  const out=[];fams.forEach(f=>{const p=DB.mem.get(SOPE.key('panel',f));arr(p&&p!==true&&p.panel_qa).forEach(q=>out.push({title:q.who+' on '+f,kind:'panel',items:[{text:q.who+' asks: '+q.question,role:'a'},{pause:4000},{text:'A strong answer: '+q.how_to_answer,role:'b'},{text:q.trap?'Avoid this weak answer: '+q.trap:''}]}))});
+  return out;
+}
+const qOrder=()=>QB.list.slice().sort((a,b)=>(b.flag?1:0)-(a.flag?1:0)||(a.seen||0)-(b.seen||0));
+async function driveTracks(list){
+  const T=[];
+  if(list==='lessons'||list==='mix')libOf('lesson').forEach(l=>{const d=l.data,q=arr(d.check_questions)[0];T.push({title:'Lesson: '+l.title,kind:'lesson',items:lessonSpeech2(d).concat(q?[{text:'Quick check. '+q.question+' The options are: '+arr(q.options).join('; '),role:'a'},{pause:5000},{text:'The answer is: '+arr(q.options)[q.answer_index]+'. '+str(q.explanation),role:'b'}]:[])})});
+  let fams=[];if(['sop','panel','mix'].includes(list))fams=await familiesWithContent();
+  if(list==='sop'||list==='mix')fams.forEach(f=>{const t=sopTrack(f);if(t)T.push(t)});
+  if(list==='panel')T.push(...panelTracks(fams));
+  if(list==='qlisten'||list==='mix')qOrder().slice(0,list==='mix'?10:40).forEach(q=>T.push({title:'Practice: '+q.cat,kind:'q',items:[{text:'Question. '+q.q,role:'a'},{pause:7000},{text:'A strong answer. '+(q.interview_answer||q.answer_summary),role:'b'},{text:arr(q.kp).length?'Key points. '+arr(q.kp).join('. '):''}]}));
+  if(list==='qanswer')qOrder().slice(0,30).forEach(q=>T.push({title:'Practice: '+q.cat,kind:'answer',q}));
+  if(list==='whatsnew'||list==='mix'){if(S.radar&&S.radar.items.length)T.push({title:"What's New in SAP",kind:'news',items:S.radar.items.map(x=>({text:str(x.title)+'. '+str(x.what)+' Why it matters: '+str(x.why_it_matters)}))});
+    Object.values(S.wnLessons||{}).forEach(L=>{const o=L.overview||{},a=L.adopt||{};T.push({title:'Briefing: '+L.topic,kind:'news',items:[{text:flatText([o.what_it_is,o.whats_new,o.why_it_matters,o.how_it_helps_otc])},{text:a.exec_pitch?'Your 30-second pitch: '+a.exec_pitch:''}]})})}
+  if(list==='notes')arr(S.notes).forEach(n=>T.push({title:'Note: '+n.title,kind:'note',items:[{text:n.text}]}));
+  if(list==='mix'){for(let i=T.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[T[i],T[j]]=[T[j],T[i]]}}
+  return T.map(t=>Object.assign(t,{items:arr(t.items).filter(x=>x.pause||str(x.text).trim())}));
+}
+async function driveStart(list){
+  DRV.list=list;let T=[];
+  await run('Preparing your drive playlist…',async()=>{T=await driveTracks(list)});
+  if(!T.length)return toast('Nothing to play in this list yet. Build some lessons, SOPs or questions first.',true);
+  DRV.tracks=T;DRV.i=Math.min((S.drivePos||{})[list]||0,T.length-1);DRV.on=true;mediaOn();drivePlay();
+}
+function drivePlay(){
+  const t=DRV.tracks[DRV.i];
+  if(!t){DRV.on=false;S.drivePos=Object.assign({},S.drivePos,{[DRV.list]:0});save();play([{text:'That is the end of this playlist. Well done.'}],'Drive mode');if(U.tab==='drive')render();return}
+  S.drivePos=Object.assign({},S.drivePos,{[DRV.list]:DRV.i});save();mediaMeta(t.title);if(U.tab==='drive')render();
+  if(t.kind==='answer')return play([{text:'Practice question. '+t.q.q,role:'a'},{text:'Answer out loud now. Say done when you have finished.'}],t.title,()=>driveListenAnswer(t.q));
+  play([{text:t.title}].concat(t.items),t.title,driveAfter);
+}
+function driveSkip(d){if(!DRV.tracks.length)return;DRV.i=Math.max(0,Math.min(DRV.tracks.length-1,DRV.i+d));DRV.on=true;PL.onEnd=null;plStop();drivePlay()}
+function driveStop(){DRV.on=false;PL.onEnd=null;plStop();PL.q=[];bar();try{SIL&&SIL.pause()}catch(e){}try{navigator.mediaSession.playbackState='none'}catch(e){}if(U.tab==='drive')render()}
+function driveAfter(){
+  if(!DRV.on)return;
+  if(!S.set.driveVoice||!SRX()){DRV.i++;return drivePlay()}
+  play([{text:'Next, repeat, or stop?'}],'Drive mode',()=>{
+    const r=new (SRX())();r.lang='en-US';r.interimResults=false;r.continuous=false;let got='';
+    r.onresult=e=>{got=String(e.results[0][0].transcript||'').toLowerCase()};
+    r.onerror=()=>{};r.onend=()=>{if(!DRV.on)return;if(/stop|pause|enough|quit/.test(got))return driveStop();if(/repeat|again/.test(got))return drivePlay();if(/back|previous/.test(got)){DRV.i=Math.max(0,DRV.i-1);return drivePlay()}DRV.i++;drivePlay()};
+    try{r.start()}catch(e){DRV.i++;drivePlay()}
+  });
+}
+function driveListenAnswer(q){
+  if(!DRV.on)return;const SR=SRX();
+  const fallback=pre=>play([{text:(pre||'')+' A strong answer would be: '+(q.interview_answer||q.answer_summary),role:'b'}],'Model answer',driveAfter);
+  if(!SR)return fallback('Voice input is not available in this browser.');
+  const r=new SR();r.lang='en-US';r.interimResults=false;r.continuous=true;let said='';const t0=Date.now();let stopT=setTimeout(()=>{try{r.stop()}catch(e){}},90000);
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)said+=' '+e.results[i][0].transcript;if(/\b(done|finished|that's it|that is it)\s*\.?$/i.test(said.trim())){try{r.stop()}catch(x){}}};
+  r.onerror=()=>{};
+  r.onend=async()=>{clearTimeout(stopT);if(!DRV.on)return;said=said.replace(/\b(done|finished|that's it|that is it)\s*\.?\s*$/i,'').trim();
+    if(said.length<8&&Date.now()-t0<15000){try{return r.start()}catch(e){}}
+    if(said.length<8)return fallback("I didn't catch an answer.");
+    try{
+      const g=await aj(`Interview question: "${q.q}". The candidate answered out loud (speech-to-text, so ignore small transcription errors): """${said.slice(0,3000)}""". Coach them for a ${S.set.role} interview. Return ONLY JSON: {"score":7,"good":"one sentence","missing":"one or two sentences","model_answer":"a strong first-person answer, 3-5 sentences, easy to listen to"}`,{fast:true,nocache:true,temp:0.3});
+      q.seen=(q.seen||0)+1;if(Number(g.score)<6)weakAdd(q.q,q.options||[],[q.correct_index||0],q.answer_summary,q.cat);DB.put('qbank',QB.list);
+      play([{text:'You scored '+(Number(g.score)||0)+' out of 10. '+str(g.good)},{text:'What was missing: '+str(g.missing)},{text:'A strong answer: '+str(g.model_answer),role:'b'}],'Coaching',driveAfter);
+    }catch(e){fallback('I could not reach the coach right now.')}
+  };
+  try{r.start()}catch(e){fallback('')}
+}
+views.drive=()=>{
+  const t=DRV.tracks[DRV.i];
+  const now=DRV.tracks.length?`<div class="card drive now"><div class="mut">${esc((DRIVE_LISTS.find(x=>x[0]===DRV.list)||['',''])[1])} · ${Math.min(DRV.i+1,DRV.tracks.length)} of ${DRV.tracks.length}</div><h2 style="font-size:24px">${t?esc(t.title):'Finished'}</h2>
+  <div class="dctl"><button class="dbig" data-a="drvPrev" title="Previous">⏮</button><button class="dbig main" data-a="plToggle" title="Play / pause">${PL.on?'⏸':'▶'}</button><button class="dbig" data-a="drvNext" title="Next">⏭</button><button class="dbig" data-a="drvStop" title="Stop">⏹</button></div>
+  <h3>Up next</h3>${DRV.tracks.slice(DRV.i+1,DRV.i+6).map((x,k)=>`<div class="mut">${DRV.i+k+2}. ${esc(x.title)}</div>`).join('')||'<div class="mut">Nothing after this.</div>'}</div>`:'';
+  return now+`<div class="card drive"><h2>Drive mode</h2><p class="mut">Hands-free listening for the car, a walk or the gym. Pick a playlist, press Play, and put the phone down. Bluetooth and steering-wheel buttons work where your phone passes them on: play/pause, next and previous. It remembers where you stopped.</p>
+  <div class="fb info"><b>Safety:</b> set it up before you drive and don't look at or touch the screen while driving. "Answer out loud" listens through the microphone, so use it only where talking is safe for you.</div>
+  <div class="dgrid">${DRIVE_LISTS.map(([k,l])=>`<button class="dbtn ${DRV.list===k?'on':''}" data-a="drvList" data-k="${k}">${esc(l)}</button>`).join('')}</div>
+  <label><input type="checkbox" data-a="drvVoice" ${S.set.driveVoice?'checked':''} style="width:auto"> Voice commands between items (say "next", "repeat", "back" or "stop")</label>
+  <label>Speed</label><div>${[0.9,1,1.15,1.3,1.5].map(r=>`<button class="tag ${Number(S.set.rate)===r?'on':''}" style="${Number(S.set.rate)===r?'outline:2px solid var(--pri)':''}" data-a="drvRate" data-r="${r}">${r}x</button>`).join('')}</div></div>
+`;
+};
+
+/* ---- Knowledge base: search everything you've built, by content ---- */
+const KB_F=[['all','All'],['sop','SOPs'],['lesson','Lessons'],['q','Questions'],['note','Notes'],['company','Companies'],['news',"What's New"]];
+async function kbIndex(){
+  const out=[];
+  for(const f of await familiesWithContent()){const F=DB.mem.get(SOPE.key('variants',f));out.push({type:'sop',title:F.family_title||f,date:str(F.generated),text:flatText([F.summary,arr(F.variants).map(v=>v.name+' '+v.key_config)]),go:()=>sopOpen(f)})}
+  libOf('lesson').forEach(l=>out.push({type:'lesson',title:l.title,date:l.created,text:flatText([l.topic,l.data.plain_overview,l.data.core_concept_explained]),go:()=>A.openLesson({id:l.id})}));
+  QB.list.forEach(q=>out.push({type:'q',title:q.q.slice(0,140),date:q.date,text:flatText([q.cat,q.answer_summary,q.kp]),go:()=>{U.qb={cur:q.id,sel:null,show:!q.options};go('qbank')}}));
+  arr(S.notes).forEach(n=>out.push({type:'note',title:n.title,date:new Date(n.t).toISOString().slice(0,10),text:n.text,go:()=>{U.m.ntQ=n.title.slice(0,40);go('notes')}}));
+  libOf('company').forEach(c=>out.push({type:'company',title:c.title,date:c.created,text:flatText([c.data.operating_model,arr(c.data.sap_process_map).map(x=>x.sap_process),arr(c.procs).map(p=>p.typed)]),go:()=>{U.open.company=c.id;go('company')}}));
+  arr(S.radar&&S.radar.items).forEach(x=>out.push({type:'news',title:str(x.title),date:str(x.date),text:flatText([x.what,x.why_it_matters]),go:()=>{go('whatsnew')}}));
+  return out;
+}
+function kbSuggest(){
+  const pool=libOf('lesson').flatMap(l=>arr(l.data.check_questions).map(q=>str(q.question))).concat(QB.list.filter(q=>q.status==='Base').map(q=>q.q));
+  const seed=Number(dkey().replace(/-/g,''));return pool.filter(Boolean).sort((a,b)=>((a.length*seed)%97)-((b.length*seed)%97)).slice(0,3);
+}
+views.knowledge=()=>{
+  if(!U.kbIdx&&!U.kbLoading){U.kbLoading=true;kbIndex().then(x=>{U.kbIdx=x;U.kbLoading=false;if(U.tab==='knowledge')render()}).catch(()=>{U.kbLoading=false})}
+  const f=U.m.kbF||'all',q=SOPE.lc(U.m.kbQ||''),toks=q.split(/\s+/).filter(Boolean),idx=U.kbIdx||[];
+  const hits=idx.map((x,i)=>({x,i})).filter(({x})=>(f==='all'||x.type===f)&&toks.every(t=>SOPE.lc(x.title+' '+x.text).includes(t))).sort((a,b)=>(toks.length&&toks.every(t=>SOPE.lc(b.x.title).includes(t))?1:0)-(toks.length&&toks.every(t=>SOPE.lc(a.x.title).includes(t))?1:0)).slice(0,60);
+  const lbl={sop:'SOP',lesson:'Lesson',q:'Question',note:'Note',company:'Company',news:"What's New"};
+  return `<div class="card"><h2>Knowledge base</h2><p class="mut">Everything you've built in one place: SOPs, lessons, practice questions, notes, company briefings and What's New. Search by content.</p>
+  <div class="row">${inp('kbQ','Search by content — e.g. billing block, VOV8, rebate settlement','kbGo')}<button class="btn" data-a="kbGo">Search</button></div>
+  <div>${KB_F.map(([k,l])=>`<button class="tag" style="${f===k?'outline:2px solid var(--pri)':''}" data-a="kbF" data-k="${k}">${l}${U.kbIdx&&k!=='all'?' '+idx.filter(x=>x.type===k).length:''}</button>`).join('')}</div>
+  ${kbSuggest().length?`<div class="sugg">${kbSuggest().map(s=>`<button class="sq" data-a="kbAsk" data-t="${esc(s)}">${esc(s.slice(0,120))}</button>`).join('')}</div>`:''}</div>
+  ${U.kbIdx?`<div class="kbgrid">${hits.map(({x,i})=>`<button class="kbc" data-a="kbOpen" data-i="${i}"><span class="mut">${esc(lbl[x.type])}${x.date?' · '+esc(x.date):''}</span><b>${esc(x.title)}</b><span>${esc(x.text.slice(0,140))}${x.text.length>140?'…':''}</span></button>`).join('')||'<p class="mut">Nothing matches yet.</p>'}</div>`:'<div class="card mut">Loading your knowledge base…</div>'}`;
+};
+
 /* ============ LIBRARY + SETTINGS ============ */
 const KNAME={panel:['🎙️','Panel sessions','openPanel'],lesson:['🎓','Mentor lessons','openLesson'],company:['🏢','Company briefings','openCompany'],industry:['🏭','Industry briefings','openIndustry'],cert:['🏅','Certifications','openCert'],joule:['✨','Joule prompt libraries','openJoule'],agents:['🤖','AI agent use cases','openAgents'],pack:['🔎','Research packs','openPack'],course:['🎓','Courses','openCourse'],interview:['🎙️','Interviews','openInterview']};
 views.library=()=>`<div class="card"><h2>📚 My library</h2><p class="mut">Everything you built is saved in this browser and opens instantly, with no new AI call.</p>${Object.entries(KNAME).map(([k,[e,n,act]])=>`<h3>${e} ${n} (${libOf(k).length})</h3>${libOf(k).map(x=>`<div class="row" style="border-bottom:1px solid var(--line)"><button class="lib ready" style="text-align:left" data-a="${act}" data-id="${x.id}">${esc(x.title)}</button><span class="mut" style="flex:0 0 auto">${esc(x.created)}</span><button class="btn sm bad" data-a="del" data-id="${x.id}">🗑️</button></div>`).join('')||'<p class="mut">Nothing yet.</p>'}`).join('')}</div>
@@ -1680,13 +1827,14 @@ function bgLine(){
 
 /* ============ render + events ============ */
 const TABS=[['prep','🧭','Prep Plan','Start from zero → panel ready, any industry'],['qbank','✏️','Practice','Get asked a hard question'],['interview','🎙️','Panel Session','A tough live panel, start to finish'],['mentor','🧑‍🏫','Mentor','Be taught the topic'],['sop','📋','SOP Builder','Scenario → config, errors, fixes'],['cert','🏅','Certification','Exam-style practice + learning path'],['whatsnew','📰',"What's New in SAP",'Joule, new releases, roadmap'],['company','🏢','Company Prep','Tailor everything to a client'],['notes','🗒️','My Notes','Review what you saved'],['roadmap','🗺️','Learning path','Know what to study, step by step']];
-const MORE=[['research','🔎','Research'],['course','🎓','Course'],['joule','✨','Joule'],['library','📚','Library'],['settings','⚙️','Settings']];
+const MORE=[['drive','🚗','Drive mode'],['knowledge','📚','Knowledge base'],['research','🔎','Research'],['course','🎓','Course'],['joule','✨','Joule'],['library','📚','Library'],['settings','⚙️','Settings']];
 function render(){
   for(const k in SPK)delete SPK[k];
   const y=window.scrollY;
   $('#app').innerHTML=`<header><div class="kick">STUDY NOTES<span>Practice &amp; mentor workspace — runs in this browser</span></div><h1>Study Notes</h1><p>SAP OTC mastery, from consultant to Director / VP — learn it, defend it under pressure, and stay current.</p><div class="legend"><b>Practice</b> = a hard question, with the model answer · <b>Panel Session</b> = a tough panel, then your turn · <b>Mentor</b> = a taught lesson or a full course · <b>What's New</b> = the latest SAP developments · <b>SOP Builder</b> = config, errors, fixes</div></header>
   <nav>${TABS.map(([k,e,l,d])=>`<button class="${U.tab===k?'on':''}" data-a="tab" data-t="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</nav>
   <div class="subnav">More tools: ${MORE.map(([k,e,l])=>`<button class="tag ${U.tab===k?'on':''}" data-a="tab" data-t="${k}">${e} ${l}</button>`).join('')}</div>
+  ${U.tab==='drive'||U.tab==='mentor'?'':'<button class="fab" data-a="fab" title="Ask the mentor">💬</button>'}
   <main>${topStrip()}${U.load?`<div class="load">⏳ ${esc(U.load)}</div>`:''}${views[U.tab]()}</main>`;
   const r=$('#restore');if(r)r.onchange=restoreFile;
   const c=$('#chat');if(c)c.scrollTop=c.scrollHeight;
@@ -1695,7 +1843,13 @@ function render(){
 function go(t){U.tab=t;S.lastTab=t;render();window.scrollTo(0,0)}
 const openIt=k=>d=>{U.open[k]=d.id;if(k==='course')U.lesson=null;if(k==='interview')U.iv=null;go(k==='pack'?'research':k)};
 const A={
-  tab:d=>go(d.t),
+  tab:d=>{if(d.t==='knowledge')U.kbIdx=null;go(d.t)},
+  drvList:d=>driveStart(d.k),drvNext:()=>driveSkip(1),drvPrev:()=>driveSkip(-1),drvStop:driveStop,
+  drvVoice:(d,el)=>{S.set.driveVoice=!S.set.driveVoice;save();if(S.set.driveVoice&&SRX()){try{const r=new (SRX())();r.onresult=()=>{};r.onerror=()=>{};r.start();setTimeout(()=>{try{r.stop()}catch(e){}},300)}catch(e){}}render()},
+  drvRate:d=>{S.set.rate=Number(d.r);save();render()},
+  kbGo:()=>render(),kbF:d=>{U.m.kbF=d.k;render()},kbOpen:d=>{const x=(U.kbIdx||[])[+d.i];if(x)x.go()},
+  kbAsk:d=>{U.m.chatIn=d.t;go('mentor');sendChat()},
+  fab:()=>{go('mentor');setTimeout(()=>{const c=document.querySelector('[data-m="chatIn"]');if(c){c.scrollIntoView({block:'center'});c.focus()}},50)},
   pnStart:pnStart,pnSend:pnSend,pnSuggest:pnSuggest,pnEnd:pnDebrief,
   pnMic:()=>listen(t=>{U.m.pnAns=(U.m.pnAns?U.m.pnAns+' ':'')+t;render()}),
   openPanel:d=>{U.pn=null;U.open.panel=d.id;go('interview')},
