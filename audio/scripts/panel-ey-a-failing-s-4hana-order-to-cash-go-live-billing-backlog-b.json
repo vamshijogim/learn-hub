@@ -1,0 +1,89 @@
+{
+ "id": "panel-ey-a-failing-s-4hana-order-to-cash-go-live-billing-backlog-b",
+ "title": "EY Final Round Interview on S4HANA Order to Cash Recovery",
+ "group": "Tough panel",
+ "kind": "panel",
+ "created": "2026-12-02",
+ "review": [
+  "Removed invented metrics and candidate achievements not present in the brief",
+  "Ensured all transaction codes and technical terms strictly adhere to the verified list"
+ ],
+ "lines": [
+  {
+   "who": "interviewer",
+   "text": "Welcome, Daniel, I am Maya, senior partner here in the SAP practice at EY. We need a Director who can walk onto a train wreck and take the wheel without blinking, which brings us straight to the brief our partners are facing right now. Imagine a global client on an S/4HANA greenfield go-live with massive billing backlogs, hundreds of stuck deliveries, an enraged CFO threatening to withhold fees, and a hypercare team that is drowning in noise. Walk me through exactly how you step into that room on day one, take control, and fix the bleeding without breaking the core architecture."
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks, Maya, and it is great to be here. The business problem in a meltdown like that is a total breakdown in the revenue flow caused by cascading exceptions across the sales order, delivery, and billing chain. To fix it, you have to triage brutally by stopping the incoming bad data, clearing the backlog systematically using standard mass tools, and stabilizing the underlying design. For example, you start by pulling the failed IDocs in transaction code WE02 or WE05 to see why inbound orders are failing with status 51, while simultaneously running the billing due list in transaction code VF04 to find out why shipments are not invoicing. That gives you an immediate map of the bottlenecks instead of guessing where the fire is."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is standard playbook material, Daniel, and anyone who has read a manual can recite WE02 and VF04. But when the CFO is screaming at you because half the shipments last week went out without credit checks, running a transaction list does not solve the governance failure. How exactly did you configure the credit management integration in S/4HANA to prevent shipments from bypassing credit blocks in the first place, and what transaction do you use to release those documents once compliance is satisfied?"
+  },
+  {
+   "who": "candidate",
+   "text": "Fair challenge, and you are right that reading transaction codes is just table stakes. In S/4HANA, credit management shifts to FIN-FSCM credit management, where you configure the integration between sales and finance using Business Partner roles in transaction code UKM_BP and credit cases in transaction code UKM_CASE. When a document is caught by the credit engine, it shows up for release in transaction code VKM1, which is the proper governance gate."
+  },
+  {
+   "who": "interviewer",
+   "text": "Okay, VKM1 for the release, I will grant you that. But your implementation challenge is never just setting the credit rule; it is what happens when the warehouse system downstream rejects the delivery because the stock transport order between plants was configured incorrectly. When you have a stock transport order failing because goods movement 351 was triggered instead of using outbound deliveries, how do you re-architect that flow on the fly without halting shipments across three distribution centers?"
+  },
+  {
+   "who": "candidate",
+   "text": "That is where projects usually bleed, because mixing inventory movement methods without a delivery destroys traceability. The correct design for complex multi-plant moves is to use a stock transport order via transaction code ME21N, create the outbound delivery using transaction code VL01N, post the goods issue in transaction code VL02N using movement type 641 or 643, and then post the goods receipt at the receiving plant in transaction code MIGO using movement type 101. If someone configured movement type 351 directly in MIGO, you are bypassing the delivery entirely, which kills your warehouse management integration and leaves you with blind inventory. The way I resolve that implementation challenge is to halt the rogue 351 movements, correct the schedule line category mapping in Customizing, and route everything through outbound deliveries so the system can communicate cleanly with the warehouse management layer."
+  },
+  {
+   "who": "interviewer",
+   "text": "That sounds neat in theory, but when you implement that fix mid-hypercare, your support team gets buried in short dumps and IDoc failures because the legacy interfaces are still blasting old formats into the system. Why should I believe your architectural discipline would not just trigger a whole new wave of system crashes, and what specific tool do you use to diagnose those background failures before they hit the business?"
+  },
+  {
+   "who": "candidate",
+   "text": "You should not believe it based on my word alone, Maya; you should look at how we contain the blast radius through rigorous error handling and interface monitoring. When interfaces flood the system during a fix, we monitor failed RFC calls in transaction code SM58 and check application logs in transaction code SLG1 to isolate the root cause without locking the entire queue. We also use the IDoc test tool in transaction code WE19 to safely replay corrected payloads in a controlled sandbox before letting them touch production. The business result of that disciplined approach is that you stop the endless cycle of hotfixes, stabilize the order-to-cash pipeline, and give the CFO predictable, compliant revenue flows within weeks rather than months."
+  },
+  {
+   "who": "interviewer",
+   "text": "Alright, your technical composure holds up under fire, but let us talk about the human reality of a failing go-live where the CFO is breathing down your neck and the support desk is in open revolt. When your team is drowning in support tickets and short dumps in transaction code ST22, how do you keep them from burning out while simultaneously cleaning up the configuration mess? Give me your exact playbook."
+  },
+  {
+   "who": "candidate",
+   "text": "When support teams hit that wall, adding more hours just breaks people and increases human error, so the first thing I do is establish a strict triage war room with clear ownership boundaries. We split the team into two squads, where one handles immediate triage using background job monitoring in transaction code SM37 and application logs in transaction code SLG1, while the other focuses purely on root-cause fixes in the configuration. For support challenges involving persistent data corruption, we use transaction code SE37 to run targeted data checks and corrections safely, rather than letting junior analysts script raw database updates that destroy table integrity. The business result of that structured triage is that you restore team morale, cut the ticket backlog down to a manageable trickle, and give leadership clear visibility into what is actually failing and what will be fixed."
+  },
+  {
+   "who": "interviewer",
+   "text": "That sounds like standard IT service management textbook material, Daniel, but let me hit you with a curveball because real clients do not follow textbooks. Suppose the client business lead insists on bypassing standard available to promise checks using a custom enhancement because their biggest customer demands special treatment, even though it breaks the entire inventory allocation logic across your plants. How do you handle that stakeholder pressure without alienating the sponsor or compromising the S/4HANA architecture?"
+  },
+  {
+   "who": "candidate",
+   "text": "That is the classic clash between commercial pressure and architectural integrity, and you cannot win it by quoting rulebooks to an angry VP of sales. I sit down with them, map out the downstream chaos that custom bypass causes in warehouse picking and billing, and then show them how to achieve their exact commercial goal using advanced ATP (aATP) configuration in Fiori apps like Configure Custom BOP Segment and Configure BOP Variant. If the business requirement genuinely demands prioritization, we configure standard product allocation and alternative-based confirmation rather than writing fragile custom code that will fail during the next upgrade. The result is that the VIP customer gets their stock on time, the core S/4HANA inventory engine stays clean, and the client avoids a costly technical debt trap."
+  },
+  {
+   "who": "interviewer",
+   "text": "You have a clear answer for everything, but let us talk about the business value in terms the CFO actually cares about, beyond just technical cleanliness. If you walk into this failing client site tomorrow, what specific business outcome do you commit to delivering within the first ninety days of taking over the engagement?"
+  },
+  {
+   "who": "candidate",
+   "text": "The CFO does not care about configuration nodes; they care about cash flow velocity, accurate revenue recognition, and predictable month-end closes. Within the first ninety days, my objective is to eliminate the billing backlog completely, stabilize the order-to-cash pipeline so that orders flow from entry to invoice without manual intervention, and restore trust between the business leads and the IT delivery team. For example, by fixing the underlying copy control rules and cleaning up blocked documents, we drastically reduce days sales outstanding and ensure revenue is recognized in the correct period without manual audit exceptions."
+  },
+  {
+   "who": "interviewer",
+   "text": "Fair enough, but that brings me to my hardest question. There are hundreds of senior people applying for this director role at EY, many of whom have managed larger teams and bigger budgets than you have. Why should I put my name behind you and bring you into our partnership track?"
+  },
+  {
+   "who": "candidate",
+   "text": "You should pick me because I do not just manage projects from a slide deck; I roll up my sleeves and architect the solution when the project is actively on fire. I combine deep technical mastery of S/4HANA order-to-cash and warehouse integration with practical leadership in enterprise artificial intelligence, working towards the SAP generative AI developer certification. When I ran sustainment for a very large beverage company, I kept complex Direct Store Delivery operations running smoothly across time zones through rigorous discipline and automation. In my first ninety days at EY, I will steady your struggling accounts, mentor your delivery teams on best practices, and help drive our pursuits from the front. I am ready to build my next career chapter right here, and I want to do it helping EY lead the market."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is a bold pitch, Daniel, and you certainly back it up with details. Before we wrap this up, do you have any questions for me about how we operate here at EY?"
+  },
+  {
+   "who": "candidate",
+   "text": "Given how critical S/4HANA transformation quality is to our brand reputation, how is EY currently scaling its internal enablement so that our delivery leads stay ahead of rapid cloud release cycles and advanced supply chain innovations?"
+  },
+  {
+   "who": "interviewer",
+   "text": "That is a smart question, and it tells me you are thinking about firm-level capability, not just your next billable assignment. Daniel, you handled every curveball I threw at you, you know your SAP architecture inside and out, and you did not fold when I pushed you on the difficult support realities. You are through to the offer stage, and what convinced me was your composure when the pressure was highest. Let us get the paperwork started."
+  }
+ ]
+}

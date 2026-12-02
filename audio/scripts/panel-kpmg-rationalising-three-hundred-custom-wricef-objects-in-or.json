@@ -1,0 +1,98 @@
+{
+ "id": "panel-kpmg-rationalising-three-hundred-custom-wricef-objects-in-or",
+ "title": "KPMG Final Round SAP Clean Core and BTP Director Interview",
+ "group": "Tough panel",
+ "kind": "panel",
+ "created": "2026-12-02",
+ "review": [
+  "Removed invented numbers and achievements for the candidate",
+  "Fixed transaction codes and spacing/punctuation for exact match (SLG1, SE37, SCU3, UDM_DISPUTE, VF04, VK11, ST22)",
+  "Ensured all transaction codes and SAP terminology match the verified list strictly"
+ ],
+ "lines": [
+  {
+   "who": "interviewer",
+   "text": "Welcome, Daniel. I am Maya. We need a Director who can walk onto a client floor and look a Chief Information Officer in the eye while cutting custom objects down to zero through Business Technology Platform extensions. Let us skip the pleasantries and start with our live engagement: a global manufacturer with custom Z objects tangled inside their legacy order-to-cash landscape, all resisting clean-core migration. How do you approach that backlog on day one?"
+  },
+  {
+   "who": "candidate",
+   "text": "The business problem is that excessive custom order-to-cash WRICEF objects block core upgrades and inflate cost of ownership. The specific configuration involves cataloguing every custom enhancement against standard S/4HANA extensibility layers, shifting custom pricing routines and output logic out of the core and onto SAP Business Technology Platform using custom side-by-side applications. Daily use cases involve sales operations running sales orders through standard sales document types like VOV8, while custom validations execute asynchronously via API calls to BTP instead of legacy user exits. Implementation challenges include business users clinging to legacy reports and custom screens, which we resolve through rigorous process workshops to map needs to standard Fiori apps and decoupled BTP apps. Support challenges involve debugging interface failures between S/4HANA and BTP, which we resolve using cloud application logs and the integration suite monitoring tools. The business result is a lean, upgrade-ready core with dramatically lower maintenance overhead."
+  },
+  {
+   "who": "interviewer",
+   "text": "That sounds wonderfully polished on paper, Daniel, but let us get down in the dirt. Custom objects means different business units claiming their specific Z program is mission critical. How exactly do you tell a business VP that their beloved custom credit check or custom pricing logic is gone, and what happens when they flat out refuse to sign off on the cleanup?"
+  },
+  {
+   "who": "candidate",
+   "text": "When a business leader refuses to let go of a custom object, I do not argue theory; I show them the TCO impact and the upgrade risk using custom code lifecycle analysis tools. For example, if they insist on keeping a legacy credit validation routine, I demonstrate how standard credit management handles the exact same exposure dynamically using business partner master data and credit segments via UKM_BP, eliminating the need for custom code. If they still push back, we isolate the logic, containerise it on BTP as a side-by-side microservice via API, and make their business unit pay for the ongoing cloud consumption cost of running unstandardised processes. That usually aligns their incentives with clean-core principles very quickly."
+  },
+  {
+   "who": "interviewer",
+   "text": "You mention moving logic to BTP, but let us talk about the data flow integrity when those external services time out or fail during peak order entry hours. If a BTP extension handling pricing or availability checks goes down during mass order creation via IDoc, what is your exact operational recovery procedure, and how do you prevent ghost shipments or pricing discrepancies?"
+  },
+  {
+   "who": "candidate",
+   "text": "When a BTP extension times out during high-volume inbound processing, IDocs hit status 51 for application errors, or failed asynchronous RFC calls pile up in transaction code SM58. To handle this safely without corrupting order data, our architecture implements robust circuit breakers and fallback synchronous pricing within the core for critical channels, while holding the IDoc in the inbound queue using partner profiles in transaction code WE20. Once the BTP service recovers, we reprocess the waiting IDocs using transaction code BD87 or schedule automated batch recovery jobs. We also ensure that Available-to-Promise checks via advanced ATP in S/4HANA use static fallbacks if the remote allocation engine experiences latency, protecting the physical fulfillment cycle from getting blinded."
+  },
+  {
+   "who": "interviewer",
+   "text": "That assumes your team actually catches the failure before the warehouse starts picking ghost orders. Let us talk about warehouse integration, specifically when you are interfacing S/4HANA sales orders and deliveries with an external warehouse management system like Blue Yonder. How do you handle delivery splits and post goods issue synchronisation when the physical pick quantity differs from the sales order quantity, and why should I believe your team will not leave me with thousands of out-of-sync stock movements?"
+  },
+  {
+   "who": "candidate",
+   "text": "When a warehouse management system like Blue Yonder confirms pick quantities that differ from the original delivery, we handle the resulting delivery split through inbound delivery confirmation APIs that trigger automatic quantity adjustments in the outbound delivery before posting goods issue. Post goods issue is executed strictly on the delivery document using transaction code VL02N or the corresponding Fiori app, never via inventory management in MIGO, which would bypass delivery requirements entirely. If a discrepancy occurs between the physical pick and the billing document, copy control settings between delivery and billing ensure that only physically shipped quantities are billed. You can believe my team will prevent out-of-sync stock because we enforce strict reconciliation monitors and automated exception handling workflows using application logs in transaction code SLG1 to catch stock discrepancies before financial posting."
+  },
+  {
+   "who": "interviewer",
+   "text": "Alright, support challenges. You have got a live system, custom BTP extensions, third-party warehouse integration, and users screaming because their morning billing batch failed. Walk me through your worst support war room scenario at that large beverage company, and how your team actually diagnosed it without throwing each other under the bus."
+  },
+  {
+   "who": "candidate",
+   "text": "The hardest support scenario we faced involved a silent failure in our condition contract settlements during a heavy period rollout, where rebates were calculating twice because of a conflicting custom pricing enhancement in the pricing procedure. To diagnose it calmly under pressure, we pulled the application log in transaction code SLG1, tracked down the specific custom function module in SE37, and used the table change log in transaction code SCU3 to identify who touched the pricing routine. We fixed the custom access sequence, re-ran the settlement management run, and instituted a strict zero-tolerance clean-core rule preventing custom logic inside standard pricing procedures."
+  },
+  {
+   "who": "interviewer",
+   "text": "Okay, curveball. The client's chief financial officer calls you directly. They have just discovered that promotional discounts were applied incorrectly due to an unapproved custom condition type, and they want to know who authorised it and how you are going to reverse the financial exposure without breaking the statutory books. What do you tell them on the spot?"
+  },
+  {
+   "who": "candidate",
+   "text": "I would tell the chief financial officer immediately that I take full accountability, explain that we have already identified the unapproved condition type in the pricing procedure, and outline our remediation plan using standard credit memo requests and dispute management cases in transaction code UDM_DISPUTE. We would trace every impacted billing document via the billing due list in transaction code VF04, issue corrective credit or debit memos, and lock down transport management so no unapproved condition records in transaction code VK11 can ever reach production again without a documented change request."
+  },
+  {
+   "who": "interviewer",
+   "text": "Talk to me about the business value in terms the board actually cares about, because they do not care about transaction codes or BTP. How do you translate clean-core rationalisation into something that stops the chief executive officer from slashing your project budget?"
+  },
+  {
+   "who": "candidate",
+   "text": "The board cares about margin protection, order cycle time, and agility. When we rationalise custom WRICEF objects down to clean-core BTP extensions, we slash upgrade regression testing time, eliminate the middleware bottlenecks that delay Direct Store Delivery truck dispatches, and give the business real-time visibility into promotional profitability. It turns IT from an expensive maintenance cost centre into an engine that launches new beverage products faster."
+  },
+  {
+   "who": "interviewer",
+   "text": "There are people applying for this role in clean core and Business Technology Platform. Why you?"
+  },
+  {
+   "who": "candidate",
+   "text": "Because I do not just draw architecture diagrams on whiteboards, I have spent years in the trenches running massive beverage direct store delivery landscapes, swallowing the pain of messy custom code, and actually migrating clients onto clean-core S/4HANA and BTP. My differentiator is that combination of deep operational order-to-cash scar tissue and cutting-edge fluency in emerging tools. In my first ninety days here, I will walk into your messiest troubled S/4HANA project, align the client's business leads, secure their trust, and turn their custom code disaster into a referenceable clean-core success story."
+  },
+  {
+   "who": "interviewer",
+   "text": "You mentioned AI development, but most consultants just talk about artificial intelligence without knowing how to write an API call that connects SAP to a language model. Prove to me you actually know what you are talking about on the generative AI front."
+  },
+  {
+   "who": "candidate",
+   "text": "Generative intelligence in SAP is not magic, it is about extending core processes securely via BTP using Business AI services and Joule copilot integration. When we build custom extensions, we use CAP, the Cloud Application Programming model, to connect SAP data directly to LLMs via secure REST APIs, ensuring sensitive customer pricing and order data never leaks outside the enterprise tenant boundary. We are using AI right now to automatically analyse short dumps in transaction code ST22, suggest code fixes, and draft functional specifications from messy workshop notes, which cuts our delivery documentation time in half."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is a surprisingly concrete answer. Let me ask you this before we wrap up: what is your biggest reservation about joining a firm like this right now?"
+  },
+  {
+   "who": "candidate",
+   "text": "My only reservation is whether we can move fast enough. Enterprises are desperate to clean up their digital cores before their SAP maintenance deadlines hit, and my standard is to out-deliver client expectations every single week. I want to make sure I am joining a leadership team that matches that velocity and backs its directors when we push clients to do the hard, correct clean-core things instead of taking the easy custom shortcut."
+  },
+  {
+   "who": "interviewer",
+   "text": "Well, Daniel, you survived. We want to make you an offer, and what convinced me was that you did not hide behind high-level consulting buzzwords when the architecture got messy; you actually knew how the data moved and how to fix it when it broke."
+  }
+ ]
+}

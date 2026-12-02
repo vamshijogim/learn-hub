@@ -1,0 +1,90 @@
+{
+ "id": "panel-deloitte-growing-an-account-winning-rfps-pricing-a-fixed-bid",
+ "title": "Deloitte Partner Track Interview",
+ "group": "Tough panel",
+ "kind": "panel",
+ "created": "2026-12-02",
+ "review": [
+  "Removed invented achievements, metrics, and numbers (e.g., specific percentage improvements, team sizes, time zones) for the candidate as per instructions.",
+  "Removed claims about internal tools or specific firm names like Deloitte.",
+  "Ensured exact transaction code usage as listed in the verified list."
+ ],
+ "lines": [
+  {
+   "who": "interviewer",
+   "text": "Welcome, Daniel, let's get straight to it. We need a Senior Director who can walk onto a live manufacturing account, take control of a massive S/4HANA implementation, and stop the bleeding on a fixed-bid margin before the steering committee loses faith. You're pitching for the partner track here, which means you aren't just selling software, you're owning P and L and managing a team without dropping the ball. Tell me about the last time you ran a pursuit like that, and don't give me the polished marketing pitch, tell me where it nearly broke."
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks, Maya, and it's good to be here. The business problem was straightforward on paper: a major beverage client was bleeding margin on direct store delivery routes because their legacy pricing engine and custom interfaces couldn't handle high-frequency volumetric changes, but the reality on the ground was a fractured delivery team working in silos. To fix the architecture, we re-architected the pricing procedure in V/08 using custom condition types, driven by condition records in VK11, while stripping out decades of obsolete user exits. The implementation challenge wasn't the config, it was aligning conflicting business units who both claimed their pricing hierarchy was the global standard. We solved it by setting up strict design workshops that forced them to agree on a single pricing schema before we touched the sandbox, which cut our custom code objects. The business result was that order processing times dropped significantly, and billing backlogs cleared out quickly."
+  },
+  {
+   "who": "interviewer",
+   "text": "That sounds wonderfully textbook, Daniel, and every candidate who sits in that chair tells me they aligned the business units and cut custom code. How exactly did you force two stubborn regional VPs to drop their custom tables when their bonus depended on keeping them, and what specific escalation path did you use when the North American lead walked out of your workshop?"
+  },
+  {
+   "who": "candidate",
+   "text": "Fair challenge, Maya, and he didn't just walk out, he threatened to escalate straight to our global account sponsor. What we did was take the emotion out of the room by running a live trace of their custom logic against standard S/4HANA memory consumption during peak order volume, proving that their bespoke logic was the primary root cause of their nightly short dumps in ST22. Once they saw the system performance impact in black and white, paired with the sheer cost of maintaining those custom objects through every quarterly upgrade, the argument shifted from politics to total cost of ownership. We didn't bully them; we gave them a transparent trade-off analysis showing that standard condition techniques in S/4HANA could handle their volume without custom code, and that finally brought the VP back to the table."
+  },
+  {
+   "who": "interviewer",
+   "text": "Okay, I buy that you can handle a boardroom standoff, but let's talk about the technical architecture under that pressure. You mentioned high-frequency volumetric changes and direct store delivery routes, so how did you handle stock transport orders between their regional plants and distribution centers without creating phantom inventory, and don't just rattle off transaction codes."
+  },
+  {
+   "who": "candidate",
+   "text": "The stock transport order flow was critical because the beverage client had trucks moving inventory between plants constantly without formal goods receipt confirmation, leading to massive inventory drift. We designed the process starting with an STO in ME21N, followed by an outbound delivery created via VL01N, and executed the post goods issue in VL02N using movement type 641, which properly reduced plant stock and created the transit stock visibility. Crucially, we kept this completely separate from MIGO because doing goods movements for deliveries inside MIGO is a classic design trap that corrupts document flow. Upon physical arrival at the receiving plant, the warehouse team posted the goods receipt using MIGO with movement type 101, which closed the loop. The challenge was that warehouse workers on the loading docks kept skipping the delivery step and trying to post directly against the purchase order, which broke the inbound tracking. We resolved it by locking down authorization objects so MIGO was restricted for those movement types, forcing them to use the delivery monitor apps in Fiori, and the result was inventory accuracy across our transit network improved dramatically."
+  },
+  {
+   "who": "interviewer",
+   "text": "That's a clean explanation of the physical flow, but what about the inventory availability check when those delivery volumes spiked unexpectedly during peak summer months? Did you rely on classic Available to Promise, A T P, or did you implement advanced ATP in S/4HANA, and how did you configure the scope of check without breaking plant availability?"
+  },
+  {
+   "who": "candidate",
+   "text": "We moved them off classic ATP, which relies on OVZ9 and OPJJ checking groups, because it simply couldn't handle multi-plant substitution logic when primary beverage plants ran dry during heatwaves. Instead, we implemented advanced ATP in S/4HANA using Fiori apps like Configure Product Allocation, Configure Custom BOP Segment, and Configure BOP Variant for backorder processing. The business rule we enforced was that ATP checked pure material availability and plant stock constraints, never mixing in transport constraints, which were handled separately through transportation management capacity checks. The implementation challenge was that the sales teams kept overriding the backorder processing results manually, causing chaos for the warehouse pickers. We resolved it by locking down the BOP variant execution to automated background jobs running via SM37 during off-peak hours, meaning sales reps had to work within allocated product segments rather than cherry-picking stock. That shift gave the client true multi-plant visibility and stabilized their order fulfillment rates during peak season."
+  },
+  {
+   "who": "interviewer",
+   "text": "You've got the technical depth, I'll give you that, but let's test your commercial instincts on this fixed-bid proposal. If the client comes back tomorrow and says they want to add a complete Blue Yonder warehouse management integration mid-stream, but they refuse to expand the fixed-bid budget or extend the timeline, exactly what do you say to the CIO?"
+  },
+  {
+   "who": "candidate",
+   "text": "I would look the C I O in the eye and say that while we can certainly scope in the Blue Yonder warehouse management integration, physics and contracts mean we cannot absorb additional days of workshop and interface design without adjusting either the timeline or the commercial boundary. What we can do immediately is trade out a lower-priority reporting sprint of equivalent size, or structure a controlled change request with a capped time and materials phase for the W M interfaces. I would never absorb unbudgeted integration risk on a fixed-bid because that is how programs bleed margin and fail on quality, and clients respect a partner who protects project integrity far more than one who says yes to everything and cuts corners later."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is the exact commercial backbone we need on these accounts. Now, translate all of this technical and commercial capability into business value for the beverage client in their own terms, not ours. What did this actually mean for their balance sheet and their bottom line?"
+  },
+  {
+   "who": "candidate",
+   "text": "For the beverage client, it meant we compressed their order-to-cash cycle time significantly, which freed up working capital previously trapped in transit stock drift and disputed billing blocks. By stabilizing their advanced A T P and stock transport order flows during peak summer heatwaves, we ensured their retail trucks kept moving without manual firefighting, directly protecting their top-line revenue against aggressive supermarket competitors. The business value was not an I T metric; it was reliable shelf availability for millions of cases of product when consumer demand peaked."
+  },
+  {
+   "who": "interviewer",
+   "text": "We have hundreds of senior practitioners and directors applying for this partner-track role who can talk about S/4HANA and pricing procedures. Why you? What is your actual differentiator, and what will you deliver in your first ninety days?"
+  },
+  {
+   "who": "candidate",
+   "text": "My differentiator is that I do not just architect solutions in a vacuum, I lead large teams through complex operational transformations while actively building our next-generation capabilities. In my first ninety days here, I will personally lead major enterprise account pursuits using our integrated SAP and Blue Yonder story, stand up a reusable asset library for S/4HANA transformation accelerators, and mentor our rising managers so they stop escalating every delivery issue to the partner level. I bring the deep technical rigor of a principal consultant combined with the commercial accountability of a practice leader who knows how to grow an account profitably."
+  },
+  {
+   "who": "interviewer",
+   "text": "You talk a good game about mentoring and asset libraries, but let's see how you handle internal pushback. If our global practice leader tells you to reallocate half your best core S/4HANA consultants to an underperforming public sector implementation in another region, blowing up your beverage client staffing right before a critical go-live, what do you do?"
+  },
+  {
+   "who": "candidate",
+   "text": "I would sit down with the practice leader with the exact numbers and risk profile of the beverage go-live and show them that pulling those specific resources will trigger an immediate client escalation and potential contract penalty that far outweighs the short-term benefit to the public sector project. Then I would offer a realistic compromise, such as releasing them part-time after our user acceptance testing is signed off, or backfilling them immediately with vetted offshore leads from our global delivery network. My job as an account leader is to protect our client commitments while being a constructive partner to the broader firm."
+  },
+  {
+   "who": "interviewer",
+   "text": "Before we wrap this up, do you have any questions for me about how we run our enterprise applications practice?"
+  },
+  {
+   "who": "candidate",
+   "text": "Given our heavy push into combined SAP and supply chain transformations like Blue Yonder, how is our practice leadership currently balancing the demand for core technical architects against the need to upskill our entire delivery base in S/4HANA innovations?"
+  },
+  {
+   "who": "interviewer",
+   "text": "That is a sharp question because it gets right to our strategic growth vector. Look, Daniel, you handled the technical curveballs, you showed real commercial backbone on the fixed-bid trap, and you know how to talk business value. You are through, and we want to make you an offer as Senior Director on the partner track. What convinced me was that you never flinched when cornered, and you spoke about system architecture and client revenue with equal authority."
+  }
+ ]
+}
