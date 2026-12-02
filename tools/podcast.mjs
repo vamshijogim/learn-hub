@@ -78,9 +78,11 @@ const PANEL = [
   ['KPMG', 'Senior Director, client executive panel', 'a CIO and CFO asking for the business case, value realisation and the roadmap for an S/4HANA order-to-cash programme'],
   ['EY', 'Director, SAP order-to-cash, retail and wholesale', 'a wholesaler moving from batch EDI to real-time integration with SAP Integration Suite and event-driven order updates'],
 ];
+const TCODES = `VA01/VA02 sales order; VA21 quotation; VA41 contract; VL01N/VL02N outbound delivery and post goods issue; VL06O delivery monitor; VF01 billing; VF04 billing due list; VF31 output from billing; VK11 condition records; V/08 pricing procedure; V/06 condition types; V/07 access sequences; VOV8 sales document types; VOV7 item categories; VOV6 schedule line categories; VOFA billing types; VTLA copy control order to delivery; VTFA copy control order to billing; VTFL copy control delivery to billing; OVZ9 availability checking group; OPJJ scope of check; ME21N stock transport order; MIGO goods movements; WE20 partner profiles; WE02 or WE05 IDoc display; BD87 reprocess IDocs; WE19 IDoc test tool; SM58 failed RFC calls; SM37 background jobs; SLG1 application log; ST22 short dumps; SWI1 workflow log; SE37 function modules; SCU3 table change logs; UKM_BP credit master in S/4HANA; UKM_CASE credit cases; UDM_DISPUTE dispute cases; WCOCO condition contracts; VKM1 blocked SD documents; BP business partner; NACE output in ECC (S/4HANA uses BRF+ output management).`;
 const SHAPE = `FORMAT: a realistic, tough final-round interview, recorded as a podcast. Two speakers only: "interviewer" (Maya, senior partner at the firm, sharp, sceptical, polite but relentless) and "candidate" (Daniel, the learner). Maya tries hard to make Daniel fail: she probes every claim, asks "how exactly", "what would you do differently", "that's textbook, what really happened", "what if the client refuses", "why should I believe you", challenges numbers, interrupts with a curveball. Daniel stays calm, admits limits honestly when cornered, and answers back strongly with real detail.
-Daniel's answers follow this shape when a topic opens: a one-line overview of the business problem, then the specific SAP configuration (real objects, settings, transactions or Fiori apps), daily use cases, implementation challenges, support challenges, how he resolves them, and the business result. Use only real SAP objects and widely known public facts about the firm; if unsure, keep it general rather than invent. Never invent salary numbers.
-${EAR}
+Daniel's answers follow this shape when a topic opens: a one-line overview of the business problem, then the specific SAP configuration (real objects, settings, transactions or Fiori apps), daily use cases, implementation challenges, support challenges, how he resolves them, and the business result. SAP ACCURACY: this is a mock exam written by an expert, so every SAP fact must be right. Use transaction codes ONLY from this verified list, with exactly this meaning: ${TCODES} For anything not on the list, name the Fiori app or the configuration area in words, without a code. Write SAP terms normally (S/4HANA, VA01, V/08, IDoc, aATP); do not spell them out letter by letter.
+HONESTY: never invent achievements, team results, percentages, money amounts or counts for Daniel beyond the CANDIDATE brief. When he tells a story, describe what he did and the qualitative result; if a number helps, he says "for example" and keeps it clearly illustrative. Never claim insider knowledge of the firm's internal tools; use only widely known public facts about the firm. Never invent salary numbers.
+${EAR.replace(/Say transaction codes letter by letter[^.]*\.\)?/, '')}
 CANDIDATE (use naturally; never mention a real employer or client name, say "a large IT services firm" and "a large beverage company"): ${CANDIDATE}`;
 function panelPart(part, firm, role, client, material, prev) {
   return `${SHAPE}
@@ -123,11 +125,19 @@ for (const j of jobs) {
       const a = await aj(panelPart(1, firm, role, client, mat));
       const last = (a.lines || []).slice(-4).map(l => `${l.who}: ${l.text}`).join(' | ');
       const b = await aj(panelPart(2, firm, role, client, mat, last));
-      d = { title: a.title || b.title, lines: [...(a.lines || []), ...(b.lines || [])].filter(l => /interviewer|candidate/.test(l.who)) };
+      d = { title: String(a.title || b.title || '').replace(/[,:\-–]?\s*part\s*(1|one|i)\b.*$/i, '').trim(), lines: [...(a.lines || []), ...(b.lines || [])].filter(l => /interviewer|candidate/.test(l.who)) };
+      try {   // expert review: fix wrong SAP facts and invented achievements, keep everything else
+        const c = await aj(`You are a senior SAP S/4HANA Order-to-Cash solution architect reviewing a mock-interview script before it is published as exam preparation. Correct every wrong SAP statement (transaction codes must match this verified list exactly: ${TCODES}; anything else must be named in words without a code), remove invented achievements or numbers for the candidate that are not in this brief (${CANDIDATE}) unless clearly marked "for example", and remove claims about the firm's internal tools. Keep the wording, tone, speakers and length otherwise unchanged. Return ONLY JSON {"changes":["what you corrected"],"lines":[{"who":"","text":""}]}.\nSCRIPT: ${JSON.stringify(d.lines)}`);
+        const words = x => x.map(l => l.text || '').join(' ').split(/\s+/).length;
+        const cl = (c.lines || []).filter(l => /interviewer|candidate/.test(l.who) && String(l.text || '').trim());
+        if (cl.length >= d.lines.length - 2 && words(cl) >= words(d.lines) * 0.85) { d.lines = cl; d.review = c.changes || []; console.log(`  reviewed: ${(c.changes || []).length} corrections`); }
+        else console.log('  review discarded (it shortened the script)');
+      } catch (e) { console.log('  review failed: ' + e.message); }
     } else d = await aj(j.make());
     const lines = (d.lines || []).filter(l => l && (l.who === 'pause' || String(l.text || '').trim()));
-    if (lines.length < (j.panel ? 24 : 10)) throw new Error('script too short: ' + lines.length);
-    fs.writeFileSync(`audio/scripts/${j.id}.json`, JSON.stringify({ id: j.id, title: d.title || j.id, group: j.group, kind: j.kind, created: today(), lines }, null, 1));
+    const nw = lines.map(l => l.text || '').join(' ').split(/\s+/).length;
+    if (j.panel ? nw < 1100 : lines.length < 10) throw new Error(`script too short: ${lines.length} lines, ${nw} words`);
+    fs.writeFileSync(`audio/scripts/${j.id}.json`, JSON.stringify({ id: j.id, title: d.title || j.id, group: j.group, kind: j.kind, created: today(), review: d.review, lines }, null, 1));
     console.log(`script: ${j.id} (${lines.length} lines) [${model}]`);
     made++;
   } catch (e) { console.log(`skip ${j.id}: ${e.message}`); }
