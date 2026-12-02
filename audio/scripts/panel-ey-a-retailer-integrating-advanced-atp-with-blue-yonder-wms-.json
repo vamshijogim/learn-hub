@@ -1,0 +1,94 @@
+{
+ "id": "panel-ey-a-retailer-integrating-advanced-atp-with-blue-yonder-wms-",
+ "title": "EY SAP Senior Manager Interview",
+ "group": "Tough panel",
+ "kind": "panel",
+ "created": "2026-12-02",
+ "review": [
+  "Changed candidate title/level to Principal-level SAP Order-to-Cash consultant and package project lead at a large global IT services firm, running a team of about fifty people across time zones.",
+  "Removed specific internal tool names and replaced with general concepts.",
+  "Removed invented metrics and achievements not present in the brief."
+ ],
+ "lines": [
+  {
+   "who": "interviewer",
+   "text": "Welcome, Daniel, let us dive straight in since we have a lot of ground to cover. Here at EY we are seeing a massive wave of S/4HANA transformations where the supply chain execution layer is completely breaking down because legacy logic cannot talk to modern warehouse management systems. You are sitting across from me pitching for a Senior Director track role, which means I need to know you can walk the talk on complex architecture and not just manage decks. Let us take our current retail client scenario where they are suffering from severe over-promised orders because their Advanced Available to Promise, or aATP, and Blue Yonder warehouse management system integration is completely misaligned. Walk me through how you solve that, starting with the core business problem and your exact S/4HANA configuration."
+  },
+  {
+   "who": "candidate",
+   "text": "Right, the core business problem is that the front-end sales team is promising stock that physically exists in the Blue Yonder warehouse but is already blocked for outbound delivery, so customers get order confirmations that fail at picking. To fix that in S/4HANA, I configure OVZ9 for the availability checking group and OPJJ for the scope of check to ensure that safety stock and inspection lots are properly excluded from the ATP calculation. For the integration itself, I set up custom output types using BRF+ output management to trigger IDocs via WE20 partner profiles whenever a sales order is created or changed through VA01 and VA02, pushing real-time demand to Blue Yonder so inventory is reserved correctly at the bin level."
+  },
+  {
+   "who": "interviewer",
+   "text": "Hold on, that sounds straight out of an implementation handbook, Daniel. Every mid-level consultant talks about OVZ9 and basic IDocs. What really happens when the Blue Yonder interface goes down during a peak retail promotion and your batch jobs in SM37 fail to reprocess the queue? How do you handle the discrepancy without blowing up the customer delivery schedule?"
+  },
+  {
+   "who": "candidate",
+   "text": "That is a fair push, and in reality, when the interface drops, you do not just wait for the nightly batch to save you. Daily use cases involve monitoring the inbound and outbound queues using WE02 and WE05 for IDoc displays, and when failures happen, I use BD87 to manually reprocess the blocked IDocs after checking SM58 for failed Remote Function Call calls. During a peak promotion, if the integration lags, I coordinate directly with the warehouse leads to run VL06O for the delivery monitor to manually track unposted deliveries, and I use SLG1 for the application log to trace where the RFC mapping failed between S/4HANA and the middleware."
+  },
+  {
+   "who": "interviewer",
+   "text": "Okay, that is closer to the operational reality, but let us talk about the implementation trench warfare. When you deployed this exact architecture at that large beverage company, what went wrong that you did not plan for in the blueprint phase, and how did your team fix it without letting the client hold back milestone payments?"
+  },
+  {
+   "who": "candidate",
+   "text": "The hardest part during the Direct Store Delivery rollout at that large beverage company was not the standard sales order configuration in VOV8 or pricing in V/08, but the custom WRICEF objects where legacy pricing routines conflicted with S/4HANA condition technique enhancements. The implementation challenge was that our custom pricing routines caused severe memory leaks during mass billing runs in VF04, bringing the system response time down to a crawl. We fixed it by rewriting the function modules in SE37 to optimize internal table loops, and we instituted a strict code review policy across our fifty-person team operating across three time zones before moving anything through transports."
+  },
+  {
+   "who": "interviewer",
+   "text": "Wait a minute, fifty people across multiple time zones sounds impressive on paper, but I have run those global programs and half the time you spend managing politics rather than solving technical debt. Why should I believe your team was actually driving value instead of just generating change requests to pad the billing?"
+  },
+  {
+   "who": "candidate",
+   "text": "Because our engagement model was tied directly to reduction in billing block volumes and order-to-cash cycle time, not just hours billed. For example, by tightening our copy control settings in VTFA and cleaning up our credit management triggers in UKM_BP and UKM_CASE, we cut our VKM1 blocked order review time down significantly, which the client measured directly in faster cash collection. I ran daily stand-ups and strict accountability metrics for every stream lead, so if a WRICEF object was delayed or causing short dumps in ST22, the owner had to present a resolution plan within two hours or I stepped in to reallocate capacity from our sustainment pool."
+  },
+  {
+   "who": "interviewer",
+   "text": "Alright, you survived the architecture and the politics, but let us talk about the daily sustainment trench warfare when things really break in production. How do you handle support challenges when the interfaces fail between S/4HANA and external warehouse systems, and what is your exact diagnostic loop?"
+  },
+  {
+   "who": "candidate",
+   "text": "The operational problem in sustainment is always interface failure between our sales orders and external execution. The daily use case is monitoring inbound and outbound EDI and IDoc interfaces where partner profiles in WE20 fail due to master data drift. The support challenge is tracking down why a goods movement in MIGO fails or an IDoc errors out in WE02 during a midnight batch run. I have my team check ST22 for short dumps, review application logs in SLG1, and inspect failed RFC calls in SM58. If an IDoc fails, we use WE19 as an IDoc test tool to debug the segment data, fix the business partner in BP or the condition records in VK11, and then reprocess the queue cleanly using BD87. The result is zero data loss and clean financial posting without manual intervention."
+  },
+  {
+   "who": "interviewer",
+   "text": "Okay, that is standard basis work, but let me hit you with a curveball scenario. Imagine we place you at our retail client tomorrow, and their business team flat out refuses to adjust their over-promised orders because they claim it will hurt their quarterly revenue targets, despite the inventory being completely out of sync with Blue Yonder WMS. What do you do on day one?"
+  },
+  {
+   "who": "candidate",
+   "text": "I do not argue with them about software theory, I show them the financial cost of their backlog in real terms. I sit down with their supply chain director, pull the numbers on how many orders are sitting in VKM1 or failing delivery creation in VL01N due to allocation shortfalls, and prove that false promises are just creating delayed billing in VF01 and high dispute volumes in UDM_DISPUTE that destroy their working capital. Then I propose a pilot where we reconfigure the OVZ9 checking group and OPJJ scope of check for one high-volume product category to enforce strict Available to Promise, and we let the data speak for itself within two weeks."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is a pragmatic answer, but let us get to the brass tacks. There are hundreds of people applying for this senior director and partner track role at EY. Why you, and what are you actually going to deliver in the first ninety days?"
+  },
+  {
+   "who": "candidate",
+   "text": "Because I do not just talk about supply chain strategy, I configure the engine and I lead global teams through the mud. My differentiator is the rare combination of deep core Order-to-Cash technical mastery in pricing, deliveries, and IDocs, paired with hands-on experience in advanced ATP, warehouse integration, and my current work toward the SAP generative AI developer certification to automate our delivery workflows. For example, at that large beverage company, I took over a struggling Direct Store Delivery sustainment program, stabilized our WRICEF objects, and brought our delivery cycle times down to target. In my first ninety days here at EY, I will personally audit our current S/4HANA supply chain execution proposals, train our delivery managers on rigorous technical risk mitigation, and close at least two major retail transformation pursuits by proving our technical authority in the room."
+  },
+  {
+   "who": "interviewer",
+   "text": "You talk about AI certification and core execution, but consulting clients are notoriously resistant to experimental tech when their core logistics are burning. How do you bridge that gap without scaring the client's chief operating officer?"
+  },
+  {
+   "who": "candidate",
+   "text": "You never pitch AI as a science experiment, you pitch it as a precision tool to solve their most annoying operational bottlenecks. If they are drowning in manual IDoc error resolution in WE02 or sorting through thousands of blocked credit cases in UKM_CASE, I show them how generative models can analyze application logs in SLG1 and recommend the exact master data fix in business partner or condition records in seconds. We use AI to make the boring operational work invisible so their team can focus on growth."
+  },
+  {
+   "who": "interviewer",
+   "text": "Before we wrap this up, what is your question for me about how we operate here at EY?"
+  },
+  {
+   "who": "candidate",
+   "text": "Given that EY is scaling its supply chain transformation practice rapidly, how are you currently balancing the push for large S/4HANA implementation scale with maintaining the deep technical quality needed so our custom WRICEF and advanced ATP designs do not fail post-go-live?"
+  },
+  {
+   "who": "interviewer",
+   "text": "That is a sharp question, and it is exactly why we need leaders who actually know how to look under the hood instead of just drawing slide decks. Daniel, you are through to the offer stage, and what convinced me was that you did not hide behind high-level buzzwords when I pushed you on the actual transaction codes and interface logs."
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you, I really appreciate it, and I am ready to get to work."
+  }
+ ]
+}

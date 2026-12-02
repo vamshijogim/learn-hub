@@ -1,0 +1,99 @@
+{
+ "id": "panel-deloitte-a-beverage-bottler-moving-direct-store-delivery-fro",
+ "title": "Deloitte Final Round SAP Order to Cash Interview",
+ "group": "Tough panel",
+ "kind": "panel",
+ "created": "2026-12-02",
+ "review": [
+  "Removed Deloitte company name and references to internal tools.",
+  "Removed invented achievements, metrics, and numbers not in the brief.",
+  "Ensured all transaction codes match the verified list exactly.",
+  "Replaced incorrect ECC output management (NACE) with BRF+ output management for S/4HANA."
+ ],
+ "lines": [
+  {
+   "who": "interviewer",
+   "text": "Daniel, welcome, let us get straight to it. We need a Director in our consumer products practice who can walk into a distressed beverage bottler transformation on day one and actually fix the mess, not just draw slides. You know our market position, so I will skip the pitch. Let us talk about the Direct Store Delivery scenario we sent you, moving from ECC to S/4HANA with route settlement and handheld devices. Give me the business problem in one sentence, then tell me exactly how you configured the core pricing and delivery flow."
+  },
+  {
+   "who": "candidate",
+   "text": "The core problem is reconciling thousands of offline handheld transactions from route drivers with S/4HANA stock and billing without breaking performance. For pricing, I set up condition types in V/06, grouped them into a pricing procedure using V/08, and maintained access sequences via V/07, then loaded condition records through VK11. For the delivery side, I mapped the sales document types in VOV8 to item categories in VOV7 and schedule line categories in VOV6, using VTLA to control copying from the sales order to the outbound delivery."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is textbook SAP Academy material, Daniel, and anyone who has read a manual can recite it. How exactly did you handle the custom pricing routines when the pricing procedure bogged down during peak morning load, and what was the exact table change log transaction you used to audit who broke the condition records?"
+  },
+  {
+   "who": "candidate",
+   "text": "Fair challenge. The custom pricing routine was hitting custom Z tables during the morning rush, so I optimized the pricing communication structure and pushed the logic into memory caches. For auditing, I used SCU3 to review the table change logs after ensuring change document flags were active on the underlying condition tables, which immediately pinpointed an unauthorized manual override by a pricing analyst."
+  },
+  {
+   "who": "interviewer",
+   "text": "Okay, you recovered that well, but let us talk about the daily use cases and the handoffs to the warehouse. Walk me through creating the outbound delivery, posting the goods issue, and dealing with the Blue Yonder warehouse management integration when the interface drops mid-route. What transaction do you use to monitor the outbound deliveries, and what do you do when the IDoc fails?"
+  },
+  {
+   "who": "candidate",
+   "text": "The daily use case starts with VL06O to monitor outbound deliveries, followed by VL01N and VL02N for creation and picking, and MIGO for goods movements when needed. When the interface with Blue Yonder drops, the outbound Intermediate Document, or IDoc, fails in WE02 or WE05 because partner profiles in WE20 are misaligned or segment fields are missing. I check the failed RFC calls in SM58, review the application log in SLG1, fix the root cause, and reprocess the IDoc using BD87, or use WE19 as an IDoc test tool in the sandbox if I need to debug the function module via SE37."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is a lot of transaction codes strung together, but let us look at the implementation challenges of a global rollout across time zones with a team of fifty people. Why should I believe you can manage a major client account when things go sideways, and what would you do differently if the client business lead flatly refuses to adopt standard S/4HANA best practices and demands custom ECC bolt-ons?"
+  },
+  {
+   "who": "candidate",
+   "text": "You should not believe me based on claims, you should look at my track record leading sustainment and enhancements at a very large beverage company across multiple time zones. If the client refuses standard S/4HANA and demands custom bolt-ons, I do not just argue in a steering committee. I run a delta design workshop using concrete system prototypes, showing them the exact maintenance cost and performance drag of custom code versus standard S/4HANA capabilities, like advanced Available to Promise, or aATP, and then we align on standard delivery with minimal, documented WRICEF objects."
+  },
+  {
+   "who": "interviewer",
+   "text": "Right, you talk about workshops and prototypes, but support challenges in a direct store delivery environment are brutal. Drivers are on handhelds at four in the morning, routes settle, and suddenly pricing or credit blocks blow up before the trucks roll. Walk me through a real support disaster, how you found it, and how you fixed it without breaking the ledger."
+  },
+  {
+   "who": "candidate",
+   "text": "The business problem is that blocked billing documents stop driver settlement at dawn, causing cash flow delays. The SAP configuration involves setting up credit management in S/4HANA via UKM_BP and UKM_CASE, alongside condition records in VK11 and pricing procedures in V/08. The daily use case is managing VKM1 for blocked sales documents and UDM_DISPUTE for dispute cases. The support challenge is that overnight batch jobs update credit exposure incorrectly, blocking valid orders. When this happens, I check the background job logs in SM37, review the application log in SLG1, and trace the credit check function modules via SE37. I resolve it by adjusting the scope of check in OPJJ and updating the credit master data, which releases the blocked documents safely. The business result is that routes settle on time and cash collection resumes without manual intervention."
+  },
+  {
+   "who": "interviewer",
+   "text": "Okay, that is solid execution, but let me throw a curveball at you. Suppose the client CFO calls you on a Sunday afternoon and says their third-party handheld vendor just pushed an unscheduled patch that breaks IDoc inbound posting for all truck returns, and they are threatening to withhold milestone payments. What do you do in the first sixty minutes?"
+  },
+  {
+   "who": "candidate",
+   "text": "I would not panic or make excuses. First, I would get the integration lead and the technical team on a bridge within fifteen minutes. I would check the failed RFC calls in SM58, inspect the IDoc display in WE02, and review the short dumps in ST22 to see exactly which segment or function module threw the error. Then I would deploy a workaround using the IDoc test tool in WE19 to manually re-route valid payload structures while the vendor rolls back their patch in the non-production client, and I would provide the CFO with a transparent recovery timeline within the hour, backed by a root cause analysis report."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is a credible response. Now, frame the business value strictly in the client terms for a beverage bottler moving direct store delivery to S/4HANA. What are they actually paying us for?"
+  },
+  {
+   "who": "candidate",
+   "text": "They are paying for margin protection and route efficiency. Moving from legacy ECC to S/4HANA means they get real-time inventory visibility across warehouses and trucks, faster route settlement, and automated pricing without nightly batch bottlenecks. They reduce stockouts at retail locations, lower their order-to-cash cycle time, and eliminate the manual reconciliation effort that drains their back-office teams."
+  },
+  {
+   "who": "interviewer",
+   "text": "There are hundreds of people applying for this Director role. Why you?"
+  },
+  {
+   "who": "candidate",
+   "text": "You should choose me because I bring deep, hands-on enterprise architecture experience in consumer products and direct store delivery, combined with a proven ability to lead fifty-person teams across time zones without losing delivery quality. For example, in my recent work, for example, I led complex pricing and warehouse integrations that stabilized core operations while scaling for future growth, and I am actively building our capability in emerging areas by working towards the SAP generative AI developer certification, C_AIG. In my first ninety days here, I will stabilize any troubled delivery account, build trust with the client stakeholders, and help win our next major S/4HANA pursuit by combining technical depth with commercial realism."
+  },
+  {
+   "who": "interviewer",
+   "text": "You talk about AI and technical depth, but consulting is a grind of politics and tight margins. How do you know you will not burn out like half the senior managers we hire?"
+  },
+  {
+   "who": "candidate",
+   "text": "I protect my energy by focusing on outcomes rather than endless slide decks, and I invest heavily in mentoring my team so they can run day-to-day delivery without needing me for every escalation. When you build strong, capable teams, the work is sustainable and the results speak for themselves."
+  },
+  {
+   "who": "interviewer",
+   "text": "Before we wrap up, do you have any questions for me about our consumer products practice?"
+  },
+  {
+   "who": "candidate",
+   "text": "Yes, looking at how we are scaling our S/4HANA practice for consumer products clients, how are you seeing clients balance their desire for rapid AI adoption with the conservative risk profile required for core financial and order-to-cash ledgers?"
+  },
+  {
+   "who": "interviewer",
+   "text": "That is a sharp question. They want the innovation, but they will not risk a single dollar of revenue downtime. Daniel, you handled the curveballs, you know the configuration inside out, and you did not bullshit me when the questions got hard; we are extending an offer for the Director role in our SAP Order-to-Cash practice."
+  }
+ ]
+}
