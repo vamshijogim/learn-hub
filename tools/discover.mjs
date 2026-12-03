@@ -87,6 +87,9 @@ NEWS ITEMS:
 ${list}`);
 
 const ok = u => links.has(String(u || ''));
+// Second opinion from a strict SAP architect before anything changes the library.
+async function verify(q) { try { const v = await aj(`You are a strict SAP S/4HANA solution architect guarding a published SOP library. ${q}\nReturn ONLY JSON {"ok":true,"reason":"one sentence"}.`); console.log(`  check: ${v.ok ? 'accepted' : 'rejected'} - ${String(v.reason || '').slice(0, 160)}`); return v.ok === true; } catch { return false; } }
+const famCheck = sc => verify(`Is "${sc}" a real, documented SAP standard process, configuration area or SAP product capability (named the way SAP documentation names it, NOT a marketing phrase or a vague trend), AND not already covered by any of these existing families, including as one of their variants: ${[...new Set(existing)].join('; ')}? Answer ok=true only if both are clearly true.`);
 const N = (d.news || []).filter(n => n && n.title && ok(n.source_url)).slice(0, 10).map(n => ({ title: String(n.title).slice(0, 160), summary: String(n.summary || '').slice(0, 500), why_for_you: String(n.why_for_you || '').slice(0, 400), source_url: n.source_url, date: String(n.date || today()).slice(0, 10), found: today() }));
 const nk = new Set(news.items.map(x => lc(x.title)));
 news.items = N.filter(x => !nk.has(lc(x.title))).concat(news.items).slice(0, 80); news.updated = today();
@@ -98,6 +101,7 @@ for (const f of d.new_families || []) {
   if (sc.length < 3 || sc.split(' ').length > 8 || !ok(f.source_url) || names.has(lc(sc))) continue;
   if (existing.some(n => lc(n).includes(lc(sc)) || lc(sc).includes(lc(n)))) continue;
   if (!AREAS.includes(area) && !/^OTC integration: [^<>{}\[\]\n]{2,50}$/.test(area)) continue;
+  if (!(await famCheck(sc))) continue;
   disc.added.push({ scenario: sc, area, why_now: String(f.why_now || '').slice(0, 300), source_url: f.source_url, date: today() }); names.add(lc(sc)); addedN++;
 }
 // Coverage growth: even in a quiet news week, add the most valuable SAP processes still missing for this learner.
@@ -111,6 +115,7 @@ Return ONLY JSON {"families":[{"scenario":"2-6 word SAP process name","area":"on
       const sc = String(f?.scenario || '').replace(/\s+/g, ' ').trim().slice(0, 80), area = String(f?.area || '').trim();
       if (sc.length < 3 || sc.split(' ').length > 8 || names.has(lc(sc)) || existing.some(n => lc(n).includes(lc(sc)) || lc(sc).includes(lc(n)))) continue;
       if (!AREAS.includes(area) && !/^OTC integration: [^<>{}\[\]\n]{2,50}$/.test(area)) continue;
+      if (!(await famCheck(sc))) continue;
       disc.added.push({ scenario: sc, area, why_now: String(f.why_now || '').slice(0, 300), source_url: '', date: today(), via: 'coverage' }); names.add(lc(sc)); addedN++;
     }
   } catch (e) { console.log('coverage step failed: ' + e.message); }
@@ -118,6 +123,8 @@ Return ONLY JSON {"families":[{"scenario":"2-6 word SAP process name","area":"on
 let changedN = 0;
 for (const c of d.changed_families || []) {
   const nm = existing.find(n => lc(n) === lc(c?.scenario)); if (!nm || !ok(c.source_url) || !c.what_changed) continue;
+  const item = items.find(i => i.link === c.source_url);
+  if (!(await verify(`A news item says: "${item ? item.title + ' - ' + item.text : ''}". Proposed SOP change for "${nm}": "${c.what_changed}". Does the news item describe a CONCRETE, documented change to how "${nm}" works in SAP S/4HANA (a named new release feature, app, or changed configuration) that a step-by-step SOP must now reflect? Vague AI, agent or platform announcements are NOT enough. Answer ok=true only if clearly yes.`))) continue;
   disc.changed[lc(nm)] = { scenario: nm, what_changed: String(c.what_changed).slice(0, 400), source_url: c.source_url, date: today() }; changedN++;
 }
 const tk = new Set(topics.items.map(t => lc(t.client)));
