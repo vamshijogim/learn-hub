@@ -1,6 +1,7 @@
 """Render audio/scripts/*.json into natural-sounding MP3s with Piper neural voices.
 Each speaker gets its own voice, with natural gaps between turns and a silence where the
 listener should answer out loud. Updates audio/index.json for the app's player."""
+import time
 import json, os, re, subprocess, sys, wave, glob, datetime, asyncio, tempfile
 from piper import PiperVoice, SynthesisConfig
 try:
@@ -51,19 +52,34 @@ def speakable(t):
         t = re.sub(r'\b' + a.capitalize() + r'(?= \w)', b[0].upper() + b[1:], t)
     return re.sub(r'\s+', ' ', t).strip()
 
+def edge_chunks(text, limit=450):
+    """Split long turns at sentence ends; very long requests are what the service drops."""
+    out, cur = [], ''
+    for sent in re.split(r'(?<=[.!?;])\s+', text):
+        if cur and len(cur) + len(sent) > limit:
+            out.append(cur); cur = sent
+        else:
+            cur = (cur + ' ' + sent).strip()
+    if cur: out.append(cur)
+    return out
+
 def edge_pcm(text, who):
     """Synthesize one turn with Edge neural voices; returns 16-bit mono PCM at RATE."""
-    with tempfile.TemporaryDirectory() as d:
-        mp3 = os.path.join(d, 'x.mp3')
-        async def go():
-            await edge_tts.Communicate(text, EDGE.get(who, EDGE['host']), rate='-4%').save(mp3)
-        for attempt in range(3):
-            try:
-                asyncio.run(go())
-                if os.path.getsize(mp3) > 1000: break
-            except Exception as e:
-                if attempt == 2: raise
-        return subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', mp3, '-f', 's16le', '-ac', '1', '-ar', str(RATE), '-'], check=True, capture_output=True).stdout
+    pcm = b''
+    for part in edge_chunks(text):
+        with tempfile.TemporaryDirectory() as d:
+            mp3 = os.path.join(d, 'x.mp3')
+            async def go():
+                await edge_tts.Communicate(part, EDGE.get(who, EDGE['host']), rate='-4%').save(mp3)
+            for attempt in range(6):
+                try:
+                    asyncio.run(go())
+                    if os.path.getsize(mp3) > 1000: break
+                except Exception:
+                    if attempt == 5: raise
+                time.sleep(3 * 2 ** attempt)
+            pcm += subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', mp3, '-f', 's16le', '-ac', '1', '-ar', str(RATE), '-'], check=True, capture_output=True).stdout
+    return pcm
 
 def edge_text(t):
     """Edge voices read normal text well; only spell out SAP codes and a few symbols."""
@@ -79,10 +95,12 @@ def edge_text(t):
 
 def render(script, out_mp3):
     if edge_tts and os.environ.get('TTS_ENGINE', 'edge') == 'edge':
-        try:
-            return render_lines(script['lines'], out_mp3, 'edge')
-        except Exception as e:
-            print(f'  edge voices failed ({e}); using Piper for {out_mp3}')
+        for attempt in range(2):
+            try:
+                return render_lines(script['lines'], out_mp3, 'edge')
+            except Exception as e:
+                print(f'  edge voices failed ({e}); ' + ('retrying in 90s' if attempt == 0 else f'using Piper for {out_mp3}'))
+                if attempt == 0: time.sleep(90)
     return render_lines(script['lines'], out_mp3, 'piper')
 
 def render_lines(lines, out_mp3, engine):

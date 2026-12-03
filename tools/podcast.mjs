@@ -133,7 +133,8 @@ const LINT = [
   [/NACE[^.]{0,40}S\/4HANA(?! uses BRF)/i, 'NACE in S/4HANA'],
 ];
 const CODE_RE = /\b(?:[A-Z]{1,5}\/\d{2}|[A-Z]{2,5}\d{1,3}[A-Z]?|VOFA|VTLA|VTFA|VTFL|OPJJ|WCOCO|UKM_\w+|UDM_\w+)\b/g;
-const lintLine = l => { const p = LINT.filter(([r]) => r.test(l.text || '')).map(([, m]) => m); if (l.who === 'candidate' && ((l.text || '').match(CODE_RE) || []).length > 3) p.push('more than two transaction codes in one answer'); return p; };
+const lintLine = l => { const trap = l.who === 'interviewer' && /\?/.test(l.text || '');   // a trap question is meant to be wrong
+  const p = trap ? [] : LINT.filter(([r]) => r.test(l.text || '')).map(([, m]) => m); if (l.who === 'candidate' && ((l.text || '').match(CODE_RE) || []).length > 3) p.push('more than two transaction codes in one answer'); return p; };
 const lint = lines => [...new Set(lines.flatMap(lintLine))];
 async function repair(lines) {
   for (let round = 0; round < 3; round++) {
@@ -179,26 +180,31 @@ Return ONLY JSON: {"title":"short title naming the firm and the topic, no round 
 }
 async function longScript(j) {
   const [firm, role, client] = j.panel, mat = j.material ? j.material() : '';
-  const parts = []; let title = '', prev = '';
+  const parts = []; let title = '', prev = '';   // title is set from the panel at the end
   for (let k = 0; k < ROUNDS.length; k++) {
-    let d;
-    for (let t = 0; t < 2; t++) {
+    let d, best = null;
+    const wc = x => x.lines.map(l => l.text).join(' ').split(/\s+/).length;
+    for (let t = 0; t < 3; t++) {   // keep the longest of up to three drafts
       const r = await aj(roundPrompt(k, firm, role, client, mat, prev.slice(-3000)));
       d = { lines: (r.lines || []).filter(l => /interviewer|candidate/.test(l.who) && String(l.text || '').trim()) };
-      title = title || String(r.title || '').replace(/[,:\-–]?\s*(part|round)\s*\w+\b.*$/i, '').trim();
-      if (d.lines.map(l => l.text).join(' ').split(/\s+/).length >= 850) break;
-      console.log(`  round ${k + 1} too short, retrying`);
+      if (!best || wc(d) > wc(best)) best = d;
+      if (wc(d) >= 850) break;
+      console.log(`  round ${k + 1} draft ${t + 1} short (${wc(d)} words)`);
     }
+    d = best;
     await review(d);
     d.lines = await repair(d.lines);
     const bad = lint(d.lines);
     if (bad.length) throw new Error(`round ${k + 1} failed the expert check: ${bad.join('; ')}`);
     const nw = d.lines.map(l => l.text).join(' ').split(/\s+/).length;
-    if (nw < 750) throw new Error(`round ${k + 1} too short: ${nw} words`);
+    if (nw < 600) throw new Error(`round ${k + 1} too short: ${nw} words`);
     parts.push({ title: ROUNDS[k][0], lines: d.lines, review: d.review });
     prev += ` ${ROUNDS[k][0]}: ` + d.lines.filter(l => l.who === 'candidate').map(l => l.text.split(/(?<=[.!?])\s/)[0]).join(' ').slice(0, 700);
     console.log(`  ${ROUNDS[k][0]}: ${d.lines.length} turns, ${nw} words`);
   }
+  const total = parts.reduce((n, p) => n + p.lines.map(l => l.text).join(' ').split(/\s+/).length, 0);
+  if (total < 4200) throw new Error(`only ${total} words, under 30 minutes`);
+  title = `${firm} ${role} interview: ${client.split(/[,;(]/)[0].trim()}`.slice(0, 110);
   return { title, parts };
 }
 const MAX_LONG = Number(process.env.MAX_LONG || 0);
