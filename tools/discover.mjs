@@ -111,9 +111,10 @@ if (addedN < 2) {
   try {
     const g = await aj(`You plan an SAP S/4HANA SOP library for this learner: ${LEARNER}
 EXISTING FAMILIES (already covered): ${[...names].join('; ')}
-Name the ${3 - addedN} most valuable SAP processes or integrations that are NOT yet covered, that this learner will be asked about in Director and Big 4 interviews or will meet on projects (Order-to-Cash, its finance, logistics, integration and industry variants, and S/4HANA innovations around them). Real SAP process names only.
+Name the 6 most valuable SAP processes or integrations that are NOT yet covered, that this learner will be asked about in Director and Big 4 interviews or will meet on projects (Order-to-Cash, its finance, logistics, integration and industry variants, and S/4HANA innovations around them). Real SAP process names only.
 Return ONLY JSON {"families":[{"scenario":"2-6 word SAP process name","area":"one of: ${AREAS.join('; ')}; or 'OTC integration: <name>'","why_now":"one sentence: why it matters for this learner"}]}`);
     for (const f of g.families || []) {
+      if (addedN >= 3) break;
       const sc = String(f?.scenario || '').replace(/\s+/g, ' ').trim().slice(0, 80), area = String(f?.area || '').trim();
       if (sc.length < 3 || sc.split(' ').length > 8 || names.has(lc(sc)) || existing.some(n => lc(n).includes(lc(sc)) || lc(sc).includes(lc(n)))) continue;
       if (!AREAS.includes(area) && !/^OTC integration: [^<>{}\[\]\n]{2,50}$/.test(area)) continue;
