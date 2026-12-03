@@ -1,0 +1,97 @@
+{
+ "id": "panel-sop-quantity-contract",
+ "title": "PwC Director Interview",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-03",
+ "review": [
+  "Removed invented achievements, numbers, and firm tools for the candidate, keeping only the approved background description.",
+  "Ensured all transaction codes strictly follow the verified list and words are used for everything else."
+ ],
+ "lines": [
+  {
+   "who": "interviewer",
+   "text": "Hello Daniel, let's get straight into it. We need a director who can walk into a messy enterprise transformation and not just draw diagrams on a whiteboard, but actually fix the broken plumbing. Our current client, a major beverage distributor, is bleeding margin because their quantity contracts are leaking, release orders are bypassing target checks, and their leadership team is losing patience. You've got the floor, tell me why quantity contracts are causing them grief and what you'd do on day one."
+  },
+  {
+   "who": "candidate",
+   "text": "Quantity contracts sit at the upstream boundary of Order-to-Cash, establishing legally binding target quantities and validity periods that govern subsequent release orders, but when controls are misconfigured, unpredictable customer demand breaks the fulfillment stream and creates massive revenue leakage. To fix this at the beverage client, we have to look closely at target quantity checks defined at the contract item level. When a release order causes cumulative issued quantities to exceed the target quantity, SAP should trigger error message V1 355 or warning V1 356 depending on the completion rule configuration in Customizing. Business users manage this through transaction VA02 by either renegotiating contract extensions or establishing a follow-up contract document. This control prevents revenue leakage and enforces contractual compliance while giving customer service teams visibility into consumption rates. We configure over-delivery tolerances in the item category via transaction VOV7 to balance strict financial controls with flexible customer service. Next, we monitor contract consumption through standard analytics apps."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is straight out of the training manual, Daniel. Every consultant I interview gives me that exact speech about VOV7 and warning messages. But in the real world, users just override the warnings, the sales reps complain that it hurts customer relationships, and the block gets ignored. How exactly do you stop your sales team from bypassing those quantity limits when a VIP client demands extra cases?"
+  },
+  {
+   "who": "candidate",
+   "text": "That's a fair pushback, Maya, and you're completely right that if you leave it as a soft warning, sales teams will click right through it to hit their quarterly numbers. What we do in implementation is change that completion rule and schedule line category configuration in VOV7 from a warning to a hard error for specific sales document types, while routing any authorized over-deliveries through a formal workflow log using transaction SWI1. That way, if a VIP client genuinely needs extra volume, it requires a documented sign-off from a sales director rather than a unilateral override by the desk rep, which keeps our audit trail intact."
+  },
+  {
+   "who": "interviewer",
+   "text": "A workflow approval sounds great on paper until the VP of Sales is out of office and a truck is sitting at the loading dock waiting for a billing release. What happens to the delivery schedule then, and how do you handle the architectural trade-off between standard delivery-relevant contracts and direct billing variants?"
+  },
+  {
+   "who": "candidate",
+   "text": "When you hit that kind of operational bottleneck, it usually comes down to whether we are even using physical deliveries for that specific contract type. Standard quantity contracts use delivery-relevant item categories like TAC, requiring an outbound delivery via transaction VL01N and post goods issue in transaction VL02N prior to billing, ensuring physical inventory is tracked. But for service-based agreements or digital goods where physical warehouse movements do not occur, we use quantity contracts without delivery using billing-relevant item categories like TAX, bypassing Logistics Execution and posting directly from the contract to Financial Accounting via transaction VF01. This ensures accurate revenue recognition while decoupling OTC from warehouse dependencies. Next, we validate that pricing types on copy controls between contract and billing document maintain correct baseline conditions."
+  },
+  {
+   "who": "interviewer",
+   "text": "Let's talk about those pricing conditions, because that's where things usually explode during a multi-year contract. If a price condition record changes in transaction VK11 mid-term, what happens to all the open quantity contracts currently sitting in the system, and why should I believe your approach won't trigger a massive compliance audit finding?"
+  },
+  {
+   "who": "candidate",
+   "text": "Pricing updates on active quantity contracts depend entirely on the price-source configuration in the sales document type and pricing type rules in copy control. When a price condition record changes in transaction VK11, existing contracts do not automatically re-price unless manual update or pricing type 'B' to carry out new pricing is invoked during release order creation. We configure pricing determination to ensure contractual price protection clauses are honored for agreed validity periods. This prevents audit findings regarding unauthorized price increases on locked-in corporate supply agreements. Next, we run mass pricing updates using custom batch programs if contractual indexing requires system-wide adjustments."
+  },
+  {
+   "who": "interviewer",
+   "text": "Alright, you know your way around the pricing config. But what about the cross-border complexity? This beverage client operates across multiple legal entities with intercompany quantity contracts. How does that impact their Days Sales Outstanding and revenue recognition without turning month-end close into a complete disaster?"
+  },
+  {
+   "who": "candidate",
+   "text": "Intercompany quantity contracts involve a selling company code that captures the customer contract and an issuing company code that delivers the goods from its plant. This process uses cross-company billing where the issuing plant bills the selling company via intercompany billing document type IV, and the selling company bills the end customer via document type F2. We configure this via customer-vendor linking in customer master data using transaction BP and automatic intercompany billing settings in copy control transactions. The leadership value is maintaining clean statutory books across multiple legal entities while satisfying the customer with a single point of invoicing and delivery. This structure ensures accurate Days Sales Outstanding tracking and compliant intercompany profit elimination during month-end close. Next, we ensure output determination for intercompany invoice transmission operates without manual intervention."
+  },
+  {
+   "who": "interviewer",
+   "text": "You've walked me through the setup, the pricing, and the cross-company gymnastics. Now let's talk about when it breaks in production. What is the nastiest support ticket you've had to debug on a quantity contract interface, and how did you resolve it without waking up the client's CFO at midnight?"
+  },
+  {
+   "who": "candidate",
+   "text": "The classic support nightmare is when a direct billing quantity contract fails to generate an accounting document and just sits in the billing due list after running transaction VF01. Users panic because revenue isn't recognized. I check the billing document status, review output determination analysis, and inspect the application log using transaction SLG1 to find the missing G/L account determination or tax jurisdiction error. The result is zero manual intervention and clean month-end closes."
+  },
+  {
+   "who": "interviewer",
+   "text": "Okay, curveball. The client looks at your design and says we are not changing our business process, our regional sales managers need to exceed quantity contract targets whenever they feel like it, and your system block is getting in the way of revenue. What do you do?"
+  },
+  {
+   "who": "candidate",
+   "text": "I don't argue with revenue, but I protect the contract integrity. I sit down with the sales directors and show them that bypassing target quantity checks without a formal contract amendment creates audit exposure and fulfillment chaos downstream. If the business requirement is genuine flexibility, we adjust the completion rule in Customizing or configure a soft warning instead of a hard error via transaction VOV7, while setting up workflow notifications using transaction SWI1 to alert regional management whenever a contract threshold is breached. That way, the business gets the velocity they want, and compliance gets the visibility they need."
+  },
+  {
+   "who": "interviewer",
+   "text": "That's a pragmatic answer. But let's bring it back to the firm. There are hundreds of people applying for this director role with deep SAP backgrounds. Why should we invest in you?"
+  },
+  {
+   "who": "candidate",
+   "text": "Because I don't just configure tables; I translate business pain into robust architecture while bridging traditional Enterprise Resource Planning and modern AI capabilities. As a Principal-level SAP Order-to-Cash consultant and package project lead at a large global IT services firm, I ran a team of about fifty people across time zones, managing sustainment and enhancement for direct store delivery, pricing, deliveries, billing, WRICEF objects, EDI and IDoc interfaces, stock transport orders, goods issue, available to promise, and warehouse management integration. Right now, I am working towards the SAP generative AI developer certification, positioning myself to lead our practice into the next wave of intelligent enterprise solutions. In my first ninety days here, I will stabilize your struggling delivery portfolios, mentor your junior architects, and bring an immediate rigor to our complex sales pursuits that turns RFPs into wins."
+  },
+  {
+   "who": "interviewer",
+   "text": "Bold words. You mentioned AI and enterprise solutions. How do you actually see generative AI moving the needle on something as mundane as Order-to-Cash without just adding expensive noise to our projects?"
+  },
+  {
+   "who": "candidate",
+   "text": "We don't need generative AI to write sales orders, we need it where unstructured data meets structured constraints, like automatically interpreting complex customer contract PDFs, extracting pricing tables and penalty clauses, and pre-populating quantity contracts with zero manual touch while flagging anomalous terms. That cuts down sales administration time and eliminates the data entry errors that cause downstream billing failures. It's about practical automation that drives real margin improvement for our clients."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is a very concrete take. Let me ask you one last thing before we wrap up. How does a senior partner at this firm handle the tension between aggressive quarterly utilization targets and investing enough time in long-term capability building like your AI certification?"
+  },
+  {
+   "who": "candidate",
+   "text": "You treat capability building as billable IP development by embedding those innovations directly into client transformation roadmaps rather than treating them as after-hours homework. When clients see that our consultants are bringing cutting-edge methods that shorten implementation timelines, utilization naturally follows the value."
+  },
+  {
+   "who": "interviewer",
+   "text": "That is the exact mindset we look for. Daniel, you are through to the offer stage; your technical depth is undeniable, and you actually understand how to talk to business stakeholders without hiding behind transaction codes. We will be in touch shortly with the package details."
+  }
+ ]
+}

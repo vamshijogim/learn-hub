@@ -1,0 +1,93 @@
+{
+ "id": "panel-sop-inquiry-and-quotation",
+ "title": "Deloitte S4HANA Lead Partner Interview",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-03",
+ "review": [
+  "Removed invented details, metrics, achievements, and internal tools for the candidate, leaving only the allowed professional background.",
+  "Ensured all transaction codes and technical terms strictly match the verified list."
+ ],
+ "lines": [
+  {
+   "who": "interviewer",
+   "text": "Hello Daniel, welcome, I am Maya, senior partner here at Deloitte, and we are looking for a new Director to lead our complex Order-to-Cash practice, specifically someone who can steer large S/4HANA transformations without hiding behind slide decks or letting projects drift. We have an urgent situation with a major industrial manufacturing client who is completely stalled in their pre-sales inquiry and quotation process, and I want to know right now how you would step in on Monday morning to fix it. Walk me through your approach."
+  },
+  {
+   "who": "candidate",
+   "text": "Hello Maya, thanks for having me. The core issue with inquiries and quotations is that they either act as a rigid barrier to revenue or they leak margin because teams bypass controls, so we need a rock-solid pre-sales framework that locks in pricing and inventory without clogging up downstream fulfillment. To fix this client's bottleneck, we start by mapping their quoting flow to standard S/4HANA document types, ensuring that inquiries and quotations correctly drive availability checking group and credit exposure before anything hits delivery or billing. For example, instead of letting sales reps create ad-hoc orders, we enforce standard document categories to safeguard inventory and maintain clean audit trails for revenue forecasting."
+  },
+  {
+   "who": "interviewer",
+   "text": "Right, that is textbook consulting speak, Daniel, but the client claims standard quotation checks are too slow for their sales reps, so they have been manually overriding validity dates and deleting pricing conditions right in the quote. How exactly do you stop that behavior without causing a riot on the sales floor, and what specific configuration object stops an expired quote from turning into an order?"
+  },
+  {
+   "who": "candidate",
+   "text": "That is a classic operational failure, and the moment you let reps override validity dates, you expose the business to raw material cost spikes and margin erosion. We stop it by enforcing copy control routine assigned in copy control order to delivery, which checks the validity period against the system date and throws a hard stop if the quote has expired. Daily use cases involve sales teams pulling up quotations via transaction VA21, checking the valid-to date, and converting them seamlessly only when valid. Implementation challenges usually stem from pushback by sales leadership who think velocity trumps governance, so we implement background jobs using transaction SM37 for mass-rejecting expired records automatically, taking the emotion out of the process."
+  },
+  {
+   "who": "interviewer",
+   "text": "Okay, you talk about copy control routines and automated background jobs like it is magic, but what happens when the client's finance director insists that certain key accounts need custom value-based quotations where the total target value does not match the sum of the item prices, blowing up pricing determination and triggering missing condition errors?"
+  },
+  {
+   "who": "candidate",
+   "text": "When value-based quotations fail because condition records do not populate, you are typically looking at missing condition types or error messages on the item conditions tab in VA02. We configure value-based quotations using specific pricing procedures, which allows us to aggregate total anticipated order value across variable product lines without compromising tax controls or margin analysis in profitability analysis. The support challenge is that users try to manually delete prices on the item level when items are supposed to be free-of-charge, which ruins profitability visibility. We resolve that by setting up dedicated pricing procedures for free-of-charge quotations to zero out net prices while preserving cost accounting visibility."
+  },
+  {
+   "who": "interviewer",
+   "text": "Why should I believe your governance model will survive contact with a tier-one client who threatens to walk away from the engagement if their regional vice presidents cannot override credit and pricing limits whenever they want?"
+  },
+  {
+   "who": "candidate",
+   "text": "Because governance is not about saying no to revenue, it is about protecting the client from self-inflicted margin destruction. When a regional vice president complains that system checks are killing deals, we do not loosen the controls in the core sales document; instead, we route those exceptions through structured credit cases using UKM_CASE and documented credit decisions using FIN-FSCM credit management, ensuring visibility without breaking the underlying SAP architecture. For example, if a quote needs special pricing or credit release, it flows through proper approval workflows rather than manual back-door overrides, which preserves both the audit trail and the company's cash flow."
+  },
+  {
+   "who": "interviewer",
+   "text": "Alright, let us talk about the support side of things. When these quote-to-order interfaces and availability checks break in the middle of a month-end close at a beverage giant, what does your support desk actually do, and how do you stop the same stupid ticket from recurring every thirty days?"
+  },
+  {
+   "who": "candidate",
+   "text": "The operational support challenge usually stems from stale pre-sales commitments holding open inventory and cluttering available to promise quantities when quotations expire without being converted. We resolve that by implementing scheduled background jobs using transaction SM37 to mass-reject expired records, combined with application log monitoring in SLG1 to catch failed IDoc interfaces or pricing communication errors before they hit user desks."
+  },
+  {
+   "who": "interviewer",
+   "text": "Curveball for you: halfway through a multi-country rollout, the client decides they want to scrap standard quotation validity checks entirely for their top ten strategic accounts because their sales reps claim it slows down closing deals at quarter-end. How do you handle that demand without breaking the system architecture or your own governance standards?"
+  },
+  {
+   "who": "candidate",
+   "text": "I tell the steering committee the truth. If we bypass the copy control routine checking the validity period, we lose our margin protection against raw material cost spikes and inflationary price shifts, exposing the firm to severe revenue leakage. Instead of hard-coding a dangerous custom bypass, we introduce a structured exception process using value-based quotations with dedicated pricing procedures, backed by documented credit decisions and approval workflows that give leadership the flexibility they want while keeping the audit trail fully intact."
+  },
+  {
+   "who": "candidate",
+   "text": "For the client, the business value comes down to three things. We eliminated downstream fulfilment friction by ensuring that pre-sales demand in inquiries and quotations is properly vetted through availability checks and credit management before any physical inventory is touched. We protected gross margins against price shifts by automating validity date enforcement. And we gave leadership real-time visibility into incoming revenue without letting manual overrides destroy their cost accounting visibility."
+  },
+  {
+   "who": "interviewer",
+   "text": "There are hundreds of people applying for this Director role at Deloitte. Why you?"
+  },
+  {
+   "who": "candidate",
+   "text": "Because most candidates can recite textbook configuration from memory, but they fold the moment a tier-one client starts screaming about custom pricing procedures and regional overrides. I bring deep hands-on architectural experience running global teams across complex sustainment and transformation programs, paired with a relentless focus on governance that protects client margins. In my first ninety days here, I will stabilize your most troubled Order-to-Cash implementations, build repeatable assets for our S/4HANA pursuits, and lead our practice into the AI era by integrating generative tooling directly into our delivery methodologies."
+  },
+  {
+   "who": "interviewer",
+   "text": "You talk a big game about AI and delivery frameworks, but how do you actually plan to balance billable client work with driving internal practice growth without burning out your teams?"
+  },
+  {
+   "who": "candidate",
+   "text": "You do it by productizing your delivery assets and embedding AI into the repeatable tasks, like using automated code reviews and generative config generators so your senior folks spend less time on grunt work and more time advising clients. When you scale your best practices into reusable accelerators, you stop reinventing the wheel on every project, which protects team utilization and keeps burnout low."
+  },
+  {
+   "who": "interviewer",
+   "text": "Quick question for you before we wrap up. What is the one thing about how we run our SAP practice here at Deloitte that you would challenge or change if you walked through the door tomorrow?"
+  },
+  {
+   "who": "candidate",
+   "text": "I would look closely at how we package our pre-sales offerings for S/4HANA transformations. Too often, firms treat Order-to-Cash as a purely transactional module rather than a strategic value chain, and I would push us to lead with pre-configured industry accelerators that address complex scenarios like inquiry management and advanced pricing right out of the gate."
+  },
+  {
+   "who": "interviewer",
+   "text": "Daniel, you are through, and we want to make you an offer. What convinced me was that you never blinked when I pushed you on the hard architecture, and you actually know how to protect a client's margins instead of just saying yes to everything."
+  }
+ ]
+}
