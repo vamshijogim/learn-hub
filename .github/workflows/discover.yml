@@ -1,0 +1,37 @@
+name: discover
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 2 * * 1,4'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: discover
+  cancel-in-progress: false
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Read SAP and tech news, pick what matters, plan new SOPs and episodes
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node tools/discover.mjs
+      - name: Save
+        run: |
+          git config user.name "scout-bot"
+          git config user.email "scout-bot@users.noreply.github.com"
+          git add library/news.json library/sop2/added.json audio/topics.json
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "Weekly innovation scout"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin main && break; sleep 5; done
+      - name: Start building the new SOPs and episodes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run build-library.yml --ref main || true

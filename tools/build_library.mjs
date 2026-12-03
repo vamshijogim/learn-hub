@@ -24,12 +24,25 @@ if (a < 0 || b < 0) { console.log('Engine block not found in index.html'); proce
 const SOPE = new Function(html.slice(a, b) + ';return SOPE')();
 
 fs.mkdirSync(DIR, { recursive: true });
-const families = SOPE.order([]);
+// Families discovered by the weekly innovation scout (tools/discover.mjs) and SOPs SAP has changed since they were written.
+let disc = { added: [], changed: {} };
+try { disc = Object.assign(disc, JSON.parse(fs.readFileSync(`${DIR}/added.json`, 'utf8'))); } catch {}
+const ADDED = disc.added.map(a => a.scenario).filter(Boolean);
+const families = SOPE.order([], ADDED);
+const updateFor = fam => { const c = disc.changed[SOPE.lc(fam)]; return c ? `${c.what_changed} (source: ${c.source_url})` : ''; };
 const store = new Map();                       // key -> payload
 const fileOf = fam => slug(fam) + '.json';
 for (const fam of families) {
   try { const j = JSON.parse(fs.readFileSync(`${DIR}/${fileOf(fam)}`, 'utf8')); for (const k of Object.keys(j)) store.set(k, j[k]); } catch {}
 }
+for (const [lcf, c] of Object.entries(disc.changed)) {          // rebuild the parts SAP's change affects
+  if (c.applied) continue;
+  let n = 0;
+  for (const k of [...store.keys()]) if (SOPE.famOfKey(k) === lcf && /^[^|]+\|(core|errors|practice)\|/.test(k) && String(store.get(k)?.generated || '') < c.date) { store.delete(k); n++; }
+  c.applied = today(); console.log(`SAP change in ${lcf}: ${n} parts will be rewritten (${c.what_changed.slice(0, 120)})`);
+  const fam = families.find(f => SOPE.lc(f) === lcf); if (fam) saveFamily(fam);
+}
+if (Object.keys(disc.changed).length) fs.writeFileSync(`${DIR}/added.json`, JSON.stringify(disc, null, 1));
 let state = { skip: {}, fail: {} };
 try { state = Object.assign(state, JSON.parse(fs.readFileSync(`${DIR}/state.json`, 'utf8'))); } catch {}
 
@@ -98,11 +111,11 @@ function saveIndex() {
 const t0 = Date.now();
 let built = 0, stop = '';
 while (calls < MAX_CALLS && Date.now() - t0 < MAX_MS) {
-  const j = SOPE.next(get, state.skip, Date.now(), []);
+  const j = SOPE.next(get, state.skip, Date.now(), [], ADDED);
   if (!j) { stop = 'library complete'; break; }
   const pk = SOPE.pkey(j.fam, j.part, j.variant), label = `${j.fam}${j.variant ? ' > ' + j.variant : ''} -- ${SOPE.LABEL[j.part]}`;
   try {
-    await SOPE.generate(j.part, j.fam, j.variant, io, {});
+    await SOPE.generate(j.part, j.fam, j.variant, io, { update: updateFor(j.fam) });
     delete state.fail[pk]; delete state.skip[pk];
     built++; console.log('written:', label);
   } catch (e) {

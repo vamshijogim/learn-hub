@@ -104,6 +104,8 @@ try { index = JSON.parse(fs.readFileSync('audio/index.json', 'utf8')); } catch {
 const have = new Set([...index.items.map(x => x.id), ...fs.readdirSync('audio/scripts').map(f => f.replace(/\.json$/, ''))]);
 
 const jobs = [];
+let DISC = []; try { DISC = JSON.parse(fs.readFileSync('audio/topics.json', 'utf8')).items || []; } catch {}
+for (const t of [...DISC].reverse()) jobs.push({ id: 'panel-new-' + slug(t.firm + ' ' + t.client).slice(0, 56), group: "What's new", kind: 'panel', panel: [t.firm, t.role, t.client + (t.why_now ? ' (why now: ' + t.why_now + ')' : '')] });
 for (const [firm, role, client] of PANEL) jobs.push({ id: 'panel-' + slug(firm + ' ' + client).slice(0, 60), group: 'Tough panel', kind: 'panel', panel: [firm, role, client] });
 const fams = (() => { try { return JSON.parse(fs.readFileSync('library/sop2/index.json', 'utf8')).families || {}; } catch { return {}; } })();
 const famList = Object.entries(fams);
