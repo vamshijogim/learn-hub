@@ -15,7 +15,7 @@
   },
   {
    "who": "candidate",
-   "text": "Quantity contracts sit at the upstream boundary of Order-to-Cash, establishing legally binding target quantities and validity periods that govern subsequent release orders, but when controls are misconfigured, unpredictable customer demand breaks the fulfillment stream and creates massive revenue leakage. To fix this at the beverage client, we have to look closely at target quantity checks defined at the contract item level. When a release order causes cumulative issued quantities to exceed the target quantity, SAP should trigger error message V1 355 or warning V1 356 depending on the completion rule configuration in Customizing. Business users manage this through transaction VA02 by either renegotiating contract extensions or establishing a follow-up contract document. This control prevents revenue leakage and enforces contractual compliance while giving customer service teams visibility into consumption rates. We configure over-delivery tolerances in the item category via transaction VOV7 to balance strict financial controls with flexible customer service. Next, we monitor contract consumption through standard analytics apps."
+   "text": "Quantity contracts sit at the upstream boundary of Order-to-Cash, establishing legally binding target quantities and validity periods that govern subsequent release orders, but when controls are misconfigured, unpredictable customer demand breaks the fulfillment stream and creates massive revenue leakage. To fix this at the beverage client, we have to look closely at target quantity checks defined at the contract item level. When a release order causes cumulative issued quantities to exceed the target quantity, SAP issues a message, and we decide in message control whether it is a warning or a hard error. Business users manage this through transaction VA02 by either renegotiating contract extensions or establishing a follow-up contract document. This control prevents revenue leakage and enforces contractual compliance while giving customer service teams visibility into consumption rates. We set the completion rule on the contract item category in VOV7 and keep over-delivery tolerances in the material master or customer-material info record to balance strict financial controls with flexible customer service. Next, we monitor contract consumption through standard analytics apps."
   },
   {
    "who": "interviewer",
@@ -23,7 +23,7 @@
   },
   {
    "who": "candidate",
-   "text": "That's a fair pushback, Maya, and you're completely right that if you leave it as a soft warning, sales teams will click right through it to hit their quarterly numbers. What we do in implementation is change that completion rule and schedule line category configuration in VOV7 from a warning to a hard error for specific sales document types, while routing any authorized over-deliveries through a formal workflow log using transaction SWI1. That way, if a VIP client genuinely needs extra volume, it requires a documented sign-off from a sales director rather than a unilateral override by the desk rep, which keeps our audit trail intact."
+   "text": "That's a fair pushback, Maya, and you're completely right that if you leave it as a soft warning, sales teams will click right through it to hit their quarterly numbers. What we do in implementation is change that over-release message from a warning to a hard error in message control for specific sales document types, while routing any authorized over-deliveries through a formal workflow log using transaction SWI1. That way, if a VIP client genuinely needs extra volume, it requires a documented sign-off from a sales director rather than a unilateral override by the desk rep, which keeps our audit trail intact."
   },
   {
    "who": "interviewer",
@@ -47,7 +47,7 @@
   },
   {
    "who": "candidate",
-   "text": "Intercompany quantity contracts involve a selling company code that captures the customer contract and an issuing company code that delivers the goods from its plant. This process uses cross-company billing where the issuing plant bills the selling company via intercompany billing document type IV, and the selling company bills the end customer via document type F2. We configure this via customer-vendor linking in customer master data using transaction BP and automatic intercompany billing settings in copy control transactions. The leadership value is maintaining clean statutory books across multiple legal entities while satisfying the customer with a single point of invoicing and delivery. This structure ensures accurate Days Sales Outstanding tracking and compliant intercompany profit elimination during month-end close. Next, we ensure output determination for intercompany invoice transmission operates without manual intervention."
+   "text": "Intercompany quantity contracts involve a selling company code that captures the customer contract and an issuing company code that delivers the goods from its plant. This process uses cross-company billing where the issuing plant bills the selling company via intercompany billing document type IV, and the selling company bills the end customer via document type F2. We configure this by assigning an internal customer to the selling sales organization, maintaining intercompany pricing, and billing the selling company with billing type IV. The leadership value is maintaining clean statutory books across multiple legal entities while satisfying the customer with a single point of invoicing and delivery. This structure ensures accurate Days Sales Outstanding tracking and compliant intercompany profit elimination during month-end close. Next, we ensure output determination for intercompany invoice transmission operates without manual intervention."
   },
   {
    "who": "interviewer",
@@ -55,7 +55,7 @@
   },
   {
    "who": "candidate",
-   "text": "The classic support nightmare is when a direct billing quantity contract fails to generate an accounting document and just sits in the billing due list after running transaction VF01. Users panic because revenue isn't recognized. I check the billing document status, review output determination analysis, and inspect the application log using transaction SLG1 to find the missing G/L account determination or tax jurisdiction error. The result is zero manual intervention and clean month-end closes."
+   "text": "The classic support nightmare is when a direct billing quantity contract fails to generate an accounting document and just sits in the billing due list after running transaction VF01. Users panic because revenue isn't recognized. I check the billing document status, review output determination analysis, and inspect the application log using transaction SLG1 to find the missing G/L account determination or tax jurisdiction error. The result is far less manual intervention and cleaner month-end closes."
   },
   {
    "who": "interviewer",
@@ -63,7 +63,7 @@
   },
   {
    "who": "candidate",
-   "text": "I don't argue with revenue, but I protect the contract integrity. I sit down with the sales directors and show them that bypassing target quantity checks without a formal contract amendment creates audit exposure and fulfillment chaos downstream. If the business requirement is genuine flexibility, we adjust the completion rule in Customizing or configure a soft warning instead of a hard error via transaction VOV7, while setting up workflow notifications using transaction SWI1 to alert regional management whenever a contract threshold is breached. That way, the business gets the velocity they want, and compliance gets the visibility they need."
+   "text": "I don't argue with revenue, but I protect the contract integrity. I sit down with the sales directors and show them that bypassing target quantity checks without a formal contract amendment creates audit exposure and fulfillment chaos downstream. If the business requirement is genuine flexibility, we adjust the completion rule in Customizing or set a soft warning instead of a hard error in message control, while setting up workflow notifications using transaction SWI1 to alert regional management whenever a contract threshold is breached. That way, the business gets the velocity they want, and compliance gets the visibility they need."
   },
   {
    "who": "interviewer",
@@ -79,7 +79,7 @@
   },
   {
    "who": "candidate",
-   "text": "We don't need generative AI to write sales orders, we need it where unstructured data meets structured constraints, like automatically interpreting complex customer contract PDFs, extracting pricing tables and penalty clauses, and pre-populating quantity contracts with zero manual touch while flagging anomalous terms. That cuts down sales administration time and eliminates the data entry errors that cause downstream billing failures. It's about practical automation that drives real margin improvement for our clients."
+   "text": "We don't need generative AI to write sales orders, we need it where unstructured data meets structured constraints, like automatically interpreting complex customer contract PDFs, extracting pricing tables and penalty clauses, and pre-populating quantity contracts with minimal manual touch while flagging anomalous terms. That cuts down sales administration time and eliminates the data entry errors that cause downstream billing failures. It's about practical automation that drives real margin improvement for our clients."
   },
   {
    "who": "interviewer",

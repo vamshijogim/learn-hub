@@ -14,7 +14,7 @@
   },
   {
    "who": "candidate",
-   "text": "The business problem is that unmanaged credit exposure and slow dispute resolution are tying up working capital and inflating bad debt, so we need an automated credit control tower using Financial Supply Chain Management in S/4HANA. For the specific SAP configuration, we set up business partners with role UKM_BP for credit management, define credit segments and risk classes, and configure credit check rules in Customizing that trigger automatic blocks during sales order entry. We also configure UKM_CASE for documented credit decisions and UDM_DISPUTE for dispute management so that short-paid invoices immediately generate dispute cases linked to the billing document."
+   "text": "The business problem is that unmanaged credit exposure and slow dispute resolution are tying up working capital and inflating bad debt, so we need an automated credit control tower using Financial Supply Chain Management in S/4HANA. For the specific SAP configuration, we set up business partners with the credit management role UKM000, maintained in transaction UKM_BP, define credit segments and risk classes, and configure credit check rules in Customizing that trigger automatic blocks during sales order entry. We also configure UKM_CASE for documented credit decisions and UDM_DISPUTE for dispute management so that short-paid invoices immediately generate dispute cases linked to the billing document."
   },
   {
    "who": "interviewer",
@@ -46,7 +46,7 @@
   },
   {
    "who": "candidate",
-   "text": "That is the classic friction point between sales and finance, and giving in destroys the entire credit management structure. First, I do not release the credit block directly because that bypasses the risk governance. Instead, I use dispute management in Financial Supply Chain Management, specifically transaction UDM_DISPUTE, to fast-track a temporary credit limit extension for that specific customer while the dispute is under review. This requires a sign-off routed through an automated workflow that notifies both the credit manager and the sales director, ensuring accountability is shared. Techncially, we apply a temporary reason code and a short-term validity date on the credit master data in business partner maintenance, which automatically expires once the disputed invoice is resolved. The business result is that the client gets their delivery, the sales VP hits their target, and finance maintains strict audit compliance without any unauthorized overrides."
+   "text": "That is the classic friction point between sales and finance, and giving in destroys the entire credit management structure. First, I do not release the credit block directly because that bypasses the risk governance. Instead, I log the disputed amount as a dispute case in UDM_DISPUTE so collections stops chasing it, and the credit analyst approves a time-bound limit increase through a documented credit decision in UKM_CASE while the dispute is under review. This requires a sign-off routed through an automated workflow that notifies both the credit manager and the sales director, ensuring accountability is shared. Technically, the credit limit in the business partner credit segment carries a validity date, so the extra headroom expires on its own and the analyst reviews it once the dispute is closed. The business result is that the client gets their delivery, the sales VP hits their target, and finance maintains strict audit compliance without any unauthorized overrides."
   },
   {
    "who": "interviewer",

@@ -25,7 +25,7 @@
   },
   {
    "who": "candidate",
-   "text": "In transaction VOV8, we assign sales document types with immediate delivery creation flagged as X, and we link it to the correct delivery type and billing type. For rush sales, we use a document type which triggers immediate delivery creation but routes through SAP Credit Management using an automatic credit check rule. The key configuration resides in copy control settings using transaction VTFL where the billing routine triggers immediate billing document generation for cash sales, ensuring inventory movements and accounting entries clear simultaneously."
+   "text": "In transaction VOV8, we assign sales document types with immediate delivery creation flagged as X, and we link it to the correct delivery type and billing type. For rush sales, we use a document type which triggers immediate delivery creation but routes through SAP Credit Management using an automatic credit check rule. For cash sales, the order prints the cash receipt immediately through output RD03, the delivery is created at once, and billing type BV bills from the order through copy control in VTFA, so goods and cash reconcile the same day."
   },
   {
    "who": "interviewer",
@@ -33,7 +33,7 @@
   },
   {
    "who": "candidate",
-   "text": "When a rush order hits a credit block, SAP prevents delivery creation and places the document into credit management via S/4HANA Credit Management (FIN-FSCM credit management), which we monitor using the SAP Fiori app Display Credit Management Worklist. The credit controller reviews the exposure, and once resolved, they release the block via transaction VKM1, allowing subsequent delivery creation."
+   "text": "When a rush order hits a credit block, SAP prevents delivery creation and places the document into credit management via S/4HANA Credit Management (FIN-FSCM credit management), which credit analysts work through documented credit decisions in UKM_CASE. The credit controller reviews the exposure, and once resolved, they release the block via transaction VKM1, allowing subsequent delivery creation."
   },
   {
    "who": "interviewer",
@@ -41,7 +41,7 @@
   },
   {
    "who": "candidate",
-   "text": "If they delete the billing step, they are creating orphan deliveries that completely desynchronize the financial general ledger from physical inventory movements, which destroys cost of goods sold accounting and causes immediate failure during value-added tax audits. Instead, we configure free-of-charge orders using standard document types with item categories where pricing is marked as statistical or blank and billing relevance is set to delivery-based billing with zero value, ensuring we maintain audit compliance without eroding customer revenue."
+   "text": "If they delete the billing step, they are creating orphan deliveries that completely desynchronize the financial general ledger from physical inventory movements, which destroys cost of goods sold accounting and causes immediate failure during value-added tax audits. Instead, true free-of-charge samples go through order type FD with item category KLN, which is not billing relevant, so goods issue still posts cost of goods sold and the audit trail stays clean without fake zero-value invoices."
   },
   {
    "who": "interviewer",
@@ -57,7 +57,7 @@
   },
   {
    "who": "candidate",
-   "text": "Right, when a billing document fails or generates with a zero net value, I immediately go to transaction VF02 to inspect the billing log or check blocked billing documents. Usually, the root cause is a condition record missing in transaction VK11, or a pricing procedure where a mandatory condition type lacks an access sequence. To resolve it, we correct the condition maintenance, run a pricing redetermination, and if it is a recurring interface issue with legacy pricing tables, we trace it using transaction SLG1 application log. The business result is that we restore revenue recognition immediately and prevent Days Sales Outstanding from creeping up due to stuck billing queues."
+   "text": "Right, when a billing document fails or generates with a zero net value, I check the billing log in VF04 and the documents not released to accounting in VFX3. Usually, the root cause is a condition record missing in transaction VK11, or a mandatory condition type in the pricing procedure that found no valid record. To resolve it, we correct the condition maintenance, run a pricing redetermination, and if it is a recurring interface issue with legacy pricing tables, we trace it using transaction SLG1 application log. The business result is that we restore revenue recognition immediately and prevent Days Sales Outstanding from creeping up due to stuck billing queues."
   },
   {
    "who": "interviewer",
