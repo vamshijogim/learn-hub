@@ -1,14 +1,25 @@
 """Render audio/scripts/*.json into natural-sounding MP3s with Piper neural voices.
 Each speaker gets its own voice, with natural gaps between turns and a silence where the
 listener should answer out loud. Updates audio/index.json for the app's player."""
-import json, os, re, subprocess, sys, wave, glob, datetime
+import json, os, re, subprocess, sys, wave, glob, datetime, asyncio, tempfile
 from piper import PiperVoice, SynthesisConfig
+try:
+    import edge_tts
+except Exception:
+    edge_tts = None
 
 VOICES = os.environ.get('VOICE_DIR', 'voices')
 CAST = {  # who -> (voice, speed: >1 is slower)
     'host': ('en_US-lessac-high', 1.0), 'interviewer': ('en_US-lessac-high', 1.0),
     'coach': ('en_US-ryan-high', 1.05), 'candidate': ('en_US-ryan-high', 1.05),
 }
+# Neural voices from Microsoft Edge read-aloud (free, no key): the candidate and coach speak Indian English.
+# If that service fails, the whole episode falls back to the Piper voices above.
+EDGE = {
+    'host': os.environ.get('VOICE_HOST', 'en-US-AvaNeural'), 'interviewer': os.environ.get('VOICE_HOST', 'en-US-AvaNeural'),
+    'coach': os.environ.get('VOICE_INDIAN', 'en-IN-PrabhatNeural'), 'candidate': os.environ.get('VOICE_INDIAN', 'en-IN-PrabhatNeural'),
+}
+RATE = 22050
 GAP_TURN, GAP_SAME, ANSWER = 0.45, 0.25, float(os.environ.get('ANSWER_SECS', 12))
 
 _loaded = {}
@@ -40,25 +51,64 @@ def speakable(t):
         t = re.sub(r'\b' + a.capitalize() + r'(?= \w)', b[0].upper() + b[1:], t)
     return re.sub(r'\s+', ' ', t).strip()
 
+def edge_pcm(text, who):
+    """Synthesize one turn with Edge neural voices; returns 16-bit mono PCM at RATE."""
+    with tempfile.TemporaryDirectory() as d:
+        mp3 = os.path.join(d, 'x.mp3')
+        async def go():
+            await edge_tts.Communicate(text, EDGE.get(who, EDGE['host']), rate='-4%').save(mp3)
+        for attempt in range(3):
+            try:
+                asyncio.run(go())
+                if os.path.getsize(mp3) > 1000: break
+            except Exception as e:
+                if attempt == 2: raise
+        return subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', mp3, '-f', 's16le', '-ac', '1', '-ar', str(RATE), '-'], check=True, capture_output=True).stdout
+
+def edge_text(t):
+    """Edge voices read normal text well; only spell out SAP codes and a few symbols."""
+    t = re.sub(r'[*#`>\[\]{}]', ' ', t)
+    t = re.sub(r'\b[Tt]ransaction( code)?s? (?=[A-Z/_0-9]{3,})', '', t)
+    t = re.sub(r'S slash (4|four) ?H ?A ?N ?A', 'S/4HANA', t, flags=re.I)
+    t = re.sub(r'\b([A-Z]{1,5})/(\d{1,3})\b', lambda m: ' '.join(m.group(1)) + ' ' + ' '.join('zero' if d == '0' else d for d in m.group(2)), t)
+    t = t.replace('S/4HANA', 'S 4 HANA').replace('S/4', 'S 4').replace('&', ' and ')
+    t = re.sub(r'\b([A-Z]{1,4})(\d{1,4})([A-Z]?)\b', lambda m: ' '.join(m.group(1)) + ' ' + ' '.join('zero' if d == '0' else d for d in m.group(2)) + (' ' + m.group(3) if m.group(3) else ''), t)
+    t = re.sub(r'\b(UKM|UDM)_(\w+)', lambda m: ' '.join(m.group(1)) + ' ' + m.group(2).replace('_', ' '), t)
+    t = t.replace('aATP', 'advanced A T P').replace('IDoc', 'I-doc')
+    return re.sub(r'\s+', ' ', t).strip()
+
 def render(script, out_mp3):
-    rate, frames = None, []
+    if edge_tts and os.environ.get('TTS_ENGINE', 'edge') == 'edge':
+        try:
+            return render_lines(script['lines'], out_mp3, 'edge')
+        except Exception as e:
+            print(f'  edge voices failed ({e}); using Piper for {out_mp3}')
+    return render_lines(script['lines'], out_mp3, 'piper')
+
+def render_lines(lines, out_mp3, engine):
+    rate, frames = (RATE if engine == 'edge' else None), []
     def silence(sec):
         frames.append(b'\x00\x00' * int(rate * sec))
     prev = None
-    for ln in script['lines']:
+    for ln in lines:
         who = ln.get('who', 'host')
         if who == 'pause':
             if rate: silence(ANSWER)
             prev = None; continue
-        name, speed = CAST.get(who, CAST['host'])
-        text = speakable(str(ln.get('text', '')))
-        if not text: continue
-        v = voice(name)
-        cfg = SynthesisConfig(length_scale=speed, noise_scale=0.667, noise_w_scale=0.8)
-        audio = b''
-        for ch in v.synthesize(text, syn_config=cfg):
-            if rate is None: rate = ch.sample_rate
-            audio += ch.audio_int16_bytes
+        if engine == 'edge':
+            text = edge_text(str(ln.get('text', '')))
+            if not text: continue
+            audio = edge_pcm(text, who)
+        else:
+            name, speed = CAST.get(who, CAST['host'])
+            text = speakable(str(ln.get('text', '')))
+            if not text: continue
+            v = voice(name)
+            cfg = SynthesisConfig(length_scale=speed, noise_scale=0.667, noise_w_scale=0.8)
+            audio = b''
+            for ch in v.synthesize(text, syn_config=cfg):
+                if rate is None: rate = ch.sample_rate
+                audio += ch.audio_int16_bytes
         if prev is not None: silence(GAP_SAME if prev == who else GAP_TURN)
         frames.append(audio); prev = who
     wav = out_mp3[:-4] + '.wav'
@@ -78,11 +128,21 @@ def main():
     for f in sorted(glob.glob('audio/scripts/*.json'), key=os.path.getmtime):
         s = json.load(open(f))
         if s['id'] in have or n >= limit: continue
-        out = f"audio/{s['id']}.mp3"
-        secs = render(s, out)
-        idx['items'].insert(0, {'id': s['id'], 'title': s['title'], 'group': s.get('group', ''), 'kind': s.get('kind', ''),
-                                'file': f"{s['id']}.mp3", 'secs': secs, 'created': s.get('created', str(datetime.date.today()))})
-        n += 1; print(f'rendered {out}: {secs}s, {os.path.getsize(out)//1024} KB')
+        item = {'id': s['id'], 'title': s['title'], 'group': s.get('group', ''), 'kind': s.get('kind', ''), 'created': s.get('created', str(datetime.date.today()))}
+        if s.get('parts'):   # long interview: one MP3 per round, so the app can play as many rounds as the listener chooses
+            item['parts'] = []
+            for k, p in enumerate(s['parts']):
+                out = f"audio/{s['id']}-r{k + 1}.mp3"
+                secs = render({'lines': p['lines']}, out)
+                item['parts'].append({'title': p['title'], 'file': os.path.basename(out), 'secs': secs})
+                print(f'rendered {out}: {secs}s, {os.path.getsize(out)//1024} KB')
+            item['file'] = item['parts'][0]['file']; item['secs'] = sum(p['secs'] for p in item['parts'])
+        else:
+            out = f"audio/{s['id']}.mp3"
+            item['file'] = f"{s['id']}.mp3"; item['secs'] = render(s, out)
+            print(f'rendered {out}: {item["secs"]}s, {os.path.getsize(out)//1024} KB')
+        idx['items'].insert(0, item)
+        n += 1
     idx['updated'] = str(datetime.date.today())
     json.dump(idx, open(idx_path, 'w'), indent=1)
     print(f'{n} episodes rendered, {len(idx["items"])} in total')

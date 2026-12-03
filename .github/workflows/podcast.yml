@@ -5,6 +5,12 @@ on:
       episodes:
         description: How many new episodes to record
         default: '6'
+      long:
+        description: How many long interviews (30-45 min, in rounds) to record
+        default: '2'
+      rerender:
+        description: Re-record every existing episode with the current voices (yes/no)
+        default: 'no'
   schedule:
     - cron: '17 3 * * *'
 permissions:
@@ -15,7 +21,7 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -28,15 +34,24 @@ jobs:
         run: |
           sudo apt-get update -qq >/dev/null
           sudo apt-get install -y -qq ffmpeg >/dev/null
-          pip install -q piper-tts
+          pip install -q piper-tts edge-tts
           mkdir -p voices
           python -m piper.download_voices --download-dir voices en_US-lessac-high en_US-ryan-high
+          edge-tts --list-voices | grep -E 'en-IN|en-US-Ava' || echo "Edge voices not reachable; Piper will be used"
       - name: Write new episode scripts with Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          MAX_EPISODES: ${{ github.event.inputs.episodes || '8' }}
+          MAX_EPISODES: ${{ github.event.inputs.episodes || '4' }}
+          MAX_LONG: ${{ github.event.inputs.long || '2' }}
         run: node tools/podcast.mjs
+      - name: Clear old recordings when asked to re-record
+        if: github.event.inputs.rerender == 'yes'
+        run: |
+          rm -f audio/*.mp3
+          echo '{"items": []}' > audio/index.json
       - name: Record them with natural voices
+        env:
+          MAX_RENDER: '200'
         run: python tools/tts.py
       - name: Save the episodes
         run: |

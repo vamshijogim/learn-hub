@@ -1703,7 +1703,7 @@ async function memCondense(){
 /* ---- personal interview prep, built on your own experience ---- */
 async function pqGenerate(){
   const m=memGet();
-  const d=await aj(`Write 8 interview questions for THIS learner, the way a demanding hiring panel for their target role would ask them. Mix: 3 that probe their own stories and claims (name the project or company from their background and push for specifics), 2 on their weak spots, 2 role-specific scenario questions for their target role and companies, 1 on motivation or salary/expectations handled professionally. ${m.log.filter(x=>x.kind==='personal mock').slice(-10).length?'Do not repeat these recent questions: '+m.log.filter(x=>x.kind==='personal mock').slice(-10).map(x=>x.text.split(' — ')[0]).join(' | '):''}\nReturn ONLY JSON: {"questions":[{"q":"the question, spoken style, 1-2 sentences","why":"what the panel is testing","look_for":"what a strong answer contains, tied to their own experience"}]}`,{nocache:true,temp:0.7});
+  const d=await aj(`Write ${mbQN()} interview questions for THIS learner, the way a demanding hiring panel for their target role would ask them. Mix: 3 that probe their own stories and claims (name the project or company from their background and push for specifics), 2 on their weak spots, 2 role-specific scenario questions for their target role and companies, 1 on motivation or salary/expectations handled professionally. ${m.log.filter(x=>x.kind==='personal mock').slice(-10).length?'Do not repeat these recent questions: '+m.log.filter(x=>x.kind==='personal mock').slice(-10).map(x=>x.text.split(' — ')[0]).join(' | '):''}\nReturn ONLY JSON: {"questions":[{"q":"the question, spoken style, 1-2 sentences","why":"what the panel is testing","look_for":"what a strong answer contains, tied to their own experience"}]}`,{nocache:true,temp:0.7});
   const qs=arr(d.questions).filter(x=>x&&x.q);if(!qs.length)throw new Error('BADJSON');S.pq=qs.map(x=>({q:str(x.q),why:str(x.why),look:str(x.look_for)}));save();return S.pq;
 }
 async function pqGrade(q,ans){
@@ -1714,7 +1714,7 @@ function pqHtml(){
   const P=U.pqs;
   let h=`<div class="card"><h2>Personal mock interview</h2><p class="mut">Questions built from your own experience, your target role and your weak spots. Answers are graded against what your mentor knows about you, scores are remembered, and repeated questions show whether you improved.</p>
   ${memContext()?'':'<div class="fb info">Your mentor doesn\'t know your background yet. Tell it about yourself in Settings → Mentor memory first, or the questions will be generic.</div>'}
-  <button class="btn" data-a="pqStart">${P?'New set of questions':'Start'}</button></div>`;
+  <div style="margin:6px 0"><b>Interview length:</b> ${SESS.map(([v,l])=>`<button class="tag" style="${sessMin()===v?'outline:2px solid var(--pri)':''}" data-a="sessMin" data-v="${v}">${l}</button>`).join('')} <span class="mut">about ${mbQN()} questions</span></div><button class="btn" data-a="pqStart">${P?'New set of questions':'Start'}</button></div>`;
   if(P){const q=P.qs[P.i],g=P.g;h+=`<div class="card"><div class="mut">Question ${P.i+1} of ${P.qs.length}</div><p style="font-size:18px">${esc(q.q)} ${say(q.q,'Interviewer')}</p><p class="mut">Testing: ${esc(q.why)}</p>
     ${g?'':`<textarea data-m="pqAns" style="min-height:120px" placeholder="Answer as you would in the room. Use your real projects and numbers.">${M('pqAns')}</textarea><button class="btn" data-a="pqCheck">Grade my answer</button><button class="btn alt" data-a="pqMic">${U.listening?'Listening…':'Speak'}</button>`}
     ${g?`<div class="fb ${Number(g.score)>=7?'ok':'info'}"><b>${esc(str(g.score))}/10.</b> ${esc(str(g.good))}<br><b>Missing:</b> ${esc(str(g.missing))}<br><b>Next time:</b> ${esc(str(g.next_time))}</div><h3>A stronger answer, in your voice ${say(str(g.better_answer),'Better answer')}</h3><p>${esc(str(g.better_answer))}</p>${P.i<P.qs.length-1?'<button class="btn" data-a="pqNext">Next question</button>':'<p><b>Set finished.</b></p>'}`:''}</div>`}
@@ -1722,32 +1722,49 @@ function pqHtml(){
 }
 
 /* ---- natural-voice podcasts (rendered on GitHub with a neural voice) ---- */
-const POD={idx:null,cur:-1};
+const POD={idx:null,cur:-1,q:[],qi:-1};
 async function podLoad(){try{const r=await fetch('audio/index.json?'+Date.now(),{cache:'no-store'});if(r.ok){POD.idx=await r.json();softRender()}}catch(e){}}
-function podAudio(){let a=document.getElementById('podAud');if(!a){a=document.createElement('audio');a.id='podAud';a.preload='auto';document.body.appendChild(a);a.addEventListener('ended',()=>podPlay(POD.cur+1));a.addEventListener('play',()=>{try{navigator.mediaSession.playbackState='playing'}catch(e){}softRender()});a.addEventListener('pause',()=>{try{navigator.mediaSession.playbackState='paused'}catch(e){}softRender()})}return a}
+function podAudio(){let a=document.getElementById('podAud');if(!a){a=document.createElement('audio');a.id='podAud';a.preload='auto';document.body.appendChild(a);a.addEventListener('ended',()=>podStep(POD.qi+1));a.addEventListener('play',()=>{try{navigator.mediaSession.playbackState='playing'}catch(e){}softRender()});a.addEventListener('pause',()=>{try{navigator.mediaSession.playbackState='paused'}catch(e){}softRender()})}return a}
 function podList(){const g=U.m.podG||'all';return arr(POD.idx&&POD.idx.items).filter(x=>g==='all'||x.group===g)}
-function podPlay(i){
-  const L=podList();if(i<0||i>=L.length){POD.cur=-1;softRender();return}
+/* Session length: long interviews come in rounds; a 10-minute episode keeps going with the next one on the same subject. */
+const SESS=[[10,'10 min'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[0,'Full']];
+function sessMin(){const v=S.set.sessMin;return v===undefined||v===null||v===''?30:Number(v)}
+function podTracks(x){return x.parts&&x.parts.length?x.parts.map((p,k)=>({id:x.id+'#'+k,file:p.file,secs:p.secs,label:p.title,n:x.parts.length})):[{id:x.id,file:x.file,secs:x.secs,label:'',n:1}]}
+function podPick(x,budget){const T=podTracks(x);if(T.length<2)return T;
+  const pri=[0,T.length-1].concat(T.map((t,k)=>k).slice(1,-1));const got=[];let u=0;
+  for(const k of pri){if(u+T[k].secs<=budget+90){got.push(k);u+=T[k].secs}}
+  if(!got.length)got.push(0);return got.sort((p,q)=>p-q).map(k=>T[k])}
+function podQueue(i){const L=podList(),m=sessMin()*60,q=[];let used=0;
+  for(let k=i;k<L.length;k++){
+    if(m&&k>i&&(m-used<240||used+podTracks(L[k])[0].secs>m+180))break;
+    const T=m?podPick(L[k],Math.max(m-used,0)):podTracks(L[k]);
+    for(const t of T){q.push(Object.assign({k},t));used+=t.secs}
+    if(!m&&k>i+30)break}
+  return q}
+function podPlay(i){const L=podList();if(i<0||i>=L.length){POD.cur=-1;POD.q=[];softRender();return}POD.q=podQueue(i);podStep(0)}
+function podStep(j){
+  const L=podList();if(j<0||j>=POD.q.length){POD.cur=-1;POD.qi=-1;POD.done=POD.q.length?true:POD.done;POD.q=[];softRender();return}
   DRV.on=false;TALK.on=false;PL.onEnd=null;plStop();try{SIL&&SIL.pause()}catch(e){}
-  POD.cur=i;const x=L[i],a=podAudio();a.src='audio/'+x.file;a.playbackRate=Number(S.set.rate)||1;
-  S.podPos=Object.assign({},S.podPos,{[x.id]:S.podPos&&S.podPos[x.id]||0});
-  a.onloadedmetadata=()=>{const p=(S.podPos||{})[x.id]||0;if(p>5&&p<a.duration-10)a.currentTime=p};
+  POD.done=false;POD.qi=j;const t=POD.q[j];POD.cur=t.k;const x=L[t.k],a=podAudio();a.src='audio/'+t.file;a.playbackRate=Number(S.set.rate)||1;
+  a.onloadedmetadata=()=>{const p=(S.podPos||{})[t.id]||0;if(p>5&&p<a.duration-10)a.currentTime=p};
   a.play().catch(()=>{});
-  try{const ms=navigator.mediaSession;ms.metadata=new MediaMetadata({title:x.title,artist:'Study Notes · your mentor',album:x.group});
-    const h={play:()=>a.play(),pause:()=>a.pause(),nexttrack:()=>podPlay(POD.cur+1),previoustrack:()=>podPlay(Math.max(0,POD.cur-1)),seekforward:()=>{a.currentTime=Math.min(a.duration||0,a.currentTime+30)},seekbackward:()=>{a.currentTime=Math.max(0,a.currentTime-15)}};
+  try{const ms=navigator.mediaSession;ms.metadata=new MediaMetadata({title:x.title+(t.label?' · '+t.label:''),artist:'Study Notes · your mentor',album:x.group});
+    const h={play:()=>a.play(),pause:()=>a.pause(),nexttrack:()=>podStep(POD.qi+1),previoustrack:()=>podStep(Math.max(0,POD.qi-1)),seekforward:()=>{a.currentTime=Math.min(a.duration||0,a.currentTime+30)},seekbackward:()=>{a.currentTime=Math.max(0,a.currentTime-15)}};
     for(const k in h){try{ms.setActionHandler(k,h[k])}catch(e){}}}catch(e){}
   if(x.kind==='episode')memLog('listened','Episode: '+x.title);
   softRender();
 }
-setInterval(()=>{const a=document.getElementById('podAud'),L=podList(),x=L[POD.cur];if(a&&x&&!a.paused){S.podPos=Object.assign({},S.podPos,{[x.id]:Math.floor(a.currentTime)});save()}},10000);
+setInterval(()=>{const a=document.getElementById('podAud'),t=POD.q[POD.qi];if(a&&t&&!a.paused){S.podPos=Object.assign({},S.podPos,{[t.id]:Math.floor(a.currentTime)});save()}},10000);
 function podHtml(){
   const I=POD.idx,L=podList(),a=document.getElementById('podAud'),x=L[POD.cur];
   const groups=[...new Set(arr(I&&I.items).map(i=>i.group))];
   return `<div class="card"><h2>Natural-voice audio</h2><p class="mut">Episodes recorded with a natural neural voice on GitHub every night — career coaching, SOPs and interview Q&amp;A. They play like a podcast: with the screen locked, through car Bluetooth, and with the steering-wheel buttons.</p>
   ${!I?'<p class="mut">Looking for recorded episodes…</p>':!L.length?'<p class="mut">No recorded episodes yet. The nightly recorder is building them.</p>':''}
   ${groups.length?`<div>${[['all','All']].concat(groups.map(g=>[g,g])).map(([k,l])=>`<button class="tag" style="${(U.m.podG||'all')===k?'outline:2px solid var(--pri)':''}" data-a="podG" data-k="${esc(k)}">${esc(l)}</button>`).join('')}</div>`:''}
-  ${x?`<div class="card drive now"><div class="mut">${esc(x.group)} · ${POD.cur+1} of ${L.length} · ${Math.round(x.secs/60)} min</div><h2 style="font-size:22px">${esc(x.title)}</h2><div class="dctl"><button class="dbig" data-a="podPrev">⏮</button><button class="dbig main" data-a="podToggle">${a&&!a.paused?'⏸':'▶'}</button><button class="dbig" data-a="podNext">⏭</button></div><div class="mut" style="text-align:center">Back 15 s / forward 30 s: <button class="btn sm alt" data-a="podSeek" data-s="-15">−15</button> <button class="btn sm alt" data-a="podSeek" data-s="30">+30</button></div></div>`:''}
-  ${L.slice(0,40).map((i,k)=>`<div class="row" style="border-bottom:1px solid var(--line);padding:4px 0"><button class="btn sm ${k===POD.cur?'':'alt'}" style="flex:0 0 auto" data-a="podPlay" data-i="${k}">${k===POD.cur&&a&&!a.paused?'⏸':'▶'}</button><div style="flex:1 1 240px"><b>${esc(i.title)}</b> <span class="mut">${esc(i.group)} · ${Math.round(i.secs/60)} min · ${esc(i.created)}</span></div></div>`).join('')}</div>`;
+  <div style="margin:8px 0"><b>Session length:</b> ${SESS.map(([v,l])=>`<button class="tag" style="${sessMin()===v?'outline:2px solid var(--pri)':''}" data-a="sessMin" data-v="${v}">${l}</button>`).join('')}<div class="mut">Long interviews play as many rounds as fit (always the opening and the decision round); short episodes continue with the next one until the time is up.</div></div>
+  ${POD.done?'<div class="fb ok">Session finished. Pick another, or change the length.</div>':''}
+  ${x?(()=>{const t=POD.q[POD.qi]||{},tot=POD.q.reduce((s,q)=>s+q.secs,0);return `<div class="card drive now"><div class="mut">${esc(x.group)} · part ${POD.qi+1} of ${POD.q.length} in this session · session ${Math.round(tot/60)} min</div><h2 style="font-size:22px">${esc(x.title)}</h2>${t.label?`<div><b>${esc(t.label)}</b></div>`:''}<div class="dctl"><button class="dbig" data-a="podPrev">⏮</button><button class="dbig main" data-a="podToggle">${a&&!a.paused?'⏸':'▶'}</button><button class="dbig" data-a="podNext">⏭</button></div><div class="mut" style="text-align:center">Back 15 s / forward 30 s: <button class="btn sm alt" data-a="podSeek" data-s="-15">−15</button> <button class="btn sm alt" data-a="podSeek" data-s="30">+30</button></div></div>`})():''}
+  ${L.slice(0,40).map((i,k)=>`<div class="row" style="border-bottom:1px solid var(--line);padding:4px 0"><button class="btn sm ${k===POD.cur?'':'alt'}" style="flex:0 0 auto" data-a="podPlay" data-i="${k}">${k===POD.cur&&a&&!a.paused?'⏸':'▶'}</button><div style="flex:1 1 240px"><b>${esc(i.title)}</b> <span class="mut">${esc(i.group)} · ${Math.round(i.secs/60)} min${i.parts?' · '+i.parts.length+' rounds':''} · ${esc(i.created)}</span></div></div>`).join('')}</div>`;
 }
 /* better live voices: prefer natural / neural / online voices */
 const voiceScore=v=>(/natural|neural|wavenet|premium|enhanced/i.test(v.name)?60:0)+(/online/i.test(v.name)?25:0)+(/google/i.test(v.name)?30:0)+(/siri/i.test(v.name)?20:0)+(v.localService===false?10:0)+(/en-US/i.test(v.lang)?5:/en-GB|en-IN|en-AU/i.test(v.lang)?3:0)-(/espeak|compact|desktop/i.test(v.name)?25:0);
@@ -2069,7 +2086,7 @@ const A={
   pqStart:()=>run('Writing questions from your own experience…',async()=>{const qs=await pqGenerate();U.pqs={qs,i:0,g:null};U.m.pqAns='';S.pq=[]}),
   pqCheck:()=>{const P=U.pqs,a=clean(U.m.pqAns);if(a.length<10)return toast('Answer first',true);return run('Grading against your experience…',async()=>{P.g=await pqGrade(P.qs[P.i],a);memLog('personal mock',P.qs[P.i].q.slice(0,120)+' — '+str(P.g.missing),P.g.score)})},
   pqNext:()=>{U.pqs.i++;U.pqs.g=null;U.m.pqAns='';render()},pqMic:()=>listen(t=>{U.m.pqAns=(U.m.pqAns?U.m.pqAns+' ':'')+t;render()}),
-  podPlay:d=>podPlay(+d.i),podNext:()=>podPlay(POD.cur+1),podPrev:()=>podPlay(Math.max(0,POD.cur-1)),podG:d=>{U.m.podG=d.k;POD.cur=-1;render()},
+  podPlay:d=>podPlay(+d.i),podNext:()=>podStep(POD.qi+1),podPrev:()=>podStep(Math.max(0,POD.qi-1)),sessMin:d=>{S.set.sessMin=Number(d.v);save();const t=POD.q[POD.qi];if(t){const a=podAudio(),pos=a.currentTime,k=t.k,id=t.id;POD.q=podQueue(k);const j=POD.q.findIndex(q=>q.id===id);if(j>=0){POD.qi=j}else{podStep(0);return}}render()},podG:d=>{U.m.podG=d.k;POD.cur=-1;render()},
   podToggle:()=>{const a=podAudio();if(a.paused)a.play().catch(()=>{});else a.pause()},podSeek:d=>{const a=podAudio();a.currentTime=Math.max(0,a.currentTime+Number(d.s))},
   tab:d=>{if(d.t==='knowledge')U.kbIdx=null;go(d.t)},
   drvList:d=>driveStart(d.k),drvNext:()=>driveSkip(1),drvPrev:()=>driveSkip(-1),drvStop:driveStop,
@@ -2180,7 +2197,7 @@ function restoreFile(e){
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){const r=f(el.dataset,el);if(r&&r.catch)r.catch(x=>toast(errMsg(x),true))}});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.m;if(k)U.m[k]=e.target.value});
-document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.m)U.m[d.m]=e.target.value;if('rate' in d){S.set.rate=Number(e.target.value);save();if(PL.on){PL.cur=null;speechSynthesis.cancel();speakNext()}}});
+document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.m)U.m[d.m]=e.target.value;if(d.ch==='sessMinSel'){S.set.sessMin=Number(e.target.value);save();toast('Session length: '+(Number(e.target.value)?e.target.value+' min':'full'))}if('rate' in d){S.set.rate=Number(e.target.value);save();if(PL.on){PL.cur=null;speechSynthesis.cancel();speakNext()}}});
 document.addEventListener('keydown',e=>{const k=e.target.dataset&&e.target.dataset.en;if(k&&e.key==='Enter'){e.preventDefault();U.m[e.target.dataset.m]=e.target.value;const f=A[k];if(f)f({},e.target)}});
 try{speechSynthesis.onvoiceschanged=()=>{if(U.tab==='settings')softRender()}}catch(e){}
 
@@ -2203,7 +2220,7 @@ function tabLabel(){const t=TABS.concat(MORE).find(x=>x[0]===U.tab);return t?t[2
 function pageText(){const m=document.querySelector('main');if(!m)return '';const c=m.cloneNode(true);c.querySelectorAll('.mbar,button,select,textarea,input,.load,script,nav').forEach(e=>e.remove());return c.innerText.replace(/[ \t]+/g,' ').replace(/\n\s*\n+/g,'\n').trim().slice(0,14000)}
 function mbarHtml(){
   const Q=MB.quiz,P=MB.ans;
-  return `<div class="card mbar"><div class="row" style="align-items:center"><b style="flex:1 1 160px">🧑‍🏫 Your mentor on this page</b>
+  return `<div class="card mbar"><div class="row" style="align-items:center"><b style="flex:1 1 160px">🧑‍🏫 Your mentor on this page</b><span class="mut" style="flex:0 0 auto">Length: <select data-ch="sessMinSel">${SESS.map(([v,l])=>`<option value="${v}" ${sessMin()===v?'selected':''}>${l}</option>`).join('')}</select></span>
   <button class="btn sm" data-a="mbListen" title="A spoken mentoring session about what is on this page">🎧 Teach me this</button>
   <button class="btn sm" data-a="mbQuiz" title="Interview questions about this page, answered out loud and graded">🎯 Quiz me</button>
   <button class="btn sm alt" data-a="mbAsk" title="Talk to your mentor about this page">🎙️ Ask</button>
@@ -2233,13 +2250,33 @@ ${t}`,{temp:0.5});
       items=arr(d.lines).filter(l=>l&&str(l.text).trim()).map(l=>({text:str(l.text),role:l.who==='learner'?'a':'b'}));
     }catch(e){items=[]}
     if(items.length<4)items=[{text:'Here is what is on this page.'}].concat(t.split('\n').filter(x=>x.length>3).slice(0,120).map(x=>({text:x})));
-    memLog('page lesson',label);play(items,'Mentor · '+label);
+    memLog('page lesson',label);const ttl='Mentor · '+label;play(items,ttl);
+    mbMore(t,label,ttl,items);
   });
 }
+/* Longer sessions: keep adding parts while the first one plays, until the chosen session length is filled. */
+async function mbMore(t,label,ttl,first){
+  const m=sessMin(),n=Math.min(4,m?Math.ceil(m/10):4)-1;
+  const F=['configuration depth: the design decisions, settings and how they interact, with two realistic client scenarios','an interview drill: the mentor asks the learner the tough questions a hiring panel would ask about this, gives a few seconds to think, then gives the strong Director-level answer and why it works','production problems in this area: symptoms, how to find the root cause, the fix, how to prevent it, and how to explain it to the business'];
+  let said=first.map(x=>x.text).join(' ').slice(-1500);
+  for(let k=0;k<n;k++){
+    try{const d=await aj(`You are the learner's personal mentor, a senior SAP leader, continuing a spoken mentoring session about the "${label}" page while they drive. Part ${k+2}: ${F[k%F.length]}. Speakers "mentor" and "learner" (short natural questions). 900 to 1300 words, spoken English, no lists or symbols, correct SAP detail, no invented numbers. Do not repeat what was already said: ${said}
+Return ONLY JSON {"lines":[{"who":"mentor|learner","text":""}]}.
+PAGE CONTENT:
+${t}`,{nocache:true,temp:0.5});
+      const L=arr(d.lines).filter(l=>l&&str(l.text).trim());if(!L.length)break;
+      if(!PL.on||PL.title!==ttl)return;
+      const base=PL.q.length?PL.q[PL.q.length-1].n+1:0;
+      L.forEach((l,j)=>chunks(str(l.text)).forEach(c=>PL.q.push({t:c,r:l.who==='learner'?'a':'b',n:base+j})));
+      said=L.map(l=>str(l.text)).join(' ').slice(-1500);
+    }catch(e){break}
+  }
+}
+const mbQN=()=>{const m=sessMin();return m?Math.max(3,Math.min(15,Math.round(m/3))):10};
 async function mbQuiz(){
   const t=pageText(),label=tabLabel();if(t.length<60)return toast('Open a topic first, then I can quiz you on it.');
   await run('Preparing your questions…',async()=>{
-    const d=await aj(`From the page content below (the "${label}" page of an SAP study app), write 5 questions a tough interview panel or a demanding client would ask about it. Mix: one business "why", two configuration or design depth questions, one production problem scenario, one "what would you do if" curveball. For each give the strong spoken answer (4 to 6 sentences, the way a Director would say it, correct SAP detail, no invented numbers) and what a grader should look for.
+    const d=await aj(`From the page content below (the "${label}" page of an SAP study app), write ${mbQN()} questions a tough interview panel or a demanding client would ask about it. Mix business "why" questions, configuration and design depth questions, production problem scenarios and "what would you do if" curveballs. For each give the strong spoken answer (4 to 6 sentences, the way a Director would say it, correct SAP detail, no invented numbers) and what a grader should look for.
 Return ONLY JSON {"questions":[{"q":"","strong_answer":"","look_for":""}]}.
 PAGE CONTENT:
 ${t}`,{nocache:true,temp:0.6});
@@ -2300,7 +2337,7 @@ Object.assign(A,{
 });
 for(const k of Object.keys(views))if(!['drive','settings'].includes(k)){const f=views[k];views[k]=()=>mbarHtml()+f()}
 
-window.SC={get S(){return S},U,PL,A,render,DB,SOPE,QB,BG,sopDocFor,familyDoc};
+window.SC={get S(){return S},U,PL,A,POD,render,DB,SOPE,QB,BG,sopDocFor,familyDoc};
 if(S.lastTab&&views[S.lastTab])U.tab=S.lastTab;
 if(!hasKey())U.tab='settings';
 render();bar();

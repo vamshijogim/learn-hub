@@ -48,7 +48,7 @@ const career = (() => { const m = html.match(/const CAREER=(\[[\s\S]*?\n\]);/); 
 function careerPrompt(group, topic) {
   return `You are writing an 8 to 10 minute two-person audio podcast for an experienced SAP Order-to-Cash consultant who wants to grow into lead, solution architect, Director and VP roles. They listen while driving or at the gym.
 Topic: "${topic}" (${group}).
-Speakers: "host" (Maya, curious, asks what the listener would ask, pushes back) and "coach" (Daniel, a former SAP practice director who has hired and promoted many consultants). They talk like real people, not a lecture. Include: why it matters, the mistakes people make, the exact words to say (Daniel says them as he would in the room), a short role-play where Maya plays the other side (recruiter, manager, interviewer or executive) and Daniel answers, then a recap and one thing to do this week.
+Speakers: "host" (Maya, curious, asks what the listener would ask, pushes back) and "coach" (Arjun, an Indian former SAP practice director who has hired and promoted many consultants). They talk like real people, not a lecture. Include: why it matters, the mistakes people make, the exact words to say (Arjun says them as he would in the room), a short role-play where Maya plays the other side (recruiter, manager, interviewer or executive) and Arjun answers, then a recap and one thing to do this week.
 ${EAR}
 Return ONLY JSON: {"title":"short episode title","lines":[{"who":"host|coach","text":"one turn, 1-5 sentences"}]}. 45 to 70 lines, 1300 to 1700 words in total.`;
 }
@@ -57,8 +57,8 @@ function familyPrompt(fam, data) {
   const panel = data.panel || {}, prac = data.practice || {}, v = data.variants || {};
   const ctx = JSON.stringify({ family: v.family_title || fam, summary: v.summary, why: panel.otc_impact, panel_qa: (panel.panel_qa || []).slice(0, 5), issues: (prac.production_issues || []).slice(0, 2).map(x => ({ title: x.title, symptom: x.symptom, how_to_find: x.how_to_find, fix: x.fix || x.resolution })) }).slice(0, 12000);
   return `You are writing a 10 minute audio mock interview for an SAP Order-to-Cash lead, on the process family below. They listen while driving and answer out loud.
-Speakers: "interviewer" (Maya, a sharp hiring manager), "candidate" (Daniel, a strong senior consultant giving model answers) and "coach" (short notes on why the answer worked).
-Structure: Maya opens in one or two sentences. Then 5 or 6 questions taken from the material, mixing business, configuration and a production issue. For each: Maya asks; then a line {"who":"pause","text":""} so the listener answers out loud; then Daniel's model answer, spoken, 4 to 7 sentences, naming the real configuration objects, transactions or Fiori apps and the business result; sometimes Maya asks one follow-up and Daniel answers it; then the coach gives one line on what made it strong. End with the coach summarising the three things to remember.
+Speakers: "interviewer" (Maya, a sharp hiring manager), "candidate" (Arjun, a strong senior consultant giving model answers) and "coach" (short notes on why the answer worked).
+Structure: Maya opens in one or two sentences. Then 5 or 6 questions taken from the material, mixing business, configuration and a production issue. For each: Maya asks; then a line {"who":"pause","text":""} so the listener answers out loud; then Arjun's model answer, spoken, 4 to 7 sentences, naming the real configuration objects, transactions or Fiori apps and the business result; sometimes Maya asks one follow-up and Arjun answers it; then the coach gives one line on what made it strong. End with the coach summarising the three things to remember.
 Use only facts in the material; if something is not in it, keep it general rather than inventing a transaction code.
 ${EAR}
 MATERIAL: ${ctx}
@@ -85,16 +85,16 @@ const PANEL = [
 ];
 const TCODES = `VA01/VA02 sales order; VA21 quotation; VA41 contract; VL01N/VL02N outbound delivery and post goods issue; VL06O delivery monitor; VF01 billing; VF04 billing due list; VF31 output from billing; VK11 condition records; V/08 pricing procedure; V/06 condition types; V/07 access sequences; VOV8 sales document types; VOV7 item categories; VOV6 schedule line categories; VOFA billing types; VTLA copy control order to delivery; VTFA copy control order to billing; VTFL copy control delivery to billing; OVZ9 availability checking group; OPJJ scope of check; ME21N stock transport order; MIGO goods movements; WE20 partner profiles; WE02 or WE05 IDoc display; BD87 reprocess IDocs; WE19 IDoc test tool; SM58 failed RFC calls; SM37 background jobs; SLG1 application log; ST22 short dumps; SWI1 workflow log; SE37 function modules; SCU3 table change logs; UKM_BP credit master in S/4HANA; UKM_CASE credit cases; UDM_DISPUTE dispute cases; WCOCO condition contracts; VKM1 blocked SD documents; BP business partner; NACE output in ECC (S/4HANA uses BRF+ output management).`;
 const FACTS = `Post goods issue for a delivery is done on the delivery (VL02N or the Fiori outbound delivery apps), never in MIGO. A stock transport order with delivery runs ME21N, then the delivery (VL10B or VL01N), then post goods issue in VL02N (movement type 641 or 643), then goods receipt in MIGO (101); MIGO with movement type 351 is the alternative route WITHOUT a delivery, never combined with it. OVZ9 and OPJJ are classic ATP settings; advanced ATP (aATP) is set up in Fiori apps such as Configure Product Allocation, Configure Custom BOP Segment, Configure BOP Variant and alternative-based confirmation. ATP checks material availability, not truck weight or volume. VKM1 releases sales documents blocked by credit management; it is not an approval step for credit memos (credit memo requests are released by removing the billing block). S/4HANA credit management is FIN-FSCM credit management (UKM_BP, UKM_CASE, documented credit decisions); FD32 is ECC only. Condition contract types are set up in Customizing; WCOCO is where condition contracts are maintained. Rebates in S/4HANA use condition contracts and settlement management, not the old SD rebate agreements (VBO1). Output in S/4HANA uses BRF+ output management; NACE is ECC. IDoc status 51 means application error, 64 means ready to be processed, 03 means passed to port.`;
-const SHAPE = `FORMAT: a realistic, tough final-round interview, recorded as a podcast. Two speakers only: "interviewer" (Maya, senior partner at the firm, sharp, sceptical, polite but relentless) and "candidate" (Daniel, the learner). Maya tries hard to make Daniel fail: she probes every claim, asks "how exactly", "what would you do differently", "that's textbook, what really happened", "what if the client refuses", "why should I believe you", challenges numbers, interrupts with a curveball. Daniel stays calm, admits limits honestly when cornered, and answers back strongly with real detail.
-Daniel's answers follow this shape when a topic opens: a one-line overview of the business problem, then the specific SAP configuration (real objects, settings, transactions or Fiori apps), daily use cases, implementation challenges, support challenges, how he resolves them, and the business result. SAP ACCURACY: this is a mock exam written by an expert, so every SAP fact must be right. Use transaction codes ONLY from this verified list, with exactly this meaning: ${TCODES} For anything not on the list, name the Fiori app or the configuration area in words, without a code. Facts experts check (never contradict them): ${FACTS} A Director does NOT reel off transaction codes: at most one or two codes in any single answer; talk in design decisions, trade-offs, business rules and outcomes, and name objects only where they prove depth. Write SAP terms normally (S/4HANA, VA01, V/08, IDoc, aATP); do not spell them out letter by letter.
-HONESTY: never invent achievements, team results, percentages, money amounts or counts for Daniel beyond the CANDIDATE brief. When he tells a story, describe what he did and the qualitative result; if a number helps, he says "for example" and keeps it clearly illustrative. Never claim insider knowledge of the firm's internal tools; use only widely known public facts about the firm. Never invent salary numbers.
+const SHAPE = `FORMAT: a realistic, tough final-round interview, recorded as a podcast. Two speakers only: "interviewer" (Maya, senior partner at the firm, sharp, sceptical, polite but relentless) and "candidate" (Arjun, the learner, an Indian SAP professional who speaks natural Indian English: warm, confident, precise, the occasional "actually", "basically" or "see," but never a caricature). Maya tries hard to make Arjun fail: she probes every claim, asks "how exactly", "what would you do differently", "that's textbook, what really happened", "what if the client refuses", "why should I believe you", challenges numbers, interrupts with a curveball. Arjun stays calm, admits limits honestly when cornered, and answers back strongly with real detail.
+Arjun's answers follow this shape when a topic opens: a one-line overview of the business problem, then the specific SAP configuration (real objects, settings, transactions or Fiori apps), daily use cases, implementation challenges, support challenges, how he resolves them, and the business result. SAP ACCURACY: this is a mock exam written by an expert, so every SAP fact must be right. Use transaction codes ONLY from this verified list, with exactly this meaning: ${TCODES} For anything not on the list, name the Fiori app or the configuration area in words, without a code. Facts experts check (never contradict them): ${FACTS} A Director does NOT reel off transaction codes: at most one or two codes in any single answer; talk in design decisions, trade-offs, business rules and outcomes, and name objects only where they prove depth. Write SAP terms normally (S/4HANA, VA01, V/08, IDoc, aATP); do not spell them out letter by letter.
+HONESTY: never invent achievements, team results, percentages, money amounts or counts for Arjun beyond the CANDIDATE brief. When he tells a story, describe what he did and the qualitative result; if a number helps, he says "for example" and keeps it clearly illustrative. Never claim insider knowledge of the firm's internal tools; use only widely known public facts about the firm. Never invent salary numbers.
 ${EAR.replace(/Say transaction codes letter by letter[^.]*\.\)?/, '')}
 CANDIDATE (use naturally; never mention a real employer or client name, say "a large IT services firm" and "a large beverage company"): ${CANDIDATE}`;
 function panelPart(part, firm, role, client, material, prev) {
   return `${SHAPE}
 Firm: ${firm}. Role: ${role}. Client scenario used in the interview: ${client}.${material ? '\nUse this material for the SAP detail: ' + material : ''}
-${part === 1 ? `Write PART 1 of 2 (about 5 minutes, 700 to 800 words): Maya opens with the firm's context and what they need from this hire, then tests Daniel on the client scenario: overview, configuration, daily use cases and implementation challenges, with at least four hard follow-up probes.`
-  : `Write PART 2 of 2 (about 5 minutes, 700 to 800 words), continuing straight on from where part 1 ended (last lines below). Cover support challenges and how he resolves them, one curveball scenario, the business value in the client's terms, then Maya's hardest question: "There are hundreds of people applying for this. Why you?" Daniel answers with a specific, memorable pitch (his differentiators, a story with a result, what he will deliver in the first 90 days). Maya pushes back once more, Daniel answers. Then Daniel asks Maya one smart question about the firm. End with Maya telling him he is through and they want to make him an offer, and one line on what convinced her.
+${part === 1 ? `Write PART 1 of 2 (about 5 minutes, 700 to 800 words): Maya opens with the firm's context and what they need from this hire, then tests Arjun on the client scenario: overview, configuration, daily use cases and implementation challenges, with at least four hard follow-up probes.`
+  : `Write PART 2 of 2 (about 5 minutes, 700 to 800 words), continuing straight on from where part 1 ended (last lines below). Cover support challenges and how he resolves them, one curveball scenario, the business value in the client's terms, then Maya's hardest question: "There are hundreds of people applying for this. Why you?" Arjun answers with a specific, memorable pitch (his differentiators, a story with a result, what he will deliver in the first 90 days). Maya pushes back once more, Arjun answers. Then Arjun asks Maya one smart question about the firm. End with Maya telling him he is through and they want to make him an offer, and one line on what convinced her.
 PART 1 ENDED WITH: ${prev}`}
 Return ONLY JSON: {"title":"short episode title naming the firm and topic","lines":[{"who":"interviewer|candidate","text":"one turn, 1 to 6 sentences"}]}.`;
 }
@@ -151,6 +151,70 @@ async function repair(lines) {
     while (l.who === 'candidate' && (sents.join(' ').match(CODE_RE) || []).length > 3 && sents.length > 1) { const k = sents.findLastIndex(x => CODE_RE.test(x)); CODE_RE.lastIndex = 0; if (k < 0) break; sents.splice(k, 1); }
     return { ...l, text: sents.join(' ') || l.text }; });
 }
+async function review(d) {
+  try {   // expert review: fix wrong SAP facts and invented achievements, keep everything else
+    const c = await aj(`You are a senior SAP S/4HANA Order-to-Cash solution architect reviewing a mock-interview script before it is published as exam preparation. Correct every wrong SAP statement (these facts are authoritative: ${FACTS}; transaction codes must match this verified list exactly: ${TCODES}; anything else must be named in words without a code), remove invented achievements or numbers for the candidate that are not in this brief (${CANDIDATE}) unless clearly marked "for example", and remove claims about the firm's internal tools. Keep the wording, tone, speakers and length otherwise unchanged. Return ONLY JSON {"changes":["what you corrected"],"lines":[{"who":"","text":""}]}.\nSCRIPT: ${JSON.stringify(d.lines)}`);
+    const words = x => x.map(l => l.text || '').join(' ').split(/\s+/).length;
+    const cl = (c.lines || []).filter(l => /interviewer|candidate/.test(l.who) && String(l.text || '').trim());
+    if (cl.length >= d.lines.length - 2 && words(cl) >= words(d.lines) * 0.85) { d.lines = cl; d.review = c.changes || []; console.log(`  reviewed: ${(c.changes || []).length} corrections`); }
+    else console.log('  review discarded (it shortened the script)');
+  } catch (e) { console.log('  review failed: ' + e.message); }
+}
+
+// ---------- Long interviews: 30 to 45 minutes in rounds; the app plays as many rounds as the listener chooses ----------
+const ROUNDS = [
+  ['Round 1: the business and the solution', 'Maya opens with the firm, the client situation and what this hire must deliver. She asks Arjun to frame the client problem and his target solution end to end. She probes scope, standard versus custom, risks, and what he would do in his first month on the account.'],
+  ['Round 2: configuration deep dive', 'Maya goes deep on configuration: the exact objects, settings and design decisions, how they interact, and the trade-offs between options. At least five "how exactly" probes, and one trap question built on a subtly wrong premise that Arjun politely corrects.'],
+  ['Round 3: daily operations and production support', 'Daily use cases for the business users, then a live production incident Maya describes with real pressure from the business. Arjun walks through triage, root cause, fix, prevention and how he communicates to the business. Maya then throws a second, worse incident at him.'],
+  ['Round 4: implementation, delivery and leadership', 'Implementation challenges: data migration, testing, cutover and hypercare, an onshore and offshore team, a client who refuses to adopt standard, a sudden budget cut, a conflict between business and IT. Arjun shows how he leads, decides and escalates.'],
+  ['Round 5: business value, why you, and the decision', 'The business case in the CFO\'s terms. Then Maya\'s hardest question: "There are hundreds of people applying for this. Why you?" Arjun gives a specific, memorable pitch and a first 90 days plan; Maya pushes back twice and he answers. Arjun asks one smart question about the firm. Maya ends by telling him he is through and they want to make him an offer, with one line on what convinced her.'],
+];
+function roundPrompt(k, firm, role, client, material, prev) {
+  return `${SHAPE}
+Firm: ${firm}. Role: ${role}. Client scenario used in the interview: ${client}.${material ? '\nUse this material for the SAP detail: ' + material : ''}
+This is a long final-round interview recorded in ${ROUNDS.length} rounds. Write ROUND ${k + 1} of ${ROUNDS.length}: "${ROUNDS[k][0]}". ${ROUNDS[k][1]}
+Length: about 8 minutes, 1100 to 1300 words, 22 to 34 turns. Open with Maya naming the round in one short sentence. The listener may skip other rounds, so never depend on details said in an earlier round. ${k < ROUNDS.length - 1 ? 'End the round on a natural handover, not on an offer.' : ''}
+${prev ? 'Earlier rounds already covered (do not repeat the same points or stories): ' + prev : ''}
+Return ONLY JSON: {"title":"short title naming the firm and the topic, no round number","lines":[{"who":"interviewer|candidate","text":"one turn, 1 to 6 sentences"}]}.`;
+}
+async function longScript(j) {
+  const [firm, role, client] = j.panel, mat = j.material ? j.material() : '';
+  const parts = []; let title = '', prev = '';
+  for (let k = 0; k < ROUNDS.length; k++) {
+    let d;
+    for (let t = 0; t < 2; t++) {
+      const r = await aj(roundPrompt(k, firm, role, client, mat, prev.slice(-3000)));
+      d = { lines: (r.lines || []).filter(l => /interviewer|candidate/.test(l.who) && String(l.text || '').trim()) };
+      title = title || String(r.title || '').replace(/[,:\-–]?\s*(part|round)\s*\w+\b.*$/i, '').trim();
+      if (d.lines.map(l => l.text).join(' ').split(/\s+/).length >= 850) break;
+      console.log(`  round ${k + 1} too short, retrying`);
+    }
+    await review(d);
+    d.lines = await repair(d.lines);
+    const bad = lint(d.lines);
+    if (bad.length) throw new Error(`round ${k + 1} failed the expert check: ${bad.join('; ')}`);
+    const nw = d.lines.map(l => l.text).join(' ').split(/\s+/).length;
+    if (nw < 750) throw new Error(`round ${k + 1} too short: ${nw} words`);
+    parts.push({ title: ROUNDS[k][0], lines: d.lines, review: d.review });
+    prev += ` ${ROUNDS[k][0]}: ` + d.lines.filter(l => l.who === 'candidate').map(l => l.text.split(/(?<=[.!?])\s/)[0]).join(' ').slice(0, 700);
+    console.log(`  ${ROUNDS[k][0]}: ${d.lines.length} turns, ${nw} words`);
+  }
+  return { title, parts };
+}
+const MAX_LONG = Number(process.env.MAX_LONG || 0);
+let madeLong = 0;
+const longJobs = jobs.filter(j => j.panel).map(j => ({ ...j, id: j.id.replace(/^panel-/, 'long-'), group: 'Long interviews (30-45 min)', kind: 'long' }));
+for (const j of longJobs) {
+  if (madeLong >= MAX_LONG) break;
+  if (have.has(j.id) || (j.need && !j.need())) continue;
+  try {
+    const d = await longScript(j);
+    fs.writeFileSync(`audio/scripts/${j.id}.json`, JSON.stringify({ id: j.id, title: d.title || j.id, group: j.group, kind: j.kind, created: today(), parts: d.parts }, null, 1));
+    console.log(`long script: ${j.id} (${d.parts.length} rounds) [${model}]`);
+    madeLong++;
+  } catch (e) { console.log(`skip ${j.id}: ${e.message}`); }
+}
+
 let made = 0;
 for (const j of jobs) {
   if (made >= MAX_EP) break;
@@ -163,13 +227,7 @@ for (const j of jobs) {
       const last = (a.lines || []).slice(-4).map(l => `${l.who}: ${l.text}`).join(' | ');
       const b = await aj(panelPart(2, firm, role, client, mat, last));
       d = { title: String(a.title || b.title || '').replace(/[,:\-–]?\s*part\s*(1|one|i)\b.*$/i, '').trim(), lines: [...(a.lines || []), ...(b.lines || [])].filter(l => /interviewer|candidate/.test(l.who)) };
-      try {   // expert review: fix wrong SAP facts and invented achievements, keep everything else
-        const c = await aj(`You are a senior SAP S/4HANA Order-to-Cash solution architect reviewing a mock-interview script before it is published as exam preparation. Correct every wrong SAP statement (these facts are authoritative: ${FACTS}; transaction codes must match this verified list exactly: ${TCODES}; anything else must be named in words without a code), remove invented achievements or numbers for the candidate that are not in this brief (${CANDIDATE}) unless clearly marked "for example", and remove claims about the firm's internal tools. Keep the wording, tone, speakers and length otherwise unchanged. Return ONLY JSON {"changes":["what you corrected"],"lines":[{"who":"","text":""}]}.\nSCRIPT: ${JSON.stringify(d.lines)}`);
-        const words = x => x.map(l => l.text || '').join(' ').split(/\s+/).length;
-        const cl = (c.lines || []).filter(l => /interviewer|candidate/.test(l.who) && String(l.text || '').trim());
-        if (cl.length >= d.lines.length - 2 && words(cl) >= words(d.lines) * 0.85) { d.lines = cl; d.review = c.changes || []; console.log(`  reviewed: ${(c.changes || []).length} corrections`); }
-        else console.log('  review discarded (it shortened the script)');
-      } catch (e) { console.log('  review failed: ' + e.message); }
+      await review(d);
       d.lines = await repair(d.lines);
       const bad = lint(d.lines);
       if (!bad.length) break;
