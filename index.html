@@ -279,7 +279,7 @@ function loAfter(){loDecorate();const just=LO.wasLoad&&!U.load;LO.wasLoad=!!U.lo
   LO.tm=setTimeout(()=>{if(U.load||PL.on||(U.pn&&U.pn.auto)||(typeof DRV!=='undefined'&&DRV.on))return;loPlay(false)},900)}
 async function loRecording(t){try{if(!LO_REC)LO_REC=(await (await fetch('audio/index.json?'+Date.now(),{cache:'no-store'})).json()).items||[]}catch(e){LO_REC=[]}
   const n=norm(t.slice(0,600));return LO_REC.find(r=>r&&r.file&&norm(r.title).length>14&&n.includes(norm(r.title)))||null}
-function loParts(t){const out=[];let cur='';t.split('\n').forEach(p=>{if(cur.length+p.length>5500&&cur){out.push(cur);cur=''}cur+=p+'\n'});if(cur.trim())out.push(cur);return out.slice(0,6)}
+function loParts(t){const out=[];let cur='';t.split('\n').forEach(p=>{if(cur.length+p.length>(out.length?5500:2500)&&cur){out.push(cur);cur=''}cur+=p+'\n'});if(cur.trim())out.push(cur);return out.slice(0,6)}
 async function loScript(part,label,k,n){
   const d=await aj(`You turn study material into a spoken two-person lesson for a senior SAP Order-to-Cash consultant who learns ONLY by listening (car, walk, gym); he never reads the screen. Speakers: "meera" = a senior SAP OTC coach who explains clearly; "arjun" = the learner, a principal consultant, who asks the sharp questions a client panel would ask, says points back in his own words and links them to real projects.
 Cover EVERY point in this material, in its order: never skip steps, configuration paths, transaction codes, tables, numbers, errors or fixes. Say codes so they are clear when heard (for example "transaction V-O-V-8", "table V-B-A-K"). Written for the ear: short natural sentences, no lists, no markdown, never read headings or button labels. ${n>1?`This is part ${k} of ${n} of the "${label}" page; ${k===1?'open with one line saying what this lesson covers':'continue naturally without a new introduction'}${k===n?', and end with Meera giving a three-point recap and one thing to do next':''}.`:`Open with one line saying what this lesson covers; end with Meera giving a three-point recap and one thing to do next.`} Each line at most 60 words.
@@ -287,7 +287,7 @@ Return ONLY JSON {"lines":[{"s":"meera|arjun","text":""}]}.
 MATERIAL (from the "${label}" page):
 ${part}`,{temp:0.4});
   return arr(d&&d.lines).filter(l=>l&&str(l.text).trim()).map(l=>({s:l.s==='arjun'?'arjun':'meera',text:str(l.text).trim()}))}
-function loTakes(lines){const out=[];let cur=[],len=0;lines.forEach(l=>{if(cur.length&&(cur.length>=6||len+l.text.length>900)){out.push({lines:cur});cur=[];len=0}cur.push(l);len+=l.text.length});if(cur.length)out.push({lines:cur});return out}
+function loTakes(lines){const out=[];let cur=[],len=0;lines.forEach(l=>{if(cur.length&&(cur.length>=(out.length?6:3)||len+l.text.length>(out.length?900:380))){out.push({lines:cur});cur=[];len=0}cur.push(l);len+=l.text.length});if(cur.length)out.push({lines:cur});return out}
 async function loTts(lines){
   const key=LS.raw('sc_key');if(!key||S.set.gemVoice===false||LO.noGem)return null;
   const style='Perform this as a warm, natural one-to-one mentoring session, not text being read: Meera is a senior SAP Order-to-Cash coach (clear, encouraging, Indian English); Arjun is a principal SAP consultant preparing for client panels (calm, curious, natural Indian English accent). Natural pace and real back-and-forth.';
