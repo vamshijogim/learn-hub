@@ -294,17 +294,26 @@ ${part}`,{temp:0.4});
   const g=d&&d.diagram;if(g&&arr(g.nodes).length>=3)out.dia={title:str(g.title).slice(0,60),nodes:arr(g.nodes).filter(x=>x&&x.id).slice(0,10).map(x=>({id:str(x.id).slice(0,12),label:str(x.label).slice(0,26),sub:str(x.sub).slice(0,30),detail:str(x.detail).slice(0,200)})),edges:arr(g.edges).filter(e=>Array.isArray(e)&&e.length>=2).slice(0,16).map(e=>[str(e[0]).slice(0,12),str(e[1]).slice(0,12),str(e[2]||'').slice(0,20)])};
   return out}
 function loTakes(lines){const out=[];let cur=[],len=0;lines.forEach(l=>{if(cur.length&&(cur.length>=([3,4][out.length]||6)||len+l.text.length>([380,650][out.length]||900))){out.push({lines:cur});cur=[];len=0}cur.push(l);len+=l.text.length});if(cur.length)out.push({lines:cur});return out}
+/* Unlimited free voice: Kokoro (open-source neural TTS) runs on this device; no key, no rate limit, works offline after a one-time download. Used whenever Gemini is busy. */
+const KK={st:'idle',p:null,tts:null,
+  load(){if(this.p)return this.p;this.st='loading';this.p=(async()=>{try{const m=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm');this.tts=await m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'});this.st='ready'}catch(e){this.st='fail';console.warn('on-device voice failed',e)}})();return this.p},
+  async make(lines){await this.load();if(this.st!=='ready')return null;let sr=24000;const parts=[];
+    for(const l of lines){const a=await this.tts.generate(l.text,{voice:l.s==='arjun'?'am_michael':'af_heart'});sr=a.sampling_rate||sr;parts.push(a.audio,new Float32Array(Math.round(sr*0.35)))}
+    const n=parts.reduce((x,a)=>x+a.length,0),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    let o=44;parts.forEach(a=>{for(let i=0;i<a.length;i++){const x=Math.max(-1,Math.min(1,a[i]));v.setInt16(o,x<0?x*0x8000:x*0x7fff,true);o+=2}});
+    LO.src='kk';return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}};
 async function loTts(lines){
-  const key=LS.raw('sc_key');if(!key||S.set.gemVoice===false||LO.noGem)return null;
+  const key=LS.raw('sc_key');if(!key||S.set.gemVoice===false||LO.noGem||Date.now()<(LO.cool||0))return KK.make(lines);
   const style='Perform this as a warm, natural one-to-one mentoring session, not text being read: Meera is a senior SAP Order-to-Cash coach (clear, encouraging, Indian English); Arjun is a principal SAP consultant preparing for client panels (calm, curious, natural Indian English accent). Natural pace and real back-and-forth.';
   const body={contents:[{parts:[{text:style+'\n\n'+lines.map(l=>(l.s==='arjun'?'Arjun':'Meera')+': '+l.text).join('\n')}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{multiSpeakerVoiceConfig:{speakerVoiceConfigs:[{speaker:'Meera',voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}},{speaker:'Arjun',voiceConfig:{prebuiltVoiceConfig:{voiceName:'Charon'}}}]}}}};
   const ms=await gemTtsList(key),order=GEM_TTS_OK?[GEM_TTS_OK].concat(ms.filter(x=>x!==GEM_TTS_OK)):ms;let fails=0;
   for(const m of order)for(let t=0;t<2;t++){
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
-    if(r.ok){const d=await r.json(),p=d.candidates&&d.candidates[0]&&d.candidates[0].content.parts.find(x=>x.inlineData);if(p){GEM_TTS_OK=m;return pcmWavUrl(p.inlineData.data)}break}
-    if(r.status===429){LO.cool=Date.now()+45000;return null}if(r.status>=500&&t===0){await pnWait(2000);continue}fails++;break}
-  if(fails>=order.length)LO.noGem=true;return null}
-function loPrep(){const ss=LO.sess;let q=Promise.resolve();return t=>{t.ready=q=q.then(async()=>{if(ss!==LO.sess)return;let k=LO.takes.indexOf(t);while(ss===LO.sess&&(k<0||k-LO.i>1)){await pnWait(700);k=LO.takes.indexOf(t)}if(ss!==LO.sess||k<LO.i)return;if(Date.now()<(LO.cool||0))return;try{t.audio=await loTts(t.lines)}catch(e){t.audio=null}})}}
+    if(r.ok){const d=await r.json(),p=d.candidates&&d.candidates[0]&&d.candidates[0].content.parts.find(x=>x.inlineData);if(p){GEM_TTS_OK=m;LO.src='gem';return pcmWavUrl(p.inlineData.data)}break}
+    if(r.status===429){LO.cool=Date.now()+45000;return KK.make(lines)}if(r.status>=500&&t===0){await pnWait(2000);continue}fails++;break}
+  if(fails>=order.length)LO.noGem=true;return KK.make(lines)}
+function loPrep(){const ss=LO.sess;let q=Promise.resolve();return t=>{t.ready=q=q.then(async()=>{if(ss!==LO.sess)return;let k=LO.takes.indexOf(t);while(ss===LO.sess&&(k<0||k-LO.i>1)){await pnWait(700);k=LO.takes.indexOf(t)}if(ss!==LO.sess||k<LO.i)return;try{t.audio=await loTts(t.lines);t.src=LO.src}catch(e){t.audio=null}})}}
 function loPlayTake(t,gen){return new Promise(res=>{let done=false,iv=0;const fin=()=>{if(!done){done=true;clearInterval(iv);res()}};loLine(t,0);
   if(t.audio){const au=new Audio(t.audio);PL.gem=au;au.playbackRate=Number(S.set.rate)||1;au.onended=fin;au.onerror=fin;if(t.lines){const cum=[];let tot=0;t.lines.forEach(l=>{tot+=l.text.length;cum.push(tot)});au.ontimeupdate=()=>{if(!au.duration)return;const f=au.currentTime/au.duration*tot;let i=cum.findIndex(c=>c>=f);loLine(t,i<0?t.lines.length-1:i)}}au.play().catch(()=>{LO.note='Tap ▶ to start the audio';LO.paused=true;loBar()});const dog=()=>{if(done||gen!==LO.gen)return fin();if(au.ended)return fin();setTimeout(dog,4000)};setTimeout(dog,8000);return}
   play(t.lines.map(l=>({text:l.text,role:l.s==='arjun'?'b':'a'})),LO.title,fin);document.body.classList.add('lo-act');iv=setInterval(()=>{const q=PL.q[PL.i];if(q&&!done)loLine(t,q.n)},400)})}
@@ -326,12 +335,12 @@ const LO_FLOW={
 function txtOwn(gen){return !!LO.own}
 async function loRun(gen){
   while(gen===LO.gen&&LO.i<LO.takes.length){const t=LO.takes[LO.i];LO.note=t.audio||t.rec?'':'Preparing the voices…';loBar();
-    if(t.ready&&!t.audio)await Promise.race([t.ready,pnWait(LO.started?6000:25000)]);LO.started=true;if(gen!==LO.gen)return;LO.note=t.audio?'':'Browser voice (natural voices busy)';if(t.rec)LO.note='Studio recording';loBar();
+    if(t.ready&&!t.audio)await Promise.race([t.ready,pnWait(LO.started?6000:25000)]);LO.started=true;if(gen!==LO.gen)return;LO.note=t.audio?(t.src==='kk'?'On-device voice (unlimited)':''):'Browser voice (natural voices busy)';if(t.rec)LO.note='Studio recording';loBar();
     await loPlayTake(t,gen);if(gen!==LO.gen)return;LO.i++;
     if(LO.i>=LO.takes.length&&LO.more){LO.note='Preparing the next part…';loBar();await LO.more;}}
   const fl=LO_FLOW[U.tab];if(gen===LO.gen&&fl&&fl.next&&LO.tabAt===U.tab&&!txtOwn(gen)){LO.note='Next one…';loBar();await pnWait(2500);if(gen===LO.gen&&LO.tabAt===U.tab){let r=false;try{r=fl.next()}catch(e){}if(r===true)return loPlay(true);if(r==='load'){LO.on=false;LO.takes=[];LO.note='';loBar();LO.wasLoad=true;return}}}
   if(gen===LO.gen){LO.on=false;LO.note='Finished';loBar();setTimeout(()=>{if(gen===LO.gen&&!LO.on){LO.takes=[];loBar()}},4000)}}
-async function loPlay(force,txt,ttl){LO.own=!!txt;
+async function loPlay(force,txt,ttl){LO.own=!!txt;setTimeout(()=>KK.load(),3000);
   if(LO_OWN.has(U.tab)&&!force)return;
   if(!txt&&LO_FLOW[U.tab]&&LO_FLOW[U.tab].reveal){try{LO_FLOW[U.tab].reveal()}catch(e){}}
   const fq=!txt&&LO_FLOW[U.tab]&&LO_FLOW[U.tab].pick?loText(LO_FLOW[U.tab].pick):'';const t=txt||(fq.length>60?fq:loText());if(t.length<(force?60:400)){if(force)toast('Nothing to play on this page yet. Pick a topic (or tap 🎙 and say it).');return}
