@@ -1,1 +1,241 @@
-{"items": []}
+{
+ "items": [
+  {
+   "n": 2,
+   "week": "2026-W49",
+   "date": "2026-12-05",
+   "title": "The Almost Landing",
+   "topic": "Engineering Limits",
+   "panels": [
+    {
+     "bg": "lab",
+     "chars": [
+      [
+       "kenji",
+       "shock",
+       "left"
+      ],
+      [
+       "hana",
+       "determined",
+       "right"
+      ]
+     ],
+     "say": [
+      [
+       "kenji",
+       "The delivery drone is coming in way too fast for the landing pad!"
+      ],
+      [
+       "hana",
+       "Quick, write a speed-reduction loop in the code!"
+      ]
+     ],
+     "think": "If we hit zero speed too late, crash. Too early, we hover forever.",
+     "sfx": "WHIRRRR",
+     "cap": "Episode 2: The Final Approach"
+    },
+    {
+     "bg": "speed",
+     "chars": [
+      [
+       "kenji",
+       "shock",
+       "left"
+      ]
+     ],
+     "say": [
+      [
+       "kenji",
+       "I set the speed to cut in half every meter: 8, 4, 2, 1..."
+      ]
+     ],
+     "sfx": "BEEP"
+    },
+    {
+     "bg": "lab",
+     "chars": [
+      [
+       "mori",
+       "normal",
+       "center"
+      ]
+     ],
+     "say": [
+      [
+       "mori",
+       "At 1 meter out, speed is 1 m/s. At half a meter, 0.5. At a quarter, 0.25."
+      ]
+     ],
+     "board": [
+      "d_n = 1 / (2^n)",
+      "v_n = 1 / (2^n)",
+      "Target: x = 0"
+     ]
+    },
+    {
+     "bg": "dots",
+     "chars": [
+      [
+       "hana",
+       "think",
+       "left"
+      ]
+     ],
+     "say": [
+      [
+       "hana",
+       "Wait... if we halve the remaining distance each step, we never actually reach zero!"
+      ]
+     ],
+     "think": "Infinite steps in finite time? My brain hurts."
+    },
+    {
+     "bg": "lab",
+     "chars": [
+      [
+       "kenji",
+       "happy",
+       "right"
+      ],
+      [
+       "hana",
+       "shock",
+       "left"
+      ]
+     ],
+     "say": [
+      [
+       "kenji",
+       "Look! It's hovering 0.0001 millimeters above the pad! It's practically there!"
+      ],
+      [
+       "hana",
+       "Practically isn't touching, Kenji! The landing gear won't lock!"
+      ]
+     ],
+     "sfx": "BUZZZZ"
+    }
+   ],
+   "after": [
+    {
+     "bg": "lab",
+     "chars": [
+      [
+       "mori",
+       "normal",
+       "center"
+      ]
+     ],
+     "say": [
+      [
+       "mori",
+       "That is a limit in action. Getting infinitely close without necessarily arriving until we define the boundary."
+      ]
+     ]
+    },
+    {
+     "bg": "dots",
+     "chars": [
+      [
+       "hana",
+       "happy",
+       "left"
+      ],
+      [
+       "kenji",
+       "normal",
+       "right"
+      ]
+     ],
+     "say": [
+      [
+       "hana",
+       "Just like starting a huge project: the hardest part is the gap, so just take a 2-minute first step to close it."
+      ]
+     ]
+    }
+   ],
+   "choice": {
+    "q": "How do we code the drone to finally touch down instead of hovering forever?",
+    "opts": [
+     {
+      "t": "Wait until time reaches infinity so the math finishes.",
+      "ok": false,
+      "res": {
+       "bg": "lab",
+       "chars": [
+        [
+         "kenji",
+         "shock",
+         "center"
+        ]
+       ],
+       "say": [
+        [
+         "kenji",
+         "The battery died while waiting for infinity! Crunch!"
+        ]
+       ]
+      }
+     },
+     {
+      "t": "Define an absolute tolerance threshold where anything below 0.1 mm snaps to zero.",
+      "ok": true,
+      "res": {
+       "bg": "lab",
+       "chars": [
+        [
+         "hana",
+         "happy",
+         "center"
+        ]
+       ],
+       "say": [
+        [
+         "hana",
+         "Yes! We approach the limit as close as needed, then snap to touch down!"
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "quiz": [
+    [
+     "What happens to the step size if you halve it infinitely?",
+     [
+      "It becomes negative",
+      "It approaches zero",
+      "It stays at one"
+     ],
+     1,
+     "Halving a positive number repeatedly gets infinitely close to zero without ever being zero on its own."
+    ],
+    [
+     "Why did the drone hover forever in the first code?",
+     [
+      "The motor broke",
+      "It ran out of fuel",
+      "It took infinite steps to reach zero distance"
+     ],
+     2,
+     "Dividing the remaining distance by two each time creates an infinite series of steps."
+    ],
+    [
+     "What is an engineering tolerance used for here?",
+     [
+      "To stop getting closer and declare success",
+      "To make the drone fly faster",
+      "To drain the battery safely"
+     ],
+     0,
+     "A tolerance lets us stop when we are close enough for practical purposes."
+    ]
+   ],
+   "rule": "Close the infinite gap of procrastination by taking a concrete 2-minute first step.",
+   "teach": "A limit is a mathematical concept where you get infinitely close to a target value, which engineers use to make systems accurate within a tiny tolerance."
+  }
+ ],
+ "updated": "2026-12-05"
+}
