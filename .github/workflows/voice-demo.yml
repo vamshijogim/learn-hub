@@ -9,6 +9,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Write two short scenes (teaching + four-voice panel)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node tools/podcast.mjs demo
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -16,7 +23,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q piper-tts edge-tts
-      - name: Record a short Gemini-voice sample
+      - name: Record them with Gemini voices
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python tools/tts.py demo
@@ -24,6 +31,6 @@ jobs:
         run: |
           git config user.name "podcast-bot"
           git config user.email "podcast-bot@users.noreply.github.com"
-          git add demo/voice-gemini.mp3
-          git commit -m "Voice demo: Gemini conversational sample"
+          git add demo
+          git commit -m "Voice demo: teaching and four-voice panel samples"
           for i in 1 2 3; do git pull --rebase origin main && git push origin main && break; sleep 5; done

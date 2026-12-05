@@ -45,12 +45,14 @@ const EAR = `Write for the EAR: natural spoken English with contractions, short 
 const html = fs.readFileSync('index.html', 'utf8');
 const career = (() => { const m = html.match(/const CAREER=(\[[\s\S]*?\n\]);/); return m ? new Function('return ' + m[1])() : []; })();
 
-function careerPrompt(group, topic) {
-  return `You are writing an 8 to 10 minute two-person audio podcast for an experienced SAP Order-to-Cash consultant who wants to grow into lead, solution architect, Director and VP roles. They listen while driving or at the gym.
+function careerPrompt(group, topic, short) {
+  return `You are writing ${short ? 'a 3 minute' : 'an 8 to 10 minute'} two-person TEACHING conversation, recorded as a podcast, for an experienced SAP Order-to-Cash consultant who wants to grow into lead, solution architect, Director and VP roles. The listener IS the learner in the conversation, so the learner's lines must sound like what the listener would ask.
 Topic: "${topic}" (${group}).
-Speakers: "host" (Maya, curious, asks what the listener would ask, pushes back) and "coach" (Arjun, an Indian former SAP practice director who has hired and promoted many consultants). They talk like real people, not a lecture. Include: why it matters, the mistakes people make, the exact words to say (Arjun says them as he would in the room), a short role-play where Maya plays the other side (recruiter, manager, interviewer or executive) and Arjun answers, then a recap and one thing to do this week.
+Speakers: "teacher" (Priya, a senior SAP practice director from India who has hired and promoted many consultants; warm, direct, practical) and "learner" (the listener: an Indian SAP Order-to-Cash consultant, principal level, aiming for Director; curious, honest, a bit impatient, speaks natural Indian English).
+HOW THEY TALK (this is the point): a real back-and-forth, not a lecture. The learner drives with questions: asks "why", "how exactly", "can you give me an example", cuts in to check understanding ("wait, so you're saying...?"), pushes back when something sounds too easy ("but in my project that won't work because..."), sometimes gets it slightly wrong and Priya corrects him kindly. Priya explains in short bursts, uses one concrete example or analogy, then checks understanding or hands a question back ("so how would you say it?"). Some turns are one line. Mark a line where someone cuts the other off: end the interrupted line with an em dash (—) and give the next line "interrupts": true.
+Include: why it matters, the mistakes people make, the exact words to say, a PRACTICE ROUND where Priya plays the other side (recruiter, manager, interviewer or executive), the learner tries an answer, Priya gives honest feedback and the learner tries again better; then a quick recap and one thing to do this week.
 ${EAR}
-Return ONLY JSON: {"title":"short episode title","lines":[{"who":"host|coach","text":"one turn, 1-5 sentences"}]}. 45 to 70 lines, 1300 to 1700 words in total.`;
+Return ONLY JSON: {"title":"short episode title","lines":[{"who":"teacher|learner","text":"one turn, 1-4 sentences","interrupts":false}]}. ${short ? '16 to 22 lines, 450 to 550 words.' : '50 to 80 lines, 1300 to 1700 words in total.'}`;
 }
 
 function familyPrompt(fam, data) {
@@ -85,8 +87,7 @@ const PANEL = [
 ];
 const TCODES = `VA01/VA02 sales order; VA21 quotation; VA41 contract; VL01N/VL02N outbound delivery and post goods issue; VL06O delivery monitor; VF01 billing; VF04 billing due list; VF31 output from billing; VK11 condition records; V/08 pricing procedure; V/06 condition types; V/07 access sequences; VOV8 sales document types; VOV7 item categories; VOV6 schedule line categories; VOFA billing types; VTLA copy control order to delivery; VTFA copy control order to billing; VTFL copy control delivery to billing; OVZ9 availability checking group; OPJJ scope of check; ME21N stock transport order; MIGO goods movements; WE20 partner profiles; WE02 or WE05 IDoc display; BD87 reprocess IDocs; WE19 IDoc test tool; SM58 failed RFC calls; SM37 background jobs; SLG1 application log; ST22 short dumps; SWI1 workflow log; SE37 function modules; SCU3 table change logs; UKM_BP credit master in S/4HANA; UKM_CASE credit cases; UDM_DISPUTE dispute cases; WCOCO condition contracts; VKM1 blocked SD documents; BP business partner; NACE output in ECC (S/4HANA uses BRF+ output management).`;
 const FACTS = `Post goods issue for a delivery is done on the delivery (VL02N or the Fiori outbound delivery apps), never in MIGO. A stock transport order with delivery runs ME21N, then the delivery (VL10B or VL01N), then post goods issue in VL02N (movement type 641 or 643), then goods receipt in MIGO (101); MIGO with movement type 351 is the alternative route WITHOUT a delivery, never combined with it. OVZ9 and OPJJ are classic ATP settings; advanced ATP (aATP) is set up in Fiori apps such as Configure Product Allocation, Configure Custom BOP Segment, Configure BOP Variant and alternative-based confirmation. ATP checks material availability, not truck weight or volume. VKM1 releases sales documents blocked by credit management; it is not an approval step for credit memos (credit memo requests are released by removing the billing block). S/4HANA credit management is FIN-FSCM credit management (UKM_BP, UKM_CASE, documented credit decisions); FD32 is ECC only. Condition contract types are set up in Customizing; WCOCO is where condition contracts are maintained. Rebates in S/4HANA use condition contracts and settlement management, not the old SD rebate agreements (VBO1). Output in S/4HANA uses BRF+ output management; NACE is ECC. IDoc status 51 means application error, 64 means ready to be processed, 03 means passed to port.`;
-const SHAPE = `FORMAT: a realistic, tough final-round interview, recorded as a podcast. Two speakers only: "interviewer" (Maya, senior partner at the firm, sharp, sceptical, polite but relentless) and "candidate" (Arjun, the learner, an Indian SAP professional who speaks natural Indian English: warm, confident, precise, the occasional "actually", "basically" or "see," but never a caricature). Maya tries hard to make Arjun fail: she probes every claim, asks "how exactly", "what would you do differently", "that's textbook, what really happened", "what if the client refuses", "why should I believe you", challenges numbers, interrupts with a curveball. Arjun stays calm, admits limits honestly when cornered, and answers back strongly with real detail.
-Arjun's answers follow this shape when a topic opens: a one-line overview of the business problem, then the specific SAP configuration (real objects, settings, transactions or Fiori apps), daily use cases, implementation challenges, support challenges, how he resolves them, and the business result. SAP ACCURACY: this is a mock exam written by an expert, so every SAP fact must be right. Use transaction codes ONLY from this verified list, with exactly this meaning: ${TCODES} For anything not on the list, name the Fiori app or the configuration area in words, without a code. Facts experts check (never contradict them): ${FACTS} A Director does NOT reel off transaction codes: at most one or two codes in any single answer; talk in design decisions, trade-offs, business rules and outcomes, and name objects only where they prove depth. Write SAP terms normally (S/4HANA, VA01, V/08, IDoc, aATP); do not spell them out letter by letter.
+const SHAPE = `FORMAT: a realistic, tough final-round PANEL interview, recorded as a podcast. Four speakers: three panel members and the candidate. "chair" (Maya, senior partner at the firm, leads the panel, sharp, sceptical, polite but relentless), "cfo" (Tom, the client-side CFO on the panel, blunt and impatient, cares about money, risk and dates, cuts in when an answer gets technical or long), "sme" (Elena, the firm's own SAP solution architect, a rival expert who tests technical depth, sets traps built on subtly wrong premises and asks "how exactly"), and "candidate" (Arjun, the learner, an Indian SAP professional who speaks natural Indian English: warm, confident, precise, the occasional "actually", "basically" or "see," but never a caricature). The panel tries hard to make Arjun fail and REACTS to what he actually said: every follow-up picks up a specific word or claim from his last answer. They build on each other ("Tom's point is fair, but technically...") and sometimes disagree. INTERRUPTIONS: at least four times, a panel member cuts Arjun off mid-answer when he rambles, dodges or says something weak: end Arjun's line mid-sentence with an em dash (—) and give the interrupting line "interrupts": true. Arjun recovers gracefully ("Fair, let me get to the point..."). Spread the questions across all three panel members; Maya opens and closes. Arjun stays calm, admits limits honestly when he must, and answers the real question. Arjun's answers follow this shape when a topic opens: a one-line overview of the business problem, then the specific SAP configuration (real objects, settings, transactions or Fiori apps), daily use cases, implementation challenges, support challenges, how he resolves them, and the business result. SAP ACCURACY: this is a mock exam written by an expert, so every SAP fact must be right. Use transaction codes ONLY from this verified list, with exactly this meaning: ${TCODES} For anything not on the list, name the Fiori app or the configuration area in words, without a code. Facts experts check (never contradict them): ${FACTS} A Director does NOT reel off transaction codes: at most one or two codes in any single answer; talk in design decisions, trade-offs, business rules and outcomes, and name objects only where they prove depth. Write SAP terms normally (S/4HANA, VA01, V/08, IDoc, aATP); do not spell them out letter by letter.
 HONESTY: never invent achievements, team results, percentages, money amounts or counts for Arjun beyond the CANDIDATE brief. When he tells a story, describe what he did and the qualitative result; if a number helps, he says "for example" and keeps it clearly illustrative. Never claim insider knowledge of the firm's internal tools; use only widely known public facts about the firm. Never invent salary numbers.
 ${EAR.replace(/Say transaction codes letter by letter[^.]*\.\)?/, '')}
 CANDIDATE (use naturally; never mention a real employer or client name, say "a large IT services firm" and "a large beverage company"): ${CANDIDATE}`;
@@ -96,12 +97,24 @@ Firm: ${firm}. Role: ${role}. Client scenario used in the interview: ${client}.$
 ${part === 1 ? `Write PART 1 of 2 (about 5 minutes, 700 to 800 words): Maya opens with the firm's context and what they need from this hire, then tests Arjun on the client scenario: overview, configuration, daily use cases and implementation challenges, with at least four hard follow-up probes.`
   : `Write PART 2 of 2 (about 5 minutes, 700 to 800 words), continuing straight on from where part 1 ended (last lines below). Cover support challenges and how he resolves them, one curveball scenario, the business value in the client's terms, then Maya's hardest question: "There are hundreds of people applying for this. Why you?" Arjun answers with a specific, memorable pitch (his differentiators, a story with a result, what he will deliver in the first 90 days). Maya pushes back once more, Arjun answers. Then Arjun asks Maya one smart question about the firm. End with Maya telling him he is through and they want to make him an offer, and one line on what convinced her.
 PART 1 ENDED WITH: ${prev}`}
-Return ONLY JSON: {"title":"short episode title naming the firm and topic","lines":[{"who":"interviewer|candidate","text":"one turn, 1 to 6 sentences"}]}.`;
+Return ONLY JSON: {"title":"short episode title naming the firm and topic","lines":[{"who":"chair|cfo|sme|candidate","text":"one turn, 1 to 5 sentences","interrupts":false}]}.`;
+}
+
+if (process.argv[2] === 'demo') {
+  fs.mkdirSync('demo', { recursive: true });
+  const t = await aj(careerPrompt('Interviews', 'Answering "Why should we hire you?" for an SAP Order-to-Cash lead role', true));
+  fs.writeFileSync('demo/teach.json', JSON.stringify({ id: 'demo-teach', fmt: 2, title: t.title, lines: (t.lines || []).filter(l => /^(teacher|learner)$/.test(l.who)) }, null, 1));
+  const p = await aj(SHAPE + `\nFirm: Deloitte. Role: Director, SAP Order-to-Cash. Client scenario: a beverage bottler moving Direct Store Delivery from ECC to S/4HANA.\nWrite a 3 minute EXCERPT (420 to 520 words, 16 to 24 turns) from the middle of the interview: Elena tests a configuration claim, Tom cuts in on cost and risk, Maya presses on a weak spot, with at least two interruptions of Arjun.\nReturn ONLY JSON: {"title":"short title","lines":[{"who":"chair|cfo|sme|candidate","text":"one turn","interrupts":false}]}.`);
+  fs.writeFileSync('demo/panel.json', JSON.stringify({ id: 'demo-panel', fmt: 2, title: p.title, lines: (p.lines || []).filter(l => /^(chair|cfo|sme|candidate)$/.test(l.who)) }, null, 1));
+  console.log(`demo scripts: teach ${(t.lines || []).length} lines, panel ${(p.lines || []).length} lines [${model}]`);
+  process.exit(0);
 }
 
 let index = { items: [] };
 try { index = JSON.parse(fs.readFileSync('audio/index.json', 'utf8')); } catch {}
 const have = new Set([...index.items.map(x => x.id), ...fs.readdirSync('audio/scripts').map(f => f.replace(/\.json$/, ''))]);
+// REWRITE_MAX old two-voice scripts per night are written again in the new format (teacher + you; four-voice panel)
+{ let k = Number(process.env.REWRITE_MAX || 0); for (const f of fs.readdirSync('audio/scripts')) { if (k <= 0) break; try { const x = JSON.parse(fs.readFileSync('audio/scripts/' + f, 'utf8')); if ((x.fmt || 1) < 2) { have.delete(x.id); k--; console.log('rewrite in new format: ' + x.id); } } catch {} } }
 
 const jobs = [];
 let DISC = []; try { DISC = JSON.parse(fs.readFileSync('audio/topics.json', 'utf8')).items || []; } catch {}
@@ -133,7 +146,8 @@ const LINT = [
   [/NACE[^.]{0,40}S\/4HANA(?! uses BRF)/i, 'NACE in S/4HANA'],
 ];
 const CODE_RE = /\b(?:[A-Z]{1,5}\/\d{2}|[A-Z]{2,5}\d{1,3}[A-Z]?|VOFA|VTLA|VTFA|VTFL|OPJJ|WCOCO|UKM_\w+|UDM_\w+)\b/g;
-const lintLine = l => { const trap = l.who === 'interviewer' && /\?/.test(l.text || '');   // a trap question is meant to be wrong
+const WHO_RE = /^(chair|cfo|sme|candidate|interviewer)$/;
+const lintLine = l => { const trap = l.who !== 'candidate' && /\?/.test(l.text || '');   // a trap question is meant to be wrong
   const p = trap ? [] : LINT.filter(([r]) => r.test(l.text || '')).map(([, m]) => m); if (l.who === 'candidate' && ((l.text || '').match(CODE_RE) || []).length > 3) p.push('more than two transaction codes in one answer'); return p; };
 const lint = lines => [...new Set(lines.flatMap(lintLine))];
 async function repair(lines) {
@@ -156,8 +170,8 @@ async function review(d) {
   try {   // expert review: fix wrong SAP facts and invented achievements, keep everything else
     const c = await aj(`You are a senior SAP S/4HANA Order-to-Cash solution architect reviewing a mock-interview script before it is published as exam preparation. Correct every wrong SAP statement (these facts are authoritative: ${FACTS}; transaction codes must match this verified list exactly: ${TCODES}; anything else must be named in words without a code), remove invented achievements or numbers for the candidate that are not in this brief (${CANDIDATE}) unless clearly marked "for example", and remove claims about the firm's internal tools. Keep the wording, tone, speakers and length otherwise unchanged. Return ONLY JSON {"changes":["what you corrected"],"lines":[{"who":"","text":""}]}.\nSCRIPT: ${JSON.stringify(d.lines)}`);
     const words = x => x.map(l => l.text || '').join(' ').split(/\s+/).length;
-    const cl = (c.lines || []).filter(l => /interviewer|candidate/.test(l.who) && String(l.text || '').trim());
-    if (cl.length >= d.lines.length - 2 && words(cl) >= words(d.lines) * 0.85) { d.lines = cl; d.review = c.changes || []; console.log(`  reviewed: ${(c.changes || []).length} corrections`); }
+    const cl = (c.lines || []).filter(l => WHO_RE.test(l.who) && String(l.text || '').trim());
+    if (cl.length >= d.lines.length - 2 && words(cl) >= words(d.lines) * 0.85) { cl.forEach(l => { l.interrupts = l.interrupts === true || /^(sorry|let me stop|hold on|wait|stop)/i.test(String(l.text)) && l.who !== 'candidate'; }); d.lines = cl; d.review = c.changes || []; console.log(`  reviewed: ${(c.changes || []).length} corrections`); }
     else console.log('  review discarded (it shortened the script)');
   } catch (e) { console.log('  review failed: ' + e.message); }
 }
@@ -174,9 +188,9 @@ function roundPrompt(k, firm, role, client, material, prev) {
   return `${SHAPE}
 Firm: ${firm}. Role: ${role}. Client scenario used in the interview: ${client}.${material ? '\nUse this material for the SAP detail: ' + material : ''}
 This is a long final-round interview recorded in ${ROUNDS.length} rounds. Write ROUND ${k + 1} of ${ROUNDS.length}: "${ROUNDS[k][0]}". ${ROUNDS[k][1]}
-Length: about 8 minutes, 1100 to 1300 words, 22 to 34 turns. Open with Maya naming the round in one short sentence. The listener may skip other rounds, so never depend on details said in an earlier round. ${k < ROUNDS.length - 1 ? 'End the round on a natural handover, not on an offer.' : ''}
+Length: about 8 minutes, 1100 to 1300 words, 22 to 34 turns. Open with Maya naming the round in one short sentence. Tom and Elena each lead at least one line of questioning in the round. The listener may skip other rounds, so never depend on details said in an earlier round. ${k < ROUNDS.length - 1 ? 'End the round on a natural handover, not on an offer.' : ''}
 ${prev ? 'Earlier rounds already covered (do not repeat the same points or stories): ' + prev : ''}
-Return ONLY JSON: {"title":"short title naming the firm and the topic, no round number","lines":[{"who":"interviewer|candidate","text":"one turn, 1 to 6 sentences"}]}.`;
+Return ONLY JSON: {"title":"short title naming the firm and the topic, no round number","lines":[{"who":"chair|cfo|sme|candidate","text":"one turn, 1 to 5 sentences","interrupts":false}]}.`;
 }
 async function longScript(j) {
   const [firm, role, client] = j.panel, mat = j.material ? j.material() : '';
@@ -186,7 +200,7 @@ async function longScript(j) {
     const wc = x => x.lines.map(l => l.text).join(' ').split(/\s+/).length;
     for (let t = 0; t < 3; t++) {   // keep the longest of up to three drafts
       const r = await aj(roundPrompt(k, firm, role, client, mat, prev.slice(-3000)));
-      d = { lines: (r.lines || []).filter(l => /interviewer|candidate/.test(l.who) && String(l.text || '').trim()) };
+      d = { lines: (r.lines || []).filter(l => WHO_RE.test(l.who) && String(l.text || '').trim()) };
       if (!best || wc(d) > wc(best)) best = d;
       if (wc(d) >= 850) break;
       console.log(`  round ${k + 1} draft ${t + 1} short (${wc(d)} words)`);
@@ -215,7 +229,7 @@ for (const j of longJobs) {
   if (have.has(j.id) || (j.need && !j.need())) continue;
   try {
     const d = await longScript(j);
-    fs.writeFileSync(`audio/scripts/${j.id}.json`, JSON.stringify({ id: j.id, title: d.title || j.id, group: j.group, kind: j.kind, created: today(), parts: d.parts }, null, 1));
+    fs.writeFileSync(`audio/scripts/${j.id}.json`, JSON.stringify({ id: j.id, fmt: 2, title: d.title || j.id, group: j.group, kind: j.kind, created: today(), parts: d.parts }, null, 1));
     console.log(`long script: ${j.id} (${d.parts.length} rounds) [${model}]`);
     madeLong++;
   } catch (e) { console.log(`skip ${j.id}: ${e.message}`); }
@@ -232,7 +246,7 @@ for (const j of jobs) {
       const a = await aj(panelPart(1, firm, role, client, mat));
       const last = (a.lines || []).slice(-4).map(l => `${l.who}: ${l.text}`).join(' | ');
       const b = await aj(panelPart(2, firm, role, client, mat, last));
-      d = { title: String(a.title || b.title || '').replace(/[,:\-–]?\s*part\s*(1|one|i)\b.*$/i, '').trim(), lines: [...(a.lines || []), ...(b.lines || [])].filter(l => /interviewer|candidate/.test(l.who)) };
+      d = { title: String(a.title || b.title || '').replace(/[,:\-–]?\s*part\s*(1|one|i)\b.*$/i, '').trim(), lines: [...(a.lines || []), ...(b.lines || [])].filter(l => WHO_RE.test(l.who)) };
       await review(d);
       d.lines = await repair(d.lines);
       const bad = lint(d.lines);
@@ -244,7 +258,7 @@ for (const j of jobs) {
     const lines = (d.lines || []).filter(l => l && (l.who === 'pause' || String(l.text || '').trim()));
     const nw = lines.map(l => l.text || '').join(' ').split(/\s+/).length;
     if (j.panel ? nw < 1100 : lines.length < 10) throw new Error(`script too short: ${lines.length} lines, ${nw} words`);
-    fs.writeFileSync(`audio/scripts/${j.id}.json`, JSON.stringify({ id: j.id, title: d.title || j.id, group: j.group, kind: j.kind, created: today(), review: d.review, lines }, null, 1));
+    fs.writeFileSync(`audio/scripts/${j.id}.json`, JSON.stringify({ id: j.id, fmt: 2, title: d.title || j.id, group: j.group, kind: j.kind, created: today(), review: d.review, lines }, null, 1));
     console.log(`script: ${j.id} (${lines.length} lines) [${model}]`);
     made++;
   } catch (e) { console.log(`skip ${j.id}: ${e.message}`); }
