@@ -22,11 +22,15 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node tools/discover.mjs
+      - name: Weekly mentor plan (path to VP, this week's 3 topics from the latest news)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node tools/mentor.mjs || echo 'mentor plan skipped'
       - name: Save
         run: |
           git config user.name "scout-bot"
           git config user.email "scout-bot@users.noreply.github.com"
-          git add library/news.json library/sop2/added.json audio/topics.json
+          git add library/news.json library/sop2/added.json audio/topics.json mentor
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git commit -m "Weekly innovation scout"
           for i in 1 2 3; do git pull --rebase origin main && git push origin main && break; sleep 5; done

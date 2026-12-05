@@ -118,6 +118,8 @@ const have = new Set([...index.items.map(x => x.id), ...fs.readdirSync('audio/sc
 
 const jobs = [];
 let DISC = []; try { DISC = JSON.parse(fs.readFileSync('audio/topics.json', 'utf8')).items || []; } catch {}
+// mentor topics of the week come first (tools/mentor.mjs), taught by Priya with the listener asking
+try { const M = JSON.parse(fs.readFileSync('mentor/plan.json', 'utf8')); for (const x of M.this_week || []) jobs.push({ id: x.id, group: 'Mentor: this week', kind: 'career', make: () => careerPrompt('Mentor: this week', `${x.t}. Why it matters now: ${x.why_now}. What a VP-level answer sounds like: ${x.vp_answer}. End with this week's prove-it action, said plainly: ${x.prove_it}`) }); } catch {}
 for (const t of [...DISC].reverse()) jobs.push({ id: 'panel-new-' + slug(t.firm + ' ' + t.client).slice(0, 56), group: "What's new", kind: 'panel', panel: [t.firm, t.role, t.client + (t.why_now ? ' (why now: ' + t.why_now + ')' : '')] });
 for (const [firm, role, client] of PANEL) jobs.push({ id: 'panel-' + slug(firm + ' ' + client).slice(0, 60), group: 'Tough panel', kind: 'panel', panel: [firm, role, client] });
 const fams = (() => { try { return JSON.parse(fs.readFileSync('library/sop2/index.json', 'utf8')).families || {}; } catch { return {}; } })();

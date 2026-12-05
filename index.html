@@ -1745,6 +1745,29 @@ function panelHtml(){
   return h;
 }
 {const _iv=views.interview;views.interview=()=>panelHtml()+`<details class="card"><summary>Listen to a scripted sample interview instead (two voices)</summary>${_iv()}</details>`;}
+// ---- Mentor: path to VP (SME route); this week's 3 topics from mentor/plan.json (refreshed weekly from the latest news)
+let MENTOR=null;
+async function mentorLoad(){if(!POD.idx)podLoad();try{const r=await fetch('mentor/plan.json?'+Date.now(),{cache:'no-store'});MENTOR=r.ok?await r.json():false;softRender()}catch(e){MENTOR=false}}
+const mUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
+function mentorReady(id){return arr(POD.idx&&POD.idx.items).some(x=>x.id===id)?1:-1}
+function mentorHtml(){
+  if(MENTOR===null){MENTOR=undefined;mentorLoad();return ''}
+  if(!MENTOR||!arr(MENTOR.this_week).length)return '';
+  const M=MENTOR,dn=(S.mentorDone&&typeof S.mentorDone==='object'&&!Array.isArray(S.mentorDone))?S.mentorDone:{};
+  const tw=arr(M.this_week),done=tw.filter(x=>dn[x.id]).length;
+  return `<div class="card"><div class="mut">Your mentor · week ${esc(str(M.week))} · ${done} of ${tw.length} done</div><h2 style="margin:4px 0">Path to VP, the SME route</h2><p style="margin:4px 0">${esc(str(M.north_star))}</p>
+  ${M.nudge?`<div class="fb info" style="margin:8px 0"><b>This week:</b> ${esc(str(M.nudge))}</div>`:''}
+  ${tw.map(x=>{const k=mentorReady(x.id),u=mUrl(x.source&&x.source.url);return `<div class="turn a" style="max-width:100%;margin:10px 0"><b>${dn[x.id]?'✅ ':''}${esc(str(x.t))}</b> <span class="pill">${esc(str(x.track))}</span>
+    <p style="margin:6px 0"><b>Why now:</b> ${esc(str(x.why_now))}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">source${x.source.date?' · '+esc(str(x.source.date)):''}</a>`:''}</p>
+    <p style="margin:6px 0"><b>A VP-level answer:</b> ${esc(str(x.vp_answer))}</p>
+    <p style="margin:6px 0"><b>Prove it this week:</b> ${esc(str(x.prove_it))}</p>
+    <button class="btn sm" data-a="mentorPlay" data-id="${esc(str(x.id))}">${k>=0?'▶ Listen':'⏳ Recording tonight'}</button> <button class="btn sm alt" data-a="mentorDone" data-id="${esc(str(x.id))}">${dn[x.id]?'Done ✓':'Mark done'}</button></div>`}).join('')}
+  <details><summary>The path: ${esc(arr(M.phases).map(p=>str(p.name)).join(' → '))}</summary>${arr(M.phases).map(p=>`<div style="margin:8px 0"><b>${esc(str(p.name))}</b> <span class="mut">${esc(str(p.window))}</span><p style="margin:2px 0">${esc(str(p.goal))}</p><ul>${arr(p.proof).map(q=>`<li>${esc(str(q))}</li>`).join('')}</ul></div>`).join('')}</details>
+  <details><summary>Every topic, by track (basics to VP)</summary>${arr(M.tracks).map(t=>`<div style="margin:8px 0"><b>${esc(str(t.name))}</b><p class="mut" style="margin:2px 0">${esc(str(t.why))}</p><ul>${arr(t.topics).map(q=>`<li>${esc(str(q.t))} <span class="mut">level ${esc(str(q.level))}</span></li>`).join('')}</ul></div>`).join('')}</details>
+  <details><summary>What panels are asking SAP leaders now</summary><ul>${arr(M.asked_now).map(q=>`<li>${esc(str(q))}</li>`).join('')}</ul></details>
+  <details><summary>What changed in SAP that matters to you</summary>${arr(M.news).map(n=>{const u=mUrl(n.url);return `<p style="margin:8px 0">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(str(n.title))}</a>`:esc(str(n.title))} <span class="mut">${esc(str(n.date))}</span><br>${esc(str(n.so_what))}</p>`}).join('')}</details></div>`;
+}
+{const _rm=views.roadmap;views.roadmap=()=>mentorHtml()+_rm();}
 
 
 
@@ -2206,6 +2229,7 @@ const A={
   kbGo:()=>render(),kbF:d=>{U.m.kbF=d.k;render()},kbOpen:d=>{const x=(U.kbIdx||[])[+d.i];if(x)x.go()},
   kbAsk:d=>{U.m.chatIn=d.t;go('mentor');sendChat()},
   fab:()=>{go('mentor');setTimeout(()=>{const c=document.querySelector('[data-m="chatIn"]');if(c){c.scrollIntoView({block:'center'});c.focus()}},50)},
+  mentorPlay:d=>{U.m.podG='all';const k=podList().findIndex(x=>x.id===d.id);if(k<0)return toast('Recording tonight; it will be here in the morning');podPlay(k)},mentorDone:d=>{const m=(S.mentorDone&&typeof S.mentorDone==='object')?S.mentorDone:{};S.mentorDone=Object.assign({},m,{[d.id]:!m[d.id]});save();render()},
   pnStart:()=>pnStart(true),pnListen:()=>pnStart(true),pnAutoOn:()=>{const P=U.pn;if(!P||P.done)return;P.auto=true;render();pnAutoNext()},pnAutoOff:()=>{const P=U.pn;if(P)P.auto=false;plStop();render()},pnSend:pnSend,pnGo:d=>{const P=U.pn,i=+d.i;if(!P||!(i>=0&&i<PN_STAGES.length)||P.done)return;P.done=false;P.debrief=null;P.focus=PN_STAGES[i][0];if(P.err){P.err=null;pnLoop(P)}else toast('The panel will move to '+PN_STAGES[i][1]+' next')},pnSuggest:pnSuggest,pnEnd:pnDebrief,
   pnMic:()=>listen(t=>{U.m.pnAns=(U.m.pnAns?U.m.pnAns+' ':'')+t;render()}),
   openPanel:d=>{U.pn=null;U.open.panel=d.id;go('interview')},
