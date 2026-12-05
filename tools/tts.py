@@ -22,7 +22,7 @@ EDGE = {
     'coach': os.environ.get('VOICE_INDIAN', 'en-IN-PrabhatNeural'), 'candidate': os.environ.get('VOICE_INDIAN', 'en-IN-PrabhatNeural'),
 }
 RATE = 22050
-GAP_TURN, GAP_SAME, ANSWER = 0.45, 0.25, float(os.environ.get('ANSWER_SECS', 12))
+GAP_TURN, GAP_SAME, ANSWER = 0.45, 0.25, float(os.environ.get('ANSWER_SECS', 0))   # he only listens: no silent answer gaps
 
 _loaded = {}
 def voice(name):
@@ -241,7 +241,7 @@ def gem_chunks(lines, limit=1600):
 def render_gemini(lines, out_mp3):
     pcm = bytearray()
     for ch in gem_chunks(lines):
-        if ch == 'pause': pcm += b'\x00\x00' * int(GEM_RATE * ANSWER); continue
+        if ch == 'pause': pcm += b'\x00\x00' * int(GEM_RATE * ANSWER); continue   # ANSWER is 0 now
         turns, cut = ch
         audio = gem_pcm(turns)
         if pcm and cut:   # interruption: the new voice starts 0.3 s over the end of the last one

@@ -58,13 +58,13 @@ Return ONLY JSON: {"title":"short episode title","lines":[{"who":"teacher|learne
 function familyPrompt(fam, data) {
   const panel = data.panel || {}, prac = data.practice || {}, v = data.variants || {};
   const ctx = JSON.stringify({ family: v.family_title || fam, summary: v.summary, why: panel.otc_impact, panel_qa: (panel.panel_qa || []).slice(0, 5), issues: (prac.production_issues || []).slice(0, 2).map(x => ({ title: x.title, symptom: x.symptom, how_to_find: x.how_to_find, fix: x.fix || x.resolution })) }).slice(0, 12000);
-  return `You are writing a 10 minute audio mock interview for an SAP Order-to-Cash lead, on the process family below. They listen while driving and answer out loud.
+  return `You are writing a 10 minute audio mock interview for an SAP Order-to-Cash lead, on the process family below. They only listen (driving, walking); they never speak, so every question is answered in the episode.
 Speakers: "interviewer" (Maya, a sharp hiring manager), "candidate" (Arjun, a strong senior consultant giving model answers) and "coach" (short notes on why the answer worked).
-Structure: Maya opens in one or two sentences. Then 5 or 6 questions taken from the material, mixing business, configuration and a production issue. For each: Maya asks; then a line {"who":"pause","text":""} so the listener answers out loud; then Arjun's model answer, spoken, 4 to 7 sentences, naming the real configuration objects, transactions or Fiori apps and the business result; sometimes Maya asks one follow-up and Arjun answers it; then the coach gives one line on what made it strong. End with the coach summarising the three things to remember.
+Structure: Maya opens in one or two sentences. Then 5 or 6 questions taken from the material, mixing business, configuration and a production issue. For each: Maya asks; then Arjun's model answer, spoken, 4 to 7 sentences, naming the real configuration objects, transactions or Fiori apps and the business result; sometimes Maya asks one follow-up and Arjun answers it; then the coach gives one line on what made it strong. End with the coach summarising the three things to remember.
 Use only facts in the material; if something is not in it, keep it general rather than inventing a transaction code.
 ${EAR}
 MATERIAL: ${ctx}
-Return ONLY JSON: {"title":"Mock interview: <family>","lines":[{"who":"interviewer|candidate|coach|pause","text":""}]}.`;
+Return ONLY JSON: {"title":"Mock interview: <family>","lines":[{"who":"interviewer|candidate|coach","text":""}]}.`;
 }
 
 
@@ -255,7 +255,7 @@ for (const j of jobs) {
       if (++tries > 0) throw new Error('failed the expert check: ' + bad.join('; '));
     }
     else d = await aj(j.make());
-    const lines = (d.lines || []).filter(l => l && (l.who === 'pause' || String(l.text || '').trim()));
+    const lines = (d.lines || []).filter(l => l && l.who !== 'pause' && String(l.text || '').trim());
     const nw = lines.map(l => l.text || '').join(' ').split(/\s+/).length;
     if (j.panel ? nw < 1100 : lines.length < 10) throw new Error(`script too short: ${lines.length} lines, ${nw} words`);
     fs.writeFileSync(`audio/scripts/${j.id}.json`, JSON.stringify({ id: j.id, fmt: 2, title: d.title || j.id, group: j.group, kind: j.kind, created: today(), review: d.review, lines }, null, 1));
