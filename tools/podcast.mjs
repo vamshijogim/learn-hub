@@ -129,6 +129,7 @@ const jobs = [];
 let DISC = []; try { DISC = JSON.parse(fs.readFileSync('audio/topics.json', 'utf8')).items || []; } catch {}
 // mentor topics of the week come first (tools/mentor.mjs), taught by Priya with the listener asking
 try { const M = JSON.parse(fs.readFileSync('mentor/plan.json', 'utf8')); for (const x of M.this_week || []) jobs.push({ id: x.id, group: 'Mentor: this week', kind: 'career', make: () => careerPrompt('Mentor: this week', `${x.t}. Why it matters now: ${x.why_now}. What a VP-level answer sounds like: ${x.vp_answer}. End with this week's prove-it action, said plainly: ${x.prove_it}`) }); } catch {}
+const NM = jobs.length;   // practice + certification drills go right after the mentor topics
 for (const t of [...DISC].reverse()) jobs.push({ id: 'panel-new-' + slug(t.firm + ' ' + t.client).slice(0, 56), group: "What's new", kind: 'panel', panel: [t.firm, t.role, t.client + (t.why_now ? ' (why now: ' + t.why_now + ')' : '')] });
 for (const [firm, role, client] of PANEL) jobs.push({ id: 'panel-' + slug(firm + ' ' + client).slice(0, 60), group: 'Tough panel', kind: 'panel', panel: [firm, role, client] });
 const fams = (() => { try { return JSON.parse(fs.readFileSync('library/sop2/index.json', 'utf8')).families || {}; } catch { return {}; } })();
@@ -145,6 +146,14 @@ for (let i = 0; i < Math.max(career.length, famList.length); i++) {
     }, need: () => { try { return Object.keys(JSON.parse(fs.readFileSync('library/sop2/' + f.file, 'utf8'))).some(x => x.includes('|panel|')); } catch { return false; } } });
   }
 }
+
+// Practice and Certification drills, recorded so the phone can play them back to back with the screen locked
+const QC = (() => { try { const m = html.match(/const QCATS=(\{.*?\});/); return m ? JSON.parse(m[1]) : {}; } catch { return {}; } })();
+const CERT = ['sales document types and item categories', 'pricing and the condition technique', 'availability check and backorders', 'credit management', 'delivery, picking and post goods issue', 'billing, billing plans and revenue', 'output management with BRF+', 'integration of sales with finance and materials management'];
+const PR = Object.entries(QC).map(([c, name]) => ({ id: 'practice-' + slug(c + ' ' + name).slice(0, 60), group: 'Practice drills', kind: 'career', make: () => careerPrompt('Practice drills', `Practice drill on ${name}: the teacher asks five hard, realistic interview questions one at a time, each built on a client situation; the learner answers out loud in his own words; the teacher then gives the model answer, the key points an architect must say, and the trap to avoid. Move straight from one question to the next.`) }));
+const CR = CERT.map(a => ({ id: 'cert-s4-sales-' + slug(a).slice(0, 50), group: 'Certification drills', kind: 'career', make: () => careerPrompt('Certification drills', `SAP S/4HANA Sales certification drill on ${a}: the teacher asks six exam-style questions one at a time and reads the options; the learner picks one and says why; the teacher gives the right answer, why the others are wrong, and a memory tip.`) }));
+const DRILLS = []; for (let i = 0; i < Math.max(PR.length, CR.length); i++) { if (PR[i]) DRILLS.push(PR[i]); if (CR[i]) DRILLS.push(CR[i]); }
+jobs.splice(NM, 0, ...DRILLS);
 
 const LINT = [
   [/MIGO[^.]{0,80}(post(ing)? goods issue|goods issue)[^.]{0,40}deliver|deliver[^.]{0,80}goods issue[^.]{0,30}MIGO/i, 'post goods issue for deliveries in MIGO'],

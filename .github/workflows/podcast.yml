@@ -41,7 +41,7 @@ jobs:
       - name: Write new episode scripts with Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          MAX_EPISODES: ${{ github.event.inputs.episodes || '4' }}
+          MAX_EPISODES: ${{ github.event.inputs.episodes || '8' }}
           MAX_LONG: ${{ github.event.inputs.long || '2' }}
           REWRITE_MAX: '2'
         run: node tools/podcast.mjs
@@ -57,6 +57,11 @@ jobs:
           TTS_ENGINE: gemini
           RERECORD_MAX: '2'
         run: python tools/tts.py
+      - name: Flow maps for every episode (the app lights them up in time with the audio)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MAPS_MAX: '60'
+        run: node tools/maps.mjs || echo 'maps skipped'
       - name: Save the episodes
         run: |
           git config user.name "podcast-bot"
