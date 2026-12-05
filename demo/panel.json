@@ -1,0 +1,62 @@
+{
+ "id": "demo-panel",
+ "fmt": 2,
+ "title": "Deloitte Director SAP Order-to-Cash Panel Interview",
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Arjun, let us pivot to the Direct Store Delivery footprint at your beverage client, specifically how you handled the transition from legacy ECC to S/4HANA for their high-volume route accounting and vehicle loading.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Right, the core business problem was that early morning truck loading delays were causing route departures to slip, so we needed a high-performance fulfillment flow that tied our sales orders straight into optimized deliveries and W M S handoffs without locking tables. Basically, we used sales document type OR for our primary orders, configured schedule lines with movement type six-four-one for the stock transport orders, and relied on outbound delivery monitors to bulk release shipments—",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Hold on, you mentioned movement type six-four-one on an S/4HANA stock transport order with delivery, but didn't you actually process those truck fills directly through M I G O without—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Fair, let me get to the point, post goods issue for an STO with delivery always happens in V L zero two n, never in M I G O, because M I G O is strictly for the receiving plant's goods receipt against movement type one-zero-one.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Okay, technical correctness is fine, but my concern is cost and timeline slippage; every day those trucks sit waiting for IDoc error resolution or workflow restarts is margin bleeding out the door. How do you stop your team from spending three days troubleshooting status fifty-one interface faults instead of shipping?—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Fair, let me get to the point, Tom, because you are entirely right about margin drain on interface failures. We set up automated batch jobs in S M thirty-seven running B D eighty-seven for mass reprocessing of IDocs that hit status fifty-one due to partner profile mismatches, while status zero-three confirms the outbound port handoff successfully went through.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That covers the technical housekeeping, but Elena flagged a deeper risk earlier regarding advanced ATP configuration for seasonal beverage spikes. Walk me through your setup in OVZ9 and OPJJ, and where you drew the line against custom developments.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, the business issue was that during summer spikes, standard availability checks were reserving stock for speculative orders and starving our core delivery routes. So we configured the checking group in OVZ9 and the scope of check in OPJJ to include safety stock and exclude unconfirmed purchase requisitions, keeping our Available to Promise checks fast and reliable without writing custom exits.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "And when the business insisted on checking truck weight and volume inside that same availability check, how did you push back?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We explained clearly that ATP checks material availability, not logistical weight or volume constraints, so we handled truck capacity limits downstream in our Blue Yonder warehouse management integration rather than cluttering the SD availability kernel.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a robust boundary to draw. Let us pause there and move to credit management integration under S/4HANA Finance.",
+   "interrupts": false
+  }
+ ]
+}
