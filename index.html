@@ -1667,22 +1667,26 @@ async function pnAudio(ex){
   throw new Error(last);
 }
 const PN_SHAPES=['rapid-fire: one panel member fires three short quick checks in a row and Arjun answers each in a sentence or two','deep dive: one sharp question, a longer story answer, then one probing follow-up on his exact words and his reply','cut-in: Arjun starts to drift, the panel member stops him mid-sentence (his line ends with an em dash) picking up his exact words, and he recovers in fresh words','cross-talk: a SECOND panel member jumps in to build on or push back on the first one\'s point, and Arjun handles both','callback: a panel member brings back something Arjun said earlier and tests whether it still holds under new facts','clarify: Arjun asks one short clarifying question first, the panel member adds context, then he answers','curveball: the panel member changes a constraint halfway and Arjun re-decides out loud'];
-function pnShape(P){let k;do{k=Math.floor(Math.random()*PN_SHAPES.length)}while(k===P.lastShape&&PN_SHAPES.length>1);P.lastShape=k;return PN_SHAPES[k]}
+// The app owns the arc (like a real panel): short warm-up, then harder and harder technical depth, a live case, then commercial, budget and VP-level leadership; the AI only makes the bridges natural.
+const PN_ARC=['basics','basics','config','config','config','case','case','delivery','delivery','budget','budget','exec','exec','close'];
+const PN_SHAPE_BY={basics:[0],config:[1,2,5,4],case:[6,1,2],delivery:[3,4,1],budget:[3,6,2],exec:[3,4,1,2]};
+function pnShape(P,area){const ks=PN_SHAPE_BY[area]||[1];let k=ks[Math.floor(Math.random()*ks.length)];if(k===P.lastShape&&ks.length>1)k=ks.find(x=>x!==P.lastShape);P.lastShape=k;return PN_SHAPES[k]}
 function pnAreas(){return PN_STAGES.filter(s=>s[0]!=='close')}
 async function pnWrite(P){
   P.cov=P.cov||{};P.n=P.n||0;
-  const left=pnAreas().filter(s=>(P.cov[s[0]]||0)<2),closing=!left.length||P.n>=18;
-  const focus=P.focus?PN_STAGES.find(s=>s[0]===P.focus):null;
-  const brief=closing?'\nALL AREAS ARE COVERED: this exchange is the CLOSE: '+PN_STAGES.find(s=>s[0]==='close')[2]+' Set "area":"close".'
-    :'\nAREAS TO COVER over the session, rising in level overall (basics early, VP level late) but in the order the conversation naturally leads, with short returns to earlier areas when an answer opens a door:\n'+pnAreas().map(s=>'- '+s[0]+' ('+s[1]+'): '+s[2]+' [covered '+(P.cov[s[0]]||0)+'x]').join('\n')
-      +(focus?'\nThe panel now steers to: '+focus[1]+' (bridge into it naturally from what was just said).':'\nPrefer an area still under 2x; bridge into it from a word or claim in Arjun\'s last answer, never "next topic".')
-      +(P.n===0?'\nFIRST EXCHANGE: a brief, human opening (the chair welcomes him, one line of small talk, introductions in a sentence), then a basics question.':'');
+  if(P.focus){const j=PN_ARC.indexOf(P.focus);if(j>=0)P.n=j;P.focus=null}
+  const area=PN_ARC[Math.min(P.n,PN_ARC.length-1)],st=PN_STAGES.find(s=>s[0]===area),closing=area==='close';
+  const inArea=PN_ARC.slice(0,P.n).filter(x=>x===area).length;
+  const brief=closing?'\nTHIS EXCHANGE IS THE CLOSE: '+st[2]
+    :'\nTHIS EXCHANGE\'S AREA (required): '+st[1]+' -- '+st[2]
+      +'\nDIFFICULTY: '+(area==='basics'?'quick warm-up, but already precise; never stay on basics after this area.':inArea===0?'start this area at a solid senior level, clearly harder than anything asked so far.':'go a level deeper than the previous exchange in this area: edge cases, interactions between settings, failure modes, trade-offs a Director must own.')
+      +(P.n===0?'\nFIRST EXCHANGE: a brief, human opening (the chair welcomes him, one line of small talk), then the first quick check.':'\nBRIDGE: open by reacting to something specific Arjun just said, or a panel member building on it or calling back an earlier claim, then move into this area. Never announce a topic or say "next".');
   for(let a=0;a<4;a++){
     try{
-      const r=await sopCall(PN_X(),pnContext(P)+brief+'\nSHAPE OF THIS EXCHANGE: '+(closing?'a warm, honest close':P.n===0?'a warm human opening, then a first basics question and his answer':pnShape(P))+'\nTRANSCRIPT SO FAR:\n'+(pnTranscript(P)||'(nothing yet)')+'\nWrite the next exchange now.',{max:1800});
+      const r=await sopCall(PN_X(),pnContext(P)+brief+'\nSHAPE OF THIS EXCHANGE: '+(closing?'a warm, honest close':P.n===0?'a warm human opening, then rapid quick checks':pnShape(P,area))+'\nTRANSCRIPT SO FAR:\n'+(pnTranscript(P)||'(nothing yet)')+'\nWrite the next exchange now.',{max:1800});
       const d=SOPE.parse(r.text)||{},names=Object.keys(PN_WHO).filter(x=>x!=='Candidate');
       const lines=arr(d.lines).filter(l=>l&&str(l.text).trim()).map(l=>{const w=str(l.who);return {who:/^(arjun|candidate)$/i.test(w)?'Arjun':(names.find(x=>x.toLowerCase()===w.toLowerCase())||names.find(x=>w.toLowerCase().includes(x.toLowerCase().split(' ').pop()))||'Hostile CIO'),text:str(l.text).slice(0,1200)}}).slice(0,8);
-      if(lines.some(l=>l.who!=='Arjun')&&lines.some(l=>l.who==='Arjun'))return Object.assign(d,{lines,closing});
+      if(lines.some(l=>l.who!=='Arjun')&&lines.some(l=>l.who==='Arjun'))return Object.assign(d,{lines,closing,area});
     }catch(e){if(e.fatal)throw e;P.status=e.rate?'Gemini is busy, the panel waits a moment…':'Retrying…';render();await pnWait(e.rate?20000:3000)}
   }
   throw new Error('The panel could not continue (Gemini busy). Tap an area to carry on.');
@@ -1690,8 +1694,8 @@ async function pnWrite(P){
 function pnTakes(lines){const out=[];let cur=null;lines.forEach(l=>{if(!cur||(l.who!=='Arjun'&&cur.who&&cur.who!==l.who)){cur={who:l.who==='Arjun'?null:l.who,lines:[]};out.push(cur)}if(l.who!=='Arjun'&&!cur.who)cur.who=l.who;cur.lines.push({s:l.who==='Arjun'?'arjun':'panel',text:l.text})});out.forEach(t=>t.who=t.who||'Hostile CIO');return out}
 async function pnNext(P,gen){
   const d=await pnWrite(P);if(P.gen!==gen||U.pn!==P)return null;
-  const area=PN_STAGES.some(s=>s[0]===d.area)?d.area:'basics',si=PN_STAGES.findIndex(s=>s[0]===area);
-  P.cov[area]=(P.cov[area]||0)+1;P.n++;if(P.focus===area)P.focus=null;
+  const area=d.area,si=PN_STAGES.findIndex(s=>s[0]===area);
+  P.cov[area]=(P.cov[area]||0)+1;P.n++;
   const ex={gen,stage:si,area,lines:d.lines,takes:pnTakes(d.lines),logStart:P.log.length,last:!!d.closing};
   const lastA=P.log.filter(x=>x.r==='u').slice(-1)[0];if(lastA&&d.note)lastA.note=str(d.note).slice(0,200);
   d.lines.forEach(l=>P.log.push(l.who==='Arjun'?{r:'u',text:l.text,secs:0,auto:true}:{r:'p',who:l.who,text:l.text,kind:'turn',stage:PN_STAGES[si][1]}));
@@ -1737,7 +1741,7 @@ function panelHtml(){
   <button class="btn" data-a="pnListen">${P&&!P.done?'Restart the panel':'Start the panel'}</button>${recent('panel','openPanel')}</div>`;
   if(P){
     const st=PN_STAGES[P.stage],q=P.log.filter(x=>x.r==='p').slice(-1)[0];
-    h+=`<div class="card"><div>${PN_STAGES.map((s,i)=>`<button class="pill pnst ${(P.cov&&P.cov[s[0]])||P.done?'okp':''}" data-a="pnGo" data-i="${i}" title="Go to ${esc(s[1])}: ${esc(s[2])}" ${i===P.stage&&!P.done?'aria-current="step" style="outline:2px solid var(--pri)"':''}>${i+1}. ${esc(s[1])}</button>`).join(' ')}<p class="mut" style="margin:6px 0 0;font-size:13px">Ticked = covered. The panel moves between these like a real conversation; tap one to steer it there next.</p></div>
+    h+=`<div class="card"><div>${PN_STAGES.map((s,i)=>`<button class="pill pnst ${(P.cov&&P.cov[s[0]])||P.done?'okp':''}" data-a="pnGo" data-i="${i}" title="Go to ${esc(s[1])}: ${esc(s[2])}" ${i===P.stage&&!P.done?'aria-current="step" style="outline:2px solid var(--pri)"':''}>${i+1}. ${esc(s[1])}</button>`).join(' ')}<p class="mut" style="margin:6px 0 0;font-size:13px">Ticked = covered. The panel climbs from a short warm-up to deep configuration, a live case, delivery and RFE/RFQ, budget and VP level; tap one to jump there next.</p></div>
     ${P.done?'':pnExHtml(P)+`<p class="mut" style="margin:6px 0;font-size:13px">You just listen: Arjun answers in your voice; the panel climbs from basics to deep configuration, a live case, delivery and RFE/RFQ, budget and VP-level questions, and cuts in when an answer drifts.</p><button class="btn alt" data-a="pnEnd">End now and debrief</button>`}
     ${P.cur&&P.cur.logStart>0&&!P.done?`<details><summary>Transcript so far</summary>${pnLog(P.log.slice(0,P.cur.logStart))}</details>`:''}</div>`;
     if(P.debrief)h+=pnDebriefHtml(P.debrief,P.log);
