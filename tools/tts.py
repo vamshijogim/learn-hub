@@ -93,15 +93,15 @@ def edge_text(t):
     t = t.replace('aATP', 'advanced A T P').replace('IDoc', 'I-doc')
     return re.sub(r'\s+', ' ', t).strip()
 
-def render(script, out_mp3):
+def render_old(script, out_mp3):
     if edge_tts and os.environ.get('TTS_ENGINE', 'edge') == 'edge':
         for attempt in range(2):
             try:
-                return render_lines(script['lines'], out_mp3, 'edge')
+                return render_lines(script['lines'], out_mp3, 'edge'), 'edge'
             except Exception as e:
                 print(f'  edge voices failed ({e}); ' + ('retrying in 90s' if attempt == 0 else f'using Piper for {out_mp3}'))
                 if attempt == 0: time.sleep(90)
-    return render_lines(script['lines'], out_mp3, 'piper')
+    return render_lines(script['lines'], out_mp3, 'piper'), 'piper'
 
 def render_lines(lines, out_mp3, engine):
     rate, frames = (RATE if engine == 'edge' else None), []
@@ -114,7 +114,7 @@ def render_lines(lines, out_mp3, engine):
             if rate: silence(ANSWER)
             prev = None; continue
         if engine == 'edge':
-            text = edge_text(str(ln.get('text', '')))
+            text = contract(edge_text(str(ln.get('text', ''))))
             if not text: continue
             audio = edge_pcm(text, who)
         else:
@@ -137,6 +137,128 @@ def render_lines(lines, out_mp3, engine):
     os.remove(wav)
     return round(secs)
 
+
+# ---- Gemini conversational voices: the whole exchange is performed at once, like a real podcast,
+# instead of one line at a time. Uses the same GEMINI_API_KEY secret as the script writer.
+import urllib.request, base64
+GEM_KEY = os.environ.get('GEMINI_API_KEY', '')
+GEM_RATE = 24000
+NAMES = {'host': 'Maya', 'interviewer': 'Maya', 'coach': 'Arjun', 'candidate': 'Arjun'}
+GEM_VOICE = {'Maya': os.environ.get('GEM_VOICE_MAYA', 'Aoede'), 'Arjun': os.environ.get('GEM_VOICE_ARJUN', 'Charon')}
+STYLE = ('Perform this as a relaxed, natural podcast conversation between two colleagues who like each other, '
+         'not as text being read. Maya is a warm, curious American host. Arjun is a friendly, confident senior SAP '
+         'consultant with a natural Indian English accent. Use a natural, unhurried pace, real reactions ("right", '
+         '"mm", a light laugh where it fits), varied intonation and short thinking pauses, like two people talking over coffee.')
+_gem_models = None
+
+def contract(t):
+    for a, b in CONTRACT:
+        t = re.sub(r'\b' + a + r'(?= \w)', b, t)
+        t = re.sub(r'\b' + a.capitalize() + r'(?= \w)', b[0].upper() + b[1:], t)
+    return t
+
+def gem_models():
+    """Ask Google which speech models this key can use; best first (flash before lite, newest first)."""
+    global _gem_models
+    if _gem_models is None:
+        r = json.load(urllib.request.urlopen(f'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key={GEM_KEY}', timeout=60))
+        names = [m['name'].split('/')[-1] for m in r.get('models', []) if 'tts' in m['name'] and 'generateContent' in m.get('supportedGenerationMethods', [])]
+        ver = lambda n: [float(x) for x in re.findall(r'(\d+(?:\.\d+)?)', n)[:1]] or [0]
+        names.sort(key=lambda n: ('pro' in n, 'lite' in n, [-v for v in ver(n)], 'preview' in n))
+        pref = os.environ.get('GEM_TTS_MODEL')
+        _gem_models = ([pref] if pref else []) + [n for n in names if n != pref]
+        print('  gemini speech models:', ', '.join(_gem_models) or 'none')
+    return _gem_models
+
+def gem_pcm(turns):
+    """turns = [(name, text)] -> 16-bit mono PCM at 24 kHz, one request for the whole exchange."""
+    talk = '\n'.join(f'{n}: {t}' for n, t in turns)
+    body = {'contents': [{'parts': [{'text': STYLE + '\n\n' + talk}]}],
+            'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'multiSpeakerVoiceConfig': {'speakerVoiceConfigs': [
+                {'speaker': n, 'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': v}}} for n, v in GEM_VOICE.items()]}}}}
+    err = None
+    for model in gem_models():
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEM_KEY}',
+                                             data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
+                r = json.load(urllib.request.urlopen(req, timeout=300))
+                part = r['candidates'][0]['content']['parts'][0]['inlineData']
+                return base64.b64decode(part['data'])
+            except urllib.error.HTTPError as e:
+                err = f'{model}: HTTP {e.code} {e.read()[:160]!r}'
+                if e.code == 429 and attempt < 2: time.sleep(65); continue
+                break
+            except Exception as e:
+                err = f'{model}: {e}'; break
+    raise RuntimeError(err or 'no Gemini speech model available')
+
+def gem_chunks(lines, limit=1600):
+    """Group turns into exchanges of about a minute or two; a 'pause' line ends a chunk (listener answers)."""
+    out, cur, size = [], [], 0
+    for ln in lines:
+        who = ln.get('who', 'host')
+        if who == 'pause':
+            if cur: out.append(cur); cur, size = [], 0
+            out.append('pause'); continue
+        text = contract(edge_text(str(ln.get('text', ''))))
+        if not text: continue
+        if cur and size + len(text) > limit: out.append(cur); cur, size = [], 0
+        cur.append((NAMES.get(who, 'Maya'), text)); size += len(text)
+    if cur: out.append(cur)
+    return out
+
+def render_gemini(lines, out_mp3):
+    frames = []
+    for ch in gem_chunks(lines):
+        if ch == 'pause': frames.append(b'\x00\x00' * int(GEM_RATE * ANSWER)); continue
+        if frames: frames.append(b'\x00\x00' * int(GEM_RATE * 0.35))
+        frames.append(gem_pcm(ch))
+    return export(frames, GEM_RATE, out_mp3)
+
+def export(frames, rate, out_mp3):
+    wav = out_mp3[:-4] + '.wav'
+    with wave.open(wav, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(b''.join(frames))
+    secs = sum(len(f) for f in frames) / 2 / rate
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', 'loudnorm=I=-16:TP=-1.5', '-ac', '1', '-b:a', '64k', out_mp3], check=True)
+    os.remove(wav)
+    return round(secs)
+
+def render(script, out_mp3):
+    """Returns (seconds, engine). Gemini first when TTS_ENGINE=gemini; any failure falls back to Edge, then Piper."""
+    if GEM_KEY and os.environ.get('TTS_ENGINE', 'edge') == 'gemini':
+        try:
+            return render_gemini(script['lines'], out_mp3), 'gemini'
+        except Exception as e:
+            print(f'  gemini voices failed ({e}); using Edge for {out_mp3}')
+    return render_old(script, out_mp3)
+
+def render_item(s, item):
+    eng = set()
+    if s.get('parts'):   # long interview: one MP3 per round, so the app can play as many rounds as the listener chooses
+        item['parts'] = []
+        for k, p in enumerate(s['parts']):
+            out = f"audio/{s['id']}-r{k + 1}.mp3"
+            secs, e = render({'lines': p['lines']}, out); eng.add(e)
+            item['parts'].append({'title': p['title'], 'file': os.path.basename(out), 'secs': secs})
+            print(f'rendered {out} with {e}: {secs}s, {os.path.getsize(out)//1024} KB')
+        item['file'] = item['parts'][0]['file']; item['secs'] = sum(p['secs'] for p in item['parts'])
+    else:
+        out = f"audio/{s['id']}.mp3"
+        item['file'] = f"{s['id']}.mp3"; item['secs'], e = render(s, out); eng.add(e)
+        print(f'rendered {out} with {e}: {item["secs"]}s, {os.path.getsize(out)//1024} KB')
+    item['voice'] = 'gemini' if eng == {'gemini'} else 'mixed' if 'gemini' in eng else 'edge'
+    return item
+
+def demo():
+    """Short before/after sample: the first ~2-3 minutes of one episode with Gemini voices."""
+    f = sorted(glob.glob('audio/scripts/career-*.json'))[0]; s = json.load(open(f))
+    lines = (s.get('lines') or s['parts'][0]['lines'])[:12]
+    os.makedirs('demo', exist_ok=True)
+    secs = render_gemini(lines, 'demo/voice-gemini.mp3')
+    print(f'demo: {f} -> demo/voice-gemini.mp3 {secs}s with {gem_models()[0]}')
+
 def main():
     idx_path = 'audio/index.json'
     try: idx = json.load(open(idx_path))
@@ -147,23 +269,17 @@ def main():
         s = json.load(open(f))
         if s['id'] in have or n >= limit: continue
         item = {'id': s['id'], 'title': s['title'], 'group': s.get('group', ''), 'kind': s.get('kind', ''), 'created': s.get('created', str(datetime.date.today()))}
-        if s.get('parts'):   # long interview: one MP3 per round, so the app can play as many rounds as the listener chooses
-            item['parts'] = []
-            for k, p in enumerate(s['parts']):
-                out = f"audio/{s['id']}-r{k + 1}.mp3"
-                secs = render({'lines': p['lines']}, out)
-                item['parts'].append({'title': p['title'], 'file': os.path.basename(out), 'secs': secs})
-                print(f'rendered {out}: {secs}s, {os.path.getsize(out)//1024} KB')
-            item['file'] = item['parts'][0]['file']; item['secs'] = sum(p['secs'] for p in item['parts'])
-        else:
-            out = f"audio/{s['id']}.mp3"
-            item['file'] = f"{s['id']}.mp3"; item['secs'] = render(s, out)
-            print(f'rendered {out}: {item["secs"]}s, {os.path.getsize(out)//1024} KB')
+        render_item(s, item)
         idx['items'].insert(0, item)
         n += 1
+    redo = int(os.environ.get('RERECORD_MAX', 0)) if os.environ.get('TTS_ENGINE') == 'gemini' else 0
+    for item in [x for x in idx['items'] if x.get('voice') != 'gemini'][:redo]:
+        f = f"audio/scripts/{item['id']}.json"
+        if not os.path.exists(f): continue
+        render_item(json.load(open(f)), item); print(f"re-recorded {item['id']} ({item['voice']})")
     idx['updated'] = str(datetime.date.today())
     json.dump(idx, open(idx_path, 'w'), indent=1)
     print(f'{n} episodes rendered, {len(idx["items"])} in total')
 
 if __name__ == '__main__':
-    main()
+    demo() if sys.argv[1:] == ['demo'] else main()
