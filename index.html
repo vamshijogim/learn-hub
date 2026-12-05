@@ -45,6 +45,7 @@ ol,ul{padding-left:22px;margin:6px 0}li{margin:4px 0}
 code{font-family:Consolas,Menlo,monospace;font-size:.9em;background:var(--pri2);padding:1px 5px;border-radius:5px;word-break:break-word}
 details.card>summary{font-weight:700}
 @media (max-width:640px){.grid4{grid-template-columns:repeat(2,1fr)}}
+#lobar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--pri);padding:8px 14px;display:none;z-index:60;gap:6px;align-items:center;flex-wrap:wrap}#lobar .t{flex:1 1 100%;font-weight:700;font-size:14px}.lo-act #bar{display:none!important}.lo-act main{padding-bottom:110px}.lo-strip{background:rgba(124,58,237,.10);border:1px solid rgba(124,58,237,.35);border-radius:12px;padding:10px 12px;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.lo-strip .lo-btns{display:flex;gap:6px;margin-left:auto}.lo-mic{margin:4px 0 0 4px;vertical-align:top}
 #bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--pri);padding:8px 14px;display:none;z-index:50}
 #bar .t{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:14px;z-index:99;max-width:90%;display:none}#toast.err{background:#b91c1c}
@@ -255,6 +256,79 @@ function listen(cb){
   r.onresult=e=>cb(e.results[0][0].transcript);r.onerror=e=>toast('Microphone: '+e.error,true);r.onend=()=>{U.listening=false;render()};
   try{r.start();U.listening=true;render()}catch(e){toast('Could not start the microphone',true)}
 }
+
+/* ============ LISTEN-ONLY everywhere (Vamshi 12/4 + 12/5: "every thing is listen only mode") ============
+   Whatever appears on any tab is played as a natural two-voice lesson (Meera teaches, Arjun asks and says it back),
+   covering every point, not a summary. Studio recordings play first when one exists. Every text box has a mic. */
+const LO={sig:'',gen:0,on:false,paused:false,takes:[],i:0,title:'',note:'',heard:{},user:false,tm:null,noGem:false};
+const LO_OWN=new Set(['interview','drive','settings']);
+let LO_REC=null;
+const loOn=()=>S.set.listenOnly!==false;
+function loText(){const m=document.querySelector('main');if(!m)return '';const out=[];
+  [...m.querySelectorAll('.card')].filter(c=>!c.parentElement.closest('.card')&&!c.closest('.strip,.lo-strip')).forEach(c=>{const t=c.cloneNode(true);t.querySelectorAll('button,select,input,textarea,label,script,style,.lo-mic').forEach(x=>x.remove());const s=t.innerText.replace(/[ \t]+/g,' ').replace(/\n\s*\n+/g,'\n').trim();if(c.querySelector('input:not([type=checkbox]),textarea,select')&&s.length<2500)return;const hd=(c.querySelector('h2,h3')||{}).innerText||'';if(/SOP status|SOP library|My library|Usage today|Built for you while/i.test(hd)||c.querySelectorAll('button').length>12&&s.length/c.querySelectorAll('button').length<120)return;if(s.length>60)out.push(s)});
+  return out.join('\n\n').slice(0,24000)}
+function loStrip(){if(LO_OWN.has(U.tab))return '';
+  return `<div class="lo-strip">🎧 <b>Listen-only</b><span class="mut"> · anything you open or build here starts playing by itself as a two-voice lesson (Meera teaches, Arjun asks); ▶ plays what is on the page now. Tap 🎙 next to any box to say it instead of typing.</span>
+  <span class="lo-btns"><button class="btn" data-a="loPlay">▶ Play this page</button><button class="btn sm alt" data-a="loAuto">Auto-play: ${loOn()?'On':'Off'}</button></span></div>`}
+function loDecorate(){if(U.tab==='settings')return;document.querySelectorAll('main input[data-m], main textarea[data-m]').forEach(el=>{if(/^(checkbox|number|date|time|file|radio)$/i.test(el.type)||el.dataset.lo)return;el.dataset.lo='1';
+  const b=document.createElement('button');b.className='btn sm alt lo-mic';b.type='button';b.textContent='🎙';b.title='Say it instead of typing';b.dataset.a='loMic';b.dataset.k=el.dataset.m;if(el.dataset.en)b.dataset.en=el.dataset.en;if(el.tagName==='TEXTAREA')b.dataset.add='1';el.insertAdjacentElement('afterend',b)})}
+function loAfter(){loDecorate();const just=LO.wasLoad&&!U.load;LO.wasLoad=!!U.load;clearTimeout(LO.tm);if(!loOn()||!LO.user||LO_OWN.has(U.tab))return;
+  const act=LO.lastA||'',fresh=Date.now()-(LO.click||0)<20000&&act&&!/^(tab|lo|pod|drv|pn|talk|mb|say|pl|fab|away|client|mem|set|key)/i.test(act);
+  if(!just&&!fresh)return;
+  try{const pa=typeof podAudio==='function'&&podAudio();if(pa&&!pa.paused)return}catch(e){}
+  LO.tm=setTimeout(()=>{if(U.load||PL.on||(U.pn&&U.pn.auto)||(typeof DRV!=='undefined'&&DRV.on))return;loPlay(false)},900)}
+async function loRecording(t){try{if(!LO_REC)LO_REC=(await (await fetch('audio/index.json?'+Date.now(),{cache:'no-store'})).json()).items||[]}catch(e){LO_REC=[]}
+  const n=norm(t.slice(0,600));return LO_REC.find(r=>r&&r.file&&norm(r.title).length>14&&n.includes(norm(r.title)))||null}
+function loParts(t){const out=[];let cur='';t.split('\n').forEach(p=>{if(cur.length+p.length>5500&&cur){out.push(cur);cur=''}cur+=p+'\n'});if(cur.trim())out.push(cur);return out.slice(0,6)}
+async function loScript(part,label,k,n){
+  const d=await aj(`You turn study material into a spoken two-person lesson for a senior SAP Order-to-Cash consultant who learns ONLY by listening (car, walk, gym); he never reads the screen. Speakers: "meera" = a senior SAP OTC coach who explains clearly; "arjun" = the learner, a principal consultant, who asks the sharp questions a client panel would ask, says points back in his own words and links them to real projects.
+Cover EVERY point in this material, in its order: never skip steps, configuration paths, transaction codes, tables, numbers, errors or fixes. Say codes so they are clear when heard (for example "transaction V-O-V-8", "table V-B-A-K"). Written for the ear: short natural sentences, no lists, no markdown, never read headings or button labels. ${n>1?`This is part ${k} of ${n} of the "${label}" page; ${k===1?'open with one line saying what this lesson covers':'continue naturally without a new introduction'}${k===n?', and end with Meera giving a three-point recap and one thing to do next':''}.`:`Open with one line saying what this lesson covers; end with Meera giving a three-point recap and one thing to do next.`} Each line at most 60 words.
+Return ONLY JSON {"lines":[{"s":"meera|arjun","text":""}]}.
+MATERIAL (from the "${label}" page):
+${part}`,{temp:0.4});
+  return arr(d&&d.lines).filter(l=>l&&str(l.text).trim()).map(l=>({s:l.s==='arjun'?'arjun':'meera',text:str(l.text).trim()}))}
+function loTakes(lines){const out=[];let cur=[],len=0;lines.forEach(l=>{if(cur.length&&(cur.length>=6||len+l.text.length>900)){out.push({lines:cur});cur=[];len=0}cur.push(l);len+=l.text.length});if(cur.length)out.push({lines:cur});return out}
+async function loTts(lines){
+  const key=LS.raw('sc_key');if(!key||S.set.gemVoice===false||LO.noGem)return null;
+  const style='Perform this as a warm, natural one-to-one mentoring session, not text being read: Meera is a senior SAP Order-to-Cash coach (clear, encouraging, Indian English); Arjun is a principal SAP consultant preparing for client panels (calm, curious, natural Indian English accent). Natural pace and real back-and-forth.';
+  const body={contents:[{parts:[{text:style+'\n\n'+lines.map(l=>(l.s==='arjun'?'Arjun':'Meera')+': '+l.text).join('\n')}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{multiSpeakerVoiceConfig:{speakerVoiceConfigs:[{speaker:'Meera',voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}},{speaker:'Arjun',voiceConfig:{prebuiltVoiceConfig:{voiceName:'Charon'}}}]}}}};
+  const ms=await gemTtsList(key),order=GEM_TTS_OK?[GEM_TTS_OK].concat(ms.filter(x=>x!==GEM_TTS_OK)):ms;let fails=0;
+  for(const m of order)for(let t=0;t<2;t++){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+    if(r.ok){const d=await r.json(),p=d.candidates&&d.candidates[0]&&d.candidates[0].content.parts.find(x=>x.inlineData);if(p){GEM_TTS_OK=m;return pcmWavUrl(p.inlineData.data)}break}
+    if((r.status===429||r.status>=500)&&t===0){await pnWait(10000);continue}fails++;break}
+  if(fails>=order.length)LO.noGem=true;return null}
+function loPrep(){const ss=LO.sess;let q=Promise.resolve();return t=>{t.ready=q=q.then(async()=>{if(ss!==LO.sess)return;try{t.audio=await loTts(t.lines)}catch(e){t.audio=null}})}}
+function loPlayTake(t,gen){return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};
+  if(t.audio){const au=new Audio(t.audio);PL.gem=au;au.playbackRate=Number(S.set.rate)||1;au.onended=fin;au.onerror=fin;au.play().catch(()=>{LO.note='Tap ▶ to start the audio';LO.paused=true;loBar()});const dog=()=>{if(done||gen!==LO.gen)return fin();if(au.ended)return fin();setTimeout(dog,4000)};setTimeout(dog,8000);return}
+  play(t.lines.map(l=>({text:l.text,role:l.s==='arjun'?'b':'a'})),LO.title,fin);document.body.classList.add('lo-act')})}
+async function loRun(gen){
+  while(gen===LO.gen&&LO.i<LO.takes.length){const t=LO.takes[LO.i];LO.note=t.audio||t.rec?'':'Preparing the voices…';loBar();
+    if(t.ready)await Promise.race([t.ready,pnWait(60000)]);if(gen!==LO.gen)return;LO.note=t.audio?'':'Browser voice (natural voices busy)';if(t.rec)LO.note='Studio recording';loBar();
+    await loPlayTake(t,gen);if(gen!==LO.gen)return;LO.i++;
+    if(LO.i>=LO.takes.length&&LO.more){LO.note='Preparing the next part…';loBar();await LO.more;}}
+  if(gen===LO.gen){LO.on=false;LO.note='Finished';loBar();setTimeout(()=>{if(gen===LO.gen&&!LO.on){LO.takes=[];loBar()}},4000)}}
+async function loPlay(force,txt,ttl){
+  if(LO_OWN.has(U.tab)&&!force)return;
+  const t=txt||loText();if(t.length<(force?60:400)){if(force)toast('Nothing to play on this page yet. Pick a topic (or tap 🎙 and say it).');return}
+  const sig=hash(U.tab+'|'+t);if(!force&&(LO.heard[sig]||sig===LO.sig))return;LO.sig=sig;LO.heard[sig]=1;
+  loStop(true);LO.sess=(LO.sess||0)+1;LO.tabAt=U.tab;const gen=++LO.gen,label=ttl||tabLabel();LO.title=label;LO.on=true;LO.paused=false;LO.takes=[];LO.i=0;LO.more=null;LO.note='Preparing your lesson…';loBar();
+  const rec=await loRecording(t);if(gen!==LO.gen)return;
+  if(rec){LO.title=rec.title;LO.takes=[{audio:'audio/'+rec.file,rec:true}];return loRun(gen)}
+  const parts=loParts(t),prep=loPrep(),add=lines=>{const ts=loTakes(lines);ts.forEach(prep);LO.takes.push(...ts)};
+  let first=[];try{first=await loScript(parts[0],label,1,parts.length)}catch(e){}
+  if(gen!==LO.gen)return;
+  if(first.length<3){add(t.split('\n').filter(x=>x.trim().length>3).slice(0,200).map(x=>({s:'meera',text:x})));return loRun(gen)}
+  add(first);
+  if(parts.length>1)LO.more=(async()=>{for(let k=1;k<parts.length;k++){if(gen!==LO.gen)return;try{add(await loScript(parts[k],label,k+1,parts.length))}catch(e){}}})();
+  memLog&&memLog('listened',label);loRun(gen)}
+function loStop(quiet){LO.gen++;if(!quiet)LO.sess=(LO.sess||0)+1;LO.on=false;LO.paused=false;try{if(PL.gem){PL.gem.pause();PL.gem=null}}catch(e){}if(PL.on)plStop();document.body.classList.remove('lo-act');if(!quiet){LO.takes=[];loBar()}}
+function loBar(){let b=document.getElementById('lobar');if(!b){b=document.createElement('div');b.id='lobar';document.body.append(b)}
+  if(!LO.takes.length&&!LO.on){b.style.display='none';document.body.classList.remove('lo-act');return}
+  document.body.classList.add('lo-act');b.style.display='flex';
+  b.innerHTML=`<div class="t">🎧 ${esc(LO.title)}${LO.takes.length?` · part ${Math.min(LO.i+1,LO.takes.length)} of ${LO.takes.length}${LO.more?'+':''}`:''}${LO.note?` · <span class="mut">${esc(LO.note)}</span>`:''}</div>
+  <button class="btn sm alt" data-a="loBack">⏮</button><button class="btn sm" data-a="loToggle">${LO.paused?'▶ Play':'⏸ Pause'}</button><button class="btn sm alt" data-a="loNext">⏭</button><button class="btn sm alt" data-a="loClose">✖</button>
+  <select data-rate style="width:auto;display:inline-block;padding:4px 8px">${[0.8,1,1.2,1.5].map(r=>`<option value="${r}" ${Number(S.set.rate)===r?'selected':''}>${r}x</option>`).join('')}</select>`}
 
 /* ============ UI state + helpers ============ */
 const U={sop:{fam:null,vi:0,sec:{}},qb:{cur:null,sel:null,show:false},stg:{},tab:'roadmap',m:{},load:null,open:{},listening:false,iv:null,quiz:{}};
@@ -1773,7 +1847,7 @@ function mentorHtml(){
     <p style="margin:6px 0"><b>Why now:</b> ${esc(str(x.why_now))}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">source${x.source.date?' · '+esc(str(x.source.date)):''}</a>`:''}</p>
     <p style="margin:6px 0"><b>A VP-level answer:</b> ${esc(str(x.vp_answer))}</p>
     <p style="margin:6px 0"><b>Prove it this week:</b> ${esc(str(x.prove_it))}</p>
-    <button class="btn sm" data-a="mentorPlay" data-id="${esc(str(x.id))}">${k>=0?'▶ Listen':'⏳ Recording tonight'}</button> <button class="btn sm alt" data-a="mentorDone" data-id="${esc(str(x.id))}">${dn[x.id]?'Done ✓':'Mark done'}</button></div>`}).join('')}
+    <button class="btn sm" data-a="mentorPlay" data-id="${esc(str(x.id))}">${k>=0?'▶ Listen':'▶ Listen now'}</button> <button class="btn sm alt" data-a="mentorDone" data-id="${esc(str(x.id))}">${dn[x.id]?'Done ✓':'Mark done'}</button></div>`}).join('')}
   <details><summary>The path: ${esc(arr(M.phases).map(p=>str(p.name)).join(' → '))}</summary>${arr(M.phases).map(p=>`<div style="margin:8px 0"><b>${esc(str(p.name))}</b> <span class="mut">${esc(str(p.window))}</span><p style="margin:2px 0">${esc(str(p.goal))}</p><ul>${arr(p.proof).map(q=>`<li>${esc(str(q))}</li>`).join('')}</ul></div>`).join('')}</details>
   <details><summary>Every topic, by track (basics to VP)</summary>${arr(M.tracks).map(t=>`<div style="margin:8px 0"><b>${esc(str(t.name))}</b><p class="mut" style="margin:2px 0">${esc(str(t.why))}</p><ul>${arr(t.topics).map(q=>`<li>${esc(str(q.t))} <span class="mut">level ${esc(str(q.level))}</span></li>`).join('')}</ul></div>`).join('')}</details>
   <details><summary>What panels are asking SAP leaders now</summary><ul>${arr(M.asked_now).map(q=>`<li>${esc(str(q))}</li>`).join('')}</ul></details>
@@ -2213,10 +2287,11 @@ function render(){
   <nav>${TABS.map(([k,e,l,d])=>`<button class="${U.tab===k?'on':''}" data-a="tab" data-t="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</nav>
   <div class="subnav">More tools: ${MORE.map(([k,e,l])=>`<button class="tag ${U.tab===k?'on':''}" data-a="tab" data-t="${k}">${e} ${l}</button>`).join('')}</div>
   ${U.tab==='drive'||U.tab==='mentor'?'':'<button class="fab" data-a="fab" title="Ask the mentor">💬</button>'}
-  <main>${topStrip()}${U.load?`<div class="load">⏳ ${esc(U.load)}</div>`:''}${views[U.tab]()}</main>`;
+  <main>${topStrip()}${loStrip()}${U.load?`<div class="load">⏳ ${esc(U.load)}</div>`:''}${views[U.tab]()}</main>`;
   const r=$('#restore');if(r)r.onchange=restoreFile;
   const c=$('#chat');if(c)c.scrollTop=c.scrollHeight;
   window.scrollTo(0,y);
+  loAfter();
 }
 function go(t){U.tab=t;S.lastTab=t;render();window.scrollTo(0,0)}
 const openIt=k=>d=>{U.open[k]=d.id;if(k==='course')U.lesson=null;if(k==='interview')U.iv=null;go(k==='pack'?'research':k)};
@@ -2241,7 +2316,7 @@ const A={
   kbGo:()=>render(),kbF:d=>{U.m.kbF=d.k;render()},kbOpen:d=>{const x=(U.kbIdx||[])[+d.i];if(x)x.go()},
   kbAsk:d=>{U.m.chatIn=d.t;go('mentor');sendChat()},
   fab:()=>{go('mentor');setTimeout(()=>{const c=document.querySelector('[data-m="chatIn"]');if(c){c.scrollIntoView({block:'center'});c.focus()}},50)},
-  mentorPlay:d=>{U.m.podG='all';const k=podList().findIndex(x=>x.id===d.id);if(k<0)return toast('Recording tonight; it will be here in the morning');podPlay(k)},mentorDone:d=>{const m=(S.mentorDone&&typeof S.mentorDone==='object')?S.mentorDone:{};S.mentorDone=Object.assign({},m,{[d.id]:!m[d.id]});save();render()},
+  mentorPlay:(d,el)=>{U.m.podG='all';const k=podList().findIndex(x=>x.id===d.id);if(k<0)return A.loItem({t:'Mentor: this week'},el);podPlay(k)},mentorDone:d=>{const m=(S.mentorDone&&typeof S.mentorDone==='object')?S.mentorDone:{};S.mentorDone=Object.assign({},m,{[d.id]:!m[d.id]});save();render()},
   pnStart:()=>pnStart(true),pnListen:()=>pnStart(true),pnAutoOn:()=>{const P=U.pn;if(!P||P.done)return;P.auto=true;render();pnAutoNext()},pnAutoOff:()=>{const P=U.pn;if(P)P.auto=false;plStop();render()},pnSend:pnSend,pnGo:d=>{const P=U.pn,i=+d.i;if(!P||!(i>=0&&i<PN_STAGES.length)||P.done)return;P.done=false;P.debrief=null;const j=PN_ARC.indexOf(PN_STAGES[i][0]);if(j<0)return;P.n=j;P.cur=null;plStop();pnLoop(P)},pnSuggest:pnSuggest,pnEnd:pnDebrief,
   pnMic:()=>listen(t=>{U.m.pnAns=(U.m.pnAns?U.m.pnAns+' ':'')+t;render()}),
   openPanel:d=>{U.pn=null;U.open.panel=d.id;go('interview')},
@@ -2495,6 +2570,18 @@ U.prev=S.lastVisit||Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){S.lastVisit=Date.now();save()}else{U.prev=S.lastVisit||U.prev;softRender()}});
 window.addEventListener('pagehide',()=>{S.lastVisit=Date.now();save()});
 setInterval(builderTick,BG_MS);setTimeout(builderTick,Math.min(BG_MS,5000));
+Object.assign(A,{
+  loPlay:()=>{LO.user=true;loPlay(true)},
+  loItem:(d,el)=>{const box=el&&el.closest('.turn,.card');if(box){const c=box.cloneNode(true);c.querySelectorAll('button,select,input,textarea').forEach(x=>x.remove());loPlay(true,c.innerText.trim(),d.t||'Mentor')}},
+  loAuto:()=>{S.set.listenOnly=!loOn();save();if(!loOn())loStop();render()},
+  loMic:d=>listen(t=>{const k=d.k;U.m[k]=d.add&&U.m[k]?U.m[k]+' '+t:t;render();if(d.en&&A[d.en]){const el=document.querySelector(`[data-m="${k}"]`);const r=A[d.en]({},el);if(r&&r.catch)r.catch(x=>toast(errMsg(x),true))}}),
+  loToggle:()=>{if(!LO.takes.length)return;LO.paused=!LO.paused;if(PL.gem){LO.paused?PL.gem.pause():PL.gem.play().catch(()=>{})}else if(window.speechSynthesis){if(LO.paused){speechSynthesis.pause();PL.userPaused=true}else{speechSynthesis.resume();PL.userPaused=false}}LO.note='';loBar()},
+  loNext:()=>{if(PL.gem){try{PL.gem.currentTime=PL.gem.duration||1e6}catch(e){}PL.gem.dispatchEvent(new Event('ended'))}else if(PL.on){const f=PL.onEnd;PL.onEnd=null;plStop();f&&f()}},
+  loBack:()=>{const gen=LO.gen;LO.i=Math.max(0,LO.i-(PL.gem&&PL.gem.currentTime>5?1:2));LO.gen++;const g2=LO.gen;try{if(PL.gem){PL.gem.onended=null;PL.gem.pause();PL.gem=null}}catch(e){}if(PL.on){PL.onEnd=null;plStop()}LO.on=true;LO.paused=false;loRun(g2)},
+  loClose:()=>loStop()
+});
+document.addEventListener('click',e=>{LO.user=true;LO.click=Date.now();const a=e.target.closest&&e.target.closest('[data-a]');LO.lastA=a?a.dataset.a:''},true);
+document.addEventListener('change',e=>{if(e.target&&e.target.closest&&e.target.closest('#lobar')&&'rate' in (e.target.dataset||{})&&PL.gem)PL.gem.playbackRate=Number(e.target.value)||1});
 </script>
 </body>
 </html>
