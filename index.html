@@ -45,6 +45,7 @@ ol,ul{padding-left:22px;margin:6px 0}li{margin:4px 0}
 code{font-family:Consolas,Menlo,monospace;font-size:.9em;background:var(--pri2);padding:1px 5px;border-radius:5px;word-break:break-word}
 details.card>summary{font-weight:700}
 @media (max-width:640px){.grid4{grid-template-columns:repeat(2,1fr)}}
+#loviz{position:fixed;left:8px;right:8px;bottom:100px;z-index:59;background:var(--card);border:1px solid var(--pri);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.35);display:none;max-height:46vh;overflow:auto;padding:0 10px 8px}#loviz .vh{position:sticky;top:0;background:var(--card);padding:8px 0 6px;z-index:1}#loviz .vt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}#loviz .vt .mut{font-size:12px;flex:1}#loviz .vc{font-size:14px;line-height:1.45;margin-top:4px;min-height:2.9em}#loviz.min{max-height:none;overflow:visible}#loviz.min .vc,#loviz.min .vf,#loviz.min .vt .mut{display:none}@media(min-width:1000px){#loviz{left:auto;right:14px;width:410px;top:76px;bottom:96px;max-height:none}#loviz.min{top:auto}.lo-viz main{margin-right:440px}}
 #lobar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--pri);padding:8px 14px;display:none;z-index:60;gap:6px;align-items:center;flex-wrap:wrap}#lobar .t{flex:1 1 100%;font-weight:700;font-size:14px}.lo-act #bar{display:none!important}.lo-act main{padding-bottom:110px}.lo-strip{background:rgba(124,58,237,.10);border:1px solid rgba(124,58,237,.35);border-radius:12px;padding:10px 12px;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.lo-strip .lo-btns{display:flex;gap:6px;margin-left:auto}.lo-mic{margin:4px 0 0 4px;vertical-align:top}
 #bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--pri);padding:8px 14px;display:none;z-index:50}
 #bar .t{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -109,6 +110,7 @@ nav{display:flex;overflow-x:auto;gap:6px;padding:8px 12px;-webkit-overflow-scrol
 <div id="app"></div>
 <div id="bar"></div>
 <div id="toast"></div>
+<script src="flow.js"></script>
 <script>
 'use strict';
 /* ============ helpers ============ */
@@ -280,13 +282,17 @@ function loAfter(){loDecorate();const just=LO.wasLoad&&!U.load;LO.wasLoad=!!U.lo
 async function loRecording(t){try{if(!LO_REC)LO_REC=(await (await fetch('audio/index.json?'+Date.now(),{cache:'no-store'})).json()).items||[]}catch(e){LO_REC=[]}
   const n=norm(t.slice(0,600));return LO_REC.find(r=>r&&r.file&&norm(r.title).length>14&&n.includes(norm(r.title)))||null}
 function loParts(t){const out=[];let cur='';t.split('\n').forEach(p=>{if(cur.length+p.length>(out.length?5500:2500)&&cur){out.push(cur);cur=''}cur+=p+'\n'});if(cur.trim())out.push(cur);return out.slice(0,6)}
-async function loScript(part,label,k,n){
+async function loScript(part,label,k,n,dia){
   const d=await aj(`You turn study material into a spoken two-person lesson for a senior SAP Order-to-Cash consultant who learns ONLY by listening (car, walk, gym); he never reads the screen. Speakers: "meera" = a senior SAP OTC coach who explains clearly; "arjun" = the learner, a principal consultant, who asks the sharp questions a client panel would ask, says points back in his own words and links them to real projects.
 Cover EVERY point in this material, in its order: never skip steps, configuration paths, transaction codes, tables, numbers, errors or fixes. Say codes so they are clear when heard (for example "transaction V-O-V-8", "table V-B-A-K"). Written for the ear: short natural sentences, no lists, no markdown, never read headings or button labels. ${n>1?`This is part ${k} of ${n} of the "${label}" page; ${k===1?'open with one line saying what this lesson covers':'continue naturally without a new introduction'}${k===n?', and end with Meera giving a three-point recap and one thing to do next':''}.`:`Open with one line saying what this lesson covers; end with Meera giving a three-point recap and one thing to do next.`} Each line at most 60 words.
-Return ONLY JSON {"lines":[{"s":"meera|arjun","text":""}]}.
+${k===1?`Also draw this lesson as a flow diagram he watches while listening: 4 to 9 boxes in the order the lesson moves through them (process steps, or cause -> effect), each box {"id":"n1","label":"at most 22 characters","sub":"transaction code, table or key fact, at most 26 characters","detail":"one plain sentence, at most 160 characters"}, and arrows ["from id","to id","at most 3 words"]. Tag EVERY line with "n" = the id of the box it is about.
+Return ONLY JSON {"diagram":{"title":"","nodes":[],"edges":[]},"lines":[{"s":"meera|arjun","n":"n1","text":""}]}.`:`Tag EVERY line with "n" = the id of the box it is about, from this diagram: ${dia&&dia.nodes?dia.nodes.map(x=>x.id+' = '+x.label).join('; '):'none'}.
+Return ONLY JSON {"lines":[{"s":"meera|arjun","n":"n1","text":""}]}.`}
 MATERIAL (from the "${label}" page):
 ${part}`,{temp:0.4});
-  return arr(d&&d.lines).filter(l=>l&&str(l.text).trim()).map(l=>({s:l.s==='arjun'?'arjun':'meera',text:str(l.text).trim()}))}
+  const out=arr(d&&d.lines).filter(l=>l&&str(l.text).trim()).map(l=>({s:l.s==='arjun'?'arjun':'meera',n:str(l.n).slice(0,12),text:str(l.text).trim()}));
+  const g=d&&d.diagram;if(g&&arr(g.nodes).length>=3)out.dia={title:str(g.title).slice(0,60),nodes:arr(g.nodes).filter(x=>x&&x.id).slice(0,10).map(x=>({id:str(x.id).slice(0,12),label:str(x.label).slice(0,26),sub:str(x.sub).slice(0,30),detail:str(x.detail).slice(0,200)})),edges:arr(g.edges).filter(e=>Array.isArray(e)&&e.length>=2).slice(0,16).map(e=>[str(e[0]).slice(0,12),str(e[1]).slice(0,12),str(e[2]||'').slice(0,20)])};
+  return out}
 function loTakes(lines){const out=[];let cur=[],len=0;lines.forEach(l=>{if(cur.length&&(cur.length>=(out.length?6:3)||len+l.text.length>(out.length?900:380))){out.push({lines:cur});cur=[];len=0}cur.push(l);len+=l.text.length});if(cur.length)out.push({lines:cur});return out}
 async function loTts(lines){
   const key=LS.raw('sc_key');if(!key||S.set.gemVoice===false||LO.noGem)return null;
@@ -299,9 +305,17 @@ async function loTts(lines){
     if((r.status===429||r.status>=500)&&t===0){await pnWait(10000);continue}fails++;break}
   if(fails>=order.length)LO.noGem=true;return null}
 function loPrep(){const ss=LO.sess;let q=Promise.resolve();return t=>{t.ready=q=q.then(async()=>{if(ss!==LO.sess)return;try{t.audio=await loTts(t.lines)}catch(e){t.audio=null}})}}
-function loPlayTake(t,gen){return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};
-  if(t.audio){const au=new Audio(t.audio);PL.gem=au;au.playbackRate=Number(S.set.rate)||1;au.onended=fin;au.onerror=fin;au.play().catch(()=>{LO.note='Tap ▶ to start the audio';LO.paused=true;loBar()});const dog=()=>{if(done||gen!==LO.gen)return fin();if(au.ended)return fin();setTimeout(dog,4000)};setTimeout(dog,8000);return}
-  play(t.lines.map(l=>({text:l.text,role:l.s==='arjun'?'b':'a'})),LO.title,fin);document.body.classList.add('lo-act')})}
+function loPlayTake(t,gen){return new Promise(res=>{let done=false,iv=0;const fin=()=>{if(!done){done=true;clearInterval(iv);res()}};loLine(t,0);
+  if(t.audio){const au=new Audio(t.audio);PL.gem=au;au.playbackRate=Number(S.set.rate)||1;au.onended=fin;au.onerror=fin;if(t.lines){const cum=[];let tot=0;t.lines.forEach(l=>{tot+=l.text.length;cum.push(tot)});au.ontimeupdate=()=>{if(!au.duration)return;const f=au.currentTime/au.duration*tot;let i=cum.findIndex(c=>c>=f);loLine(t,i<0?t.lines.length-1:i)}}au.play().catch(()=>{LO.note='Tap ▶ to start the audio';LO.paused=true;loBar()});const dog=()=>{if(done||gen!==LO.gen)return fin();if(au.ended)return fin();setTimeout(dog,4000)};setTimeout(dog,8000);return}
+  play(t.lines.map(l=>({text:l.text,role:l.s==='arjun'?'b':'a'})),LO.title,fin);document.body.classList.add('lo-act');iv=setInterval(()=>{const q=PL.q[PL.i];if(q&&!done)loLine(t,q.n)},400)})}
+function loLine(t,i){const l=t&&t.lines&&t.lines[i];if(!l||(LO.cl===l))return;const v=document.getElementById('loviz');if(!v)return;LO.cl=l;const c=v.querySelector('.vc');if(c)c.innerHTML=`<b>${l.s==='arjun'?'Arjun':'Meera'}:</b> ${esc(l.text)}`;if(l.n&&LO.fl)LO.fl.focus(l.n,true)}
+function loJump(id){const k=LO.takes.findIndex(t=>t.lines&&t.lines.some(l=>l.n===id));if(k<0){LO.note='That part is still being prepared';loBar();return}if(k===LO.i&&LO.on&&!LO.paused)return;LO.i=k;LO.gen++;const g2=LO.gen;try{if(PL.gem){PL.gem.onended=null;PL.gem.ontimeupdate=null;PL.gem.pause();PL.gem=null}}catch(e){}if(PL.on){PL.onEnd=null;plStop()}LO.cl=null;LO.on=true;LO.paused=false;LO.note='';loRun(g2)}
+function loViz(){let v=document.getElementById('loviz');const live=LO.dia&&window.FLOW&&(LO.on||LO.takes.length);
+  if(!live){if(v)v.style.display='none';document.body.classList.remove('lo-viz');LO.flFor=null;return}
+  if(!v){v=document.createElement('div');v.id='loviz';document.body.append(v)}
+  v.style.display='block';document.body.classList.add('lo-viz');v.classList.toggle('min',!!LO.vizHide);const b=document.getElementById('lobar');if(b&&innerWidth<1000)v.style.bottom=(b.offsetHeight+8)+'px';else v.style.bottom='';
+  if(LO.flFor!==LO.dia){LO.flFor=LO.dia;LO.cl=null;v.innerHTML=`<div class="vh"><div class="vt"><b>🧭 ${esc(LO.dia.title||LO.title)}</b><span class="mut">follows the voices · tap a box to jump there</span><button class="btn sm alt" data-a="loVizT"></button></div><div class="vc"></div></div><div class="vf"></div>`;LO.fl=FLOW.mount(v.querySelector('.vf'),LO.dia,{uid:'lo',onPick:loJump});const t=LO.takes[LO.i];if(t)loLine(t,0)}
+  v.querySelector('[data-a=loVizT]').textContent=LO.vizHide?'▴ Show map':'▾ Hide';}
 async function loRun(gen){
   while(gen===LO.gen&&LO.i<LO.takes.length){const t=LO.takes[LO.i];LO.note=t.audio||t.rec?'':'Preparing the voices…';loBar();
     if(t.ready)await Promise.race([t.ready,pnWait(60000)]);if(gen!==LO.gen)return;LO.note=t.audio?'':'Browser voice (natural voices busy)';if(t.rec)LO.note='Studio recording';loBar();
@@ -312,18 +326,18 @@ async function loPlay(force,txt,ttl){
   if(LO_OWN.has(U.tab)&&!force)return;
   const t=txt||loText();if(t.length<(force?60:400)){if(force)toast('Nothing to play on this page yet. Pick a topic (or tap 🎙 and say it).');return}
   const sig=hash(U.tab+'|'+t);if(!force&&(LO.heard[sig]||sig===LO.sig))return;LO.sig=sig;LO.heard[sig]=1;
-  loStop(true);LO.sess=(LO.sess||0)+1;LO.tabAt=U.tab;const gen=++LO.gen,label=ttl||tabLabel();LO.title=label;LO.on=true;LO.paused=false;LO.takes=[];LO.i=0;LO.more=null;LO.note='Preparing your lesson…';loBar();
+  loStop(true);LO.sess=(LO.sess||0)+1;LO.tabAt=U.tab;const gen=++LO.gen,label=ttl||tabLabel();LO.title=label;LO.on=true;LO.paused=false;LO.takes=[];LO.i=0;LO.more=null;LO.dia=null;LO.note='Preparing your lesson…';loBar();
   const rec=await loRecording(t);if(gen!==LO.gen)return;
   if(rec){LO.title=rec.title;LO.takes=[{audio:'audio/'+rec.file,rec:true}];return loRun(gen)}
   const parts=loParts(t),prep=loPrep(),add=lines=>{const ts=loTakes(lines);ts.forEach(prep);LO.takes.push(...ts)};
   let first=[];try{first=await loScript(parts[0],label,1,parts.length)}catch(e){}
   if(gen!==LO.gen)return;
   if(first.length<3){add(t.split('\n').filter(x=>x.trim().length>3).slice(0,200).map(x=>({s:'meera',text:x})));return loRun(gen)}
-  add(first);
-  if(parts.length>1)LO.more=(async()=>{for(let k=1;k<parts.length;k++){if(gen!==LO.gen)return;try{add(await loScript(parts[k],label,k+1,parts.length))}catch(e){}}})();
+  LO.dia=first.dia||null;add(first);
+  if(parts.length>1)LO.more=(async()=>{for(let k=1;k<parts.length;k++){if(gen!==LO.gen)return;try{add(await loScript(parts[k],label,k+1,parts.length,LO.dia))}catch(e){}}})();
   memLog&&memLog('listened',label);loRun(gen)}
 function loStop(quiet){LO.gen++;if(!quiet)LO.sess=(LO.sess||0)+1;LO.on=false;LO.paused=false;try{if(PL.gem){PL.gem.pause();PL.gem=null}}catch(e){}if(PL.on)plStop();document.body.classList.remove('lo-act');if(!quiet){LO.takes=[];loBar()}}
-function loBar(){let b=document.getElementById('lobar');if(!b){b=document.createElement('div');b.id='lobar';document.body.append(b)}
+function loBar(){setTimeout(loViz,0);let b=document.getElementById('lobar');if(!b){b=document.createElement('div');b.id='lobar';document.body.append(b)}
   if(!LO.takes.length&&!LO.on){b.style.display='none';document.body.classList.remove('lo-act');return}
   document.body.classList.add('lo-act');b.style.display='flex';
   b.innerHTML=`<div class="t">🎧 ${esc(LO.title)}${LO.takes.length?` · part ${Math.min(LO.i+1,LO.takes.length)} of ${LO.takes.length}${LO.more?'+':''}`:''}${LO.note?` · <span class="mut">${esc(LO.note)}</span>`:''}</div>
@@ -2561,7 +2575,7 @@ for(const k of Object.keys(views))if(!['drive','settings'].includes(k)){const f=
 
 window.SC={get S(){return S},U,PL,A,POD,render,DB,SOPE,QB,BG,sopDocFor,familyDoc};
 if(S.lastTab&&views[S.lastTab])U.tab=S.lastTab;
-if(!hasKey()&&(!S.lastTab||S.lastTab==='settings'))U.tab='roadmap';if(/^#mentor/.test(location.hash))U.tab='roadmap';
+if(!hasKey()&&(!S.lastTab||S.lastTab==='settings'))U.tab='roadmap';if(/^#mentor/.test(location.hash))U.tab='roadmap';{const h=location.hash.slice(1);if(TABS.concat(MORE).some(x=>x[0]===h))U.tab=h;}
 render();bar();
 DB.open().then(async()=>{for(const k of [...DB.keys])if(k.indexOf(SOPE.V+'|variants|')===0)await DB.get(k);await qbLoad();render()});
 loadShared();setInterval(loadShared,10*60*1000);podLoad();loadDisc();setInterval(loadDisc,60*60*1000);memPull();setInterval(memPull,5*60*1000);
@@ -2577,6 +2591,7 @@ Object.assign(A,{
   loMic:d=>listen(t=>{const k=d.k;U.m[k]=d.add&&U.m[k]?U.m[k]+' '+t:t;render();if(d.en&&A[d.en]){const el=document.querySelector(`[data-m="${k}"]`);const r=A[d.en]({},el);if(r&&r.catch)r.catch(x=>toast(errMsg(x),true))}}),
   loToggle:()=>{if(!LO.takes.length)return;LO.paused=!LO.paused;if(PL.gem){LO.paused?PL.gem.pause():PL.gem.play().catch(()=>{})}else if(window.speechSynthesis){if(LO.paused){speechSynthesis.pause();PL.userPaused=true}else{speechSynthesis.resume();PL.userPaused=false}}LO.note='';loBar()},
   loNext:()=>{if(PL.gem){try{PL.gem.currentTime=PL.gem.duration||1e6}catch(e){}PL.gem.dispatchEvent(new Event('ended'))}else if(PL.on){const f=PL.onEnd;PL.onEnd=null;plStop();f&&f()}},
+  loVizT:()=>{LO.vizHide=!LO.vizHide;loViz()},
   loBack:()=>{const gen=LO.gen;LO.i=Math.max(0,LO.i-(PL.gem&&PL.gem.currentTime>5?1:2));LO.gen++;const g2=LO.gen;try{if(PL.gem){PL.gem.onended=null;PL.gem.pause();PL.gem=null}}catch(e){}if(PL.on){PL.onEnd=null;plStop()}LO.on=true;LO.paused=false;loRun(g2)},
   loClose:()=>loStop()
 });
