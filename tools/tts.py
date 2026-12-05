@@ -319,6 +319,24 @@ def main():
         if not os.path.exists(f): continue
         s = json.load(open(f))
         if s.get('fmt', 1) > item.get('fmt', 1): render_item(s, item); print(f"re-recorded rewritten {item['id']}")
+    # old recordings left ~12 s of silence for the listener to answer; he only listens, so cut every gap over 1.2 s (once per episode)
+    for item in idx['items']:
+        if item.get('voice') == 'gemini' or item.get('trimmed'): continue
+        files = [p['file'] for p in item.get('parts', [])] or [item.get('file')]
+        tot = 0
+        for fn in [f for f in files if f]:
+            src = f'audio/{fn}'
+            if not os.path.exists(src): continue
+            tmp = src[:-4] + '.trim.mp3'
+            r = subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', 'silenceremove=stop_periods=-1:stop_duration=1.2:stop_threshold=-45dB', '-ac', '1', '-b:a', '64k', tmp])
+            if r.returncode == 0 and os.path.getsize(tmp) > 1000:
+                os.replace(tmp, src)
+                secs = round(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout or 0))
+                for p_ in item.get('parts', []):
+                    if p_['file'] == fn: p_['secs'] = secs
+                tot += secs
+        if tot: item['secs'] = tot
+        item['trimmed'] = True; print(f"trimmed gaps: {item['id']} -> {item.get('secs')}s")
     redo = int(os.environ.get('RERECORD_MAX', 0)) if os.environ.get('TTS_ENGINE') == 'gemini' else 0
     for item in [x for x in idx['items'] if x.get('voice') != 'gemini'][:redo]:
         f = f"audio/scripts/{item['id']}.json"
