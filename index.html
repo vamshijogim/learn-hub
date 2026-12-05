@@ -76,7 +76,7 @@ h2{font-size:19px}h3{font-size:15.5px}
 input,select,textarea{border:1px solid var(--line);border-radius:7px;padding:8px 11px;font-size:14.5px}
 label{font-size:13px;color:var(--ink);margin-top:10px}
 .tag{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:7px;font-size:13px}
-.pill{background:var(--pri2);color:var(--pri);font-weight:600}.pill.okp{background:var(--okbg);color:var(--ok)}
+.pill{background:var(--pri2);color:var(--pri);font-weight:600}.pill.okp{background:var(--okbg);color:var(--ok)}button.pnst{border:0;cursor:pointer;font:inherit;font-size:14px;font-weight:600;padding:8px 14px;margin:0 4px 6px 0;min-height:36px}button.pnst:hover{filter:brightness(1.1)}
 .bgl,.strip{background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:13px}.away{background:var(--card);border:1px solid var(--line)}
 .fb.info{background:var(--warn)}.opt{border:1px solid var(--line);border-radius:8px;font-size:14.5px}
 .lib{border:1px solid var(--line);border-radius:7px;font-size:13px}.lib.ready{border-color:var(--ok);background:var(--okbg)}
@@ -1623,7 +1623,7 @@ function panelHtml(){
   <button class="btn" data-a="pnStart">${P&&!P.done?'Restart the session':'Start the panel session'}</button>${recent('panel','openPanel')}</div>`;
   if(P){
     const st=PN_STAGES[P.stage],q=P.log.filter(x=>x.r==='p').slice(-1)[0];
-    h+=`<div class="card"><div>${PN_STAGES.map((s,i)=>`<span class="pill ${i<P.stage||P.done?'okp':''}" style="${i===P.stage&&!P.done?'outline:2px solid var(--pri)':''}">${i+1}. ${esc(s[1])}</span>`).join(' ')}</div>
+    h+=`<div class="card"><div>${PN_STAGES.map((s,i)=>`<button class="pill pnst ${i<P.stage||P.done?'okp':''}" data-a="pnGo" data-i="${i}" title="Go to ${esc(s[1])}: ${esc(s[2])}" ${i===P.stage&&!P.done?'aria-current="step" style="outline:2px solid var(--pri)"':''}>${i+1}. ${esc(s[1])}</button>`).join(' ')}<p class="mut" style="margin:6px 0 0;font-size:13px">Tap a stage to jump to it; the panel asks its first question for that stage.</p></div>
     ${P.done||!q?'':`<div class="turn a" style="max-width:100%;margin-top:10px"><b>${esc(q.who)}</b> <span class="mut">${esc(st[1])}</span><p style="font-size:18px;margin:4px 0">${esc(q.text)}</p>${say(q.text,q.who)}</div>
     <textarea data-m="pnAns" style="min-height:110px" placeholder="Answer out loud with the microphone, or type. Be specific: the object, the transaction, the number, the owner.">${M('pnAns')}</textarea>
     <button class="btn" data-a="pnSend">Answer</button><button class="btn alt" data-a="pnMic">${U.listening?'Listening…':'Speak'}</button><button class="btn alt" data-a="pnSuggest">Show a suggested answer (marks it assisted)</button><button class="btn alt" data-a="pnEnd">End now and debrief</button>
@@ -2095,7 +2095,7 @@ const A={
   kbGo:()=>render(),kbF:d=>{U.m.kbF=d.k;render()},kbOpen:d=>{const x=(U.kbIdx||[])[+d.i];if(x)x.go()},
   kbAsk:d=>{U.m.chatIn=d.t;go('mentor');sendChat()},
   fab:()=>{go('mentor');setTimeout(()=>{const c=document.querySelector('[data-m="chatIn"]');if(c){c.scrollIntoView({block:'center'});c.focus()}},50)},
-  pnStart:pnStart,pnSend:pnSend,pnSuggest:pnSuggest,pnEnd:pnDebrief,
+  pnStart:pnStart,pnSend:pnSend,pnGo:d=>{const P=U.pn,i=+d.i;if(!P||!(i>=0&&i<PN_STAGES.length)||(i===P.stage&&!P.done&&P.log.length))return;P.done=false;P.debrief=null;P.stage=i;P.stageTurns=0;P.next=false;P.sug=null;U.m.pnAns='';plStop();run('The panel moves to '+PN_STAGES[i][1]+'…',pnTurn)},pnSuggest:pnSuggest,pnEnd:pnDebrief,
   pnMic:()=>listen(t=>{U.m.pnAns=(U.m.pnAns?U.m.pnAns+' ':'')+t;render()}),
   openPanel:d=>{U.pn=null;U.open.panel=d.id;go('interview')},
   mcq:d=>{U.quiz[d.k]=+d.i;const q=MCQS[d.k];if(q&&!arr(q.correct).map(Number).includes(+d.i))weakAdd(q.q,q.options,q.correct,q.why,q.topic);render()},
