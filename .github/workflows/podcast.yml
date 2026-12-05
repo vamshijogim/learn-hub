@@ -43,15 +43,19 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MAX_EPISODES: ${{ github.event.inputs.episodes || '4' }}
           MAX_LONG: ${{ github.event.inputs.long || '2' }}
+          REWRITE_MAX: '2'
         run: node tools/podcast.mjs
       - name: Clear old recordings when asked to re-record
         if: github.event.inputs.rerender == 'yes'
         run: |
           rm -f audio/*.mp3
           echo '{"items": []}' > audio/index.json
-      - name: Record them with natural voices
+      - name: Record them with Gemini conversational voices (Edge if Gemini fails)
         env:
           MAX_RENDER: '200'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TTS_ENGINE: gemini
+          RERECORD_MAX: '2'
         run: python tools/tts.py
       - name: Save the episodes
         run: |

@@ -94,6 +94,17 @@ def edge_text(t):
     t = t.replace('aATP', 'advanced A T P').replace('IDoc', 'I-doc')
     return re.sub(r'\s+', ' ', t).strip()
 
+def gem_text(t):
+    """Gemini reads normal text naturally; codes are said the way SAP consultants say them (V L oh two N, six forty-one)."""
+    t = re.sub(r'[*#`>\[\]{}]', ' ', t)
+    t = re.sub(r'\b[Tt]ransaction( code)?s? (?=[A-Z/_0-9]{3,})', '', t)
+    oh = lambda ds: ' '.join('oh' if d == '0' else d for d in ds)
+    t = re.sub(r'\b([A-Z]{1,5})/(\d{1,3})\b', lambda m: ' '.join(m.group(1)) + ' slash ' + oh(m.group(2)), t)
+    t = re.sub(r'\b(?!S4\b)([A-Z]{1,4})(\d{1,4})([A-Z]?)\b', lambda m: ' '.join(m.group(1)) + ' ' + oh(m.group(2)) + (' ' + m.group(3) if m.group(3) else ''), t)
+    t = re.sub(r'\b(UKM|UDM)_(\w+)', lambda m: ' '.join(m.group(1)) + ' ' + m.group(2).replace('_', ' '), t)
+    t = t.replace('aATP', 'advanced A T P').replace('&', ' and ')
+    return re.sub(r'\s+', ' ', t).strip()
+
 def render_old(script, out_mp3):
     if edge_tts and os.environ.get('TTS_ENGINE', 'edge') == 'edge':
         for attempt in range(2):
@@ -216,7 +227,7 @@ def gem_chunks(lines, limit=1600):
         if who == 'pause':
             if cur: out.append((cur, cut)); cur, size = [], 0
             out.append('pause'); prev_text = ''; continue
-        text = contract(edge_text(str(ln.get('text', ''))))
+        text = contract(gem_text(str(ln.get('text', ''))))
         if not text: continue
         intr = ln.get('interrupts') is True or prev_text.rstrip().endswith(('—', '--', '–'))
         people = {w for w, _ in cur} | {who}
