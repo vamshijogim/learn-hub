@@ -293,7 +293,7 @@ ${part}`,{temp:0.4});
   const out=arr(d&&d.lines).filter(l=>l&&str(l.text).trim()).map(l=>({s:l.s==='arjun'?'arjun':'meera',n:str(l.n).slice(0,12),text:str(l.text).trim()}));
   const g=d&&d.diagram;if(g&&arr(g.nodes).length>=3)out.dia={title:str(g.title).slice(0,60),nodes:arr(g.nodes).filter(x=>x&&x.id).slice(0,10).map(x=>({id:str(x.id).slice(0,12),label:str(x.label).slice(0,26),sub:str(x.sub).slice(0,30),detail:str(x.detail).slice(0,200)})),edges:arr(g.edges).filter(e=>Array.isArray(e)&&e.length>=2).slice(0,16).map(e=>[str(e[0]).slice(0,12),str(e[1]).slice(0,12),str(e[2]||'').slice(0,20)])};
   return out}
-function loTakes(lines){const out=[];let cur=[],len=0;lines.forEach(l=>{if(cur.length&&(cur.length>=(out.length?6:3)||len+l.text.length>(out.length?900:380))){out.push({lines:cur});cur=[];len=0}cur.push(l);len+=l.text.length});if(cur.length)out.push({lines:cur});return out}
+function loTakes(lines){const out=[];let cur=[],len=0;lines.forEach(l=>{if(cur.length&&(cur.length>=([3,4][out.length]||6)||len+l.text.length>([380,650][out.length]||900))){out.push({lines:cur});cur=[];len=0}cur.push(l);len+=l.text.length});if(cur.length)out.push({lines:cur});return out}
 async function loTts(lines){
   const key=LS.raw('sc_key');if(!key||S.set.gemVoice===false||LO.noGem)return null;
   const style='Perform this as a warm, natural one-to-one mentoring session, not text being read: Meera is a senior SAP Order-to-Cash coach (clear, encouraging, Indian English); Arjun is a principal SAP consultant preparing for client panels (calm, curious, natural Indian English accent). Natural pace and real back-and-forth.';
@@ -302,9 +302,9 @@ async function loTts(lines){
   for(const m of order)for(let t=0;t<2;t++){
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
     if(r.ok){const d=await r.json(),p=d.candidates&&d.candidates[0]&&d.candidates[0].content.parts.find(x=>x.inlineData);if(p){GEM_TTS_OK=m;return pcmWavUrl(p.inlineData.data)}break}
-    if((r.status===429||r.status>=500)&&t===0){await pnWait(10000);continue}fails++;break}
+    if(r.status===429){LO.cool=Date.now()+45000;return null}if(r.status>=500&&t===0){await pnWait(2000);continue}fails++;break}
   if(fails>=order.length)LO.noGem=true;return null}
-function loPrep(){const ss=LO.sess;let q=Promise.resolve();return t=>{t.ready=q=q.then(async()=>{if(ss!==LO.sess)return;try{t.audio=await loTts(t.lines)}catch(e){t.audio=null}})}}
+function loPrep(){const ss=LO.sess;let q=Promise.resolve();return t=>{t.ready=q=q.then(async()=>{if(ss!==LO.sess)return;let k=LO.takes.indexOf(t);while(ss===LO.sess&&(k<0||k-LO.i>1)){await pnWait(700);k=LO.takes.indexOf(t)}if(ss!==LO.sess||k<LO.i)return;if(Date.now()<(LO.cool||0))return;try{t.audio=await loTts(t.lines)}catch(e){t.audio=null}})}}
 function loPlayTake(t,gen){return new Promise(res=>{let done=false,iv=0;const fin=()=>{if(!done){done=true;clearInterval(iv);res()}};loLine(t,0);
   if(t.audio){const au=new Audio(t.audio);PL.gem=au;au.playbackRate=Number(S.set.rate)||1;au.onended=fin;au.onerror=fin;if(t.lines){const cum=[];let tot=0;t.lines.forEach(l=>{tot+=l.text.length;cum.push(tot)});au.ontimeupdate=()=>{if(!au.duration)return;const f=au.currentTime/au.duration*tot;let i=cum.findIndex(c=>c>=f);loLine(t,i<0?t.lines.length-1:i)}}au.play().catch(()=>{LO.note='Tap ▶ to start the audio';LO.paused=true;loBar()});const dog=()=>{if(done||gen!==LO.gen)return fin();if(au.ended)return fin();setTimeout(dog,4000)};setTimeout(dog,8000);return}
   play(t.lines.map(l=>({text:l.text,role:l.s==='arjun'?'b':'a'})),LO.title,fin);document.body.classList.add('lo-act');iv=setInterval(()=>{const q=PL.q[PL.i];if(q&&!done)loLine(t,q.n)},400)})}
@@ -316,17 +316,20 @@ function loViz(){let v=document.getElementById('loviz');const live=LO.dia&&windo
   v.style.display='block';document.body.classList.add('lo-viz');v.classList.toggle('min',!!LO.vizHide);const b=document.getElementById('lobar');if(b&&innerWidth<1000)v.style.bottom=(b.offsetHeight+8)+'px';else v.style.bottom='';
   if(LO.flFor!==LO.dia){LO.flFor=LO.dia;LO.cl=null;v.innerHTML=`<div class="vh"><div class="vt"><b>🧭 ${esc(LO.dia.title||LO.title)}</b><span class="mut">follows the voices · tap a box to jump there</span><button class="btn sm alt" data-a="loVizT"></button></div><div class="vc"></div></div><div class="vf"></div>`;LO.fl=FLOW.mount(v.querySelector('.vf'),LO.dia,{uid:'lo',onPick:loJump});const t=LO.takes[LO.i];if(t)loLine(t,0)}
   v.querySelector('[data-a=loVizT]').textContent=LO.vizHide?'▴ Show map':'▾ Hide';}
+function txtOwn(gen){return !!LO.own}
 async function loRun(gen){
   while(gen===LO.gen&&LO.i<LO.takes.length){const t=LO.takes[LO.i];LO.note=t.audio||t.rec?'':'Preparing the voices…';loBar();
-    if(t.ready)await Promise.race([t.ready,pnWait(60000)]);if(gen!==LO.gen)return;LO.note=t.audio?'':'Browser voice (natural voices busy)';if(t.rec)LO.note='Studio recording';loBar();
+    if(t.ready&&!t.audio)await Promise.race([t.ready,pnWait(LO.started?6000:25000)]);LO.started=true;if(gen!==LO.gen)return;LO.note=t.audio?'':'Browser voice (natural voices busy)';if(t.rec)LO.note='Studio recording';loBar();
     await loPlayTake(t,gen);if(gen!==LO.gen)return;LO.i++;
     if(LO.i>=LO.takes.length&&LO.more){LO.note='Preparing the next part…';loBar();await LO.more;}}
+  if(gen===LO.gen&&U.tab==='qbank'&&LO.tabAt==='qbank'&&!txtOwn(gen)){LO.note='Next question…';loBar();await pnWait(2500);if(gen===LO.gen&&U.tab==='qbank'){const q=qbPick();if(q){q.seen=(q.seen||0)+1;U.qb={cur:q.id,sel:null,show:true};try{DB.put('qbank',QB.list)}catch(e){}render();return loPlay(true)}}}
   if(gen===LO.gen){LO.on=false;LO.note='Finished';loBar();setTimeout(()=>{if(gen===LO.gen&&!LO.on){LO.takes=[];loBar()}},4000)}}
-async function loPlay(force,txt,ttl){
+async function loPlay(force,txt,ttl){LO.own=!!txt;
   if(LO_OWN.has(U.tab)&&!force)return;
+  if(!txt&&U.tab==='qbank'&&typeof QB!=='undefined'&&QB.list&&QB.list.length){if(!U.qb.cur){const q=qbPick();if(q){q.seen=(q.seen||0)+1;U.qb={cur:q.id,sel:null,show:true};render()}}else if(U.qb.sel==null&&!U.qb.show){U.qb.show=true;render()}}
   const t=txt||loText();if(t.length<(force?60:400)){if(force)toast('Nothing to play on this page yet. Pick a topic (or tap 🎙 and say it).');return}
   const sig=hash(U.tab+'|'+t);if(!force&&(LO.heard[sig]||sig===LO.sig))return;LO.sig=sig;LO.heard[sig]=1;
-  loStop(true);LO.sess=(LO.sess||0)+1;LO.tabAt=U.tab;const gen=++LO.gen,label=ttl||tabLabel();LO.title=label;LO.on=true;LO.paused=false;LO.takes=[];LO.i=0;LO.more=null;LO.dia=null;LO.note='Preparing your lesson…';loBar();
+  loStop(true);LO.sess=(LO.sess||0)+1;LO.tabAt=U.tab;const gen=++LO.gen,label=ttl||tabLabel();LO.title=label;LO.on=true;LO.paused=false;LO.takes=[];LO.i=0;LO.more=null;LO.dia=null;LO.started=false;LO.note='Preparing your lesson…';loBar();
   const rec=await loRecording(t);if(gen!==LO.gen)return;
   if(rec){LO.title=rec.title;LO.takes=[{audio:'audio/'+rec.file,rec:true}];return loRun(gen)}
   const parts=loParts(t),prep=loPrep(),add=lines=>{const ts=loTakes(lines);ts.forEach(prep);LO.takes.push(...ts)};
@@ -341,7 +344,7 @@ function loBar(){setTimeout(loViz,0);let b=document.getElementById('lobar');if(!
   if(!LO.takes.length&&!LO.on){b.style.display='none';document.body.classList.remove('lo-act');return}
   document.body.classList.add('lo-act');b.style.display='flex';
   b.innerHTML=`<div class="t">🎧 ${esc(LO.title)}${LO.takes.length?` · part ${Math.min(LO.i+1,LO.takes.length)} of ${LO.takes.length}${LO.more?'+':''}`:''}${LO.note?` · <span class="mut">${esc(LO.note)}</span>`:''}</div>
-  <button class="btn sm alt" data-a="loBack">⏮</button><button class="btn sm" data-a="loToggle">${LO.paused?'▶ Play':'⏸ Pause'}</button><button class="btn sm alt" data-a="loNext">⏭</button><button class="btn sm alt" data-a="loClose">✖</button>
+  <button class="btn sm alt" data-a="loBack" title="Previous part">⏮</button><button class="btn sm alt" data-a="loRew" title="Back 15 seconds">⏪ 15s</button><button class="btn sm" data-a="loToggle">${LO.paused?'▶ Play':'⏸ Pause'}</button><button class="btn sm alt" data-a="loNext">⏭</button><button class="btn sm alt" data-a="loClose">✖</button>
   <select data-rate style="width:auto;display:inline-block;padding:4px 8px">${[0.8,1,1.2,1.5].map(r=>`<option value="${r}" ${Number(S.set.rate)===r?'selected':''}>${r}x</option>`).join('')}</select>`}
 
 /* ============ UI state + helpers ============ */
@@ -2591,6 +2594,7 @@ Object.assign(A,{
   loMic:d=>listen(t=>{const k=d.k;U.m[k]=d.add&&U.m[k]?U.m[k]+' '+t:t;render();if(d.en&&A[d.en]){const el=document.querySelector(`[data-m="${k}"]`);const r=A[d.en]({},el);if(r&&r.catch)r.catch(x=>toast(errMsg(x),true))}}),
   loToggle:()=>{if(!LO.takes.length)return;LO.paused=!LO.paused;if(PL.gem){LO.paused?PL.gem.pause():PL.gem.play().catch(()=>{})}else if(window.speechSynthesis){if(LO.paused){speechSynthesis.pause();PL.userPaused=true}else{speechSynthesis.resume();PL.userPaused=false}}LO.note='';loBar()},
   loNext:()=>{if(PL.gem){try{PL.gem.currentTime=PL.gem.duration||1e6}catch(e){}PL.gem.dispatchEvent(new Event('ended'))}else if(PL.on){const f=PL.onEnd;PL.onEnd=null;plStop();f&&f()}},
+  loRew:()=>{if(PL.gem&&PL.gem.currentTime>3){PL.gem.currentTime=Math.max(0,PL.gem.currentTime-15);if(LO.paused){LO.paused=false;PL.gem.play().catch(()=>{});loBar()}}else A.loBack()},
   loVizT:()=>{LO.vizHide=!LO.vizHide;loViz()},
   loBack:()=>{const gen=LO.gen;LO.i=Math.max(0,LO.i-(PL.gem&&PL.gem.currentTime>5?1:2));LO.gen++;const g2=LO.gen;try{if(PL.gem){PL.gem.onended=null;PL.gem.pause();PL.gem=null}}catch(e){}if(PL.on){PL.onEnd=null;plStop()}LO.on=true;LO.paused=false;loRun(g2)},
   loClose:()=>loStop()
