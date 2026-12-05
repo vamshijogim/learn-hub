@@ -190,6 +190,8 @@ def gem_models():
         print('  gemini speech models:', ', '.join(_gem_models) or 'none')
     return _gem_models
 
+_gem_ok = None
+
 def gem_pcm(turns):
     """turns = [(who, text)], at most two people -> 16-bit mono PCM at 24 kHz, one request for the whole exchange."""
     people = list(dict.fromkeys(CAST_G.get(w, CAST_G['chair'])[0] for w, _ in turns))
@@ -200,18 +202,25 @@ def gem_pcm(turns):
     body = {'contents': [{'parts': [{'text': STYLE + ' ' + who_is + '\n\n' + talk}]}],
             'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'multiSpeakerVoiceConfig': {'speakerVoiceConfigs': [
                 {'speaker': n, 'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': cast[n][1] if n in cast else 'Zephyr'}}} for n in people]}}}}
+    global _gem_ok
     err = None
-    for model in gem_models():
-        for attempt in range(3):
+    ms = gem_models()
+    # one voice per person: keep the model that already worked (a different model = a different-sounding voice)
+    order = ([_gem_ok] + [m for m in ms if m != _gem_ok]) if _gem_ok else ms
+    for model in order:
+        tries = 5 if model == _gem_ok else 3
+        for attempt in range(tries):
             try:
                 req = urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEM_KEY}',
                                              data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
                 r = json.load(urllib.request.urlopen(req, timeout=300))
                 part = r['candidates'][0]['content']['parts'][0]['inlineData']
+                if _gem_ok and model != _gem_ok: print(f'  voice model changed {_gem_ok} -> {model}')
+                _gem_ok = model
                 return base64.b64decode(part['data'])
             except urllib.error.HTTPError as e:
                 err = f'{model}: HTTP {e.code} {e.read()[:160]!r}'
-                if e.code == 429 and attempt < 2: time.sleep(65); continue
+                if (e.code == 429 or e.code >= 500) and attempt < tries - 1: time.sleep(65); continue
                 break
             except Exception as e:
                 err = f'{model}: {e}'; break

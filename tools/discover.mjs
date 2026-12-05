@@ -78,7 +78,7 @@ Return ONLY JSON:
 {"news":[{"title":"short headline","summary":"2 sentences: what happened","why_for_you":"1-2 sentences: why it matters for this learner's work, interviews or career, and what to do about it","source_url":"the item's link, copied exactly","date":"YYYY-MM-DD"}],
  "new_families":[{"scenario":"2-6 word SAP process name","area":"one of the areas below, or 'OTC integration: <name>'","why_now":"one sentence","source_url":"item link"}],
  "changed_families":[{"scenario":"an EXISTING family name, exactly","what_changed":"what SAP changed and what the SOP must now say","source_url":"item link"}],
- "episodes":[{"firm":"Deloitte|PwC|EY|KPMG","role":"the role being interviewed for","client":"a realistic client scenario built on this news, one line","why_now":"one sentence","source_url":"item link"}]}
+ "episodes":[{"firm":"the client type, e.g. a global beverage company","role":"the role his IT services firm proposes him for on that client account","client":"the client situation built on this news, one line","why_now":"one sentence","source_url":"item link"}]}
 Rules: news 6 to 10 items, most important first, only items relevant to SAP, enterprise AI, supply chain, consulting careers or this learner's targets. new_families 0 to 3, only real SAP Order-to-Cash processes or OTC integrations NOT already covered by the existing families. changed_families 0 to 3, only when an item clearly changes how an existing process works in S/4HANA. episodes 2 to 4 interview scenarios a Big 4 panel would plausibly use THIS quarter because of this news.
 AREAS: ${AREAS.join('; ')}
 EXISTING FAMILIES: ${existing.join('; ')}
@@ -133,8 +133,8 @@ for (const c of d.changed_families || []) {
 const tk = new Set(topics.items.map(t => lc(t.client)));
 let epN = 0;
 for (const e of d.episodes || []) {
-  if (!e || !/^(Deloitte|PwC|EY|KPMG)$/.test(e.firm) || !e.client || !ok(e.source_url) || tk.has(lc(e.client))) continue;
-  topics.items.push({ firm: e.firm, role: String(e.role || 'Director, SAP Order-to-Cash').slice(0, 100), client: String(e.client).slice(0, 220), why_now: String(e.why_now || '').slice(0, 300), source_url: e.source_url, date: today() }); epN++;
+  if (!e || !String(e.firm||'').trim() || !e.client || !ok(e.source_url) || tk.has(lc(e.client))) continue;
+  topics.items.push({ firm: e.firm, role: String(e.role || 'OTC lead for the account').slice(0, 100), client: String(e.client).slice(0, 220), why_now: String(e.why_now || '').slice(0, 300), source_url: e.source_url, date: today() }); epN++;
 }
 fs.mkdirSync('audio', { recursive: true });
 fs.writeFileSync('library/news.json', JSON.stringify(news, null, 1));

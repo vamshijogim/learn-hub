@@ -35,7 +35,7 @@ async function aj(prompt) {
   throw last;
 }
 
-const PROFILE = `A senior SAP Order-to-Cash practitioner at a global IT services firm: principal consultant level, deep SD / OTC and Direct Store Delivery experience, leads a large onshore/offshore OTC sustainment team (around fifty people), strong in delivery, aiming to reach VP through the SME path (recognised OTC and S/4HANA solution authority -> Solution Architect / practice SME lead -> Director -> VP), not the pure people-management path. Learns by LISTENING (drive, walk, gym), never by speaking back.`;
+const PROFILE = `A senior SAP Order-to-Cash practitioner at a global IT services firm: principal consultant level, deep SD / OTC and Direct Store Delivery experience, leads a large onshore/offshore OTC sustainment team (around fifty people), strong in delivery, growing INSIDE his firm to VP through the SME path (recognised OTC and S/4HANA solution authority -> solution architect across several client accounts -> Director -> VP), not the pure people-management path. His firm proposes him to new client accounts and each CLIENT interviews him in several rounds at every level (their SAP architect, their business process owner, their IT director or CIO) before accepting him; at the next level he will lead several client accounts at once, so client interviews are the gate at every step. Learns by LISTENING (drive, walk, gym), never by speaking back.`;
 
 const prompt = `You are a demanding, practical career mentor and SAP executive coach. Your mentee: ${PROFILE}
 Today is ${today} (week ${WEEK}). Build this week's mentor plan.
@@ -46,7 +46,7 @@ TRACKS (keep these six, fill each with 8-12 concrete topics, levels 1 basic to 5
 
 THIS WEEK: pick exactly 3 topics from different tracks, one of them driven by the latest news below and one stretching toward VP level. Do NOT repeat these recently featured topics: ${history.map(h => h.t).join(' | ') || '(none)'}. For each: why it matters NOW (cite a news item when one applies, with its date), what a VP-level answer sounds like in one sentence, and a "prove_it" action he can finish this week WITHOUT speaking practice (e.g. write a one-page point of view, draft a slide for a client, outline an RFQ response, post a short LinkedIn take, set up a coffee with a practice leader, map a pricing procedure on paper).
 
-ALSO: 3 questions panels are asking SAP leaders right now (from the news and the market), the 5 most relevant news items with a one-line "so what" for him, and one blunt one-line nudge for the week, like a mentor who wants him promoted.
+ALSO: 3 questions CLIENT panels are asking vendor SAP leads right now (from the news and the market), the 5 most relevant news items with a one-line "so what" for him, and one blunt one-line nudge for the week, like a mentor who wants him promoted.
 
 LATEST NEWS (from SAP's own feed and news searches; use only these for news claims): ${JSON.stringify(news.map(n => ({ title: n.title, date: n.date, url: n.source_url, summary: n.summary })))}
 
