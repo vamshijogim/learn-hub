@@ -1603,8 +1603,10 @@ function pnAutoNext(){
 }
 async function pnStart(auto){
   const topic=clean(U.m.pnTopic),co=clean(U.m.pnCo)||(S.client&&S.client.name)||'';
-  U.pn={topic,co,stage:0,stageTurns:0,log:[],next:false,done:false,debrief:null,started:dkey(),auto:auto===true};U.m.pnAns='';
-  await run('The panel is taking its seats…',async()=>{try{await pnTurn()}catch(e){U.pn=null;throw e}});
+  if(!hasKey())return toast('Add your Gemini key in Settings first',true);
+  if(U.pn)U.pn.gen=-1;plStop();PL.voiceNote=null;
+  U.pn={topic,co,stage:0,stageTurns:0,log:[],next:false,done:false,debrief:null,started:dkey(),auto:true};U.m.pnAns='';
+  pnLoop(U.pn);
 }
 async function pnSend(){
   const P=U.pn,ans=clean(U.m.pnAns);if(!P||P.done)return;if(ans.length<3)return toast('Answer first (speak or type)',true);
@@ -1644,6 +1646,79 @@ function pnDebriefHtml(D,log){
   ${arr(D.ann).length?`<div class="card"><h3>Answer by answer</h3>${arr(D.ann).map(a=>{const r=str(a.rating);return `<details ${r==='weak'?'open':''}><summary><span class="pill ${r==='strong'?'okp':''}">${esc(r)}</span>Answer ${esc(str(a.answer))}</summary><p>${esc(str(a.what_happened))}</p><p><b>How a Director who is also the SME would say it:</b> ${esc(str(a.director_version))} ${say(str(a.director_version),'Director version')}</p>${arr(a.fact_check).length?`<b>Fact check</b>${gen(a.fact_check)}`:''}${a.video_query?`<p class="mut">${link('https://www.youtube.com/results?search_query='+encodeURIComponent(str(a.video_query)),'Watch: '+str(a.video_query))}</p>`:''}</details>`}).join('')}</div>`:''}
   <details class="card"><summary>Full transcript</summary>${pnLog(log)}</details>`;
 }
+// ---- Listen-only panel: whole EXCHANGES (panel question + Arjun's answer + any cut-in) written in one call,
+// performed in ONE two-voice Gemini take, and the next exchange prepared while this one plays (no gaps, no dead ends).
+const pnWait=ms=>new Promise(r=>setTimeout(r,ms));
+const PN_X=()=>P5.turn.split('Return ONLY a JSON object')[0]+' YOU ALSO WRITE THE CANDIDATE. The candidate is Arjun: an Indian principal SAP Order-to-Cash consultant going for a Director / Solution Architect role, natural Indian English, calm and specific. The listener only listens and learns from hearing Arjun, so every question is answered. Write ONE EXCHANGE with exactly ONE panel member (so two voices can perform it): the panel member speaks (reacting to Arjun\'s last answer or a colleague\'s earlier point, by name, when it fits), then Arjun answers in the first person, spoken, 60 to 140 words: the business point, the specific SAP design (real objects and settings, at most one or two transaction codes), a real example from his background, and the result. In about one exchange in three Arjun drifts or dodges: end his line mid-sentence with an em dash (—), the same panel member cuts in sharply picking up his exact words, and Arjun recovers in fresh words (never a phrase he used before). Write for the ear: contractions, small reactions ("right", "fair"), no lists, symbols or markdown. Return ONLY JSON: {"who": the panel member\'s name exactly as listed, "kind": one of opening, followup, new_question, challenge, curveball, close, "lines": [{"s":"panel" or "arjun","text":"..."}] (2 to 4 lines, first line panel), "stage_done": true only when this stage\'s goal is met, "note": a private one-line observation about Arjun\'s answer for the debrief}.';
+let GEM_TTS_LIST=null;
+async function gemTtsList(key){if(GEM_TTS_LIST)return GEM_TTS_LIST;const r=await (await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':key}})).json();const v=x=>parseFloat((x.match(/\d+(\.\d+)?/)||[0])[0]);GEM_TTS_LIST=(r.models||[]).map(m=>m.name.split('/').pop()).filter(x=>/tts/.test(x)).sort((a,b)=>(/pro|lite/.test(a)-/pro|lite/.test(b))||v(b)-v(a));if(!GEM_TTS_LIST.length)throw new Error('no tts');return GEM_TTS_LIST}
+function pcmWavUrl(b64){const pcm=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),hd=new DataView(new ArrayBuffer(44)),w=(o,s)=>[...s].forEach((c,i)=>hd.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');hd.setUint32(4,36+pcm.length,true);w(8,'WAVEfmt ');hd.setUint32(16,16,true);hd.setUint16(20,1,true);hd.setUint16(22,1,true);hd.setUint32(24,24000,true);hd.setUint32(28,48000,true);hd.setUint16(32,2,true);hd.setUint16(34,16,true);w(36,'data');hd.setUint32(40,pcm.length,true);return URL.createObjectURL(new Blob([hd,pcm],{type:'audio/wav'}))}
+async function pnAudio(ex){
+  const key=LS.raw('sc_key');if(!key||S.set.gemVoice===false)return null;
+  const g=PN_GV[ex.who]||PN_GV['Hostile CIO'],a=PN_GV.Candidate;
+  const style='Perform this as a real, tense final-round interview exchange between two people in the same room, not as text being read. Panelist is '+g[1]+'. Arjun is '+a[1]+'. Natural pace, real reactions, short thinking pauses, no gap between turns; when a line ends with a dash the other speaker cuts in at once.';
+  const body={contents:[{parts:[{text:style+'\n\n'+ex.lines.map(l=>(l.s==='arjun'?'Arjun':'Panelist')+': '+l.text).join('\n')}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{multiSpeakerVoiceConfig:{speakerVoiceConfigs:[{speaker:'Panelist',voiceConfig:{prebuiltVoiceConfig:{voiceName:g[0]}}},{speaker:'Arjun',voiceConfig:{prebuiltVoiceConfig:{voiceName:a[0]}}}]}}}};
+  let last='';
+  for(const m of await gemTtsList(key))for(let t=0;t<2;t++){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+    if(r.ok){const d=await r.json(),p=d.candidates&&d.candidates[0]&&d.candidates[0].content.parts.find(x=>x.inlineData);if(p)return pcmWavUrl(p.inlineData.data);last='empty';break}
+    last='HTTP '+r.status;if(r.status===429&&t===0){await pnWait(15000);continue}break;
+  }
+  throw new Error(last);
+}
+async function pnWrite(P){
+  const st=PN_STAGES[P.stage];
+  for(let a=0;a<4;a++){
+    try{
+      const r=await sopCall(PN_X(),pnContext(P)+'\nCURRENT STAGE: '+st[1]+' -- '+st[2]+'\nExchanges already in this stage: '+P.stageTurns+' (this stage has '+(st[0]==='close'?2:3)+'; on the last one set stage_done true).'+(P.stageTurns===0?'\nThis is the FIRST exchange of this stage: the panel moves into it naturally.':'')+'\nTRANSCRIPT SO FAR:\n'+(pnTranscript(P)||'(nothing yet)')+'\nWrite the next exchange now.',{max:1600});
+      const d=SOPE.parse(r.text),lines=arr(d&&d.lines).filter(l=>l&&str(l.text).trim()).map(l=>({s:l.s==='arjun'?'arjun':'panel',text:str(l.text).slice(0,1200)})).slice(0,5);
+      if(lines.some(l=>l.s==='panel')&&lines.some(l=>l.s==='arjun'))return Object.assign(d,{lines});
+    }catch(e){if(e.fatal)throw e;P.status=e.rate?'Gemini is busy, the panel waits a moment…':'Retrying…';render();await pnWait(e.rate?20000:3000)}
+  }
+  throw new Error('The panel could not continue (Gemini busy). Tap a stage to carry on.');
+}
+async function pnNext(P,gen){
+  const d=await pnWrite(P);if(P.gen!==gen||U.pn!==P)return null;
+  const st=PN_STAGES[P.stage],who=PN_WHO[str(d.who)]&&str(d.who)!=='Candidate'?str(d.who):'Hostile CIO';
+  const ex={who,gen,stage:P.stage,lines:d.lines,logStart:P.log.length};
+  const lastA=P.log.filter(x=>x.r==='u').slice(-1)[0];if(lastA&&d.note)lastA.note=str(d.note).slice(0,200);
+  d.lines.forEach(l=>P.log.push(l.s==='arjun'?{r:'u',text:l.text,secs:0,auto:true}:{r:'p',who,text:l.text,kind:str(d.kind)||'followup',stage:st[1]}));
+  P.stageTurns++;
+  if((d.stage_done===true&&P.stageTurns>=2)||P.stageTurns>=(st[0]==='close'?2:3)){if(P.stage>=PN_STAGES.length-1)ex.last=true;else{P.stage++;P.stageTurns=0}}
+  try{ex.audio=await pnAudio(ex)}catch(e){ex.audio=null;P.voiceNote='The natural voices were not available for one exchange ('+errMsg(e)+'), so the phone voice read it.'}
+  return ex;
+}
+function pnPlayEx(ex){
+  return new Promise(res=>{
+    let done=false;const fin=()=>{if(!done){done=true;res()}};
+    if(ex.audio){plStop();const au=new Audio(ex.audio);PL.gem=au;au.playbackRate=Number(S.set.rate)||1;au.onended=fin;au.onerror=fin;au.play().catch(()=>{PL.voiceBlocked=true;render()});
+      const dog=()=>{if(done||PL.gem!==au)return fin();if(au.ended)return fin();setTimeout(dog,4000)};setTimeout(dog,8000);return}
+    const words=ex.lines.map(l=>l.text).join(' ').split(/\s+/).length,est=words/2.1*1000/(Number(S.set.rate)||1)+8000;
+    play(ex.lines.map(l=>({text:l.text,role:l.s==='arjun'?'b':(PN_WHO[ex.who]||'a')})),ex.who,fin);
+    const dog=()=>{if(done)return;if(PL.userPaused===true)return setTimeout(dog,3000);fin()};setTimeout(dog,est);
+  });
+}
+async function pnLoop(P){
+  const gen=P.gen=(P.gen||0)+1;P.auto=true;P.err=null;P.status='The panel is getting ready…';render();
+  let nx=pnNext(P,gen);
+  while(U.pn===P&&P.gen===gen&&!P.done){
+    let ex;try{ex=await nx}catch(e){if(P.gen===gen){P.err=errMsg(e);P.status='';render()}return}
+    if(!ex||P.gen!==gen||P.done)return;
+    nx=ex.last?null:pnNext(P,gen);if(nx)nx.catch(()=>{});
+    P.cur=ex;P.status='';render();
+    await pnPlayEx(ex);
+    if(P.gen!==gen||P.done)return;
+    if(ex.last){P.cur=null;return pnDebrief()}
+    if(nx)P.status='The panel continues…';render();
+  }
+}
+function pnExHtml(P){
+  const ex=P.cur;
+  if(!ex)return P.err?`<div class="fb bad">${esc(P.err)}</div>`:`<p class="mut">${esc(P.status||'The panel is getting ready…')}</p>`;
+  return ex.lines.map(l=>l.s==='arjun'?`<div class="turn b" style="max-width:100%;margin-top:8px"><b>Arjun (you)</b><p style="margin:4px 0">${esc(l.text)}</p></div>`:`<div class="turn a" style="max-width:100%;margin-top:8px"><b>${esc(ex.who)}</b> <span class="mut">${esc(PN_STAGES[ex.stage][1])}</span><p style="font-size:18px;margin:4px 0">${esc(l.text)}</p></div>`).join('')
+    +(PL.voiceBlocked?`<button class="btn" data-a="plToggle">▶ Tap to play</button>`:'')
+    +(P.status?`<p class="mut">${esc(P.status)}</p>`:'')+(P.err?`<div class="fb bad">${esc(P.err)}</div>`:'')+(P.voiceNote?`<p class="mut" style="font-size:13px">${esc(P.voiceNote)}</p>`:'');
+}
 function panelHtml(){
   const P=U.pn,saved=getOpen('panel');
   let h=`<div class="card"><h2>Panel Session</h2><p class="mut">A tough live panel you listen to, start to finish: a hostile CIO, a rival SME and a blunt CFO question Arjun (your voice) through seven stages, from basics to VP level — opening, deep dive, live case with a curveball, leadership, close — one question at a time, following up on what you just said. Then the chair gives you an honest verdict and a debrief answer by answer.</p>
@@ -1652,9 +1727,8 @@ function panelHtml(){
   if(P){
     const st=PN_STAGES[P.stage],q=P.log.filter(x=>x.r==='p').slice(-1)[0];
     h+=`<div class="card"><div>${PN_STAGES.map((s,i)=>`<button class="pill pnst ${i<P.stage||P.done?'okp':''}" data-a="pnGo" data-i="${i}" title="Go to ${esc(s[1])}: ${esc(s[2])}" ${i===P.stage&&!P.done?'aria-current="step" style="outline:2px solid var(--pri)"':''}>${i+1}. ${esc(s[1])}</button>`).join(' ')}<p class="mut" style="margin:6px 0 0;font-size:13px">Tap a stage to jump to it; the panel asks its first question for that stage.</p></div>
-    ${P.done||!q?'':`<div class="turn a" style="max-width:100%;margin-top:10px"><b>${esc(q.who)}</b> <span class="mut">${esc(st[1])}</span><p style="font-size:18px;margin:4px 0">${esc(q.text)}</p>${say(q.text,q.who)}</div>${(()=>{const a=P.log[P.log.length-1];return a&&a.r==='u'?`<div class="turn b" style="max-width:100%;margin-top:8px"><b>Arjun (you)</b><p style="margin:4px 0">${esc(a.text)}</p></div>`:U.load?'':`<p class="mut">Arjun is about to answer…</p>`})()}
-    <p class="mut" style="margin:6px 0">You just listen: Arjun answers in your voice; the panel climbs from basics to deep configuration, a live case, delivery and RFE/RFQ, budget, and VP-level questions, cutting in when an answer drifts.</p><button class="btn alt" data-a="pnEnd">End now and debrief</button>`}
-    ${P.log.length>1&&!P.done?`<details><summary>Transcript so far</summary>${pnLog(P.log.slice(0,-1))}</details>`:''}</div>`;
+    ${P.done?'':pnExHtml(P)+`<p class="mut" style="margin:6px 0;font-size:13px">You just listen: Arjun answers in your voice; the panel climbs from basics to deep configuration, a live case, delivery and RFE/RFQ, budget and VP-level questions, and cuts in when an answer drifts.</p><button class="btn alt" data-a="pnEnd">End now and debrief</button>`}
+    ${P.cur&&P.cur.logStart>0&&!P.done?`<details><summary>Transcript so far</summary>${pnLog(P.log.slice(0,P.cur.logStart))}</details>`:''}</div>`;
     if(P.debrief)h+=pnDebriefHtml(P.debrief,P.log);
   }else if(saved)h+=pnDebriefHtml(saved.data.debrief,saved.data.log);
   return h;
@@ -2121,7 +2195,7 @@ const A={
   kbGo:()=>render(),kbF:d=>{U.m.kbF=d.k;render()},kbOpen:d=>{const x=(U.kbIdx||[])[+d.i];if(x)x.go()},
   kbAsk:d=>{U.m.chatIn=d.t;go('mentor');sendChat()},
   fab:()=>{go('mentor');setTimeout(()=>{const c=document.querySelector('[data-m="chatIn"]');if(c){c.scrollIntoView({block:'center'});c.focus()}},50)},
-  pnStart:()=>pnStart(true),pnListen:()=>pnStart(true),pnAutoOn:()=>{const P=U.pn;if(!P||P.done)return;P.auto=true;render();pnAutoNext()},pnAutoOff:()=>{const P=U.pn;if(P)P.auto=false;plStop();render()},pnSend:pnSend,pnGo:d=>{const P=U.pn,i=+d.i;if(!P||!(i>=0&&i<PN_STAGES.length)||(i===P.stage&&!P.done&&P.log.length))return;P.done=false;P.debrief=null;P.stage=i;P.stageTurns=0;P.next=false;P.sug=null;U.m.pnAns='';plStop();run('The panel moves to '+PN_STAGES[i][1]+'…',pnTurn)},pnSuggest:pnSuggest,pnEnd:pnDebrief,
+  pnStart:()=>pnStart(true),pnListen:()=>pnStart(true),pnAutoOn:()=>{const P=U.pn;if(!P||P.done)return;P.auto=true;render();pnAutoNext()},pnAutoOff:()=>{const P=U.pn;if(P)P.auto=false;plStop();render()},pnSend:pnSend,pnGo:d=>{const P=U.pn,i=+d.i;if(!P||!(i>=0&&i<PN_STAGES.length)||(i===P.stage&&!P.done&&P.cur&&!P.err))return;P.done=false;P.debrief=null;P.stage=i;P.stageTurns=0;P.next=false;P.cur=null;P.err=null;U.m.pnAns='';plStop();pnLoop(P)},pnSuggest:pnSuggest,pnEnd:pnDebrief,
   pnMic:()=>listen(t=>{U.m.pnAns=(U.m.pnAns?U.m.pnAns+' ':'')+t;render()}),
   openPanel:d=>{U.pn=null;U.open.panel=d.id;go('interview')},
   mcq:d=>{U.quiz[d.k]=+d.i;const q=MCQS[d.k];if(q&&!arr(q.correct).map(Number).includes(+d.i))weakAdd(q.q,q.options,q.correct,q.why,q.topic);render()},
@@ -2202,7 +2276,7 @@ const A={
   send:sendChat,mic:()=>listen(t=>{U.m.chatIn=(U.m.chatIn?U.m.chatIn+' ':'')+t;render()}),
   chatClear:()=>{if(confirm('Clear the chat?')){S.chat=[];save();render()}},
   say:d=>{const s=SPK[d.id];if(s)play(s.items||[{text:s.text}],s.title)},
-  plToggle:()=>{if(PL.gem&&!PL.gem.ended){PL.gem.paused?PL.gem.play():PL.gem.pause();return}if(PL.on){PL.on=false;PL.userPaused=true;PL.cur=null;speechSynthesis.cancel();bar()}else{PL.on=true;PL.userPaused=false;if(PL.i>=PL.q.length)PL.i=0;speakNext()}},
+  plToggle:()=>{if(PL.gem&&!PL.gem.ended){if(PL.gem.paused){PL.gem.play();PL.voiceBlocked=false;render()}else PL.gem.pause();return}if(PL.on){PL.on=false;PL.userPaused=true;PL.cur=null;speechSynthesis.cancel();bar()}else{PL.on=true;PL.userPaused=false;if(PL.i>=PL.q.length)PL.i=0;speakNext()}},
   plBack:()=>{PL.i=Math.max(0,PL.i-2);PL.cur=null;speechSynthesis.cancel();if(PL.on)speakNext();else bar()},
   plFwd:()=>{PL.i=Math.min(PL.q.length-1,PL.i+1);PL.cur=null;speechSynthesis.cancel();if(PL.on)speakNext();else bar()},
   plClose:()=>{plStop();PL.q=[];bar()},
