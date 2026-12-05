@@ -316,17 +316,24 @@ function loViz(){let v=document.getElementById('loviz');const live=LO.dia&&windo
   v.style.display='block';document.body.classList.add('lo-viz');v.classList.toggle('min',!!LO.vizHide);const b=document.getElementById('lobar');if(b&&innerWidth<1000)v.style.bottom=(b.offsetHeight+8)+'px';else v.style.bottom='';
   if(LO.flFor!==LO.dia){LO.flFor=LO.dia;LO.cl=null;v.innerHTML=`<div class="vh"><div class="vt"><b>🧭 ${esc(LO.dia.title||LO.title)}</b><span class="mut">follows the voices · tap a box to jump there</span><button class="btn sm alt" data-a="loVizT"></button></div><div class="vc"></div></div><div class="vf"></div>`;LO.fl=FLOW.mount(v.querySelector('.vf'),LO.dia,{uid:'lo',onPick:loJump});const t=LO.takes[LO.i];if(t)loLine(t,0)}
   v.querySelector('[data-a=loVizT]').textContent=LO.vizHide?'▴ Show map':'▾ Hide';}
+const LO_FLOW={
+  qbank:{reveal(){if(typeof QB==='undefined'||!QB.list||!QB.list.length)return;if(!U.qb.cur){const q=qbPick();if(q){q.seen=(q.seen||0)+1;U.qb={cur:q.id,sel:null,show:true};render()}}else if(U.qb.sel==null&&!U.qb.show){U.qb.show=true;render()}},
+    next(){const q=qbPick();if(!q)return false;q.seen=(q.seen||0)+1;U.qb={cur:q.id,sel:null,show:true};try{DB.put('qbank',QB.list)}catch(e){}render();return true}},
+  cert:{reveal(){const Q=U.ctq;if(Q&&Q.qs&&Q.qs[Q.i]&&!Q.checked){Q.sel=arr(Q.qs[Q.i].correct).map(Number);Q.checked=true;render()}},
+    next(){const Q=U.ctq;if(Q&&Q.i<Q.qs.length-1){Q.i++;Q.sel=[];Q.checked=false;render();return true}if(typeof getOpen==='function'&&getOpen('cert')){A.ctQuiz();return 'load'}return false}},
+  mentor:{next(){if(typeof nextTopic!=='function')return false;A.mentorNext();return 'load'}}
+};
 function txtOwn(gen){return !!LO.own}
 async function loRun(gen){
   while(gen===LO.gen&&LO.i<LO.takes.length){const t=LO.takes[LO.i];LO.note=t.audio||t.rec?'':'Preparing the voices…';loBar();
     if(t.ready&&!t.audio)await Promise.race([t.ready,pnWait(LO.started?6000:25000)]);LO.started=true;if(gen!==LO.gen)return;LO.note=t.audio?'':'Browser voice (natural voices busy)';if(t.rec)LO.note='Studio recording';loBar();
     await loPlayTake(t,gen);if(gen!==LO.gen)return;LO.i++;
     if(LO.i>=LO.takes.length&&LO.more){LO.note='Preparing the next part…';loBar();await LO.more;}}
-  if(gen===LO.gen&&U.tab==='qbank'&&LO.tabAt==='qbank'&&!txtOwn(gen)){LO.note='Next question…';loBar();await pnWait(2500);if(gen===LO.gen&&U.tab==='qbank'){const q=qbPick();if(q){q.seen=(q.seen||0)+1;U.qb={cur:q.id,sel:null,show:true};try{DB.put('qbank',QB.list)}catch(e){}render();return loPlay(true)}}}
+  const fl=LO_FLOW[U.tab];if(gen===LO.gen&&fl&&fl.next&&LO.tabAt===U.tab&&!txtOwn(gen)){LO.note='Next one…';loBar();await pnWait(2500);if(gen===LO.gen&&LO.tabAt===U.tab){let r=false;try{r=fl.next()}catch(e){}if(r===true)return loPlay(true);if(r==='load'){LO.on=false;LO.takes=[];LO.note='';loBar();LO.wasLoad=true;return}}}
   if(gen===LO.gen){LO.on=false;LO.note='Finished';loBar();setTimeout(()=>{if(gen===LO.gen&&!LO.on){LO.takes=[];loBar()}},4000)}}
 async function loPlay(force,txt,ttl){LO.own=!!txt;
   if(LO_OWN.has(U.tab)&&!force)return;
-  if(!txt&&U.tab==='qbank'&&typeof QB!=='undefined'&&QB.list&&QB.list.length){if(!U.qb.cur){const q=qbPick();if(q){q.seen=(q.seen||0)+1;U.qb={cur:q.id,sel:null,show:true};render()}}else if(U.qb.sel==null&&!U.qb.show){U.qb.show=true;render()}}
+  if(!txt&&LO_FLOW[U.tab]&&LO_FLOW[U.tab].reveal){try{LO_FLOW[U.tab].reveal()}catch(e){}}
   const t=txt||loText();if(t.length<(force?60:400)){if(force)toast('Nothing to play on this page yet. Pick a topic (or tap 🎙 and say it).');return}
   const sig=hash(U.tab+'|'+t);if(!force&&(LO.heard[sig]||sig===LO.sig))return;LO.sig=sig;LO.heard[sig]=1;
   loStop(true);LO.sess=(LO.sess||0)+1;LO.tabAt=U.tab;const gen=++LO.gen,label=ttl||tabLabel();LO.title=label;LO.on=true;LO.paused=false;LO.takes=[];LO.i=0;LO.more=null;LO.dia=null;LO.started=false;LO.note='Preparing your lesson…';loBar();
