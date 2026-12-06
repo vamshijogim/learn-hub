@@ -2820,7 +2820,7 @@ const O2C=[['Inquiry / quote','📨',/\b(inquir(y|ies)|quotations?|RFQ)\b/i,/\b(
   ['Accounting & cash','🏦',/\b(accounting|FI documents?|revenue|account determination|payments?|cash application|clearing|receivables?)\b/i,/\b(VKOA|F-28|FB70|FBL5N|AR)\b/]];
 function gdFlowAt(t){let best=-1,at=-1;O2C.forEach((g,k)=>{[g[2],g[3]].forEach(re=>{const r=new RegExp(re.source,re.flags+'g');let m;while((m=r.exec(t)))if(m.index>=at){at=m.index;best=k}})});return best}
 function gdFlow(v,src){const o=LO.fl,box=v.querySelector('.gdo');if(!o||!box)return;let k=-1,text='';for(const t of src){k=gdFlowAt(str(t));if(k>=0){text=str(t);break}}if(k<0&&o.fs==null)return;
-  if(!o.fv){o.fv=new Set();box.innerHTML=`<div class="gof"><i class="gotk">📄</i>${O2C.map((g,i)=>`<div class="gos" data-s="${i}"><span class="goi">${g[1]}</span><span class="gol">${esc(g[0])}</span></div>`).join('')}</div><div class="gon mut"></div>`}
+  if(!o.fv||!box.querySelector('.gon')){if(!o.fv)o.fv=new Set();box.innerHTML=`<div class="gof"><i class="gotk">📄</i>${O2C.map((g,i)=>`<div class="gos" data-s="${i}"><span class="goi">${g[1]}</span><span class="gol">${esc(g[0])}</span></div>`).join('')}</div><div class="gon mut"></div>`}
   if(k>=0&&k!==o.fs){o.fs=k;o.fv.add(k)}box.style.display='block';const ss=box.querySelectorAll('.gos');ss.forEach((e,i)=>{e.classList.toggle('on',i===o.fs);e.classList.toggle('seen',o.fv.has(i)&&i!==o.fs)});
   const c=ss[o.fs],tk=box.querySelector('.gotk');if(c&&tk)tk.style.left=(c.offsetLeft+c.offsetWidth/2-11)+'px';
   const codes=[];const r=new RegExp(O2C[o.fs][3].source,'g');let m;while((m=r.exec(str(text))))if(!codes.includes(m[0]))codes.push(m[0]);
