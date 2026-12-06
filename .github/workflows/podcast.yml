@@ -34,7 +34,7 @@ jobs:
         run: |
           sudo apt-get update -qq >/dev/null
           sudo apt-get install -y -qq ffmpeg >/dev/null
-          pip install -q piper-tts edge-tts
+          pip install -q piper-tts edge-tts websockets
           mkdir -p voices
           python -m piper.download_voices --download-dir voices en_US-lessac-high en_US-ryan-high
           edge-tts --list-voices | grep -E 'en-IN|en-US-Ava' || echo "Edge voices not reachable; Piper will be used"
@@ -55,7 +55,7 @@ jobs:
           MAX_RENDER: '200'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TTS_ENGINE: gemini
-          RERECORD_MAX: '2'
+          RERECORD_MAX: '14'
         run: python tools/tts.py
       - name: Flow maps for every episode (the app lights them up in time with the audio)
         env:

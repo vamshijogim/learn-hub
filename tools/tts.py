@@ -273,9 +273,67 @@ def export(frames, rate, out_mp3):
     os.remove(wav)
     return round(secs)
 
+# ---- Gemini Live voices (free, natural, real-time). Each line is spoken by its own Live session, 3 at a time. ----
+LIVE_MODEL = os.environ.get('LIVE_MODEL', 'gemini-4-live')
+LIVE_CAST = {  # who -> (Gemini voice, who they are)
+    'teacher': ('Kore', 'Meera, a warm senior SAP Order-to-Cash coach speaking natural Indian English'),
+    'meera': ('Kore', 'Meera, a warm senior SAP Order-to-Cash coach speaking natural Indian English'),
+    'learner': ('Charon', 'Arjun, a calm principal SAP consultant speaking natural Indian English'),
+    'candidate': ('Charon', 'Arjun, a calm principal SAP consultant speaking natural Indian English'),
+    'arjun': ('Charon', 'Arjun, a calm principal SAP consultant speaking natural Indian English'),
+    'coach': ('Orus', 'a seasoned interview coach speaking natural Indian English'),
+    'interviewer': ('Aoede', 'a sharp, professional client interviewer'), 'host': ('Aoede', 'a friendly, professional host'),
+    'chair': ('Algenib', 'a sceptical client CIO chairing the panel'), 'cfo': ('Orus', 'a blunt client CFO'), 'sme': ('Leda', 'a precise SAP solution architect'),
+}
+LIVE_READ = ('Read the text the user sends aloud EXACTLY as written, word for word, as natural relaxed speech in a real conversation (not reading). '
+             'Say SAP codes the way consultants say them. Never add, answer, summarise or comment; say only that text.')
+
+async def live_line(text, who):
+    import base64, websockets
+    v, desc = LIVE_CAST.get(who, LIVE_CAST['host'])
+    url = f'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key={GEM_KEY}'
+    pcm = bytearray()
+    async with websockets.connect(url, max_size=None, open_timeout=30) as ws:
+        await ws.send(json.dumps({'setup': {'model': f'models/{LIVE_MODEL}', 'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': v}}}},
+                                            'systemInstruction': {'parts': [{'text': f'You are {desc}. {LIVE_READ}'}]}}}))
+        async for raw in ws:
+            m = json.loads(raw)
+            if 'setupComplete' in m:
+                await ws.send(json.dumps({'clientContent': {'turns': [{'role': 'user', 'parts': [{'text': gem_text(text)}]}], 'turnComplete': True}}))
+            sc = m.get('serverContent') or {}
+            for part in (sc.get('modelTurn') or {}).get('parts', []):
+                if 'inlineData' in part: pcm += base64.b64decode(part['inlineData']['data'])
+            if sc.get('turnComplete'): break
+    if not pcm: raise RuntimeError('live: no audio')
+    return bytes(pcm)
+
+async def live_all(lines):
+    sem = asyncio.Semaphore(3)
+    async def one(ln):
+        async with sem:
+            for attempt in range(3):
+                try: return await asyncio.wait_for(live_line(ln['text'], ln.get('who', 'host')), timeout=max(90, len(ln['text']) // 4))
+                except Exception as e:
+                    if attempt == 2: raise
+                    await asyncio.sleep(10 * (attempt + 1))
+    return await asyncio.gather(*[one(ln) for ln in lines])
+
+def render_live(lines, out_mp3):
+    spoken = [ln for ln in lines if ln.get('who') != 'pause' and str(ln.get('text', '')).strip()]
+    clips = asyncio.run(live_all(spoken))
+    pcm, prev = bytearray(), None
+    for ln, a in zip(spoken, clips):
+        if pcm: pcm += b'\x00\x00' * int(GEM_RATE * (0.3 if ln.get('who') != prev else 0.2))
+        pcm += a; prev = ln.get('who')
+    return export([bytes(pcm)], GEM_RATE, out_mp3)
+
 def render(script, out_mp3):
     """Returns (seconds, engine). Gemini first when TTS_ENGINE=gemini; any failure falls back to Edge, then Piper."""
     if GEM_KEY and os.environ.get('TTS_ENGINE', 'edge') == 'gemini':
+        try:
+            return render_live(script['lines'], out_mp3), 'live'
+        except Exception as e:
+            print(f'  live voices failed ({e}); trying Gemini speech for {out_mp3}')
         try:
             return render_gemini(script['lines'], out_mp3), 'gemini'
         except Exception as e:
@@ -296,7 +354,7 @@ def render_item(s, item):
         out = f"audio/{s['id']}.mp3"
         item['file'] = f"{s['id']}.mp3"; item['secs'], e = render(s, out); eng.add(e)
         print(f'rendered {out} with {e}: {item["secs"]}s, {os.path.getsize(out)//1024} KB')
-    item['voice'] = 'gemini' if eng == {'gemini'} else 'mixed' if 'gemini' in eng else 'edge'
+    item['voice'] = 'live' if eng == {'live'} else 'gemini' if eng <= {'live', 'gemini'} else 'mixed' if eng & {'live', 'gemini'} else 'edge'
     item['fmt'] = s.get('fmt', 1); item['title'] = s.get('title', item.get('title'))
     return item
 
@@ -330,7 +388,7 @@ def main():
         if s.get('fmt', 1) > item.get('fmt', 1): render_item(s, item); print(f"re-recorded rewritten {item['id']}")
     # old recordings left ~12 s of silence for the listener to answer; he only listens, so cut every gap over 1.2 s (once per episode)
     for item in idx['items']:
-        if item.get('voice') == 'gemini' or item.get('trimmed'): continue
+        if item.get('voice') in ('gemini', 'live') or item.get('trimmed'): continue
         files = [p['file'] for p in item.get('parts', [])] or [item.get('file')]
         tot = 0
         for fn in [f for f in files if f]:
@@ -347,7 +405,7 @@ def main():
         if tot: item['secs'] = tot
         item['trimmed'] = True; print(f"trimmed gaps: {item['id']} -> {item.get('secs')}s")
     redo = int(os.environ.get('RERECORD_MAX', 0)) if os.environ.get('TTS_ENGINE') == 'gemini' else 0
-    for item in [x for x in idx['items'] if x.get('voice') != 'gemini'][:redo]:
+    for item in [x for x in idx['items'] if x.get('voice') not in ('gemini', 'live')][:redo]:
         f = f"audio/scripts/{item['id']}.json"
         if not os.path.exists(f): continue
         render_item(json.load(open(f)), item); print(f"re-recorded {item['id']} ({item['voice']})")
