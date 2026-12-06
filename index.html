@@ -303,7 +303,27 @@ const KK={st:'idle',p:null,tts:null,
     w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
     let o=44;parts.forEach(a=>{for(let i=0;i<a.length;i++){const x=Math.max(-1,Math.min(1,a[i]));v.setInt16(o,x<0?x*0x8000:x*0x7fff,true);o+=2}});
     LO.src='kk';return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}};
+/* Gemini Live voice (free, natural, real-time): each line is spoken by its own Live session, three at a time, and joined into one clip. */
+const LV={model:'gemini-4-live',bad:false,fail:0};
+const LV_READ='Read the text the user sends aloud EXACTLY as written, word for word, as natural relaxed speech in a real conversation (not reading). Say SAP codes the way consultants say them (V O V 8, V T L A). Never add, answer, summarise or comment; say only that text.';
+function lvSay(key,text,voice,who){return new Promise((res,rej)=>{let n=0;const ch=[],ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(key));
+  const to=setTimeout(()=>{try{ws.close()}catch(e){}rej(new Error('live timeout'))},Math.max(20000,text.length*160));
+  ws.onopen=()=>ws.send(JSON.stringify({setup:{model:'models/'+LV.model,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}},systemInstruction:{parts:[{text:'You are '+who+'. '+LV_READ}]}}}));
+  ws.onmessage=async e=>{let m;try{m=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch(x){return}
+    if(m.setupComplete)ws.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text}]}],turnComplete:true}}));
+    const sc=m.serverContent;if(!sc)return;(sc.modelTurn&&sc.modelTurn.parts||[]).forEach(q=>{if(q.inlineData){const b=Uint8Array.from(atob(q.inlineData.data),c=>c.charCodeAt(0));ch.push(b);n+=b.length}});
+    if(sc.turnComplete){clearTimeout(to);try{ws.close()}catch(x){}n?res(ch):rej(new Error('live: no audio'))}};
+  ws.onerror=()=>{clearTimeout(to);rej(new Error('live error'))};ws.onclose=()=>{clearTimeout(to);if(!n)rej(new Error('live closed'))}})}
+async function lvMake(lines,pick){const key=LS.raw('sc_key');if(!key||LV.bad||S.set.gemVoice===false||!lines.length)return null;
+  const out=new Array(lines.length);let i=0;const work=async()=>{while(i<lines.length){const k=i++;const[v,w]=pick(lines[k]);out[k]=await lvSay(key,lines[k].text,v,w)}};
+  try{await Promise.all([work(),work(),work()])}catch(e){if(++LV.fail>=3)LV.bad=true;return null}LV.fail=0;
+  const gap=new Uint8Array(24000*0.3*2),parts=[];out.forEach((c,j)=>{parts.push(...c);if(j<out.length-1)parts.push(gap)});
+  const len=parts.reduce((a,b)=>a+b.length,0),buf=new Uint8Array(44+len),dv=new DataView(buf.buffer),w=(o,t)=>[...t].forEach((c,x)=>dv.setUint8(o+x,c.charCodeAt(0)));
+  w(0,'RIFF');dv.setUint32(4,36+len,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,24000,true);dv.setUint32(28,48000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,len,true);
+  let o=44;parts.forEach(q=>{buf.set(q,o);o+=q.length});return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
+const LV_MEERA=['Kore','Meera, a warm senior SAP Order-to-Cash coach speaking natural Indian English'],LV_ARJUN=['Charon','Arjun, a calm principal SAP consultant speaking natural Indian English'];
 async function loTts(lines){
+  const lv=await lvMake(lines,l=>l.s==='arjun'?LV_ARJUN:LV_MEERA);if(lv){LO.src='live';return lv}
   const key=LS.raw('sc_key');if(!key||S.set.gemVoice===false||LO.noGem||Date.now()<(LO.cool||0))return KK.make(lines);
   const style='Perform this as a warm, natural one-to-one mentoring session, not text being read: Meera is a senior SAP Order-to-Cash coach (clear, encouraging, Indian English); Arjun is a principal SAP consultant preparing for client panels (calm, curious, natural Indian English accent). Natural pace and real back-and-forth.';
   const body={contents:[{parts:[{text:style+'\n\n'+lines.map(l=>(l.s==='arjun'?'Arjun':'Meera')+': '+l.text).join('\n')}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{multiSpeakerVoiceConfig:{speakerVoiceConfigs:[{speaker:'Meera',voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}},{speaker:'Arjun',voiceConfig:{prebuiltVoiceConfig:{voiceName:'Charon'}}}]}}}};
@@ -1762,7 +1782,7 @@ async function gemTtsList(key){if(GEM_TTS_LIST)return GEM_TTS_LIST;const r=await
 function pcmWavUrl(b64){const pcm=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),hd=new DataView(new ArrayBuffer(44)),w=(o,s)=>[...s].forEach((c,i)=>hd.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');hd.setUint32(4,36+pcm.length,true);w(8,'WAVEfmt ');hd.setUint32(16,16,true);hd.setUint16(20,1,true);hd.setUint16(22,1,true);hd.setUint32(24,24000,true);hd.setUint32(28,48000,true);hd.setUint16(32,2,true);hd.setUint16(34,16,true);w(36,'data');hd.setUint32(40,pcm.length,true);return URL.createObjectURL(new Blob([hd,pcm],{type:'audio/wav'}))}
 async function pnAudio(ex){
   const key=LS.raw('sc_key');if(!key||S.set.gemVoice===false)return null;
-  const g=PN_GV[ex.who]||PN_GV['Client CIO'],a=PN_GV.Candidate;
+  const g=PN_GV[ex.who]||PN_GV['Client CIO'],a=PN_GV.Candidate;{const lv=await lvMake(ex.lines,l=>l.s==='arjun'?[a[0],'Arjun, '+a[1]]:[g[0],'the panelist, '+g[1]]);if(lv)return lv}
   const style='Perform this as a real, tense final-round interview exchange between two people in the same room, not as text being read. Panelist is '+g[1]+'. Arjun is '+a[1]+'. Natural pace, real reactions, short thinking pauses, no gap between turns; when a line ends with a dash the other speaker cuts in at once.';
   const body={contents:[{parts:[{text:style+'\n\n'+ex.lines.map(l=>(l.s==='arjun'?'Arjun':'Panelist')+': '+l.text).join('\n')}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{multiSpeakerVoiceConfig:{speakerVoiceConfigs:[{speaker:'Panelist',voiceConfig:{prebuiltVoiceConfig:{voiceName:g[0]}}},{speaker:'Arjun',voiceConfig:{prebuiltVoiceConfig:{voiceName:a[0]}}}]}}}};
   let last='';
