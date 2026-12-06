@@ -2362,7 +2362,7 @@ function render(){
   window.scrollTo(0,y);
   loAfter();
 }
-function go(t){if(t!==U.tab&&(LO.on||LO.takes.length)){loStop();LO.dia=null;loViz()}U.tab=t;S.lastTab=t;render();window.scrollTo(0,0)}
+function go(t){if(t!==U.tab&&(LO.on||LO.takes.length)){loStop();LO.dia=null;loViz()}if(U.tab==='interview'&&t!=='interview'&&U.pn&&PL.gem&&!PL.gem.paused){try{PL.gem.pause()}catch(e){}PL.pnHeld=PL.gem}U.tab=t;S.lastTab=t;render();window.scrollTo(0,0);if(t==='interview'&&PL.pnHeld){if(PL.gem===PL.pnHeld)PL.pnHeld.play().catch(()=>{});PL.pnHeld=null}loViz()}
 const openIt=k=>d=>{U.open[k]=d.id;if(k==='course')U.lesson=null;if(k==='interview')U.iv=null;go(k==='pack'?'research':k)};
 const A={
   epMake:d=>{const t=clean(d.t||U.m.epQ);if(!t)return toast('Pick or type a topic',true);U.m.epQ='';return run('Writing your episode…',async()=>{const e=libOf('episode').find(x=>x.topic===t)||await buildEpisode(t);DRV.list='career';DRV.tracks=[{title:'Mentor: '+e.title,kind:'episode',items:episodeItems(e)}];DRV.i=0;DRV.on=true;TALK.on=false;mediaOn();drivePlay()})},
