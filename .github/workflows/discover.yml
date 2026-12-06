@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: Type manga (only the manga episode) or concepts (only the See-it-move concept maps)
+        description: Type manga (only the manga episode), concepts (only the See-it-move concept maps) or internships (only the weekly internship hunt)
         default: ''
   schedule:
     - cron: '41 2 * * 1,4'
@@ -23,36 +23,42 @@ jobs:
         with:
           node-version: 22
       - name: Read SAP and tech news, pick what matters, plan new SOPs and episodes
-        if: github.event.inputs.only != 'manga' && github.event.inputs.only != 'concepts'
+        if: github.event.inputs.only != 'manga' && github.event.inputs.only != 'concepts' && github.event.inputs.only != 'internships'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node tools/discover.mjs
       - name: Weekly mentor plan (path to VP, this week's 3 topics from the latest news)
-        if: github.event.inputs.only != 'manga' && github.event.inputs.only != 'concepts'
+        if: github.event.inputs.only != 'manga' && github.event.inputs.only != 'concepts' && github.event.inputs.only != 'internships'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node tools/mentor.mjs || echo 'mentor plan skipped'
       - name: Weekly manga lesson (one new episode each Sunday night, teen-safe checks)
-        if: github.event.inputs.only != 'concepts'
+        if: github.event.inputs.only != 'concepts' && github.event.inputs.only != 'internships'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node tools/manga.mjs || echo 'manga skipped'
       - name: See-it-move concept maps (a few new topics per run, teen-safe checks)
-        if: github.event.inputs.only != 'manga'
+        if: github.event.inputs.only != 'manga' && github.event.inputs.only != 'internships'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CONCEPTS_PER_RUN: ${{ github.event.inputs.only == 'concepts' && '8' || '3' }}
         run: node tools/concepts.mjs || echo 'concepts skipped'
+      - name: Weekly internship and program hunt (Mondays only, official pages only, never applies)
+        if: github.event.inputs.only == 'internships' || (github.event_name == 'schedule' && github.event.schedule == '41 2 * * 1,4')
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ "${{ github.event.inputs.only }}" = "internships" ] || [ "$(date -u +%u)" = "1" ]; then node tools/internships.mjs || echo 'internships skipped'; else echo 'Not Monday'; fi
       - name: Save
         run: |
           git config user.name "scout-bot"
           git config user.email "scout-bot@users.noreply.github.com"
-          git add library/news.json library/sop2/added.json audio/topics.json mentor manga concepts
+          git add library/news.json library/sop2/added.json audio/topics.json mentor manga concepts internships
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git commit -m "Weekly innovation scout"
           for i in 1 2 3; do git pull --rebase origin main && git push origin main && break; sleep 5; done
       - name: Start building the new SOPs and episodes
-        if: github.event.inputs.only != 'manga' && github.event.inputs.only != 'concepts'
+        if: github.event.inputs.only != 'manga' && github.event.inputs.only != 'concepts' && github.event.inputs.only != 'internships'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
