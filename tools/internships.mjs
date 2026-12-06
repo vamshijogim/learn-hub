@@ -30,11 +30,11 @@ const safeHost = h => !!h && (OK_TLD.test(h) || OK_DOM.some(d => h === d || h.en
 const t = (v, n) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 async function gem(prompt) {
-  for (const m of MODELS) for (let k = 0; k < 2; k++) {
+  for (const search of [true, false]) for (const m of MODELS) for (let k = 0; k < 2; k++) {
     try {
       const r = await fetch(`${BASE}/${m}:generateContent?key=${KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(120000),
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.2 } }) });
-      if (r.status === 429 || r.status >= 500) { await sleep(8000); continue; }
+        body: JSON.stringify(Object.assign({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2 } }, search ? { tools: [{ google_search: {} }] } : {})) });
+      if (!r.ok) { console.log('gemini http', r.status, m, search ? 'search' : 'plain', (await r.text()).slice(0, 200).replace(/\s+/g, ' ')); if (r.status === 429 || r.status >= 500) await sleep(8000); else break; continue; }
       const j = await r.json(); const c = j.candidates && j.candidates[0];
       const text = ((c && c.content && c.content.parts) || []).map(p => p.text || '').join('');
       const src = ((c && c.groundingMetadata && c.groundingMetadata.groundingChunks) || []).map(g => g.web && g.web.title).filter(Boolean).map(s => s.toLowerCase().replace(/^www\./, ''));
