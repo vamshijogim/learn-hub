@@ -104,7 +104,7 @@ details{border-radius:8px}code{background:#f2f3f7;color:#273469}
 @media (max-width:640px){header{padding:10px 12px 2px}header h1{font-size:19px;margin:4px 0 0}header p,header .legend,header .kick span{display:none}
 nav{display:flex;overflow-x:auto;gap:6px;padding:8px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav button{flex:0 0 auto;padding:7px 11px}nav button span{display:none}nav button b{font-size:13.5px;white-space:nowrap}
 .subnav{display:flex;overflow-x:auto;white-space:nowrap;gap:4px;padding:0 12px}.subnav .tag{flex:0 0 auto}main{padding:4px 12px 30px}.fab{bottom:90px;right:12px}}
-</style>
+#loviz .vck{padding:4px 0 6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px}#loviz.min .vck{display:none}.ckb{flex:1 0 100%;height:6px;background:var(--line);border-radius:4px;overflow:hidden}.ckb i{display:block;height:100%;background:var(--ok);transition:width .4s}.ckc{padding:2px 7px;border-radius:10px;border:1px solid var(--line);color:var(--mut)}.ckc.on{background:var(--okbg);color:var(--ink);border-color:var(--ok)}.ckc.cur{border-color:var(--pri);font-weight:600;color:var(--ink)}#sbov,#tlov{position:fixed;inset:12px;z-index:80;background:var(--card);border:1px solid var(--pri);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.4);overflow:auto;padding:0 14px 14px;display:none}#tlov{inset:auto 12px 12px 12px;max-height:60vh}.sbh{position:sticky;top:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}.sbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.sbc{text-align:left;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit}.sbc:hover{border-color:var(--pri)}.sbmap{margin:8px 0}.sbbox{border-left:3px solid var(--pri);padding:4px 0 4px 10px;margin:10px 0}.sbt{font-weight:600;margin-bottom:4px}.sbl{padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.45}.sbl.red{background:var(--badbg)}.sbw{font-weight:600;color:var(--pri)}.sbb{float:right;display:inline-flex;gap:4px;margin-left:6px}.fcb{margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:10px;font-size:13px}.fcl{padding:4px 0}.fcl.ok{color:var(--ink)}.fcl.bad{color:var(--bad)}.fcl.unk{color:var(--warn)}.tlc{max-height:38vh;overflow:auto}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -244,8 +244,8 @@ function speakNext(){
   PL.cur=u;speechSynthesis.speak(u);bar();
   document.querySelectorAll('.turn').forEach((e,i)=>e.classList.toggle('now',PL.on&&i===c.n&&U.tab==='interview'));
 }
-function podHush(){const a=document.getElementById('podAud');if(a&&!a.paused){try{a.pause()}catch(e){}}if(PV.on){PV.on=false;try{loViz()}catch(e){}}}
-function podResume(){const a=document.getElementById('podAud');if(LO.on||LO.takes.length){loStop();LO.dia=null}if(DRV.on||TALK.on){TALK.on=false;DRV.on=false;PL.onEnd=null;PL.q=[]}if(PL.on||PL.gem)plStop();if(PV.dia&&!PV.on&&a&&PV.src===a.src){PV.on=true;PV.cl=null;loViz();pvTick()}}
+function podHush(){if(typeof TL!=="undefined"&&TL.on)tlStop();const a=document.getElementById('podAud');if(a&&!a.paused){try{a.pause()}catch(e){}}if(PV.on){PV.on=false;try{loViz()}catch(e){}}}
+function podResume(){if(typeof TL!=="undefined"&&TL.on)tlStop();const a=document.getElementById('podAud');if(LO.on||LO.takes.length){loStop();LO.dia=null}if(DRV.on||TALK.on){TALK.on=false;DRV.on=false;PL.onEnd=null;PL.q=[]}if(PL.on||PL.gem)plStop();if(PV.dia&&!PV.on&&a&&PV.src===a.src){PV.on=true;PV.cl=null;loViz();pvTick()}}
 function plStop(){PL.on=false;PL.cur=null;try{speechSynthesis.cancel()}catch(e){}try{if(PL.gem){PL.gem.pause();PL.gem=null}}catch(e){}bar()}
 function bar(){
   const b=$('#bar');if(!PL.q.length){b.style.display='none';return}
@@ -346,7 +346,7 @@ function loViz(){let v=document.getElementById('loviz');const useLo=!!(LO.dia&&(
   if(!live){if(v)v.style.display='none';document.body.classList.remove('lo-viz');LO.flFor=null;return}
   if(!v){v=document.createElement('div');v.id='loviz';document.body.append(v)}
   v.style.display='block';document.body.classList.add('lo-viz');v.classList.toggle('min',!!LO.vizHide);const b=document.getElementById(useLo?'lobar':'bar');if(b&&b.offsetHeight&&innerWidth<1000)v.style.bottom=(b.offsetHeight+8)+'px';else v.style.bottom='';
-  if(LO.flFor!==D){LO.flFor=D;LO.cl=null;PV.cl=null;v.innerHTML=`<div class="vh"><div class="vt"><b>🧭 ${esc(D.title||LO.title)}</b><span class="mut">follows the voices · tap a box to jump there</span><button class="btn sm alt" data-a="loVizT"></button></div><div class="vc"></div></div><div class="vf"></div>`;LO.fl=FLOW.mount(v.querySelector('.vf'),D,{uid:'lo',onPick:useLo?loJump:(usePn?()=>{}:pvJump)});if(useLo){const t=LO.takes[LO.i];if(t)loLine(t,0)}else if(usePn)pnShow(PNV.t);else pvTick()}
+  if(LO.flFor!==D){LO.flFor=D;LO.cl=null;PV.cl=null;v.innerHTML=`<div class="vh"><div class="vt"><b>🧭 ${esc(D.title||LO.title)}</b><span class="mut">follows the voices · tap a box to jump there</span><button class="btn sm alt" data-a="loVizT"></button></div><div class="vc"></div></div><div class="vck"></div><div class="vf"></div>`;LO.fl=FLOW.mount(v.querySelector('.vf'),D,{uid:'lo',onPick:useLo?loJump:(usePn?()=>{}:pvJump)});ckInit(D);if(useLo){const t=LO.takes[LO.i];if(t)loLine(t,0)}else if(usePn)pnShow(PNV.t);else pvTick()}
   v.querySelector('[data-a=loVizT]').textContent=LO.vizHide?'▴ Show map':'▾ Hide';}
 const LO_FLOW={
   qbank:{pick:c=>!!c.querySelector('[data-a=qbFlag],[data-a=qbSel],[data-a=qbShow]'),reveal(){if(typeof QB==='undefined'||!QB.list||!QB.list.length)return;if(!U.qb.cur){const q=qbPick();if(q){q.seen=(q.seen||0)+1;U.qb={cur:q.id,sel:null,show:true};render()}}else if(U.qb.sel==null&&!U.qb.show){U.qb.show=true;render()}},
@@ -2010,7 +2010,7 @@ async function pvSpec(id,part){const[sc,mp]=await Promise.all([pvJ('audio/script
   const L=part>=0?arr(sc.parts&&sc.parts[part]&&sc.parts[part].lines):(sc.parts&&sc.parts.length?arr(sc.parts[0].lines):arr(sc.lines)),T=part>=0||(sc.parts&&sc.parts.length)?arr(mp.parts&&mp.parts[Math.max(part,0)]):arr(mp.n);
   if(!L.length)return null;return{dia:{title:mp.title||sc.title,nodes:mp.nodes,edges:mp.edges},lines:L.map((l,i)=>({who:str(l.who),s:/^(learner|candidate)$/.test(l.who)?'arjun':'meera',text:str(l.text),n:T[i]}))}}
 async function pvLoad(x,t){const key=t.id;PV.key=key;PV.src=(document.getElementById('podAud')||{}).src;PV.on=false;PV.dia=null;loViz();const part=String(t.id).includes('#')?+String(t.id).split('#')[1]:-1;
-  const sp=await pvSpec(x.id,part);if(PV.key!==key||!sp)return;PV.lines=sp.lines;let tot=0;PV.cum=PV.lines.map(l=>(tot+=l.text.length));PV.tot=tot;PV.dia=sp.dia;PV.on=true;PV.cl=null;loViz();pvTick()}
+  const sp=await pvSpec(x.id,part);if(PV.key!==key||!sp)return;PV.lines=sp.lines;let tot=0;PV.cum=PV.lines.map(l=>(tot+=l.text.length));PV.tot=tot;PV.dia=sp.dia;PV.on=true;PV.cl=null;loViz();pvTick();sbSeek(key)}
 function pvTick(){if(!PV.on||LO.on)return;const a=document.getElementById('podAud');if(!a||!a.duration||!PV.tot)return;const f=a.currentTime/a.duration*PV.tot;let i=PV.cum.findIndex(c=>c>=f);if(i<0)i=PV.lines.length-1;const l=PV.lines[i];
   if(!l||l===PV.cl)return;const v=document.getElementById('loviz');if(!v)return;PV.cl=l;const c=v.querySelector('.vc');if(c)c.innerHTML=`<b>${esc(WHO[l.who]||cap(l.who))}:</b> ${esc(l.text)}`;if(l.n&&LO.fl)LO.fl.focus(l.n,true)}
 function pvJump(id){const a=document.getElementById('podAud'),k=PV.lines.findIndex(l=>l.n===id);if(!a||k<0||!a.duration)return;a.currentTime=(k?PV.cum[k-1]:0)/PV.tot*a.duration+0.2;if(a.paused)a.play().catch(()=>{});PV.cl=null;pvTick()}
@@ -2232,7 +2232,7 @@ views.drive=()=>{
   <h3>Up next</h3>${DRV.tracks.slice(DRV.i+1,DRV.i+6).map((x,k)=>`<div class="mut">${DRV.i+k+2}. ${esc(x.title)}</div>`).join('')||'<div class="mut">Nothing after this.</div>'}</div>`:'');
   return now+`<div class="card drive"><h2>Drive mode</h2><p class="mut">Hands-free listening for the car, a walk or the gym. Pick a playlist, press Play, and put the phone down. Bluetooth and steering-wheel buttons work where your phone passes them on: play/pause, next and previous. It remembers where you stopped.</p>
   <div class="fb info"><b>Safety:</b> set it up before you drive and don't look at or touch the screen while driving. "Answer out loud" listens through the microphone, so use it only where talking is safe for you.</div>
-  <div class="fb ok"><b>📱 Phone, screen locked:</b> play the recorded episodes. They keep going one after another with the screen off, show the moving map when you look, and the lock screen has back 15 s and next.<div class="dgrid" style="margin-top:8px">${['all'].concat([...new Set(arr(POD.idx&&POD.idx.items).map(x=>x.group))]).map(g=>`<button class="dbtn" data-a="drvRec" data-g="${esc(g)}">▶ ${esc(g==='all'?'Everything':g)}</button>`).join('')}</div></div>
+  <div class="fb info"><b>🆕 New:</b> <button class="btn" data-a="tlGo">🗣 Talk live with Meera</button> <button class="btn alt" data-a="sbOpen">🎬 Storyboards</button> <a class="btn alt" href="timer.html" target="_blank" rel="noopener">⏱ Study timer</a></div><div class="fb ok"><b>📱 Phone, screen locked:</b> play the recorded episodes. They keep going one after another with the screen off, show the moving map when you look, and the lock screen has back 15 s and next.<div class="dgrid" style="margin-top:8px">${['all'].concat([...new Set(arr(POD.idx&&POD.idx.items).map(x=>x.group))]).map(g=>`<button class="dbtn" data-a="drvRec" data-g="${esc(g)}">▶ ${esc(g==='all'?'Everything':g)}</button>`).join('')}</div></div>
   <div class="dgrid">${DRIVE_LISTS.map(([k,l])=>`<button class="dbtn ${DRV.list===k?'on':''}" data-a="drvList" data-k="${k}">${esc(l)}</button>`).join('')}</div>
   <h3>Career mentor episodes</h3><p class="mut">Short spoken episodes on interviews, salary negotiation, promotions and raises, career progression and new technologies that build on your SAP experience. New ones are written in the background; ${libOf('episode').length} ready.</p>
   <div>${CAREER.map(c=>`<button class="tag" data-a="epMake" data-t="${esc(c[1])}" title="${esc(c[0])}">${libOf('episode').some(e=>e.topic===c[1])?'✓ ':''}${esc(c[1])}</button>`).join('')}</div>
@@ -2657,6 +2657,86 @@ Object.assign(A,{
 });
 document.addEventListener('click',e=>{LO.user=true;LO.click=Date.now();const a=e.target.closest&&e.target.closest('[data-a]');LO.lastA=a?a.dataset.a:''},true);
 document.addEventListener('change',e=>{if(e.target&&e.target.closest&&e.target.closest('#lobar')&&'rate' in (e.target.dataset||{})&&PL.gem)PL.gem.playbackRate=Number(e.target.value)||1});
+/* ===== Built from Discover ideas (Dec 2026): live checklist, storyboards + preview gallery, fact check, talk live ===== */
+const CK={D:null,seen:new Set(),cur:null};
+function ckInit(D){if(CK.D!==D){CK.D=D;CK.seen=new Set();CK.cur=null}const f=LO.fl;if(f&&!f.__ck&&typeof f.focus==='function'){const f0=f.focus.bind(f);f.focus=(id,x)=>{if(id&&CK.D){CK.seen.add(id);CK.cur=id;ckDraw()}return f0(id,x)};f.__ck=1}ckDraw()}
+function ckDraw(){const v=document.getElementById('loviz'),c=v&&v.querySelector('.vck');if(!c||!CK.D)return;const N=arr(CK.D.nodes),k=N.filter(n=>CK.seen.has(n.id)).length;
+  c.innerHTML=`<div class="ckb"><i style="width:${N.length?Math.round(k/N.length*100):0}%"></i></div><span class="mut">✅ ${k} of ${N.length} topics covered</span> ${N.map(n=>`<span class="ckc${CK.seen.has(n.id)?' on':''}${n.id===CK.cur?' cur':''}">${n.id===CK.cur?'▶':CK.seen.has(n.id)?'✓':'○'} ${esc(str(n.label))}</span>`).join('')}`}
+
+/* Storyboards: every episode's map, its lines grouped by box, play from any line, mark lines to redo */
+const SB={id:null,P:null,dia:null,title:''};
+function sbEl(){let o=document.getElementById('sbov');if(!o){o=document.createElement('div');o.id='sbov';document.body.append(o)}o.style.display='block';document.body.classList.add('sb-open');return o}
+function sbClose(){const o=document.getElementById('sbov');if(o){o.style.display='none';o.innerHTML=''}document.body.classList.remove('sb-open');SB.id=null}
+async function sbOpen(){const o=sbEl();if(!POD.idx)await podLoad();const L=arr(POD.idx&&POD.idx.items);const G=[...new Set(L.map(x=>x.group))];
+  o.innerHTML=`<div class="sbh"><b>🎬 Storyboards · ${L.length} episodes</b><button class="btn sm alt" data-a="sbX">✕ Close</button></div><p class="mut">Each episode as a storyboard: its map, every line under the box it explains. ▶ plays from that line. ✎ marks a line to redo.</p>`+
+  (L.length?G.map(g=>`<h3>${esc(str(g))}</h3><div class="sbg">${L.filter(x=>x.group===g).map(x=>`<button class="sbc" data-a="sbEp" data-id="${esc(str(x.id))}"><b>${esc(str(x.title))}</b><span class="mut">${Math.round((+x.secs||0)/60)} min${(S.redo&&arr(S.redo[x.id]).length)?' · ✎ '+S.redo[x.id].length+' to redo':''}</span></button>`).join('')}</div>`).join(''):'<p class="mut">No episodes yet.</p>')}
+async function sbEp(id){const o=sbEl();o.innerHTML='<p class="mut">Loading the storyboard…</p>';const[sc,mp]=await Promise.all([pvJ('audio/scripts/'+id+'.json'),pvJ('audio/maps/'+id+'.json')]);
+  if(!sc||!mp||!arr(mp.nodes).length){o.innerHTML='<div class="sbh"><b>🎬 Storyboard</b><button class="btn sm alt" data-a="sbBack">← All episodes</button></div><p class="mut">This episode has no map yet. It gets one on the next nightly run.</p>';return}
+  const parted=!!(sc.parts&&sc.parts.length),P=parted?sc.parts.map((p,i)=>({lines:arr(p.lines),n:arr(mp.parts&&mp.parts[i])})):[{lines:arr(sc.lines),n:arr(mp.n)}];
+  SB.id=id;SB.P=P;SB.parted=parted;SB.dia={title:mp.title||sc.title,nodes:mp.nodes,edges:mp.edges};const lab={};arr(mp.nodes).forEach(n=>lab[n.id]=str(n.label));const red=new Set(arr(S.redo&&S.redo[id]));
+  o.innerHTML=`<div class="sbh"><b>🎬 ${esc(str(SB.dia.title))}</b><span><button class="btn sm alt" data-a="sbBack">← All episodes</button> <button class="btn sm alt" data-a="sbX">✕</button></span></div><div class="sbmap"></div>`+
+  (red.size?`<div class="fb warn">✎ ${red.size} line${red.size>1?'s':''} marked to redo. <button class="btn sm alt" data-a="sbCopy">📋 Copy them</button></div>`:'')+
+  P.map((p,pi)=>{const grp=[];p.lines.forEach((l,k)=>{const n=p.n[k];if(!grp.length||grp[grp.length-1].n!==n)grp.push({n,ls:[]});grp[grp.length-1].ls.push(k)});
+    return (P.length>1?`<h3>Part ${pi+1}</h3>`:'')+grp.map(g=>`<div class="sbbox" data-n="${esc(str(g.n))}"><div class="sbt">🧩 ${esc(lab[g.n]||'Talk')}</div>${g.ls.map(k=>{const l=p.lines[k],r=red.has(pi+':'+k);return `<div class="sbl${r?' red':''}"><span class="sbw">${/^(learner|candidate)$/.test(str(l.who))?'Arjun':'Meera'}</span> ${esc(str(l.text).slice(0,260))}<span class="sbb"><button class="btn sm" data-a="sbPlay" data-p="${pi}" data-k="${k}" title="Play from here">▶</button><button class="btn sm alt" data-a="sbMark" data-p="${pi}" data-k="${k}" title="Mark to redo">${r?'✎ ✓':'✎'}</button></span></div>`}).join('')}</div>`).join('')}).join('');
+  try{FLOW.mount(o.querySelector('.sbmap'),SB.dia,{uid:'sb',onPick:n=>{const b=o.querySelector('.sbbox[data-n="'+CSS.escape(String(n))+'"]');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})}})}catch(e){}}
+function sbPlay(p,k){const id=SB.id;if(!id)return;const L0=podList();U.m.podG='all';const L=podList(),i=L.findIndex(x=>x.id===id);if(i<0)return toast('Episode not found',true);
+  const T=podTracks(L[i]).map(t=>Object.assign({k:i},t)),want=SB.parted?id+'#'+p:id;let j=T.findIndex(t=>String(t.id)===want);if(j<0)j=0;
+  SB.seek={key:String(T[j].id),k:+k};sbClose();POD.q=T;podStep(j);if(L0.length!==L.length)softRender()}
+function sbSeek(key){if(!SB.seek||SB.seek.key!==String(key))return;const k=Math.min(SB.seek.k,PV.lines.length-1);SB.seek=null;const a=document.getElementById('podAud');if(!a)return;
+  const f=()=>{if(!PV.tot||!a.duration)return;a.currentTime=(k>0?PV.cum[k-1]:0)/PV.tot*a.duration+0.2;PV.cl=null;pvTick()};a.duration?f():a.addEventListener('loadedmetadata',()=>setTimeout(f,0),{once:true})}
+
+/* Fact check a mentor answer: grounded search; ✓ only when the claim has a quote AND its source is one Google actually returned */
+function fcHost(u){try{return new URL(u).hostname.replace(/^www\./,'').toLowerCase()}catch(e){return ''}}
+async function fcGo(i){const m=S.chat[i];if(!m||m.r!=='m')return;if(!LS.raw('sc_key'))return toast('Add your Gemini key in Settings first',true);
+  await run('Checking the facts in that answer…',async()=>{
+    const j=await aj('Fact-check this SAP mentor answer against current, authoritative web sources (help.sap.com, SAP community, SAP notes summaries, reputable consultancies). List each checkable factual claim (max 6). For each: claim (short), verdict (supported | unclear | wrong), quote (an exact short sentence from the source that supports or contradicts it; empty if none), url (the page you took the quote from), fix (if wrong or unclear, the correct statement in one sentence). Return JSON {"claims":[...]}.\n\nANSWER:\n'+m.t.slice(0,4000),{search:true,nocache:true,temp:0.1});
+    const src=arr(LASTSRC),hosts=src.map(s=>str(s.title).toLowerCase().replace(/^www\./,'')).concat(src.map(s=>fcHost(s.uri)));
+    m.fc={at:Date.now(),src:src.slice(0,8),claims:arr(j&&j.claims).slice(0,6).map(c=>{const h=fcHost(str(c.url)),grounded=!!h&&hosts.some(x=>x&&(h===x||h.endsWith('.'+x)||x.endsWith('.'+h)));const v=str(c.verdict).toLowerCase();
+      return{claim:str(c.claim).slice(0,300),quote:str(c.quote).slice(0,400),url:/^https?:\/\//.test(str(c.url))?str(c.url):'',fix:str(c.fix).slice(0,400),ok:v==='supported'&&grounded&&!!str(c.quote).trim(),bad:v==='wrong'&&grounded}})};
+    if(!m.fc.claims.length)m.fc.none=true;save()})}
+function fcHtml(m){const F=m.fc;if(!F)return'';if(F.none)return '<div class="fcb"><span class="mut">🔎 No checkable facts found, or the search returned nothing.</span></div>';
+  const n=F.claims.filter(c=>c.ok).length;return `<div class="fcb"><b>🔎 Fact check: ${n} of ${F.claims.length} confirmed by a source</b>${F.claims.map(c=>`<div class="fcl ${c.ok?'ok':c.bad?'bad':'unk'}">${c.ok?'✓':c.bad?'✗':'⚠'} ${esc(c.claim)}${c.quote?`<div class="mut">“${esc(c.quote)}”${c.url?' '+link(c.url,fcHost(c.url)||'source'):''}</div>`:''}${!c.ok&&c.fix?`<div><b>Correct:</b> ${esc(c.fix)}</div>`:''}${!c.ok&&!c.bad?'<div class="mut">Not confirmed by a source Google returned. Check it yourself before using it.</div>':''}</div>`).join('')}</div>`}
+
+/* Talk live: hands-free voice chat with Meera (Gemini Live, your key). Mic in at 16 kHz, her voice out at 24 kHz, captions both ways */
+const TL={on:false,cap:[]};
+function tlEl(){let o=document.getElementById('tlov');if(!o){o=document.createElement('div');o.id='tlov';document.body.append(o)}return o}
+function tlDraw(msg){const o=tlEl();if(!TL.on&&!msg){o.style.display='none';return}o.style.display='block';
+  o.innerHTML=`<div class="sbh"><b>🗣 Talking live with Meera</b><button class="btn sm" data-a="tlStop">⏹ Stop</button></div><p class="mut">${esc(msg||TL.state||'Listening… just talk. Interrupt her any time.')}</p><div class="tlc">${TL.cap.slice(-12).map(c=>`<div class="msg ${c.w==='you'?'u':'m'}"><b>${c.w==='you'?'You':'Meera'}:</b> ${esc(c.t)}</div>`).join('')}</div>`;const c=o.querySelector('.tlc');if(c)c.scrollTop=c.scrollHeight}
+function tlCap(w,t){if(!t)return;const l=TL.cap[TL.cap.length-1];if(l&&l.w===w&&!l.done)l.t+=t;else TL.cap.push({w,t});tlDraw()}
+async function tlStart(){if(TL.on)return;const key=LS.raw('sc_key');if(!key)return toast('Add your Gemini key in Settings first',true);
+  try{podHush()}catch(e){}if(LO.on||LO.takes.length)loStop(true);if(DRV.on||TALK.on){TALK.on=false;DRV.on=false;PL.onEnd=null;PL.q=[]}if(PL.on||PL.gem)plStop();
+  let mic;try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){return toast('Allow the microphone to talk live',true)}
+  TL.on=true;TL.cap=[];TL.mic=mic;TL.state='Connecting…';tlDraw();TL.out=new AudioContext({sampleRate:24000});TL.at=0;TL.srcs=[];
+  const ws=TL.ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(key));TL.ready=false;
+  const sys='You are Meera, a warm senior SAP Order-to-Cash coach speaking natural Indian English in a live voice call with your learner. Keep each reply under 30 seconds, plain spoken words (no lists, no markdown), and end with one short question back. If interrupted, stop and listen. '+(typeof memContext==='function'?str(memContext()).slice(0,1500):'');
+  TL.kill=setTimeout(()=>{if(TL.on){tlStop();toast('Live talk ends after 15 minutes. Tap Talk live again to continue.')}},15*60000);
+  TL.slow=setTimeout(()=>{if(TL.on&&!TL.ready){tlStop();toast('Live voice did not connect. Try again in a minute.',true)}},12000);
+  ws.onopen=()=>ws.send(JSON.stringify({setup:{model:'models/'+LV.model,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}},systemInstruction:{parts:[{text:sys}]},inputAudioTranscription:{},outputAudioTranscription:{}}}));
+  ws.onmessage=async e=>{let m;try{m=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch(x){return}
+    if(m.setupComplete){TL.ready=true;clearTimeout(TL.slow);TL.state='Listening… just talk. Interrupt her any time.';tlDraw();tlMic()}
+    const sc=m.serverContent;if(!sc)return;if(sc.interrupted){tlFlush()}
+    if(sc.inputTranscription&&sc.inputTranscription.text){const l=TL.cap[TL.cap.length-1];if(l&&l.w!=='you')l.done=true;tlCap('you',sc.inputTranscription.text)}
+    if(sc.outputTranscription&&sc.outputTranscription.text){const l=TL.cap[TL.cap.length-1];if(l&&l.w==='you')l.done=true;tlCap('meera',sc.outputTranscription.text)}
+    (sc.modelTurn&&sc.modelTurn.parts||[]).forEach(q=>{if(q.inlineData&&q.inlineData.data)tlPlay(q.inlineData.data)});
+    if(sc.turnComplete){const l=TL.cap[TL.cap.length-1];if(l)l.done=true}};
+  ws.onerror=()=>{if(TL.on){tlStop();toast('Live voice connection failed',true)}};ws.onclose=()=>{if(TL.on){tlStop();toast('Live talk ended')}}}
+function tlMic(){const ctx=TL.inc=new AudioContext({sampleRate:16000}),s=ctx.createMediaStreamSource(TL.mic),p=TL.proc=ctx.createScriptProcessor(2048,1,1),z=ctx.createGain();z.gain.value=0;
+  p.onaudioprocess=ev=>{if(!TL.on||!TL.ready||TL.ws.readyState!==1)return;const f=ev.inputBuffer.getChannelData(0),b=new Int16Array(f.length);for(let i=0;i<f.length;i++){const v=Math.max(-1,Math.min(1,f[i]));b[i]=v<0?v*32768:v*32767}
+    let s2='';const u=new Uint8Array(b.buffer);for(let i=0;i<u.length;i+=0x8000)s2+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));TL.ws.send(JSON.stringify({realtimeInput:{audio:{data:btoa(s2),mimeType:'audio/pcm;rate=16000'}}}))};
+  s.connect(p);p.connect(z);z.connect(ctx.destination)}
+function tlPlay(b64){const c=TL.out;if(!c)return;const u=Uint8Array.from(atob(b64),x=>x.charCodeAt(0)),n=u.length>>1,dv=new DataView(u.buffer),buf=c.createBuffer(1,n,24000),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=dv.getInt16(i*2,true)/32768;
+  const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);const t=Math.max(c.currentTime+0.05,TL.at);s.start(t);TL.at=t+buf.duration;TL.srcs.push(s);s.onended=()=>{TL.srcs=TL.srcs.filter(x=>x!==s)}}
+function tlFlush(){(TL.srcs||[]).forEach(s=>{try{s.stop()}catch(e){}});TL.srcs=[];TL.at=0}
+function tlStop(){const was=TL.on;TL.on=false;clearTimeout(TL.kill);clearTimeout(TL.slow);tlFlush();try{TL.proc&&(TL.proc.onaudioprocess=null)}catch(e){}try{TL.ws&&TL.ws.close()}catch(e){}try{TL.mic&&TL.mic.getTracks().forEach(t=>t.stop())}catch(e){}try{TL.inc&&TL.inc.close()}catch(e){}try{TL.out&&TL.out.close()}catch(e){}TL.inc=TL.out=TL.mic=TL.ws=null;if(was&&TL.cap.length)tlDraw('Ended. Your captions stay here until you close.');else tlDraw();if(was&&TL.cap.length){const o=tlEl();o.querySelector('[data-a=tlStop]').outerHTML='<button class="btn sm alt" data-a="tlX">✕ Close</button>'}}
+
+Object.assign(A,{
+  sbOpen:()=>sbOpen(),sbX:()=>sbClose(),sbBack:()=>sbOpen(),sbEp:d=>sbEp(d.id),sbPlay:d=>sbPlay(+d.p,+d.k),
+  sbMark:d=>{if(!SB.id)return;S.redo=S.redo||{};const k=d.p+':'+d.k,a=arr(S.redo[SB.id]);S.redo[SB.id]=a.includes(k)?a.filter(x=>x!==k):a.concat(k);if(!S.redo[SB.id].length)delete S.redo[SB.id];save();const y=document.getElementById('sbov').scrollTop;sbEp(SB.id).then(()=>{document.getElementById('sbov').scrollTop=y})},
+  sbCopy:()=>{const a=arr(S.redo&&S.redo[SB.id]),t=SB.dia.title+'\nLines to redo:\n'+a.map(k=>{const[p,i]=k.split(':').map(Number),l=SB.P[p]&&SB.P[p].lines[i];return '- '+(SB.P.length>1?'Part '+(p+1)+', ':'')+'line '+(i+1)+': '+(l?str(l.text):'')}).join('\n');navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy failed',true))},
+  fcGo:d=>fcGo(+d.i),tlGo:()=>tlStart(),tlStop:()=>tlStop(),tlX:()=>{TL.cap=[];tlDraw()}
+});
+{const _mv=views.mentor;views.mentor=()=>_mv().replace('<h3>Ask a follow-up</h3>','<h3>Ask a follow-up</h3><button class="btn sm" data-a="tlGo">🗣 Talk live instead</button>').replace(/(<button class="btn sm alt" data-a="noteSave" data-k="chat" data-i="(\d+)">Save<\/button>)/g,(all,b,i)=>{const m=S.chat[+i];return b+` <button class="btn sm alt" data-a="fcGo" data-i="${i}">🔎 Check facts</button>`+(m?fcHtml(m):'')})}
+
 </script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>

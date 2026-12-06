@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Study Timer</title><link rel="manifest" href="timer.webmanifest"><meta name="theme-color" content="#1f3a5f">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#0f1b2b;--card:#16273d;--ink:#eef3f9;--mut:#9fb0c4;--pri:#5aa3ff;--ok:#3ccf91;--warn:#ffb547}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.w{width:100%;max-width:420px;background:var(--card);border-radius:20px;padding:22px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+h1{font-size:18px;margin:0 0 4px}.m{color:var(--mut);font-size:13px}
+.ring{position:relative;width:240px;height:240px;margin:18px auto}.ring svg{transform:rotate(-90deg)}.t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.t b{font-size:52px;font-variant-numeric:tabular-nums;letter-spacing:1px}.t span{color:var(--mut);font-size:14px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;border:0;border-radius:12px;padding:12px 18px;background:var(--pri);color:#04121f;font-weight:600;cursor:pointer;min-width:96px}
+button.alt{background:transparent;color:var(--ink);border:1px solid #33506f}button.on{background:var(--ok)}
+.dots{margin-top:8px;font-size:20px;letter-spacing:4px}a{color:var(--pri)}
+</style></head><body>
+<div class="w">
+<h1>⏱ Study Timer</h1><div class="m">Focus, then a short break. Every 4th break is long. Works offline once opened; install it from the browser menu.</div>
+<div class="row" id="modes"><button class="alt" data-m="25,5,15">25 / 5</button><button class="alt" data-m="50,10,20">50 / 10</button><button class="alt" data-m="15,3,10">15 / 3</button></div>
+<div class="ring"><svg width="240" height="240"><circle cx="120" cy="120" r="108" stroke="#2a4260" stroke-width="12" fill="none"/><circle id="arc" cx="120" cy="120" r="108" stroke="#5aa3ff" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="678.6" stroke-dashoffset="0"/></svg>
+<div class="t"><b id="tm">25:00</b><span id="ph">Focus</span></div></div>
+<div class="row"><button id="go">▶ Start</button><button class="alt" id="skip">⏭ Skip</button><button class="alt" id="rs">↺ Reset</button></div>
+<div class="dots" id="dots"></div><div class="m" id="today"></div>
+<div class="m" style="margin-top:12px"><a href="./">← Study Notes</a></div>
+</div>
+<script>
+const K='st_timer',$=id=>document.getElementById(id);let S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
+S.m=S.m||[25,5,15];S.ph=S.ph||'f';S.n=S.n||0;S.day=S.day||'';S.done=S.done||0;const td=new Date().toISOString().slice(0,10);if(S.day!==td){S.day=td;S.done=0}
+let left=S.left||S.m[0]*60,end=0,tick=null;const len=()=>(S.ph==='f'?S.m[0]:S.ph==='s'?S.m[1]:S.m[2])*60;
+function save(){S.left=left;localStorage.setItem(K,JSON.stringify(S))}
+function draw(){const m=Math.floor(left/60),s=left%60;$('tm').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('ph').textContent=S.ph==='f'?'Focus':S.ph==='s'?'Short break':'Long break';
+  $('arc').style.stroke=S.ph==='f'?'#5aa3ff':'#3ccf91';$('arc').setAttribute('stroke-dashoffset',(678.6*(1-left/len())).toFixed(1));$('go').textContent=tick?'⏸ Pause':'▶ Start';
+  $('dots').textContent='●'.repeat(S.n%4)+'○'.repeat(4-S.n%4);$('today').textContent=S.done+' focus block'+(S.done===1?'':'s')+' today';document.title=(tick?$('tm').textContent+' · ':'')+'Study Timer';
+  [...document.querySelectorAll('#modes button')].forEach(b=>b.classList.toggle('on',b.dataset.m===S.m.join(',')))}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.frequency.value=660;g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+1.2);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+1.2)}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}if('Notification'in window&&Notification.permission==='granted'){try{new Notification(S.ph==='f'?'Focus time':'Break time',{body:$('ph').textContent+' · '+Math.round(len()/60)+' min',icon:'icon-192.png'})}catch(e){}}}
+function next(){if(S.ph==='f'){S.n++;S.done++;S.ph=S.n%4===0?'l':'s'}else S.ph='f';left=len();save();draw()}
+function stop(){clearInterval(tick);tick=null;save();draw()}
+function start(){if(tick)return stop();if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();end=Date.now()+left*1000;
+  tick=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){next();beep();end=Date.now()+left*1000}draw();if(left%10===0)save()},250);draw()}
+$('go').onclick=start;$('skip').onclick=()=>{const r=!!tick;stop();next();if(r)start()};$('rs').onclick=()=>{stop();S.ph='f';S.n=0;left=len();save();draw()};
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{stop();S.m=b.dataset.m.split(',').map(Number);S.ph='f';left=len();save();draw()});
+if(left>len())left=len();draw();
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>
