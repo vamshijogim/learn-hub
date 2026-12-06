@@ -1,0 +1,310 @@
+{
+ "id": "cert-s4-sales-delivery-picking-and-post-goods-issue",
+ "fmt": 2,
+ "title": "S/4HANA Sales Certification Drill on Delivery Picking and PGI",
+ "group": "Certification drills",
+ "kind": "career",
+ "created": "2026-12-06",
+ "lines": [
+  {
+   "who": "teacher",
+   "text": "Namaste, ready for our deep dive into the delivery, picking, and post goods issue certification drill?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Namaste Priya, I am ready, but let me be honest with you, I cleared my associate exam years ago and I often skip the core theory when I design solutions now.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "That is the exact trap, my friend, because at the director level, you are defending architectural decisions against auditors and client CFOs who quote the standard rulebook back to you.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Point taken, so let us test where I stand, throw the first question at me.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Question one: Which organizational unit is mandatory for creating a delivery document in SAP Sales and Distribution?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Option A, company code. Option B, shipping point. Option C, credit control area. Option D, sales organization.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "That has to be option B, shipping point, because every delivery document is determined at the item level based on the loading group, plant, and shipping conditions.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Spot on, option B is correct. Why are the others wrong? Company code is financial accounting, sales organization is commercial sales structure, and credit control area manages financial risk.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "None of those three can determine a delivery route or schedule picking. Your memory tip is: shipments always start at the shipping point, think of it as the loading dock gatekeeper.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Simple enough, let us move to question two before I get too confident.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Question two: During outbound delivery creation, the system triggers picking. Which of the following statements about picking is true?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Option A, picking quantity must always match the delivery quantity exactly. Option B, picking can be integrated with Warehouse Management or handled manually at the delivery item level.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Option C, picking is mandatory before you can even save the delivery document for the first time. Option D, picking requires a billing document to be created first.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Wait, let me think about this one carefully—",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Take your time.",
+   "interrupts": true
+  },
+  {
+   "who": "learner",
+   "text": "It is option B, because we can either do manual picking right inside transaction code V L zero one n, or we can pass it down to extended warehouse management where transfer orders or warehouse tasks handle the actual bin movements.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Brilliant. Option A is wrong because underdeliveries happen, option C is wrong because you can save a delivery without picking unless a check is active, and option D is backwards because delivery comes before billing.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Your memory tip is: picking is the bridge between inventory availability and physical warehouse execution.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "That makes total sense, hit me with number three.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Question three: What is the primary business impact of posting goods issue in S/4HANA Sales?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Option A, it updates the general ledger accounts for revenue recognition. Option B, it creates the customer invoice in billing. Option C, it reduces inventory stock in the plant and triggers material document creation in inventory management.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Option D, it updates the customer credit limit exposure.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Oh, this is a classic trick question for consultants who confuse logistics with finance—",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Go on, tell me which one you are picking.",
+   "interrupts": true
+  },
+  {
+   "who": "learner",
+   "text": "It is option C, because post goods issue is strictly a logistics execution milestone that posts the goods movement, reduces inventory, and fires accounting entries for stock reduction, but revenue comes later during billing.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Excellently phrased. Many senior consultants stumble here during client workshops because they think post goods issue hits revenue. It does not. It hits inventory and cost of goods sold.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Your memory tip is: post goods issue means the truck leaves the dock, so inventory leaves the books, but the customer has not paid a single rupee yet.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Love that analogy, very easy to explain to business stakeholders. What is number four?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Question four: Can you reverse a post goods issue document once it has been saved in the system?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Option A, no, once post goods issue is done, the database locks it permanently. Option B, yes, using transaction code V L zero nine, provided no subsequent billing document has been created.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Option C, yes, but only by deleting the entire sales order. Option D, yes, by creating a return sales order directly from the delivery.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "That is option B, transaction V L zero nine reverses the movement type, but only if billing has not locked the document flow.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Spot on. If billing is already done, you must cancel the billing document first before you can reverse the post goods issue. A director-level architect must know this document flow sequence inside out.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Your memory tip is: V L zero nine is your undo button, but billing acts like a paper shredder that disables the undo button.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "That is a vivid picture. I am ready for question five.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Question five: How does S/4HANA handle Available to Promise checks during outbound delivery creation?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Option A, Available to Promise is only checked during sales order entry and never verified again during delivery. Option B, the system can re-perform an Available to Promise check during delivery creation to ensure stock is still physically present.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Option C, Available to Promise checks are replaced entirely by extended warehouse management during delivery. Option D, Available to Promise checks only run after post goods issue is completed.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I will go with option B, because scheduling and availability checks can be configured to execute again when the delivery is created, especially if time has elapsed since the sales order was saved.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Correct again. Option A is a common misconception because people think checks happen once. In volatile supply chains, re-checking at delivery prevents shipping goods that were reallocated.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Your memory tip is: trust but verify, the delivery checks if the inventory is still sitting on the shelf.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Makes total sense. Bring on the final question.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Question six: What happens to the document flow when a delivery status becomes completely goods issued?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Option A, the sales order is automatically archived by the system. Option B, the delivery status updates, the inventory quantity is reduced, and the document flow links the delivery to the subsequent billing request.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Option C, the customer account is immediately debited in financial accounting. Option D, the shipping point is automatically deactivated.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Option B, because the document flow acts as the audit trail connecting sales order, delivery, transfer order, and billing.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Flawless score on the quiz. Now, let us move to the practice round where I test your ability to explain this to a demanding stakeholder.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I am ready, put your stakeholder hat on.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Hello, I am your supply chain vice president. My warehouse team wants to skip picking in the system and just post goods issue directly to save time because our warehouse is small. Why should I not let them do that?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Sir, if you skip picking, your inventory accuracy will drop to zero because the system will not know which specific batch or bin the stock came from, leading to audit failures and stock discrepancies at year-end.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Pause right there. That answer is okay, but it sounds like a textbook warning. As a director candidate, you need to talk about business risk and traceability.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Try it again, focus on what happens when a customer complains about receiving the wrong item and you have no picking record.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Let me rephrase that. If a customer reports a damaged or incorrect shipment, without picking confirmation in SAP, we have zero traceability back to the warehouse bin or batch, which exposes us to huge liability and makes root-cause analysis impossible.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Much better. You shifted from talking about system features to talking about business risk, liability, and root-cause analysis. That is how a director speaks.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Thank you, Priya, that feedback really highlights the gap between consulting execution and solution architecture.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Let us do a quick recap of today. We covered shipping points, picking flexibility, post goods issue inventory impacts, transaction V L zero nine reversals, and delivery-level availability checks.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "And the golden rule is that post goods issue moves inventory and cost of goods sold, while billing moves money and revenue.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly. Now for your one thing to do this week: open your current client landscape, find a completed delivery document, and trace its document flow all the way from sales order to accounting document, noting every movement type used.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I will do that tomorrow morning during my review session.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Wonderful. Keep driving your career forward, and I will see you in the next session.",
+   "interrupts": false
+  }
+ ]
+}

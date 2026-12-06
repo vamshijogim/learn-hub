@@ -1,0 +1,375 @@
+{
+ "id": "practice-int-sap-integration-idoc-cpi-rest-apis-event-mesh",
+ "fmt": 2,
+ "title": "Mastering SAP Integration Architecture",
+ "group": "Practice drills",
+ "kind": "career",
+ "created": "2026-12-06",
+ "lines": [
+  {
+   "who": "teacher",
+   "text": "Welcome back, grab your coffee because today we are doing a brutal live practice drill on SAP integration for Order-to-Cash, and I want you to treat this like a real leadership loop.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Good morning, Priya, I am ready, but honestly, integration is where I usually see my projects stall out during user acceptance testing.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "That is exactly why we are starting right now with question one, and remember, I expect architect-level depth, not just basic transaction codes.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Hit me with it, what is the first scenario?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Scenario one: a Tier-One automotive client has legacy warehouse systems sending shipment confirmations via intermediate document, I Doc, but during peak shift changes, database locks happen on table V E K P and sales order deliveries fail to update.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Wait, so you are saying the inbound IDocs are hitting the database concurrently and choking the packing header table?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Spot on, now how do you solve this as the solution architect without telling the client to just buy bigger hardware?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I would implement serialization groups for the message type DESADV, configure serial processing in partner profiles, and maybe decouple the inbound processing using cloud platform integration to buffer the payloads—",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Hold on right there, buffering in Cloud Platform Integration helps, but what is the exact SAP architectural mechanism inside the enterprise resource planning system that controls how those serial numbers execute?",
+   "interrupts": true
+  },
+  {
+   "who": "learner",
+   "text": "Ah, that would be transaction BD55 for message type reduction, or defining inbound serialization via transaction MSAL so orders process sequentially by customer or delivery number.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Now you are talking like a director, let us look at the model answer and key points you must say in that interview.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "What are the absolute must-say words for that question?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "You must mention inbound serialization, reducing database lock contention by splitting parallel threads, and shifting heavy data loads off peak hours using process integration middleware like SAP Cloud Integration.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "And what is the trap people fall into?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "The trap is saying you will increase background job parallelism in transaction SM37, which actually makes V E K P database locks much worse because multiple work processes hit the same tables simultaneously.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "That is a brilliant catch, I have actually seen consultants make that exact mistake on go-live weekend.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Let us move straight to question two, since we have five to get through today.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Let us do it, what is scenario two?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Scenario two: a global retail enterprise wants real-time inventory visibility across five different warehouse management instances when a sales order is created in digital manufacturing cloud, but batch jobs running every hour are too slow.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Okay, so hourly batch jobs are out because they cause stockouts, meaning we need an event-driven architecture.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Correct, so how do you design this using SAP Event Mesh and REST APIs instead of traditional polling?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I would publish a business event from the sales order creation hook, trigger SAP Event Mesh to push messages asynchronously to subscribers, and use REST APIs for synchronous stock checks if needed.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "That is a solid start, but let me play the role of a skeptical chief technology officer right now for our practice round.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Okay, I am ready, throw the executive pushback at me.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Priya acting as C T O: Event Mesh sounds like expensive over-engineering for our inventory checks, why not just use a direct remote function call from sales to inventory every time an order comes in?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Well, direct remote function calls create tight coupling, so if the inventory system goes down, your entire sales order creation transaction fails completely, whereas Event Mesh decouples the systems—",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Good, but you missed the business impact keyword, say resilience and decoupling to protect revenue.",
+   "interrupts": true
+  },
+  {
+   "who": "learner",
+   "text": "Let me try that again: direct remote function calls couple our revenue generation directly to third-party uptime, whereas SAP Event Mesh guarantees asynchronous decoupling, ensuring sales orders are never blocked by downstream inventory system maintenance.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Much better, that sounds like a director speaking to the board.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Thanks, Priya, what is the key trap to avoid on that specific question?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "The trap is talking only about technical protocols instead of business continuity, because executives do not care about messaging queues until the storefront goes down during Black Friday.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Got it, always tie architectural patterns back to business risk and revenue protection.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Now for question three, and this one tests your depth on integration monitoring and error handling.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I am listening, what is the client situation?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Scenario three: a pharmaceutical client has custom R E S T Application Programming Interfaces connecting their customer portal to SAP Sales and Distribution, but pricing updates are failing silently without logging errors in transaction SXI_MONI or transaction WE02.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Wait, if they are custom REST A P I s, they won't show up in standard proxy monitoring or IDoc monitoring tools out of the box.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly, so how do you design a robust enterprise monitoring framework for custom REST endpoints in an Order-to-Cash landscape?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I would implement custom application log objects via transaction SLG1, route error payloads through SAP Cloud Integration for centralized tracking, and set up alert notification notifications in SAP Focused Run.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "That is the exact right architecture, what are the key words an architect must say here?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Centralized exception handling, application log persistence, and end-to-end payload traceability.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "And the trap?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Building custom database tables to log every single interface error instead of using standard application log frameworks.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Spot on, custom logging tables bloat the database and lack standard archiving objects.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "We are flying through these, what is question four?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Scenario four: during a merger, two different subsidiaries are sending duplicate customer master data with different numbering schemes into a central Order-to-Cash system via IDocs, causing credit check failures.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Ah, master data governance issues polluting the integration layer, how do we solve this at the middleware level?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Tell me how you would design the data flow using cloud integration and master data governance.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I would use SAP Cloud Integration as the mediation layer to transform and harmonize payloads, implement a central lookup table to map legacy customer numbers to global identifiers before hitting the ERP, and enforce validation rules.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Let us do another quick practice round for this one, pretend I am the hiring manager interviewing you for a global practice lead role.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Bring it on, Priya.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Manager voice: why fix this in the integration layer instead of just forcing both business units to change their master data creation processes in the source systems?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Because forcing source system changes across newly acquired business units takes twelve to eighteen months, whereas implementing mapping rules in the integration layer provides immediate order processing stability while governance is unified—",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Fantastic answer, you addressed organizational change management timelines directly.",
+   "interrupts": true
+  },
+  {
+   "who": "learner",
+   "text": "That felt good, what is the major trap on that question?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "The trap is saying you will write custom ABAP code inside the IDoc user exit to handle the mapping, which tightly couples your interface logic to the ERP database layer.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Keep integration logic in the middleware, business logic in the ERP, got it.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Now for our final question, number five, which separates senior consultants from true solution architects.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I am ready for the hardest one, what is the situation?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Scenario five: a high-volume consumer goods client needs synchronous pricing checks from an external pricing engine during online order entry, but if the external engine takes more than two hundred milliseconds, sales order creation in transaction VA01 times out completely.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Wow, synchronous call blocking user experience during high-traffic sales order creation, that is a classic architectural bottleneck.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "How do you redesign this integration flow to protect Order-to-Cash performance without sacrificing pricing accuracy?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I would switch from a strict synchronous blocking call to a decoupled pattern where base pricing is read synchronously with a tight timeout, and complex promotional pricing is calculated asynchronously via event-driven updates—",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "That is an architect answer, use the term fallback pricing strategy to complete the thought.",
+   "interrupts": true
+  },
+  {
+   "who": "learner",
+   "text": "Ah, fallback pricing strategy: if the external engine times out, the system defaults to standard condition records in the ERP and flags the order for asynchronous price re-evaluation.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "That is interview gold right there, what is the key phrase you must leave with the interviewer?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Graceful degradation of service under high load.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly, systems must degrade gracefully rather than fail catastrophically.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "This drill was intense, Priya, what is the quick recap for today?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Recap: master serialization to stop database locks, use Event Mesh and REST APIs for business continuity instead of polling, keep integration logic in middleware rather than custom ABAP exits, and always design for graceful degradation under load.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "That covers the entire integration spectrum for Order-to-Cash.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Now for your one thing to do this week: open up one integration project you worked on recently and write down three places where synchronous calls could fail under peak load, then redesign them on paper using asynchronous patterns.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I will do that tonight, thanks for pushing me hard today, Priya.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Anytime, go put that architect mindset to work and I will see you in the next session.",
+   "interrupts": false
+  }
+ ]
+}
