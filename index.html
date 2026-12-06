@@ -2854,12 +2854,77 @@ const PFL={
     {l:'Approval',i:'✅',w:/\b(billing block|approv\w*|release)\b/i,c:/\b(VA02|V\.23)\b/,g:['comp','comp','doc','Approved']},
     {l:'Credit / debit memo',i:'💳',w:/\b(credit memo|debit memo)\b/i,c:/\b(G2|L2|VF01)\b/,g:['comp','cust','doc','Memo']},
     {l:'Accounting',i:'🏦',w:/\b(accounting|revenue|posting|clearing)\b/i,c:/\b(VKOA|FB03)\b/,g:['comp','bank','coins','']}]}};
+Object.assign(PFL,{
+  pr:{n:'Pricing',s:[
+    {l:'Order item',i:'🧾',w:/\b(order item|sales order|line item)\b/i,c:/\b(VA0[1-3])\b/,g:['cust','comp','doc','Order item']},
+    {l:'Pricing procedure',i:'🗂️',w:/\b(pricing procedure|procedure determination)\b/i,c:/\b(RVAA01|OVKK|V\/08)\b/,g:['sys','sys','doc','Procedure']},
+    {l:'Access sequence',i:'🔎',w:/\b(access sequence|condition tables?|search)\b/i,c:/\b(V\/07|V\/03)\b/,g:['sys','sys','doc','Access seq.']},
+    {l:'Condition record',i:'🏷️',w:/\b(condition records?|price records?|master data)\b/i,c:/\b(VK1[123]|PR00|K00\d|KF00)\b/,g:['sys','sys','doc','Cond. record']},
+    {l:'Net price',i:'🧮',w:/\b(net price|net value|subtotal|discounts?|surcharges?|freight)\b/i,c:/\b(NETW|K007|ZDIS|KF00)\b/,g:['sys','comp','doc','Net price']},
+    {l:'Billing',i:'💳',w:/\b(billing|invoice|copied to billing|repricing)\b/i,c:/\b(VF01|F2)\b/,g:['comp','cust','doc','Invoice']}]},
+  cr:{n:'Credit management',s:[
+    {l:'Sales order',i:'🧾',w:/\b(sales orders?)\b/i,c:/\b(VA0[1-3])\b/,g:['cust','comp','doc','Sales order']},
+    {l:'Credit check',i:'🛡️',w:/\b(credit check|exposure|credit limit|risk class)\b/i,c:/\b(UKM_BP|FD32|OVA8)\b/,g:['comp','sys','doc','Check']},
+    {l:'Blocked',i:'⛔',w:/\b(blocked|credit block|on hold)\b/i,c:/\b(VKM1)\b/,g:['sys','sys','doc','Blocked']},
+    {l:'Released',i:'✅',w:/\b(releas\w+|approv\w+|case)\b/i,c:/\b(UKM_MY_DCDS|VKM3|VKM4|UKM_CASE)\b/,g:['sys','comp','doc','Released']},
+    {l:'Delivery',i:'📦',w:/\b(deliver(y|ies)|ship\w*)\b/i,c:/\b(VL01N)\b/,g:['wh','cust','truck','']}]},
+  edi:{n:'EDI order (IDocs)',s:[
+    {l:'Customer PO by EDI',i:'📨',w:/\b(EDI|purchase order from the customer|inbound order)\b/i,c:/\b(ORDERS0?5?|850)\b/,g:['cust','sys','doc','ORDERS']},
+    {l:'Inbound IDoc',i:'🔌',w:/\b(inbound IDoc|partner profile|IDoc status|message type)\b/i,c:/\b(WE0[25]|WE20|BD87|ALE)\b/,g:['sys','sys','doc','IDoc 53']},
+    {l:'Sales order',i:'🧾',w:/\b(sales orders?|order is created)\b/i,c:/\b(VA0[1-3])\b/,g:['sys','comp','doc','Sales order']},
+    {l:'Confirmation',i:'↩️',w:/\b(order confirmation|acknowledg\w+)\b/i,c:/\b(ORDRSP|855|BA00)\b/,g:['comp','cust','doc','ORDRSP']},
+    {l:'Ship notice',i:'🚚',w:/\b(ship(ping)? notice|advance ship\w*)\b/i,c:/\b(DESADV|856|ASN)\b/,g:['wh','cust','truck','']},
+    {l:'E-invoice',i:'💳',w:/\b(electronic invoice|e-?invoice|invoice IDoc)\b/i,c:/\b(INVOIC|810|RD00)\b/,g:['comp','cust','doc','INVOIC']}]},
+  mto:{n:'Make to order',s:[
+    {l:'Sales order',i:'🧾',w:/\b(sales orders?|configur\w+)\b/i,c:/\b(VA0[1-3]|TAK|KMAT)\b/,g:['cust','comp','doc','Sales order']},
+    {l:'Requirement / MRP',i:'⚙️',w:/\b(requirement|MRP|planning run|planned order)\b/i,c:/\b(MD0[1-4]|MD04|MD50)\b/,g:['comp','sys','doc','Planned order']},
+    {l:'Production',i:'🏭',w:/\b(production order|manufactur\w+|confirm\w+ production)\b/i,c:/\b(CO0[1-3]|CO11N)\b/,g:['sys','plant','doc','Prod. order']},
+    {l:'Order stock',i:'📥',w:/\b(sales order stock|goods receipt|special stock E)\b/i,c:/\b(MB5B|MMBE|101)\b/,g:['plant','wh','box','']},
+    {l:'Delivery',i:'🚚',w:/\b(deliver(y|ies)|goods issue)\b/i,c:/\b(VL01N|PGI)\b/,g:['wh','cust','truck','']},
+    {l:'Billing',i:'💳',w:/\b(billing|invoice)\b/i,c:/\b(VF01|F2)\b/,g:['comp','cust','doc','Invoice']}]},
+  sto:{n:'Stock transfer',s:[
+    {l:'Transfer PO',i:'📝',w:/\b(stock transport order|transfer order|purchase order)\b/i,c:/\b(ME21N|UB|NB)\b/,g:['plant','comp','doc','STO']},
+    {l:'Outbound delivery',i:'📦',w:/\b(deliver(y|ies)|replenishment delivery)\b/i,c:/\b(VL10B|VL10\w?|NL|NLCC)\b/,g:['wh','wh','box','Delivery']},
+    {l:'Goods issue',i:'🚚',w:/\b(goods issue|in transit|stock in transit)\b/i,c:/\b(641|643|PGI)\b/,g:['wh','plant','truck','']},
+    {l:'Goods receipt',i:'📥',w:/\b(goods receipt|receiving plant)\b/i,c:/\b(MIGO|101)\b/,g:['plant','plant','box','Received']},
+    {l:'IC billing',i:'💳',w:/\b(inter-?company billing|internal invoice)\b/i,c:/\b(IV|VF01)\b/,g:['ic','comp','doc','IC invoice']}]},
+  ctr:{n:'Contracts and schedules',s:[
+    {l:'Agreement',i:'📜',w:/\b(contracts?|scheduling agreements?|framework|quantity contract|value contract)\b/i,c:/\b(WK[12]|LZ|VA4[1-3]|VA3[1-3])\b/,g:['cust','comp','doc','Agreement']},
+    {l:'Release / schedule',i:'🗓️',w:/\b(release orders?|call-?offs?|delivery schedules?|forecast)\b/i,c:/\b(LP|JIT|DS)\b/,g:['cust','comp','doc','Release']},
+    {l:'Delivery',i:'🚚',w:/\b(deliver(y|ies)|goods issue)\b/i,c:/\b(VL01N|VL10\w?)\b/,g:['wh','cust','truck','']},
+    {l:'Billing',i:'💳',w:/\b(billing|invoice)\b/i,c:/\b(VF01|F2)\b/,g:['comp','cust','doc','Invoice']},
+    {l:'Agreement tracked',i:'📊',w:/\b(target (quantity|value)|released quantity|consumption)\b/i,c:/\b(VA4[23])\b/,g:['comp','comp','doc','Remaining']}]},
+  bp:{n:'Billing plan',s:[
+    {l:'Order with plan',i:'🧾',w:/\b(billing plan|milestones?|project)\b/i,c:/\b(VA0[1-3]|TAO|OVBO)\b/,g:['cust','comp','doc','Order + plan']},
+    {l:'Down payment request',i:'📝',w:/\b(down payment request|advance)\b/i,c:/\b(FAZ)\b/,g:['comp','cust','doc','DP request']},
+    {l:'Down payment',i:'🏦',w:/\b(down payment (received|posted)|customer pays)\b/i,c:/\b(F-29|F-28)\b/,g:['cust','bank','coins','']},
+    {l:'Milestone reached',i:'🏁',w:/\b(milestone (reached|confirmed)|percentage complete)\b/i,c:/\b(CN22|PS)\b/,g:['comp','comp','doc','Milestone']},
+    {l:'Final invoice',i:'💳',w:/\b(final invoice|partial invoice|clearing the down payment)\b/i,c:/\b(VF01|F2)\b/,g:['comp','cust','doc','Final inv.']}]},
+  reb:{n:'Rebates and settlement',s:[
+    {l:'Condition contract',i:'📜',w:/\b(condition contracts?|rebate agreements?)\b/i,c:/\b(WCOCO|0S|RBA)\b/,g:['cust','comp','doc','Contract']},
+    {l:'Sales accrue',i:'📈',w:/\b(accrual\w*|eligible sales|business volume)\b/i,c:/\b(REBATE|BO0\d)\b/,g:['comp','sys','doc','Accrual']},
+    {l:'Settlement',i:'🧮',w:/\b(settlement|settle\w*)\b/i,c:/\b(WB2R_SC|SC)\b/,g:['sys','comp','doc','Settlement']},
+    {l:'Credit to customer',i:'💳',w:/\b(credit memo|pay(s|ing)? out|rebate payment)\b/i,c:/\b(G2|VF01)\b/,g:['comp','cust','doc','Credit']}]},
+  col:{n:'Collections and disputes',s:[
+    {l:'Invoice due',i:'💳',w:/\b(open items?|due date|overdue|aging)\b/i,c:/\b(FBL5N|F2)\b/,g:['comp','cust','doc','Invoice']},
+    {l:'Dunning',i:'📣',w:/\b(dunning|reminder)\b/i,c:/\b(F150)\b/,g:['comp','cust','doc','Reminder']},
+    {l:'Collections worklist',i:'📋',w:/\b(collections?|worklist|promise to pay)\b/i,c:/\b(UDM_SPECIALIST|UDM_\w+)\b/,g:['sys','comp','doc','Worklist']},
+    {l:'Dispute case',i:'⚖️',w:/\b(dispute|short payment|deduction)\b/i,c:/\b(UDM_DISPUTE)\b/,g:['cust','comp','doc','Dispute']},
+    {l:'Payment cleared',i:'🏦',w:/\b(payment|clearing|cash application)\b/i,c:/\b(F-28|FEBAN)\b/,g:['cust','bank','coins','']}]},
+  rar:{n:'Revenue recognition',s:[
+    {l:'Contract',i:'📜',w:/\b(contracts?|sales order)\b/i,c:/\b(VA0[1-3])\b/,g:['cust','comp','doc','Contract']},
+    {l:'Obligations',i:'🧩',w:/\b(performance obligations?|POB)\b/i,c:/\b(POB|FARR\w*)\b/,g:['comp','sys','doc','POBs']},
+    {l:'Price allocation',i:'⚖️',w:/\b(allocat\w+|standalone selling price|SSP)\b/i,c:/\b(SSP)\b/,g:['sys','sys','doc','Allocation']},
+    {l:'Fulfilment',i:'🚚',w:/\b(fulfil\w*|deliver(y|ed)|over time|point in time)\b/i,c:/\b(VL01N|PGI)\b/,g:['wh','cust','truck','']},
+    {l:'Revenue posted',i:'🏦',w:/\b(revenue (posting|posted|recognized)|posting run)\b/i,c:/\b(FARR_REV_POST)\b/,g:['sys','comp','doc','Revenue']}]}});
 function gdTpl(o){if(o.tpl)return PFL[o.tpl];const ttl=str(o.D&&o.D.title)+' '+str(LO.title),all=ttl+' '+Object.values(o.by).map(n=>[n.label,n.sub].map(str).join(' ')).join(' ');
-  const R={tp:/third[- ]party|\bTAS\b|drop.?ship|\bTPOP\b/gi,ic:/inter-?company|cross-company|\bNLCC\b/gi,ret:/\breturns?\b|\bREN?\b|\bLR\b|\b651\b/g,cons:/consignment|\bK[BEAR]N?\b/g,cm:/(credit|debit) memo request|\bG2\b|\bL2\b/gi};
-  let best='std',bs=0;for(const k in R){const t=(ttl.match(R[k])||[]).length*3+(all.match(R[k])||[]).length;if(t>bs){bs=t;best=k}}o.tpl=bs>=3?best:'std';return PFL[o.tpl]}
+  const R=window.GDR={tp:/third[- ]party|\bTAS\b|drop.?ship|\bTPOP\b/gi,ic:/inter-?company|cross-company|\bNLCC\b/gi,ret:/\breturns?\b|\bREN?\b|\bLR\b|\b651\b/g,cons:/consignment|\bK[BEAR]N?\b/g,cm:/(credit|debit) memo request|\bG2\b|\bL2\b/gi,pr:/pricing|condition (type|record|technique)|access sequence|\bPR00\b|\bVK11\b|\bV\/08\b/gi,cr:/credit (management|check|limit|exposure)|\bUKM\w*|\bFD32\b|\bVKM\d\b/gi,edi:/\bEDI\b|\bIDocs?\b|\bORDERS0?5?\b|\bORDRSP\b|\bDESADV\b|\bINVOIC\b|\bWE0[25]\b/gi,mto:/make[- ]to[- ]order|\bMTO\b|\bKMAT\b|variant config\w*|sales order stock|\bTAK\b/gi,sto:/stock transport|stock transfer|\bSTO\b|\bUB\b|\bNL\b/gi,ctr:/contracts?|scheduling agreements?|release orders?|\bWK[12]\b|\bLZ\b|\bDS\b/gi,bp:/billing plan|milestone|down payment|periodic billing|\bFAZ\b|\bTAO\b/gi,reb:/rebates?|settlement management|condition contracts?|\bWCOCO\b|accrual/gi,col:/collections?|dispute|dunning|\bFSCM\b|\bUDM_\w+|\bF150\b|promise to pay/gi,rar:/revenue (recognition|accounting)|\bRAR\b|performance obligations?|IFRS ?15|ASC ?606/gi};
+  let best='std',bs=0;for(const k in R){const t=(ttl.match(R[k])||[]).length*3+(all.match(R[k])||[]).length;if(t>bs){bs=t;best=k}}o.tpl=o.tplS=bs>=3&&PFL[best]?best:'std';return PFL[o.tpl]}
 function gdHits(t,F){const H=[];F.s.forEach((g,k)=>{[[g.w,0],[g.c,1]].forEach(([re,isC])=>{const r=new RegExp(re.source,re.flags.replace('g','')+'g');let m;while((m=r.exec(t)))H.push({k,at:m.index,strong:!!isC||/\s/.test(m[0].trim())})})});return H.sort((a,b)=>a.at-b.at)}
 function gdStep(t,F){let best=-1,at=-1,hits=0,code=false;F.s.forEach((g,k)=>{[[g.w,0],[g.c,1]].forEach(([re,isC])=>{const r=new RegExp(re.source,re.flags.replace('g','')+'g');let m;while((m=r.exec(t))){if(m.index>=at){at=m.index;best=k;code=!!isC}if(best===k)hits++}})});return{k:best,code,hits}}
-function gdFlow(v,src){const o=LO.fl,box=v.querySelector('.gdo');if(!o||!box)return;const F=gdTpl(o),n=o.by&&o.by[o.cur];
+function gdFlow(v,src){const o=LO.fl,box=v.querySelector('.gdo');if(!o||!box)return;gdTpl(o);const n=o.by&&o.by[o.cur];
+  if(o.tplS==='std'&&o.cur!==o.tTopic){o.tTopic=o.cur;const t=n?[n.label,n.sub,n.detail].map(str).join(' '):'';let b='std',bs=1;for(const k in window.GDR||{}){const c=(t.match(GDR[k])||[]).length;if(c>bs&&PFL[k]){bs=c;b=k}}if(b!==o.tpl){o.tpl=b;o.fs=null;o.fv=new Set();o.fTopic=null}}
+  const F=PFL[o.tpl]||PFL.std;
   if(!o.fv||!box.querySelector('.gon')||box.dataset.t!==o.tpl){o.fv=o.fv||new Set();box.dataset.t=o.tpl;box.innerHTML=`<div class="gof"><i class="gotk">📄</i>${F.s.map((g,i)=>`<div class="gos" data-s="${i}"><span class="goi">${g.i}</span><span class="gol">${esc(g.l)}</span></div>`).join('')}</div><div class="gon mut"></div>`}
   // 1) every topic has a home step (from its name and codes); 2) the spoken line moves it only on a code, or the same step twice in a row
   if(o.cur!==o.fTopic){o.fTopic=o.cur;o.cand=null;const h=n?gdStep(str(n.label)+' '+str(n.sub),F):{k:-1};const h2=h.k<0&&n?gdStep(str(n.detail),F):h;if(h2.k>=0)o.fs=h2.k}
@@ -2869,10 +2934,12 @@ function gdFlow(v,src){const o=LO.fl,box=v.querySelector('.gdo');if(!o||!box)ret
   const codes=[];const r=new RegExp(F.s[o.fs].c.source,'g');let m;while((m=r.exec(cap0+' '+str(n&&n.sub))))if(!codes.includes(m[0]))codes.push(m[0]);o.fcode=codes[0]||'';
   const msg=F.n+' · now: '+F.s[o.fs].l+(codes.length?' · '+codes.slice(0,4).join(', '):'');const g=box.querySelector('.gon');if(g.textContent!==msg)g.textContent=msg}
 /* generic scene for any process step: who sends what to whom */
-function scActor(t,x){const lab={cust:'Customer',comp:'You (seller)',vend:'Vendor',wh:'Warehouse',bank:'Bank',ic:'Sister company'}[t]||'';let g='';
+function scActor(t,x){const lab={cust:'Customer',comp:'You (seller)',vend:'Vendor',wh:'Warehouse',bank:'Bank',ic:'Sister company',sys:'SAP system',plant:'Your plant'}[t]||'';let g='';
   if(t==='cust')g='<path d="M0 34 L35 8 L70 34Z" fill="#f472b6"/><rect x="8" y="34" width="54" height="46" fill="#334155"/><rect x="28" y="54" width="14" height="26" fill="#1e293b"/><rect x="14" y="42" width="10" height="9" fill="#fde68a" opacity=".8"/>';
   else if(t==='comp'||t==='ic')g=`<rect x="8" y="6" width="54" height="74" fill="${t==='ic'?'#0f766e':'#334155'}"/>`+[0,1,2].map(r=>[0,1].map(c=>`<rect x="${18+c*22}" y="${14+r*20}" width="12" height="12" fill="#fde68a" opacity=".8"/>`).join('')).join('');
   else if(t==='vend')g='<path d="M2 80 V34 L20 46 V34 L38 46 V34 L56 46 V80Z" fill="#475569"/><rect x="50" y="10" width="10" height="30" fill="#64748b"/><circle class="scsm" cx="56" cy="6" r="5" fill="#94a3b8"/><circle class="scsm" cx="62" cy="-2" r="4" fill="#94a3b8" style="animation-delay:.6s"/>';
+  else if(t==='sys')g='<rect x="6" y="14" width="58" height="42" rx="4" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/><rect x="12" y="20" width="46" height="30" fill="#0b1220"/><rect class="scg" x="16" y="26" width="34" height="4" fill="#22c55e"/><rect class="scg" x="16" y="34" width="24" height="4" fill="#60a5fa" style="animation-delay:.4s"/><rect class="scg" x="16" y="42" width="30" height="4" fill="#facc15" style="animation-delay:.8s"/><rect x="30" y="56" width="10" height="14" fill="#475569"/><rect x="16" y="70" width="38" height="6" rx="3" fill="#475569"/>';
+  else if(t==='plant')g='<path d="M2 80 V34 L20 46 V34 L38 46 V34 L56 46 V80Z" fill="#0f766e"/><rect x="50" y="10" width="10" height="30" fill="#115e59"/><circle class="scsm" cx="56" cy="6" r="5" fill="#94a3b8"/>';
   else if(t==='wh')g='<path d="M0 30 L35 6 L70 30 V80 H0Z" fill="#334155"/><rect x="22" y="44" width="26" height="36" fill="#1e293b"/>';
   else if(t==='bank')g='<path d="M0 22 L35 2 L70 22Z" fill="#94a3b8"/>'+[0,1,2,3].map(i=>`<rect x="${6+i*17}" y="26" width="8" height="46" fill="#94a3b8"/>`).join('')+'<rect y="72" width="70" height="8" fill="#94a3b8"/>';
   return `<g transform="translate(${x},28)">${g}<text x="35" y="94" text-anchor="middle" class="scl">${lab}</text></g>`}
