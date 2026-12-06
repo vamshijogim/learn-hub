@@ -161,6 +161,7 @@ function errMsg(e){
   return '⚠️ '+m.slice(0,200);
 }
 const searchOK=()=>S.noSearchDay!==dkey();
+function tmo(ms){try{return AbortSignal.timeout(ms)}catch(e){return undefined}}
 async function callGemini(body,model,fb){
   const key=LS.raw('sc_key');if(!key)throw new Error('NOKEY');
   const day=dkey();if(S.usage.day!==day)S.usage={day,calls:0,tokens:0,bg:0};
@@ -309,16 +310,16 @@ const KK={st:'idle',p:null,tts:null,
 const LV={model:'gemini-4-live',bad:false,fail:0};
 const LV_READ='Read the text the user sends aloud EXACTLY as written, word for word, as natural relaxed speech in a real conversation (not reading). Say SAP codes the way consultants say them (V O V 8, V T L A). Never add, answer, summarise or comment; say only that text.';
 function lvSay(key,text,voice,who){return new Promise((res,rej)=>{let n=0;const ch=[],ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(key));
-  const to=setTimeout(()=>{try{ws.close()}catch(e){}rej(new Error('live timeout'))},Math.max(20000,text.length*160));
+  const to=setTimeout(()=>{try{ws.close()}catch(e){}rej(new Error('live timeout'))},Math.max(20000,text.length*160));setTimeout(()=>{if(!n){clearTimeout(to);try{ws.close()}catch(e){}rej(new Error('live slow'))}},9000);
   ws.onopen=()=>ws.send(JSON.stringify({setup:{model:'models/'+LV.model,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}},systemInstruction:{parts:[{text:'You are '+who+'. '+LV_READ}]}}}));
   ws.onmessage=async e=>{let m;try{m=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch(x){return}
     if(m.setupComplete)ws.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text}]}],turnComplete:true}}));
     const sc=m.serverContent;if(!sc)return;(sc.modelTurn&&sc.modelTurn.parts||[]).forEach(q=>{if(q.inlineData){const b=Uint8Array.from(atob(q.inlineData.data),c=>c.charCodeAt(0));ch.push(b);n+=b.length}});
     if(sc.turnComplete){clearTimeout(to);try{ws.close()}catch(x){}n?res(ch):rej(new Error('live: no audio'))}};
   ws.onerror=()=>{clearTimeout(to);rej(new Error('live error'))};ws.onclose=()=>{clearTimeout(to);if(!n)rej(new Error('live closed'))}})}
-async function lvMake(lines,pick){const key=LS.raw('sc_key');if(!key||LV.bad||S.set.gemVoice===false||!lines.length)return null;
+async function lvMake(lines,pick){if(LV.bad&&Date.now()-(LV.badAt||0)>600000){LV.bad=false;LV.fail=0}const key=LS.raw('sc_key');if(!key||LV.bad||S.set.gemVoice===false||!lines.length)return null;
   const out=new Array(lines.length);let i=0;const work=async()=>{while(i<lines.length){const k=i++;const[v,w]=pick(lines[k]);out[k]=await lvSay(key,lines[k].text,v,w)}};
-  try{await Promise.all([work(),work(),work()])}catch(e){if(++LV.fail>=3)LV.bad=true;return null}LV.fail=0;
+  try{await Promise.all([work(),work(),work()])}catch(e){if(++LV.fail>=3){LV.bad=true;LV.badAt=Date.now()}return null}LV.fail=0;
   const gap=new Uint8Array(24000*0.3*2),parts=[];out.forEach((c,j)=>{parts.push(...c);if(j<out.length-1)parts.push(gap)});
   const len=parts.reduce((a,b)=>a+b.length,0),buf=new Uint8Array(44+len),dv=new DataView(buf.buffer),w=(o,t)=>[...t].forEach((c,x)=>dv.setUint8(o+x,c.charCodeAt(0)));
   w(0,'RIFF');dv.setUint32(4,36+len,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,24000,true);dv.setUint32(28,48000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,len,true);
@@ -331,11 +332,11 @@ async function loTts(lines){
   const body={contents:[{parts:[{text:style+'\n\n'+lines.map(l=>(l.s==='arjun'?'Arjun':'Meera')+': '+l.text).join('\n')}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{multiSpeakerVoiceConfig:{speakerVoiceConfigs:[{speaker:'Meera',voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}},{speaker:'Arjun',voiceConfig:{prebuiltVoiceConfig:{voiceName:'Charon'}}}]}}}};
   const ms=await gemTtsList(key),order=GEM_TTS_OK?[GEM_TTS_OK].concat(ms.filter(x=>x!==GEM_TTS_OK)):ms;let fails=0;
   for(const m of order)for(let t=0;t<2;t++){
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:tmo(45000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
     if(r.ok){const d=await r.json(),p=d.candidates&&d.candidates[0]&&d.candidates[0].content.parts.find(x=>x.inlineData);if(p){GEM_TTS_OK=m;LO.src='gem';return pcmWavUrl(p.inlineData.data)}break}
     if(r.status===429){LO.cool=Date.now()+45000;return KK.make(lines)}if(r.status>=500&&t===0){await pnWait(2000);continue}fails++;break}
   if(fails>=order.length)LO.noGem=true;return KK.make(lines)}
-function loPrep(){const ss=LO.sess;let q=Promise.resolve();return t=>{t.ready=q=q.then(async()=>{if(ss!==LO.sess)return;let k=LO.takes.indexOf(t);while(ss===LO.sess&&(k<0||k-LO.i>1)){await pnWait(700);k=LO.takes.indexOf(t)}if(ss!==LO.sess||k<LO.i)return;try{t.audio=await loTts(t.lines);t.src=LO.src}catch(e){t.audio=null}})}}
+function loPrep(){const ss=LO.sess;let q=Promise.resolve();return t=>{t.ready=q=q.then(async()=>{if(ss!==LO.sess)return;let k=LO.takes.indexOf(t);while(ss===LO.sess&&(k<0||k-LO.i>1)){await pnWait(700);k=LO.takes.indexOf(t)}if(ss!==LO.sess||k<LO.i)return;try{t.audio=await loTts(t.lines);t.src=LO.src}catch(e){t.audio=null;if(e&&/Timeout|Abort/.test(e.name||''))LO.cool=Date.now()+60000}})}}
 function loPlayTake(t,gen){return new Promise(res=>{let done=false,iv=0;const fin=()=>{if(!done){done=true;clearInterval(iv);res()}};loLine(t,0);
   if(t.audio){const au=new Audio(t.audio);PL.gem=au;au.playbackRate=Number(S.set.rate)||1;au.onended=fin;au.onerror=fin;if(t.lines){const cum=[];let tot=0;t.lines.forEach(l=>{tot+=l.text.length;cum.push(tot)});au.ontimeupdate=()=>{if(!au.duration)return;const f=au.currentTime/au.duration*tot;let i=cum.findIndex(c=>c>=f);loLine(t,i<0?t.lines.length-1:i)}}au.play().catch(()=>{LO.note='Tap ▶ to start the audio';LO.paused=true;loBar()});const dog=()=>{if(done||gen!==LO.gen)return fin();if(au.ended)return fin();setTimeout(dog,4000)};setTimeout(dog,8000);return}
   play(t.lines.map(l=>({text:l.text,role:l.s==='arjun'?'b':'a'})),LO.title,fin);document.body.classList.add('lo-act');iv=setInterval(()=>{const q=PL.q[PL.i];if(q&&!done)loLine(t,q.n)},400)})}
@@ -371,7 +372,7 @@ async function loPlay(force,txt,ttl){LO.own=!!txt;setTimeout(()=>KK.load(),3000)
   const rec=await loRecording(t);if(gen!==LO.gen)return;
   if(rec){LO.title=rec.title;const sp=await pvSpec(rec.id,-1);if(gen!==LO.gen)return;LO.dia=sp?sp.dia:null;LO.takes=[{audio:'audio/'+rec.file,rec:true,lines:sp?sp.lines:null}];return loRun(gen)}
   const parts=loParts(t),prep=loPrep(),add=lines=>{const ts=loTakes(lines);ts.forEach(prep);LO.takes.push(...ts)};
-  let first=[];try{first=await loScript(parts[0],label,1,parts.length)}catch(e){}
+  let first=[];try{first=await Promise.race([loScript(parts[0],label,1,parts.length),new Promise(r=>setTimeout(()=>r([]),40000))])}catch(e){}
   if(gen!==LO.gen)return;
   if(first.length<3){add(t.split('\n').filter(x=>x.trim().length>3).slice(0,200).map(x=>({s:'meera',text:x})));return loRun(gen)}
   LO.dia=first.dia||null;add(first);
@@ -1693,7 +1694,7 @@ const PN_STAGES=[["basics", "Basics", "Warm-up from the client's SAP architect: 
 const PN_WHO={'Client CIO':'a','Client Architect':'c','Business Owner':'d','Candidate':'b'};
 const PN_GV={'Client CIO':['Algenib','a sceptical client CIO who has seen vendor leads fail before'],'Client Architect':['Kore','a precise, competitive SAP architect'],'Business Owner':['Orus','a blunt client business owner focused on orders, cash, customers and cost'],'Candidate':['Charon','the candidate, a calm, confident senior SAP consultant with a natural Indian English accent, thinking as he speaks']};
 let GEM_TTS=null;
-async function gemTtsModel(key){if(GEM_TTS)return GEM_TTS;const r=await (await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':key}})).json();const n=(r.models||[]).map(m=>m.name.split('/').pop()).filter(x=>/tts/.test(x)).sort((a,b)=>(/pro|lite/.test(a)-/pro|lite/.test(b))||parseFloat((b.match(/\d+(\.\d+)?/)||[0])[0])-parseFloat((a.match(/\d+(\.\d+)?/)||[0])[0]));if(!n.length)throw new Error('no tts');return GEM_TTS=n[0]}
+async function gemTtsModel(key){if(GEM_TTS)return GEM_TTS;const r=await (await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{signal:tmo(15000),headers:{'x-goog-api-key':key}})).json();const n=(r.models||[]).map(m=>m.name.split('/').pop()).filter(x=>/tts/.test(x)).sort((a,b)=>(/pro|lite/.test(a)-/pro|lite/.test(b))||parseFloat((b.match(/\d+(\.\d+)?/)||[0])[0])-parseFloat((a.match(/\d+(\.\d+)?/)||[0])[0]));if(!n.length)throw new Error('no tts');return GEM_TTS=n[0]}
 async function pnSpeak(text,who,done){
   if(done){const P=U.pn,tok=P&&P.log.length,raw=done;let fired=false;done=()=>{if(fired||U.pn!==P||P.log.length!==tok)return;fired=true;raw()};
     const est=Math.max(6000,String(text).split(/\s+/).length/2.1*1000/(Number(S.set.rate)||1))+7000;
@@ -1701,7 +1702,7 @@ async function pnSpeak(text,who,done){
   const key=LS.raw('sc_key'),g=PN_GV[who];
   if(key&&g&&S.set.gemVoice!==false)try{
     const m=await gemTtsModel(key);
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:`Say this as ${g[1]} on an interview panel, speaking naturally, not reading: ${text}`}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:g[0]}}}}})});
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:tmo(45000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:`Say this as ${g[1]} on an interview panel, speaking naturally, not reading: ${text}`}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:g[0]}}}}})});
     const d=await r.json(),b64=d.candidates[0].content.parts[0].inlineData.data,pcm=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
     const hd=new DataView(new ArrayBuffer(44)),w=(o,s)=>[...s].forEach((c,i)=>hd.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');hd.setUint32(4,36+pcm.length,true);w(8,'WAVEfmt ');hd.setUint32(16,16,true);hd.setUint16(20,1,true);hd.setUint16(22,1,true);hd.setUint32(24,24000,true);hd.setUint32(28,48000,true);hd.setUint16(32,2,true);hd.setUint16(34,16,true);w(36,'data');hd.setUint32(40,pcm.length,true);
     plStop();const au=new Audio(URL.createObjectURL(new Blob([hd,pcm],{type:'audio/wav'})));PL.gem=au;au.playbackRate=Number(S.set.rate)||1;if(done)au.onended=()=>{if(PL.gem===au)done()};await au.play();return;
@@ -1780,7 +1781,7 @@ function pnDebriefHtml(D,log){
 const pnWait=ms=>new Promise(r=>setTimeout(r,ms));
 const PN_X=()=>P5.turn.split('Return ONLY a JSON object')[0]+' YOU ALSO WRITE THE CANDIDATE. The candidate is Arjun: an Indian principal SAP Order-to-Cash consultant whom his IT services firm is proposing to this client to lead OTC on their account, natural Indian English, calm and specific. The listener only listens and learns from hearing Arjun, so every question is answered. Write ONE EXCHANGE of a real, flowing conversation (never a questionnaire): panel members speak up when the conversation touches their interest, react to Arjun\'s exact words and to each other by name, sometimes disagree, and now and then share a little context or a dry joke. Arjun answers in the first person, spoken, 60 to 140 words: the business point, the specific SAP design (real objects and settings, at most one or two transaction codes), a real example from his background, and the result. In about one exchange in three Arjun drifts or dodges: end his line mid-sentence with an em dash (—), the same panel member cuts in sharply picking up his exact words, and Arjun recovers in fresh words (never a phrase he used before). Write for the ear: contractions, small reactions ("right", "fair"), no lists, symbols or markdown. Return ONLY JSON: {"area": the area key this exchange mainly covers, "lines": [{"who": a panel member\'s name exactly as listed, or "Arjun", "text": "..."}] (2 to 7 lines, first line a panel member, at most TWO different panel members), "note": a private one-line observation about Arjun\'s answers for the debrief}.';
 let GEM_TTS_LIST=null,GEM_TTS_OK=null;
-async function gemTtsList(key){if(GEM_TTS_LIST)return GEM_TTS_LIST;const r=await (await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':key}})).json();const v=x=>parseFloat((x.match(/\d+(\.\d+)?/)||[0])[0]);GEM_TTS_LIST=(r.models||[]).map(m=>m.name.split('/').pop()).filter(x=>/tts/.test(x)).sort((a,b)=>(/pro|lite/.test(a)-/pro|lite/.test(b))||v(b)-v(a));if(!GEM_TTS_LIST.length)throw new Error('no tts');return GEM_TTS_LIST}
+async function gemTtsList(key){if(GEM_TTS_LIST)return GEM_TTS_LIST;const r=await (await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{signal:tmo(15000),headers:{'x-goog-api-key':key}})).json();const v=x=>parseFloat((x.match(/\d+(\.\d+)?/)||[0])[0]);GEM_TTS_LIST=(r.models||[]).map(m=>m.name.split('/').pop()).filter(x=>/tts/.test(x)).sort((a,b)=>(/pro|lite/.test(a)-/pro|lite/.test(b))||v(b)-v(a));if(!GEM_TTS_LIST.length)throw new Error('no tts');return GEM_TTS_LIST}
 function pcmWavUrl(b64){const pcm=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),hd=new DataView(new ArrayBuffer(44)),w=(o,s)=>[...s].forEach((c,i)=>hd.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');hd.setUint32(4,36+pcm.length,true);w(8,'WAVEfmt ');hd.setUint32(16,16,true);hd.setUint16(20,1,true);hd.setUint16(22,1,true);hd.setUint32(24,24000,true);hd.setUint32(28,48000,true);hd.setUint16(32,2,true);hd.setUint16(34,16,true);w(36,'data');hd.setUint32(40,pcm.length,true);return URL.createObjectURL(new Blob([hd,pcm],{type:'audio/wav'}))}
 async function pnAudio(ex){
   const key=LS.raw('sc_key');if(!key||S.set.gemVoice===false)return null;
@@ -1790,7 +1791,7 @@ async function pnAudio(ex){
   let last='';
   const ms=await gemTtsList(key),order=GEM_TTS_OK?[GEM_TTS_OK].concat(ms.filter(x=>x!==GEM_TTS_OK)):ms;
   for(const m of order)for(let t=0;t<(m===GEM_TTS_OK?4:2);t++){
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:tmo(45000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
     if(r.ok){const d=await r.json(),p=d.candidates&&d.candidates[0]&&d.candidates[0].content.parts.find(x=>x.inlineData);if(p){GEM_TTS_OK=m;return pcmWavUrl(p.inlineData.data)}last='empty';break}
     last='HTTP '+r.status;if((r.status===429||r.status>=500)&&t<(m===GEM_TTS_OK?3:1)){await pnWait(12000);continue}break;
   }
