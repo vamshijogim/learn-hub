@@ -55,6 +55,9 @@ async function reachable(u) {
 }
 
 const prev = (() => { try { return JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch { return { tracks: {} }; } })();
+const have = Object.values(prev.tracks || {}).reduce((n, x) => n + ((x && x.items) || []).length, 0);
+const fresh = prev.updated && (Date.now() - Date.parse(prev.updated)) < 6 * 864e5;
+if (!process.env.FORCE && new Date().getUTCDay() !== 1 && have && fresh) { console.log('Not due: list has', have, 'items from', prev.updated); process.exit(0); }
 const out = { updated: today, note: 'Found by a weekly search. Check every detail on the official page before applying. Nothing is applied for you.', tracks: {} };
 for (const [id, T] of Object.entries(TRACKS)) {
   const { o, src } = await gem(`Today is ${today}. Using Google Search, find 10 real, currently open or upcoming (deadline after today, or opening in the next 4 months) ${T.want} for ${T.who}. Prefer free or paid programs; skip anything that charges more than a small fee. Use only the official program page as the url (not news, blogs, aggregators or social media).

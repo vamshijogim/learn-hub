@@ -43,12 +43,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CONCEPTS_PER_RUN: ${{ github.event.inputs.only == 'concepts' && '8' || '3' }}
         run: node tools/concepts.mjs || echo 'concepts skipped'
-      - name: Weekly internship and program hunt (Mondays only, official pages only, never applies)
+      - name: Weekly internship and program hunt (Mondays, or the next run while the list is empty; official pages only, never applies)
         if: github.event.inputs.only == 'internships' || (github.event_name == 'schedule' && github.event.schedule == '41 2 * * 1,4')
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          if [ "${{ github.event.inputs.only }}" = "internships" ] || [ "$(date -u +%u)" = "1" ]; then node tools/internships.mjs || echo 'internships skipped'; else echo 'Not Monday'; fi
+          FORCE: ${{ github.event.inputs.only == 'internships' && '1' || '' }}
+        run: node tools/internships.mjs || echo 'internships skipped'
       - name: Save
         run: |
           git config user.name "scout-bot"
