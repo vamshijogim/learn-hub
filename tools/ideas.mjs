@@ -1,0 +1,84 @@
+// Ideas for the family apps, from the AI videos he follows. Free: Gemini watches each video (YouTube link) and lists
+// every idea, tool or technique that could improve one of the apps at no cost, with steps. Newest videos first, then
+// older ones (the channel page), a few per night, until every video has been read. Writes ideas/ideas.json.
+import fs from 'node:fs';
+const KEY = process.env.GEMINI_API_KEY;
+if (!KEY) { console.log('GEMINI_API_KEY secret is not set. Nothing to do.'); process.exit(0); }
+const MODEL = process.env.MODEL || 'gemini-3.8-flash', FALLBACK = 'gemini-3.5-flash-lite', MAX = Number(process.env.IDEAS_MAX || 6);
+const BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+const s = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9' };
+const P = 'ideas/ideas.json';
+const db = fs.existsSync(P) ? JSON.parse(fs.readFileSync(P, 'utf8')) : { videos: {}, ideas: [] };
+const { channels } = JSON.parse(fs.readFileSync('ideas/channels.json', 'utf8'));
+
+const APPS = `The apps (all free web apps on phone + laptop, no paid services):
+- Mana Illu: the family hub (daily routine by the clock, reminders, to-dos, health readings, money and tax lists, a Discover page of AI news, app tiles).
+- Study Notes: SAP Order-to-Cash learning by LISTENING only (two-voice AI lessons, recorded episodes, mock client-panel interviews, flow maps that light up with the audio, certification and practice drills, drive mode for the phone).
+- VamFit: gym, yoga, meals from YouTube cooking channels, hour-by-hour day plan, calendar series.
+- Two teen study apps (a senior choosing colleges and scholarships; a 9th grader learning by games), and a family coach page.
+Built with plain HTML/JS on GitHub Pages, GitHub Actions jobs, Gemini free API (text, speech, Live voice), Google Apps Script, Gmail drafts.`;
+
+async function gem(parts) {
+  let model = MODEL, last;
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(`${BASE}/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY }, signal: AbortSignal.timeout(300000),
+        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.4, maxOutputTokens: 8000, responseMimeType: 'application/json' } }) });
+      if (r.ok) { const j = await r.json(); const t = (j.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join(''); return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); }
+      last = new Error(`HTTP ${r.status} ${(await r.text()).slice(0, 160)}`);
+      if (r.status === 429 && model !== FALLBACK) { model = FALLBACK; continue; }
+      if (r.status === 400) throw last;
+    } catch (e) { last = e; if (/HTTP 400/.test(e.message)) throw e; }
+    await sleep(8000 * (i + 1));
+  }
+  throw last;
+}
+
+async function feed(ch) {
+  const out = [];
+  try {
+    const x = await (await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${ch.id}`, { headers: UA })).text();
+    for (const e of x.split('<entry>').slice(1)) {
+      const id = (/<yt:videoId>([^<]+)/.exec(e) || [])[1], link = (/<link rel="alternate" href="([^"]+)/.exec(e) || [])[1] || '';
+      if (id && !/\/shorts\//.test(link)) out.push({ id, title: s((/<title>([^<]*)/.exec(e) || [])[1], 140), date: s((/<published>([^<]*)/.exec(e) || [])[1], 10), desc: s((/<media:description>([\s\S]*?)<\/media:description>/.exec(e) || [])[1], 3000) });
+    }
+  } catch (e) { console.log('feed failed', ch.name, e.message); }
+  try {   // older videos: the channel's video page (no Shorts there)
+    const h = await (await fetch(`https://www.youtube.com/channel/${ch.id}/videos`, { headers: UA })).text();
+    const seen = new Set(out.map(v => v.id));
+    for (const m of h.matchAll(/"videoId":"([\w-]{11})"[\s\S]{0,400}?"title":\{"runs":\[\{"text":"([^"]{1,160})"/g)) if (!seen.has(m[1])) { seen.add(m[1]); out.push({ id: m[1], title: s(m[2], 140), date: '', desc: '' }); }
+  } catch (e) { console.log('channel page failed', ch.name, e.message); }
+  return out;
+}
+
+const prompt = v => `${APPS}
+
+Watch this video ("${v.title}"). List EVERY concrete idea, tool, feature or technique shown or mentioned that could make one of these apps better for the family, and that works FREE (free tier, open source, or built-in). Skip anything paid-only, anything that needs a new paid account, and generic news with nothing to build. Be specific to the apps above, not general advice.
+For each: {"title":"at most 60 characters","app":"Mana Illu|Study Notes|VamFit|Teen apps|All apps","what":"what to build, one or two plain sentences","why":"what gets better for the family, one sentence","steps":["3 to 5 short build steps"],"effort":"S|M|L","at":"mm:ss in the video where it is shown, or empty"}
+Return ONLY JSON {"summary":"one sentence about the video","ideas":[...]} (ideas may be empty).${v.desc ? '\nVideo description:\n' + v.desc : ''}`;
+
+let done = 0;
+for (const ch of channels) {
+  const vids = await feed(ch);
+  console.log(`${ch.name}: ${vids.length} videos found, ${vids.filter(v => db.videos[v.id]).length} already read`);
+  for (const v of vids) {
+    if (done >= MAX) break;
+    if (db.videos[v.id]) continue;
+    let r = null, how = 'video';
+    try { r = await gem([{ fileData: { fileUri: `https://www.youtube.com/watch?v=${v.id}` } }, { text: prompt(v) }]); }
+    catch (e) { console.log(`  video read failed for ${v.id} (${e.message.slice(0, 80)}); using the description`); }
+    if (!r && v.desc) { how = 'description'; try { r = await gem([{ text: prompt(v) }]); } catch (e) { console.log('  description failed', e.message.slice(0, 80)); } }
+    if (!r) continue;
+    const ideas = (Array.isArray(r.ideas) ? r.ideas : []).slice(0, 12).map((x, k) => ({
+      id: `${v.id}-${k}`, video: v.id, vtitle: v.title, channel: ch.name, title: s(x.title, 70), app: s(x.app, 20), what: s(x.what, 320), why: s(x.why, 200),
+      steps: (Array.isArray(x.steps) ? x.steps : []).slice(0, 6).map(y => s(y, 160)), effort: /^[SML]$/.test(x.effort) ? x.effort : 'M', at: /^\d{1,2}:\d{2}(:\d{2})?$/.test(x.at || '') ? x.at : '', added: new Date().toISOString().slice(0, 10) })).filter(x => x.title && x.what);
+    db.videos[v.id] = { title: v.title, date: v.date, read: how, summary: s(r.summary, 200), n: ideas.length };
+    db.ideas = ideas.concat(db.ideas).slice(0, 400);
+    done++; console.log(`  read ${v.id} by ${how}: ${ideas.length} ideas — ${v.title}`);
+  }
+}
+db.updated = new Date().toISOString();
+fs.writeFileSync(P, JSON.stringify(db, null, 1));
+console.log(`${done} videos read; ${db.ideas.length} ideas in total`);

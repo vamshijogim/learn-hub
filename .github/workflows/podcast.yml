@@ -62,11 +62,16 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MAPS_MAX: '60'
         run: node tools/maps.mjs || echo 'maps skipped'
+      - name: Ideas for the family apps from the AI videos he follows (free, Gemini watches each video)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IDEAS_MAX: '10'
+        run: node tools/ideas.mjs || echo 'ideas skipped'
       - name: Save the episodes
         run: |
           git config user.name "podcast-bot"
           git config user.email "podcast-bot@users.noreply.github.com"
-          git add audio
+          git add audio ideas
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git commit -m "New natural-voice episodes"
           for i in 1 2 3; do git pull --rebase origin main && git push origin main && break; sleep 5; done
