@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 const KEY = process.env.GEMINI_API_KEY;
 if (!KEY) { console.log('GEMINI_API_KEY secret is not set. Nothing to do.'); process.exit(0); }
-const MODEL = process.env.MODEL || 'gemini-3.8-flash', FALLBACK = 'gemini-3.5-flash-lite', MAX = Number(process.env.IDEAS_MAX || 6);
+const MODEL = process.env.MODEL || 'gemini-3.5-flash-lite', FALLBACK = 'gemini-3.1-flash-lite', MAX = Number(process.env.IDEAS_MAX || 6);
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const s = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
