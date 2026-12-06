@@ -243,6 +243,8 @@ function speakNext(){
   PL.cur=u;speechSynthesis.speak(u);bar();
   document.querySelectorAll('.turn').forEach((e,i)=>e.classList.toggle('now',PL.on&&i===c.n&&U.tab==='interview'));
 }
+function podHush(){const a=document.getElementById('podAud');if(a&&!a.paused){try{a.pause()}catch(e){}}if(PV.on){PV.on=false;try{loViz()}catch(e){}}}
+function podResume(){const a=document.getElementById('podAud');if(LO.on||LO.takes.length){loStop();LO.dia=null}if(DRV.on||TALK.on){TALK.on=false;DRV.on=false;PL.onEnd=null;PL.q=[]}if(PL.on||PL.gem)plStop();if(PV.dia&&!PV.on&&a&&PV.src===a.src){PV.on=true;PV.cl=null;loViz();pvTick()}}
 function plStop(){PL.on=false;PL.cur=null;try{speechSynthesis.cancel()}catch(e){}try{if(PL.gem){PL.gem.pause();PL.gem=null}}catch(e){}bar()}
 function bar(){
   const b=$('#bar');if(!PL.q.length){b.style.display='none';return}
@@ -365,7 +367,7 @@ async function loPlay(force,txt,ttl){LO.own=!!txt;setTimeout(()=>KK.load(),3000)
   if(!txt&&LO_FLOW[U.tab]&&LO_FLOW[U.tab].reveal){try{LO_FLOW[U.tab].reveal()}catch(e){}}
   const fq=!txt&&LO_FLOW[U.tab]&&LO_FLOW[U.tab].pick?loText(LO_FLOW[U.tab].pick):'';const t=txt||(fq.length>60?fq:loText());if(t.length<(force?60:400)){if(force)toast('Nothing to play on this page yet. Pick a topic (or tap 🎙 and say it).');return}
   const sig=hash(U.tab+'|'+t);if(!force&&(LO.heard[sig]||sig===LO.sig))return;LO.sig=sig;LO.heard[sig]=1;
-  loStop(true);LO.sess=(LO.sess||0)+1;LO.tabAt=U.tab;const gen=++LO.gen,label=ttl||tabLabel();LO.title=label;LO.on=true;LO.paused=false;LO.takes=[];LO.i=0;LO.more=null;LO.dia=null;LO.started=false;LO.note='Preparing your lesson…';loBar();
+  loStop(true);podHush();LO.sess=(LO.sess||0)+1;LO.tabAt=U.tab;const gen=++LO.gen,label=ttl||tabLabel();LO.title=label;LO.on=true;LO.paused=false;LO.takes=[];LO.i=0;LO.more=null;LO.dia=null;LO.started=false;LO.note='Preparing your lesson…';loBar();
   const rec=await loRecording(t);if(gen!==LO.gen)return;
   if(rec){LO.title=rec.title;const sp=await pvSpec(rec.id,-1);if(gen!==LO.gen)return;LO.dia=sp?sp.dia:null;LO.takes=[{audio:'audio/'+rec.file,rec:true,lines:sp?sp.lines:null}];return loRun(gen)}
   const parts=loParts(t),prep=loPrep(),add=lines=>{const ts=loTakes(lines);ts.forEach(prep);LO.takes.push(...ts)};
@@ -1329,7 +1331,7 @@ views.notes=()=>{
   <label>Title</label>${inp('ntTitle','e.g. Joule answer: blocked orders for customer 1000')}<label>Note</label><textarea data-m="ntText" placeholder="Paste or type…">${M('ntText')}</textarea>
   <button class="btn" data-a="ntAdd">📌 Save note</button><button class="btn alt" data-a="ntExport">⬇️ Export (Markdown)</button>
   <label>Search</label>${inp('ntQ','Search your notes')}<button class="btn sm alt" data-a="ntFind">Search</button></div>
-  ${list.length?list.map(n=>`<div class="card"><div><span class="pill">${esc(n.tag||'note')}</span> <span class="mut">${new Date(n.t).toLocaleString()}</span></div><h3>${esc(n.title)}</h3><p style="white-space:pre-wrap">${esc(n.text)}</p>${srcHtml(n.src)}${say(n.title+'. '+n.text,'Note')}<button class="btn sm bad" data-a="ntDel" data-id="${n.id}">🗑️</button></div>`).join(''):'<div class="card mut">No notes yet. Use 📌 Save on mentor answers, company briefings and what\'s new, or paste one above.</div>'}`;
+  ${list.length?list.map(n=>`<div class="card"><div><span class="pill">${esc(n.tag||'note')}</span> <span class="mut">${new Date(n.t).toLocaleString()}</span></div><h3>${esc(n.title)}</h3><p style="white-space:pre-wrap">${esc(n.text)}</p>${srcHtml(n.src)}${say(n.title+'. '+n.text,'Note')}<button class="btn sm bad" data-a="ntDel" data-id="${n.id}">🗑️</button></div>`).join(''):arr(S.notes).length?`<div class="card mut">No notes match “${esc(str(U.m.ntQ).slice(0,60))}”. <button class="btn sm alt" data-a="ntClr">Show all ${arr(S.notes).length} notes</button></div>`:'<div class="card mut">No notes yet. Use 📌 Save on mentor answers, company briefings and what\'s new, or paste one above.</div>'}`;
 };
 
 /* ============ COURSE ============ */
@@ -1845,7 +1847,7 @@ const PNV={on:false,gen:null,dia:null,st:0};
 function pnDia(){return PNV.dia||(PNV.dia={title:'Panel session: where you are',nodes:PN_STAGES.map((x,i)=>({id:'s'+i,label:x[1],sub:'Stage '+(i+1)+' of '+PN_STAGES.length,detail:str(x[2]).slice(0,170)})),edges:PN_STAGES.slice(1).map((x,i)=>['s'+i,'s'+(i+1),''])})}
 function pnLive(){return PNV.on&&U.pn&&U.pn.gen===PNV.gen&&U.tab==='interview'}
 function pnShow(t){const v=document.getElementById('loviz');if(!v||!pnLive())return;if(LO.fl)LO.fl.focus('s'+PNV.st,true);const l=t&&t.lines&&t.lines[0],c=v.querySelector('.vc');if(c&&l)c.innerHTML=`<b>${esc(t.who||(l.s==='arjun'?'Arjun':'Panel'))}:</b> ${esc(t.lines.map(x=>x.text).join(' ').slice(0,260))}`}
-async function pnPlayEx(ex){plStop();PNV.on=true;PNV.gen=ex.gen;PNV.st=Math.max(0,ex.stage||0);pnDia();loViz();for(const t of ex.takes){if(U.pn&&U.pn.gen!==ex.gen)return;PNV.t=t;pnShow(t);await pnPlayTake(t)}}
+async function pnPlayEx(ex){plStop();podHush();PNV.on=true;PNV.gen=ex.gen;PNV.st=Math.max(0,ex.stage||0);pnDia();loViz();for(const t of ex.takes){if(U.pn&&U.pn.gen!==ex.gen)return;PNV.t=t;pnShow(t);await pnPlayTake(t)}}
 async function pnLoop(P){
   const gen=P.gen=(P.gen||0)+1;P.auto=true;P.err=null;P.q=[];P.rq=Promise.resolve();P.cov=P.cov||{};P.n=P.n||0;P.status='The panel is getting ready…';render();
   (async()=>{let from=P.n,c=0;const sizes=[2,4,4,4];
@@ -2006,13 +2008,13 @@ const pvJ=u=>PVC[u]||(PVC[u]=fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():n
 async function pvSpec(id,part){const[sc,mp]=await Promise.all([pvJ('audio/scripts/'+id+'.json'),pvJ('audio/maps/'+id+'.json')]);if(!sc||!mp||!arr(mp.nodes).length)return null;
   const L=part>=0?arr(sc.parts&&sc.parts[part]&&sc.parts[part].lines):(sc.parts&&sc.parts.length?arr(sc.parts[0].lines):arr(sc.lines)),T=part>=0||(sc.parts&&sc.parts.length)?arr(mp.parts&&mp.parts[Math.max(part,0)]):arr(mp.n);
   if(!L.length)return null;return{dia:{title:mp.title||sc.title,nodes:mp.nodes,edges:mp.edges},lines:L.map((l,i)=>({who:str(l.who),s:/^(learner|candidate)$/.test(l.who)?'arjun':'meera',text:str(l.text),n:T[i]}))}}
-async function pvLoad(x,t){const key=t.id;PV.key=key;PV.on=false;PV.dia=null;loViz();const part=String(t.id).includes('#')?+String(t.id).split('#')[1]:-1;
+async function pvLoad(x,t){const key=t.id;PV.key=key;PV.src=(document.getElementById('podAud')||{}).src;PV.on=false;PV.dia=null;loViz();const part=String(t.id).includes('#')?+String(t.id).split('#')[1]:-1;
   const sp=await pvSpec(x.id,part);if(PV.key!==key||!sp)return;PV.lines=sp.lines;let tot=0;PV.cum=PV.lines.map(l=>(tot+=l.text.length));PV.tot=tot;PV.dia=sp.dia;PV.on=true;PV.cl=null;loViz();pvTick()}
 function pvTick(){if(!PV.on||LO.on)return;const a=document.getElementById('podAud');if(!a||!a.duration||!PV.tot)return;const f=a.currentTime/a.duration*PV.tot;let i=PV.cum.findIndex(c=>c>=f);if(i<0)i=PV.lines.length-1;const l=PV.lines[i];
   if(!l||l===PV.cl)return;const v=document.getElementById('loviz');if(!v)return;PV.cl=l;const c=v.querySelector('.vc');if(c)c.innerHTML=`<b>${esc(WHO[l.who]||cap(l.who))}:</b> ${esc(l.text)}`;if(l.n&&LO.fl)LO.fl.focus(l.n,true)}
 function pvJump(id){const a=document.getElementById('podAud'),k=PV.lines.findIndex(l=>l.n===id);if(!a||k<0||!a.duration)return;a.currentTime=(k?PV.cum[k-1]:0)/PV.tot*a.duration+0.2;if(a.paused)a.play().catch(()=>{});PV.cl=null;pvTick()}
 async function podLoad(){try{const r=await fetch('audio/index.json?'+Date.now(),{cache:'no-store'});if(r.ok){POD.idx=await r.json();softRender()}}catch(e){}}
-function podAudio(){let a=document.getElementById('podAud');if(!a){a=document.createElement('audio');a.id='podAud';a.preload='auto';document.body.appendChild(a);a.addEventListener('ended',()=>podStep(POD.qi+1));a.addEventListener('timeupdate',pvTick);a.addEventListener('play',()=>{try{navigator.mediaSession.playbackState='playing'}catch(e){}softRender()});a.addEventListener('pause',()=>{try{navigator.mediaSession.playbackState='paused'}catch(e){}softRender()})}return a}
+function podAudio(){let a=document.getElementById('podAud');if(!a){a=document.createElement('audio');a.id='podAud';a.preload='auto';document.body.appendChild(a);a.addEventListener('ended',()=>podStep(POD.qi+1));a.addEventListener('timeupdate',pvTick);a.addEventListener('play',podResume);a.addEventListener('play',()=>{try{navigator.mediaSession.playbackState='playing'}catch(e){}softRender()});a.addEventListener('pause',()=>{try{navigator.mediaSession.playbackState='paused'}catch(e){}softRender()})}return a}
 function podList(){const g=U.m.podG||'all';return arr(POD.idx&&POD.idx.items).filter(x=>g==='all'||x.group===g)}
 /* Session length: long interviews come in rounds; a 10-minute episode keeps going with the next one on the same subject. */
 const SESS=[[10,'10 min'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[0,'Full']];
@@ -2034,7 +2036,7 @@ function podStep(j){
   const L=podList();if(j<0||j>=POD.q.length){PV.on=false;PV.key='';loViz();POD.cur=-1;POD.qi=-1;POD.done=POD.q.length?true:POD.done;POD.q=[];softRender();return}
   DRV.on=false;TALK.on=false;PL.onEnd=null;plStop();try{SIL&&SIL.pause()}catch(e){}
   POD.done=false;POD.qi=j;const t=POD.q[j];POD.cur=t.k;const x=L[t.k],a=podAudio();a.src='audio/'+t.file;a.playbackRate=Number(S.set.rate)||1;
-  a.onloadedmetadata=()=>{const p=(S.podPos||{})[t.id]||0;if(p>5&&p<a.duration-10)a.currentTime=p};if(LO.on||LO.takes.length)loStop();pvLoad(x,t);
+  a.onloadedmetadata=()=>{const p=(S.podPos||{})[t.id]||0;if(p>5&&p<a.duration-10)a.currentTime=p};if(LO.on||LO.takes.length)loStop();if(DRV.on||TALK.on){TALK.on=false;DRV.on=false;PL.onEnd=null;PL.q=[]}if(PL.on||PL.gem)plStop();pvLoad(x,t);
   a.play().catch(()=>{});
   try{const ms=navigator.mediaSession;ms.metadata=new MediaMetadata({title:x.title+(t.label?' · '+t.label:''),artist:'Study Notes · your mentor',album:x.group});
     const h={play:()=>a.play(),pause:()=>a.pause(),nexttrack:()=>podStep(POD.qi+1),previoustrack:()=>podStep(Math.max(0,POD.qi-1)),seekforward:()=>{a.currentTime=Math.min(a.duration||0,a.currentTime+30)},seekbackward:()=>{a.currentTime=Math.max(0,a.currentTime-15)}};
@@ -2103,7 +2105,7 @@ function episodeItems(e){
 const MENTOR_SCOPE='You are also their personal career mentor: interviews, salary negotiation, promotions and raises, career progression to lead, architect, Director and VP, and new technologies and roles that build on their SAP experience. For career questions give concrete words to say and one next step; never invent salary numbers or market rates, explain how to check current data instead.';
 /* voice conversation, hands-free */
 const TALK={on:false,misses:0};
-function talkStart(){DRV.list='talk';DRV.tracks=[];DRV.on=true;TALK.on=true;TALK.misses=0;mediaOn();mediaMeta('Talking with your mentor');if(U.tab==='drive')render();
+function talkStart(){podHush();DRV.list='talk';DRV.tracks=[];DRV.on=true;TALK.on=true;TALK.misses=0;mediaOn();mediaMeta('Talking with your mentor');if(U.tab==='drive')render();
   play([{text:"I'm listening. Ask me anything about your interview, your salary, your next role, or SAP. Say stop when you're done."}],'Mentor',talkListen)}
 function talkStop(msg){TALK.on=false;TALK.ctx='';DRV.on=false;if(msg)play([{text:msg}],'Mentor');if(U.tab==='drive')render()}
 function talkListen(){
@@ -2175,7 +2177,7 @@ async function driveTracks(list){
   if(list==='mix'){for(let i=T.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[T[i],T[j]]=[T[j],T[i]]}}
   return T.map(t=>Object.assign(t,{items:arr(t.items).filter(x=>x.pause||str(x.text).trim())}));
 }
-async function driveStart(list){
+async function driveStart(list){podHush();
   if(list==='talk')return talkStart();
   TALK.on=false;DRV.list=list;let T=[];
   await run('Preparing your drive playlist…',async()=>{T=await driveTracks(list);if(list==='career'&&!T.length){const e=await buildEpisode(CAREER[5][1]);T=[{title:'Mentor: '+e.title,kind:'episode',items:episodeItems(e)}]}});
@@ -2430,7 +2432,7 @@ const A={
     else if(d.k==='qb'){const q=QB.list.find(x=>x.id===U.qb.cur);if(q)addNote('Q: '+q.q.slice(0,140),(q.interview_answer||q.answer_summary)+'\n\nKey points:\n- '+arr(q.kp).join('\n- '),q.src,'practice')}
     render()},
   ntAdd:()=>{const t=clean(U.m.ntText);if(!t)return toast('Type or paste a note first',true);addNote(clean(U.m.ntTitle)||t.slice(0,60),t,[],'pasted');U.m.ntText='';U.m.ntTitle='';render()},
-  ntFind:()=>render(),ntDel:d=>{if(!confirm('Delete this note?'))return;S.notes=arr(S.notes).filter(n=>n.id!==d.id);save();render()},
+  ntFind:()=>render(),ntClr:()=>{U.m.ntQ='';render()},ntDel:d=>{if(!confirm('Delete this note?'))return;S.notes=arr(S.notes).filter(n=>n.id!==d.id);save();render()},
   ntExport:()=>{const md=arr(S.notes).map(n=>'## '+n.title+'\n*'+new Date(n.t).toLocaleString()+' · '+(n.tag||'note')+'*\n\n'+n.text+'\n').join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='My SAP notes.md';document.body.appendChild(a);a.click();a.remove()},
   stg:d=>{U.stg[d.id]=!U.stg[d.id];render()},
   rmDone:d=>{const k=norm(d.t);if(S.prog[k])delete S.prog[k];else{S.prog[k]=dkey();toast('Nice. Topic done ✅')}save();render()},
