@@ -1,0 +1,245 @@
+{
+ "id": "cert-s4-sales-credit-management",
+ "fmt": 2,
+ "title": "S/4HANA Sales Credit Management Certification Drill",
+ "group": "Certification drills",
+ "kind": "career",
+ "created": "2026-12-06",
+ "lines": [
+  {
+   "who": "teacher",
+   "text": "Welcome back. Today we are tackling the S/4HANA Sales certification drill on credit management. If you want to sit across from a Chief Financial Officer as a Director, you cannot treat this as just another configuration task.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "True, Priya. In classic E C C, Order-to-Cash consultants mostly handed credit off to the finance team after setting up basic credit control areas. But in S/4HANA, the boundaries have completely shifted, right?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Completely. Financial Supply Chain Management, or F S C M Credit Management, is now standard. Let us run six exam-level questions. I will give you the options, you give me your pick and your logic, and then we break down why the rest fail.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I am ready. Fire away with question one.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Question one. In SAP S/4HANA, what replaces the classic credit management tables S 0 6 6 and S 0 6 7? Option A: Table B S I D. Option B: Table U K M totals, spelled U K M underscore T O T A L S. Option C: Table K N K K. Option D: Table V B A K.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "That has to be Option B, table U K M underscore T O T A L S. Classic credit vector tables are gone because F S C M stores exposure totals centrally.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Spot on. Option B is correct. K N K K and the old info structures were sunsetted. B S I D is just customer open items, and V B A K is standard sales order headers. Memory tip: remember U K M stands for Credit Management in the F S C M world, so look for U K M prefix whenever storage or exposure is questioned.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Got it. U K M for credit. Let us do question two.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Question two. You need to assign credit limits to customers across different company codes. Which organizational unit in S/4HANA Credit Management controls this? Option A: Sales Area. Option B: Credit Control Area. Option C: Credit Segment. Option D: Company Code.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I will go with Option C, Credit Segment. In S/4HANA, we define segments and assign credit control areas to credit segments, not the other way around.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Correct again. Credit Segment is the central master unit for limits. Option A and D are wrong because sales areas and company codes do not hold credit master data directly anymore. Option B is tricky because classic used Credit Control Area, but now Credit Control Area simply maps into a Credit Segment.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Wait, so you are saying—",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Yes, even if you keep your legacy credit control areas during migration, the actual limit rule lives inside the credit segment. Memory tip: Segments govern limits; control areas are just legacy bridges.",
+   "interrupts": true
+  },
+  {
+   "who": "learner",
+   "text": "Clean distinction. Give me question three.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Question three. Which Business Partner role is mandatory to maintain credit profile and segment data for a customer in S/4HANA? Option A: F L C U 0 0. Option B: F L C U 0 1. Option C: U K M 0 0 0. Option D: B U P 0 0 0.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "That is Option C, U K M 0 0 0. F L C U 0 0 is F I customer, F L C U 0 1 is sales customer, and B U P 0 0 0 is general partner.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Perfect execution. Without role U K M 0 0 0, you cannot see the Credit Profile tab or maintain scoring rules. Consultants often forget to extend this role in batch migration and wonder why credit checks fail in transaction V A 0 1. Memory tip: Triple zero belongs to credit hero, U K M 0 0 0.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Triple zero belongs to credit hero. I will not forget that. Let us move to question four.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Question four. Which of the following is NOT part of the standard credit exposure calculation in S/4HANA Credit Management? Option A: Open sales orders. Option B: Open deliveries. Option C: Parked billing documents. Option D: Settled rebate accruals.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Let me think. Open orders consume credit, open deliveries consume credit, parked billing documents still represent unpaid risk. Settled rebates are payouts or adjustments, so they do not add to exposure. Option D.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Accurate. Settled rebate accruals do not increase customer liability. Options A, B, and C all generate exposure categories within U K M totals. Memory tip: If it is money the customer might owe you tomorrow, it is exposure; if it is money you owe them, it is not.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Makes absolute sense. Question five, Priya.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Question five. What business object is automatically created when a sales order is blocked due to a failed credit check in S/4HANA? Option A: A Credit Memo Request. Option B: A Documented Credit Decision, or D C D. Option C: A Quality Notification. Option D: An F I Dispute Case.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Option B, Documented Credit Decision, D C D. In classic we used transaction V K M 1 or V K M 3 to release, but now a D C D case opens in case management.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Spot on. It creates a D C D case of type S D O R for sales orders. Option A is unrelated commercial documents, Option C is plant maintenance or quality, and Option D is for payment deductions, not credit release. Memory tip: When an order is blocked, document the reason: D C D.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "And the credit manager can approve or reject it right from the Fiori app without logging into V K M screens.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly, via Manage Documented Credit Decisions. Now, question six. Which engine does SAP S/4HANA use to calculate credit scores and recommend credit limits dynamically? Option A: Advanced Available to Promise, or A A T P. Option B: Credit Rule Engine using formulae. Option C: Condition Technique. Option D: Output Determination Engine.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I might slip here. Condition technique is for pricing. Advanced A A T P is stock confirmation. It is between B and D. I will pick Option B, Credit Rule Engine using formulae.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "You nailed it. Option B is correct. F S C M uses configurable scoring rules and limit determination rules written with mathematical formulas and rating agency inputs. Condition technique and output determination have nothing to do with credit rating calculations. Memory tip: Rules score limits, conditions price orders.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Six out of six on theory. But Priya, in real interviews, they never ask straightforward multiple-choice questions like this.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "You are right. In a Director round, they will test your architectural judgment. Let us do a practice round right now. I will play a Chief Information Officer who wants to delay moving to F S C M Credit Management during a brownfield S/4HANA conversion. Convince me why we cannot keep classic credit.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Well, sir, classic credit management is simply not supported in S/4HANA. The old tables like S 0 6 6 and K N K K are gone, so you have to activate F S C M Credit Management.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Stop right there. That answer sounds like a junior functional consultant quoting a release note. If you tell a C I O simply that it is not supported, they will ask their technical architect for a workaround or a custom table.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Fair point. Let me reposition this from a business and architecture risk perspective.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Take another shot. Go.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Classic credit relied on asynchronous L I S info structures which created locking issues and delayed exposure updates across sister entities. In S/4HANA, credit governance is unified under Business Partner and F S C M. It gives real-time exposure calculation, external credit agency integration, and complete audit trails through Documented Credit Decisions. Keeping legacy processes blocks automated order processing and increases bad debt risk.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Much better. You addressed risk, data integrity, and executive governance. The only small tweak: mention migration tooling. Say, SAP provides automated migration routines to convert K N K K master data and credit vectors directly into U K M tables, minimizing go-live disruption.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "That shows I have actually executed or planned a cutover, not just read documentation.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Precisely. Let us do a fast recap of our six core exam points. One: U K M underscore T O T A L S replaces legacy credit vectors.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Two: Credit Segment is the central unit controlling customer limits.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Three: Business Partner role U K M 0 0 0 is mandatory for the credit profile.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Four: Open orders, deliveries, and parked billings form exposure; settled rebates do not.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Five: Order blocks automatically trigger a Documented Credit Decision.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "And six: The Credit Rule Engine drives dynamic scoring and limit calculation.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Here is your homework for this week. Log into an S/4HANA sandbox, execute transaction B P with role U K M 0 0 0, and inspect the Credit Segment data tab. Trace how a change in the rule engine updates the customer limit.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I will do that tomorrow morning and check how the D C D status changes when an order clears. Thanks, Priya.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Go master the details. Talk next week.",
+   "interrupts": false
+  }
+ ]
+}

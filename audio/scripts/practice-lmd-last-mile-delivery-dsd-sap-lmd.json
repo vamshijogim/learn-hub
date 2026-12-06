@@ -1,0 +1,315 @@
+{
+ "id": "practice-lmd-last-mile-delivery-dsd-sap-lmd",
+ "fmt": 2,
+ "title": "Mastering SAP Last Mile Delivery Drill",
+ "group": "Practice drills",
+ "kind": "career",
+ "created": "2026-12-06",
+ "lines": [
+  {
+   "who": "teacher",
+   "text": "Welcome back, Arun. Today we are running a mock panel drill for Director-level roles. Five tough scenarios on Last Mile Delivery, or LMD, and classic Direct Store Delivery, DSD.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Ready, Priya. I have done plenty of Order-to-Cash, but LMD on S/4HANA always gets tricky when interviewers drill into mobile sync and settlement.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "That is exactly where candidates fall apart. They talk like team leads doing configuration instead of architects driving business value. Let us jump straight into question one.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Hit me with the first scenario.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "A large consumer packaged goods beverage client is migrating from ECC to S/4HANA. Their Vice President asks you, why should we implement the new SAP Last Mile Delivery instead of lifting and shifting our battle-tested classic Direct Store Delivery solution?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Okay, I would say classic DSD is sunsetting and relies on outdated mobile connectors. LMD has modern Fiori apps, better APIs for third-party mobile solutions, and cleaner database tables without the old DSD core tables.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Stop there. You answered like a technical lead talking about screens and tables. What is the executive trap?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "The executive does not care about table structures or Fiori screens. They care about risk and business continuity.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly. Classic DSD locked the entire logistics document flow until batch settlement ran at night. If one driver had an error, ten routes were delayed. S/4HANA LMD introduces an event-driven route execution database that completely decouples mobile execution from the core enterprise ledger.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Right, so during route settlement, individual deliveries, goods issues, and cash clearings happen asynchronously.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Precisely. The phrase to use is discrete route settlement. The trap to avoid is calling LMD a Fiori upgrade. It is an operational decoupling that gives real-time visibility into truck inventory while isolating ERP postings.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Understood. Decoupled execution versus batch bottlenecks. What is question two?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Question two. A snack distributor has severe leakage in van sales. When drivers return, cash is short, returned packs are broken, and physical stock does not match the handheld. How does your architecture handle check-in, discrepancy capture, and driver financial liability?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "In the Route Settlement Cockpit, the warehouse team performs truck check-in. They enter the counted quantities. If there are stock differences, I would configure movement type 551 for scrapping damaged goods or a physical inventory adjustment in transaction VL02N—",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Wait, no! If you say transaction VL02N or manual physical inventory postings, you fail the architect interview right there.",
+   "interrupts": true
+  },
+  {
+   "who": "learner",
+   "text": "Why? We have to write off the loss somewhere in inventory management, right?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Through settlement automation, never manual inventory transactions. Here is the model answer. In SAP LMD, the check-in process records physical stock against remaining truck inventory. Any delta creates an automatic discrepancy record during settlement.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "And the financial posting? How do we hold the driver accountable?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Based on tolerance profiles. Within tolerance, it posts to an inventory write-off account. Beyond tolerance, settlement automatically creates a debit memo against the driver internal customer account or a payroll deduction clearing account, alongside the material goods movement.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Ah, driver liability accounts mapped directly to settlement tolerance profiles. The trap is asking warehouse clerks to reconcile differences manually in inventory management.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Spot on. Question three deals with offline mobile execution. A dairy client operates in rural areas with zero cellular connectivity. Their drivers need to capture returns, grant on-the-spot promotional discounts, and issue Electronic Proof of Delivery, ePOD. How do you design the integration to prevent data concurrency conflicts when fifty trucks sync simultaneously at five in the evening?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Well, we buffer the payloads on the mobile device. When the truck hits the depot Wi-Fi, it pushes everything through OData services in parallel batches.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "What happens when thirty drivers touch shared master data or the route settlement engine chokes on simultaneous delivery updates?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "We get lock table overflows and deadlocks in S/4HANA.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "So how do you fix it at an architectural level?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "We need staging tables and an asynchronous queuing mechanism, like SAP Event Mesh or standard background queues, so the device dumps the route payload once without waiting for synchronous database commits.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Good! And mention idempotent API design. If a driver loses connection mid-upload and retries, the system must recognize the route execution message unique identifier so it does not double-post cash or inventory.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Idempotent processing and decoupled staging. If I just say standard OData, the interviewer knows I have never seen a depot at shift end.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly. Let us tackle question four: returnable packaging and empties. A brewery delivers beer kegs and crates. Drivers deliver full units and collect empty crates, but sometimes customers return damaged empties or competitor crates. How do you model this in LMD without blocking the customer invoice?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Empties are usually handled with bill of material structured articles or tied empties in SD. When the customer takes five cases, the system adds five crates and sixty bottles. On the mobile device, the driver records what was collected.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "And when the driver gets back to the gate with fewer crates than expected?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Then during check-in, the truck return quantity is less than planned, so—wait, if we update the delivery line directly, it recalculates the entire pricing procedure, which might mess up tax and promotions.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Now you are thinking like an architect. What is the clean design?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Keep the forward sales delivery clean and process empties returns as separate delivery lines or through dedicated untied empties management within the settlement cockpit?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Yes. In LMD, empties can be managed as separate inventory items tracked on the vehicle stock. The forward delivery invoice is finalized based on verified delivered quantities, while empties deposits are balanced dynamically in customer empties accounts during settlement.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "The trap is coupling physical crate returns directly to the final invoice of the finished beverage, which holds up revenue recognition for days.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Precisely. Now, question five. This is the hardest one. An enterprise logistics client runs both presales and van sales. Halfway through the route, dispatch calls the driver: an urgent ad-hoc order must be fulfilled for an anchor customer using stock already loaded on the truck for other deliveries. How do you handle dynamic re-allocation, Available to Promise, and route compliance?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "I would tell dispatch to create an emergency sales order in S/4HANA, run an ATP check, generate an outbound delivery, and push the new stop to the driver mobile device.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Think about reality. The truck is parked outside the store right now. If the central plant Available to Promise check confirms stock against depot inventory, how does that help the driver who only has what is inside his container?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Right! Central ATP checks the warehouse storage location, not the truck inventory location. That is a fatal flaw.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "So how do you phrase the architecture?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "The truck itself must be configured as a mobile storage location. The device must check vehicle-level inventory, execute an ad-hoc visit, and re-allocate truck stock locally on the edge.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Spot on. Then at settlement, S/4HANA Last Mile Delivery compares the planned route versus the executed route, automatically creates the ad-hoc delivery against the vehicle storage location, and adjusts the original customer planned delivery as unfulfilled with a specific reason code.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "That protects fulfillment integrity without needing a dispatcher to scramble in the back-end while the driver waits.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Now, let us do a quick practice round. I will play a skeptical Chief Information Officer interviewing you for an advisory engagement. Let us see if you can pull this together under pressure.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Bring it on.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Arun, my business leads are pushing back on SAP LMD. They say their delivery drivers are not accountants. Why should we invest millions in an S/4HANA logistics tool instead of buying a cheap third-party routing app from the app store?",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Look, CIO, cheap routing apps solve route optimization on maps, but they do not solve commercial governance. The moment a driver accepts cash, changes pricing, drops returnable crates, or writes off damaged stock, that data has to hit your general ledger, sales ledger, and inventory valuation.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Go on.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "If you bolt on a standalone mobile app without native settlement architecture, your back-office staff will spend eight hours every morning manually clearing financial exceptions, posting goods issues, and reconciling driver shortages. SAP LMD decouples the driver simple mobile workflow from the back-end, executing discrete financial and material settlement automatically within configurable tolerances.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Excellent! That is the posture of a Director. You did not badmouth third-party apps; you showed where they end and where enterprise value begins.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "That felt much sharper. The difference is framing it around balance sheet governance and operational overhead, not transaction codes.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Always. When you talk to leadership, technical features must translate into operating margins, cash cycle speed, and working capital.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Quick recap of the five traps so I lock them in?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "One: Calling LMD a Fiori skin instead of an event-driven decoupled architecture. Two: Handling driver stock loss via manual inventory write-offs instead of automated settlement tolerance profiles.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Three: Assuming basic OData handles depot-wide shift-end synchronization without staging queues and idempotent APIs. Four: Letting empties returns delay forward billing.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "And five: Checking central warehouse ATP for mobile route diversion instead of validating against truck stock at the edge.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "Solid. What is my homework for this week?",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Open the SAP Help portal for Last Mile Delivery on S/4HANA. Trace the Route Settlement Cockpit process flow from check-out to final settlement. Map every step to its underlying financial and logistics posting. Master that flow, and no interview panel can shake you.",
+   "interrupts": false
+  },
+  {
+   "who": "learner",
+   "text": "On it, Priya. Let us regroup next week.",
+   "interrupts": false
+  },
+  {
+   "who": "teacher",
+   "text": "Looking forward to it. Keep pushing.",
+   "interrupts": false
+  }
+ ]
+}
