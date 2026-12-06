@@ -38,8 +38,12 @@ async function gem(prompt) {
       const j = await r.json(); const c = j.candidates && j.candidates[0];
       const text = ((c && c.content && c.content.parts) || []).map(p => p.text || '').join('');
       const src = ((c && c.groundingMetadata && c.groundingMetadata.groundingChunks) || []).map(g => g.web && g.web.title).filter(Boolean).map(s => s.toLowerCase().replace(/^www\./, ''));
-      const s = text.replace(/^[\s\S]*?```(?:json)?\s*/i, '').replace(/```[\s\S]*$/, '');
-      const o = JSON.parse(s.trim().startsWith('{') ? s : text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+      const fence = /```(?:json)?\s*([\s\S]*?)```/i.exec(text), body = (fence ? fence[1] : text).trim();
+      const a0 = body.search(/[\[{]/), close = body[a0] === '[' ? ']' : '}';
+      let o = JSON.parse(body.slice(a0, body.lastIndexOf(close) + 1));
+      if (Array.isArray(o)) o = { items: o };
+      else if (!Array.isArray(o.items)) { const k = Object.keys(o).find(k => Array.isArray(o[k])); o = { items: k ? o[k] : [] }; }
+      if (!o.items.length) { console.log('empty reply', m, text.slice(0, 300).replace(/\s+/g, ' ')); continue; }
       return { o, src };
     } catch (e) { console.log('gemini', m, String(e).slice(0, 120)); await sleep(4000); }
   }
