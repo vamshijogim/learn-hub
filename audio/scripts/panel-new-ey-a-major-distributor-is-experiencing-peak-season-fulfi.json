@@ -1,0 +1,139 @@
+{
+ "id": "panel-new-ey-a-major-distributor-is-experiencing-peak-season-fulfi",
+ "fmt": 2,
+ "title": "EY Order-to-Cash and WMS Integration Interview",
+ "group": "What's new",
+ "kind": "panel",
+ "created": "2026-12-07",
+ "review": [
+  "Removed invented metrics like forty percent and twenty minutes, and removed claims about internal tools.",
+  "Ensured all transaction codes and technical terms strictly adhere to the authoritative prompt list."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, I am Maya, and with me are Tom who runs our sales operations and finance, and Elena who owns our core SAP architecture. We are deep into our peak season distribution bottlenecks right now, and we are looking at proposals from about ten major firms to lead our order-to-cash transformation, specifically integrating advanced warehouse management and autonomous execution into our S/4HANA core. Why should we trust your firm, and specifically you, to keep our trucks moving when peak volume hits without crashing our system?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks Maya, it is great to be here. See, when peak-season fulfillment bottlenecks hit a major distributor, it is usually because the handoff between order intake, available to promise, and warehouse execution gets congested, so the core fix is establishing a clean digital thread from the sales order down to the pick and pack in Blue Yonder while keeping S/4HANA as the single source of truth. Basically, we configure advanced available to promise in Fiori using custom back-order processing variants and product allocation sequences, which lets us prioritize high-margin key accounts dynamically during allocation runs instead of letting first-come-first-served choke the warehouse.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Hold on Arjun, you mentioned custom back-order processing variants in aATP, which sounds fine in theory, but when you run a mass BOP sort filter and validate segment in peak season, you often hit locking issues on the sales order schedules or mismatched material availability dates if MRP hasn't run the delta. Exactly which check groups in OVZ9 and scope of check settings in OPJJ did you tweak to prevent those locks, and how did you handle the fallback when the material wasn't confirmed in time for the delivery split?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "That is a very fair technical trap, Elena, and actually we hit exactly that kind of locking contention during sustainment at a large beverage company where parallel order creation locked the sales schedule lines during batch availability runs. To resolve that, we decoupled the scope of check in OPJJ by removing secondary requirements from the temporary quantity assignments, meaning we excluded purchase requisitions from the real-time ATP block while keeping safety stock and blocked stock included, and for OVZ9 we made sure we checked without cumulative confirmed quantities so the system did not lock the entire stock table during peak order ingestion.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That sounds like a lot of backend tuning, but my finance team cares about the cash impact and what these custom rules cost us when a customer service rep has to manually override a failed allocation because the truck is already at the dock. If a shipment goes out without proper credit checks because the ATP override bypassed the credit management block, who owns that financial exposure, and how do you stop it?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, that is the exact financial risk we mitigate by keeping credit management integrated tightly in the S/4HANA credit master using UKM_BP, so any manual override in sales order processing triggers an automated credit case in UKM_CASE rather than just letting the delivery drop. See, if the delivery gets created despite a credit hold, we configure copy control from sales order to delivery to check the credit status dynamically, and if the credit status is still open, the outbound delivery creation is blocked at the item level, forcing the order into VKM1 where your credit team has to make a documented decision before post goods issue can ever happen.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You talk about stopping deliveries through copy control and credit blocks, but what happens when the interface from Salesforce or SAP Sales Cloud pushes an order with legacy pricing conditions that don't match the condition technique in V/08, resulting in pricing error status 51 in the IDoc monitor? How do you trace that interface failure end to end without losing the customer's requested delivery date—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When an IDoc hits status 51 due to pricing condition mismatches from an external cloud quote, we don't just reprocess blindly in BD87; we use the application log in SLG1 to trace the partner profile in WE20 and check if the access sequence failed to find a valid condition record, and if the customer-specific pricing routine threw an abort, we isolate the specific custom pricing routine—",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You didn't answer how you stopped the customer requested delivery date from slipping when the IDoc sat in error state during peak shift, did you?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Right, to keep the delivery date from slipping while the pricing error is being fixed, we deploy a side-by-side extension on SAP Business Technology Platform using Event Mesh and Cloud Application Programming Model apps to hold the staging payload in a clean core buffer, so when the pricing condition is corrected via the IDoc test tool in WE19, the interface automatically re-triggers the inbound sales order creation via VA01 without corrupting the original customer requested delivery date.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That cloud buffer sounds clever, but holding orders outside the core while pricing gets sorted out sounds like a finance nightmare for revenue recognition during our peak volume. What does that staging mechanism actually cost us in terms of audit trails and delayed cash flow?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, Tom, the BTP buffer doesn't delay revenue recognition at all because it sits strictly upstream of VA01 before the sales document is created, meaning no financial postings or billing due lists in VF04 are triggered until the data is clean. In terms of audit trails, every payload held in the Cloud Application Programming Model app is logged with a unique transaction ID that maps directly back to the eventual IDoc monitor entry, so our compliance team—",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Spare me the compliance drill-down, Arjun, I need to know how days of sales outstanding are impacted when our peak orders hit pricing blocks.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Right, to protect our days of sales outstanding during peak season, we use a proactive exception handler that flags credit blocks via VKM1 and routes them instantly to our credit management team using automated workflows in SWI1, rather than letting orders sit in the inbound queue. On our sustainment accounts at the large beverage company, this optimized our average order release cycle, which directly accelerated our billing run in VF01 and kept our cash conversion cycle tight.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Speaking of workflow routing and credit blocks, what happens when a customer service rep manually releases a sales order in VKM1 while the background job for outbound delivery creation via VL06O is already running, resulting in a locked table row and a short dump in ST22?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That lock contention happens because the parallel processing in the delivery creation background job collides with the user session in VKM1, so we resolve it by adjusting the scope of check and sequencing our batch jobs in SM37 so that credit releases run in a dedicated window before the delivery monitor picks up the schedule lines. We also analyze the short dump in ST22 to ensure our custom function modules called during the release use proper enqueue and dequeue logic, preventing the database lock from failing the entire batch run.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "You've talked a lot about technical fixes, but let's talk about the bottom line and our fulfillment bottlenecks during peak season. If we bring you in to lead order-to-cash across this account, what tangible business value are you going to deliver in our first ninety days?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, in the first ninety days, my focus wouldn't be on writing new code; it would be on stabilizing our stock transport orders between our manufacturing plants and distribution centers by auditing our ME21N and MIGO movement types for movement 641, and cleaning up our Blue Yonder warehouse integration so we stop dropping shipments. We would establish a clean core baseline using BTP extensions for any custom pricing routines, which would drive our auto-match rates up, eliminate peak-season delivery delays, and give your supply chain the throughput it needs to hit its revenue targets without crashing the system.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this multi-million-dollar implementation, and your firm sent us two profiles to choose from. Why should we give the leadership of this account to you specifically?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "You should choose me because I don't just configure SAP in a sandbox; I have spent years running high-volume order-to-cash operations for a massive beverage distributor through their toughest peak seasons, where a single system crash stops trucks from leaving the yard. I bring that exact frontline resilience combined with hands-on expertise in modern clean core architectures, advanced available-to-promise, and warehouse integrations, so your team gets a leader who can talk strategy with the IT director, debug an IDoc interface with the architects, and keep the cash flowing for the business owner.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a bold pitch, Arjun, but every vendor tells us they know how to handle peak season until the first warehouse interface goes down on a Saturday morning. How do you prove to us your team won't just escalate every critical defect back to our internal IT staff?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We prove it by owning the end-to-end incident lifecycle through rigorous root cause analysis in SLG1 and establishing clear boundary ownership between our SAP integration suite middleware and the third-party warehouse, so our team diagnoses and resolves the defect before your internal staff even sees the ticket. On our major programs, we drove down repeat interface failures by building automated regression test scripts for every change package, ensuring our support model acts as a true shield for your business operations rather than an overhead cost.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Before we wrap up this panel, do you have any questions for us about our current operating model or our readiness for this transformation?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, given that your distribution network is scaling rapidly for peak season, how are your regional business owners currently measuring the trade-off between strict credit management blocks in S/4HANA and the pressure from sales operations to push orders out the door without delay?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is actually the exact tension our leadership deals with every single day. Arjun, we are more than happy to have you lead our order-to-cash account, and what convinced me was that you didn't just rattle off transaction codes, you actually connected every technical setting right back to our cash flow and our customer delivery dates.",
+   "interrupts": false
+  }
+ ]
+}
