@@ -18,7 +18,7 @@
   async function ask(a) {
     if (Date.now() < smartOff) return null;
     try {
-      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 45000);
+      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 60000);
       const r = await fetch(EXEC, { method: 'POST', body: JSON.stringify({ fn: 'coach', k: 'kid-coach-1', a: Object.assign({ app: O.app }, a) }), signal: ac.signal }).then(x => x.json());
       clearTimeout(tm);
       if (r && r.ok && r.ok.say) return r.ok;
