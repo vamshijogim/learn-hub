@@ -32,7 +32,7 @@ textarea{min-height:90px}label{font-size:14px;color:var(--mut);display:block;mar
 .lib{display:inline-block;border:2px solid var(--line);border-radius:10px;padding:4px 10px;margin:3px;font-size:14px;background:var(--card);color:var(--ink);cursor:pointer}.lib.ready{border-color:var(--ok);background:var(--okbg)}
 .opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0;font-size:16px;color:var(--ink);cursor:pointer}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.no{border-color:var(--bad);background:var(--badbg)}
-.fb{padding:10px 14px;border-radius:12px;margin:8px 0}.fb+.fb{margin-top:6px}details.wo{margin:8px 0 4px}details.wo summary{cursor:pointer;font-weight:700;color:var(--ac,#7c3aed);min-height:32px}details.wo ul{margin:6px 0 0;padding-left:18px}details.wo li{margin:5px 0;line-height:1.45}.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}.fb.info{background:var(--warn)}
+.fb{padding:10px 14px;border-radius:12px;margin:8px 0}.tcard{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(30,27,75,.92),rgba(5,6,12,.96));animation:tcf 2.6s ease both}.tc-in{text-align:center;padding:0 24px;max-width:680px;animation:tcz 2.6s cubic-bezier(.2,.8,.2,1) both}.tc-k{font:800 12px system-ui,sans-serif;letter-spacing:.22em;color:#a5b4fc}.tc-t{font:800 clamp(26px,6vw,44px)/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;margin:10px 0 14px}.tc-l{height:3px;width:0;margin:0 auto;border-radius:3px;background:linear-gradient(90deg,#818cf8,#22d3ee);animation:tcl 1.6s .3s ease forwards}@keyframes tcf{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}@keyframes tcz{0%{transform:scale(.94)}100%{transform:scale(1.03)}}@keyframes tcl{to{width:60%}}@media(prefers-reduced-motion:reduce){.tcard,.tc-in,.tc-l{animation-duration:.01s}}.fb+.fb{margin-top:6px}details.wo{margin:8px 0 4px}details.wo summary{cursor:pointer;font-weight:700;color:var(--ac,#7c3aed);min-height:32px}details.wo ul{margin:6px 0 0;padding-left:18px}details.wo li{margin:5px 0;line-height:1.45}.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}.fb.info{background:var(--warn)}
 .turn{padding:10px 14px;border-radius:14px;margin:8px 0;max-width:88%}.turn.a{background:var(--pri2)}.turn.b{background:var(--okbg);margin-left:auto}.turn.now{outline:3px solid var(--pri)}
 .chat{display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto;padding:6px}
 .msg{padding:10px 14px;border-radius:16px;max-width:88%;white-space:pre-wrap}.msg.u{align-self:flex-end;background:var(--pri);color:#fff}.msg.m{align-self:flex-start;background:var(--pri2)}
@@ -230,8 +230,14 @@ function play(items,title,onEnd){
   if(!window.speechSynthesis)return toast('Voice is not supported in this browser',true);
   PL.onEnd=onEnd||null;speechSynthesis.cancel();PL.q=[];arr(items).forEach((it,n)=>{if(it&&it.pause)PL.q.push({pause:it.pause,n});else chunks(it&&it.text).forEach(c=>PL.q.push({t:c,r:it.role||'a',n}))});
   if(!PL.q.length){if(PL.onEnd){const f=PL.onEnd;PL.onEnd=null;f()}return}PL.i=0;PL.on=true;PL.title=title||'Listening';
+  if(arr(items).length>=3&&title&&!document.hidden)titleCard(title);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>PL.lock=l).catch(()=>{})}catch(e){}
   speakNext();
+}
+function titleCard(t){
+  const o=document.createElement('div');o.className='tcard';o.setAttribute('aria-hidden','true');
+  o.innerHTML=`<div class="tc-in"><div class="tc-k">STUDY NOTES · NOW PLAYING</div><div class="tc-t">${esc(str(t).replace(/^Lesson:\s*/,''))}</div><div class="tc-l"></div></div>`;
+  document.body.append(o);setTimeout(()=>o.remove(),2600);
 }
 function speakNext(){
   if(!PL.on)return bar();
@@ -2969,7 +2975,7 @@ Object.assign(A,{loBig:()=>{if(!LO.mapOn){LO.mapOn=true;LO.flFor=null;LO.big=fal
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&LO.big){LO.big=false;loViz()}});
 
 /* Always the newest version: check the live page every 3 minutes and when the app comes back to the screen; if it changed, show an update bar (one tap reloads). */
-const BUILD='2026-12-06i';
+const BUILD='2026-12-06j';
 async function updCheck(){try{const t=await (await fetch('index.html?nc='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.innerHTML='<span>🔄 A newer version of Study Notes is ready.</span><button type="button" class="btn sm">Update now</button>';b.querySelector('button').onclick=()=>{try{save()}catch(e){}location.reload()};document.body.append(b)}}catch(e){}}
 setInterval(updCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});setTimeout(updCheck,4000);
 
