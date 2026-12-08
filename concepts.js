@@ -238,8 +238,9 @@
   }
 
   async function open(id, onClose) {
-    css(); if (!/^[a-z0-9-]{3,60}$/.test(id)) return;
-    let c; try { c = await fetch(BASE + 'concepts/' + id + '.json', { cache: 'no-cache' }).then(r => r.json()); } catch (e) { return; }
+    css(); let c;
+    if (id && typeof id === 'object') c = id;                       /* a lesson made on the fly (any class, any topic) plays the same way */
+    else { if (!/^[a-z0-9-]{3,60}$/.test(id)) return; try { c = await fetch(BASE + 'concepts/' + id + '.json', { cache: 'no-cache' }).then(r => r.json()); } catch (e) { return; } }
     if (!c || !Array.isArray(c.steps) || !c.steps.length || BAD.test(JSON.stringify(c))) return;
     const ov = document.createElement('div'); ov.className = 'cx-ov'; ov.setAttribute('role', 'dialog');
     ov.innerHTML = `<div class="cx-in"><div class="cx-top"><h2>${esc(c.title)}</h2><button class="cx-x" aria-label="Close">✕</button></div><div class="cx-hook">${esc(c.hook)}</div><div class="cx-st"></div><ol class="cx-tl"></ol><div class="cx-quiz"></div><div class="cx-cap"><div class="cx-say"></div><div class="cx-dots">${c.steps.map(() => '<i></i>').join('')}</div><div class="cx-btns"><button class="cx-b alt" data-k="back">⏮ Back</button><button class="cx-b" data-k="next">Next ⏭</button><button class="cx-b alt" data-k="auto">▶ Play all</button><button class="cx-b alt" data-k="voice"></button></div></div></div>`;
@@ -264,7 +265,7 @@
       const ex = (x, j) => (x[4] && x[4][j]) || '';
       const wr = (box, cls, head, txt) => { const d = document.createElement('div'); d.className = 'cx-ex ' + cls; d.innerHTML = `<b>${head}</b> ${esc(txt)}`; box.querySelector('.cx-why').append(d); return d; };
       const others = (box, x, skip) => { const L = x[1].map((o, j) => j === x[2] || j === skip || !ex(x, j) || box.querySelectorAll('button')[j].classList.contains('no') ? '' : `<li><b>${esc(o)}</b>: ${esc(ex(x, j))}</li>`).join(''); if (!L) return; const d = document.createElement('details'); d.className = 'cx-oth'; d.innerHTML = `<summary>Why the other answers are wrong</summary><ul>${L}</ul>`; box.querySelector('.cx-why').append(d); };
-      const fin = () => { if (answered === c.quiz.length) { const p = LS.get(); p[c.id] = { done: 1, score: right, at: Date.now() }; LS.set(p); say.innerHTML = `<b>${right === 3 ? 'Perfect! 🏆' : right === 2 ? 'Great job! 🌟' : 'Nice try! Read the reasons once more 💪'}</b> You got ${right} of 3 on the first try.`; if (voice) speak(`You got ${right} out of 3. ${right === 3 ? 'Perfect!' : 'Great work!'}`); } };
+      const fin = () => { if (answered === c.quiz.length) { const p = LS.get(); p[c.id] = { done: 1, score: right, at: Date.now() }; LS.set(p); const nq = c.quiz.length; say.innerHTML = `<b>${right === nq ? 'Perfect! 🏆' : right >= nq - 1 ? 'Great job! 🌟' : 'Nice try! Read the reasons once more 💪'}</b> You got ${right} of ${nq} on the first try.`; if (voice) speak(`You got ${right} out of ${nq}. ${right === nq ? 'Perfect!' : 'Great work!'}`); } };
       q.querySelectorAll('.cx-q').forEach(box => box.addEventListener('click', e => {
         const b = e.target.closest('button[data-o]'); if (!b || box.dataset.done || b.disabled) return;
         const x = c.quiz[+box.dataset.q], j = +b.dataset.o, ok = j === x[2], tries = +(box.dataset.t || 0); box.dataset.t = tries + 1;
@@ -278,7 +279,26 @@
         if (why) wr(box, 'no', `Why “${b.textContent}” isn't it:`, why);
         wr(box, 'ok', `The answer is “${x[1][x[2]]}”. Here's why:`, (ex(x, x[2]) || x[3]).replace(/^Right\.\s*/, '')); others(box, x, j); if (voice) speak((ex(x, x[2]) || x[3]).replace(/^Right\.\s*/, '')); fin();
       }));
-      if (window.CX_V2) { fl.wide && fl.wide(); } if (window.CX_V2) ov.querySelectorAll('.cx-sc').forEach(b => { b.classList.toggle('on', b.dataset.k === 'q'); if (b.dataset.k !== 'q') b.classList.add('done'); }); q.scrollIntoView({ behavior: 'smooth', block: 'start' }); say.innerHTML = '<b>Your turn:</b> three quick questions below.'; if (voice) speak('Your turn. Three quick questions.');
+      if (window.CX_V2) { fl.wide && fl.wide(); } if (window.CX_V2) ov.querySelectorAll('.cx-sc').forEach(b => { b.classList.toggle('on', b.dataset.k === 'q'); if (b.dataset.k !== 'q') b.classList.add('done'); }); q.scrollIntoView({ behavior: 'smooth', block: 'start' }); const nw = ['', 'one quick question', 'two quick questions', 'three quick questions'][c.quiz.length] || c.quiz.length + ' quick questions'; say.innerHTML = `<b>Your turn:</b> ${nw} below.`; if (voice) speak('Your turn. ' + nw + '.');
+    }
+    /* ✋ Ask: pause the lesson any time, type or say a question, the mentor answers out loud, then keep going */
+    if (typeof window.CX_ASK === 'function') {
+      if (!document.getElementById('cxask')) { const st = document.createElement('style'); st.id = 'cxask'; st.textContent = '.cx-askp{margin-top:10px;border-top:1.5px dashed rgba(124,58,237,.45);padding-top:8px}.cx-alog{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}.cx-am{padding:8px 11px;border-radius:14px;max-width:90%;line-height:1.45;font-size:15px;white-space:pre-wrap}.cx-am.me{align-self:flex-end;background:#7c3aed;color:#fff}.cx-am.c{align-self:flex-start;background:rgba(124,58,237,.13)}.cx-arow{display:flex;gap:6px;margin-top:8px;align-items:center}.cx-arow input{flex:1;min-width:0;border-radius:12px;border:1.5px solid #c4b5fd;padding:10px;font:15px system-ui,sans-serif;background:#fff;color:#111}'; document.head.append(st); }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition, H = [], ab2 = document.createElement('button'); ab2.className = 'cx-b'; ab2.textContent = '✋ Ask'; ov.querySelector('.cx-btns').prepend(ab2);
+      const ap = document.createElement('div'); ap.className = 'cx-askp'; ap.hidden = true;
+      ap.innerHTML = `<div class="cx-alog"></div><div class="cx-arow"><input type="text" placeholder="Ask anything about this…" aria-label="Your question">${SR ? '<button class="cx-b alt" data-a="mic" aria-label="Say your question">🎤</button>' : ''}<button class="cx-b" data-a="send">Ask</button></div><div class="cx-arow"><button class="cx-b alt" data-a="go">▶ Keep going</button></div>`;
+      ov.querySelector('.cx-cap').append(ap);
+      const inp = ap.querySelector('input'), log = ap.querySelector('.cx-alog');
+      const add = (w, t) => { const d = document.createElement('div'); d.className = 'cx-am ' + w; d.textContent = t; log.append(d); d.scrollIntoView({ block: 'nearest' }); return d; };
+      const send = async () => { const q = inp.value.trim(); if (!q) return inp.focus(); inp.value = ''; add('me', q); const th = add('c', 'Thinking…');
+        const r = await Promise.resolve(window.CX_ASK({ title: c.title, step: i >= 0 && c.steps[i] ? c.steps[i].say : c.hook, q, hist: H.slice(-6) })).catch(() => null);
+        const t = r || "I can't answer right now. Try again in a few minutes, or keep going and ask your teacher."; th.textContent = t; H.push({ w: 'me', t: q }, { w: 'c', t }); if (voice && r) speak(t); };
+      ap.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return;
+        if (a.dataset.a === 'send') send();
+        else if (a.dataset.a === 'go') { ap.hidden = true; hush(); if (ov.dataset.qz) return; auto = true; paint(); go(i < 0 ? 0 : i); }
+        else if (a.dataset.a === 'mic') { try { hush(); const rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; a.textContent = '👂'; rec.onresult = ev => { inp.value = ev.results[0][0].transcript; send(); }; rec.onend = () => { a.textContent = '🎤'; }; rec.onerror = () => { a.textContent = '🎤'; }; rec.start(); } catch (x) { a.textContent = '🎤'; } } });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+      ab2.addEventListener('click', () => { auto = false; hush(); fl.talk(false); paint(); ap.hidden = false; inp.focus(); });
     }
     function close() { auto = false; clearInterval(wt); hush(); fl.talk(false); fl.destroy(); ov.remove(); document.body.style.overflow = prevOverflow; onClose && onClose(); }
     ov.querySelector('.cx-x').addEventListener('click', close);

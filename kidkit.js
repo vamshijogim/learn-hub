@@ -63,6 +63,14 @@
   function bigLocal(S) { if (eqOf(S.prob)) return 'Worked example with different numbers: 4x + 3 = 19. Subtract 3 from both sides: 4x = 16. Divide both sides by 4: x = 4. Check: 4·4 + 3 = 19 ✓. Now copy those same moves on your problem.'; return 'Bigger hint: open the matching lesson below, watch the worked steps, then copy the same moves with your numbers.'; }
   const HURT = /(kill|hurt|harm|cut)\s*(my)?self|suicid|end my life|want to die/i;
 
+  async function call(fn, a, ms) {                                /* other capped kid functions (essay check, weekly feeds) */
+    try { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms || 120000);
+      const r = await fetch(EXEC, { method: 'POST', body: JSON.stringify({ fn, k: 'kid-coach-1', a: Object.assign({ app: O.app }, a) }), signal: ac.signal }).then(x => x.json()); clearTimeout(tm); return r || {}; }
+    catch (e) { return { err: 'net' }; }
+  }
+  const MORE = [];
+  window.CX_ASK = async a => { const C = LS.get('kk.classes.' + O.app, null), r = await call('mentor', Object.assign({ grade: C ? C.grade : O.grade }, a), 70000), x = r && r.ok;
+    return x ? (x.cap ? 'I have answered a lot of questions today! Ask your teacher, or try me again tomorrow.' : x.say) : null; };
   /* ---------- UI shell ---------- */
   let ov = null;
   function css() {
@@ -107,7 +115,7 @@
   function hub() {
     const b = sheet(O.name ? `${O.name}'s power-ups` : 'Power-ups');
     const T = [['🧠', 'Homework & Test Coach', 'Snap or type a problem. I hint, you solve. Never the answer.', coach], ['🗓️', 'Test prep', 'Pick the test date and topics. Get a day-by-day plan and a mock test.', prep], ['🏆', 'Level path', 'Five levels, each one harder. Unlock the next by finishing lessons.', path]];
-    T.forEach(([i, t, d, f]) => { const x = document.createElement('button'); x.className = 'kk-tile'; x.innerHTML = `<i>${i}</i><span><b>${t}</b><span class="kk-mu">${d}</span></span>`; x.onclick = () => f(); b.append(x); });
+    T.concat(MORE).forEach(([i, t, d, f]) => { const x = document.createElement('button'); x.className = 'kk-tile'; x.innerHTML = `<i>${i}</i><span><b>${t}</b><span class="kk-mu">${d}</span></span>`; x.onclick = () => f(); b.append(x); });
   }
 
   /* ---------- coach ---------- */
@@ -166,46 +174,103 @@
     paint(b); if (fresh || !S.log.length) turn(b, 'start');
   }
 
-  /* ---------- test prep + mock test ---------- */
+  /* ---------- my classes: asked once, grade moves up by itself every August, then she updates her classes ---------- */
+  const SY = () => { const d = new Date(); return d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1; };
+  const GRADES = [[9, '9th'], [10, '10th'], [11, '11th'], [12, '12th'], [13, 'College']];
+  const COMMON = { 9: ['Algebra 1', 'Geometry', 'Biology', 'English I', 'World Geography', 'Spanish I', 'Computer Science', 'Health'], 10: ['Geometry', 'Algebra 2', 'Chemistry', 'English II', 'World History', 'Spanish II', 'AP Human Geography'], 11: ['Algebra 2', 'Precalculus', 'Physics', 'Chemistry', 'English III', 'US History', 'AP Biology', 'AP Computer Science'], 12: ['AP Calculus', 'AP Physics', 'Statistics', 'English IV', 'Government', 'Economics', 'Dual credit'], 13: ['Calculus 1', 'Physics 1', 'Chemistry 1', 'Intro to Engineering', 'Writing', 'Programming'] };
+  function classes() { const C = LS.get('kk.classes.' + O.app, null); if (!C) return null; const up = SY() - C.sy; if (up > 0) { C.grade = Math.min(13, C.grade + up); C.sy = SY(); C.stale = 1; LS.set('kk.classes.' + O.app, C); } return C; }
+  function myClasses(then) {
+    const C0 = classes() || { grade: O.grade || 9, sy: SY(), subs: [] }, C = { grade: C0.grade, sy: SY(), subs: C0.subs.slice() }, b = sheet('📚 My classes');
+    const draw = () => {
+      b.innerHTML = `<p class="kk-mu">${C0.stale ? '🎉 New school year! Check your grade and update your classes. ' : ''}Pick your grade and your classes. Test prep follows them.</p><p><b>Grade</b></p><div class="kk-row kk-g"></div><p><b>Your classes</b> <span class="kk-mu">(tap to add or remove)</span></p><div class="kk-row kk-s"></div>
+        <div class="kk-row"><input type="text" class="kk-add" placeholder="Another class, e.g. AP Psychology" style="flex:1;min-width:170px;margin:0"><button class="kk-b alt kk-plus">Add</button></div><div class="kk-row"><button class="kk-b kk-ok">Save my classes</button></div>`;
+      GRADES.forEach(([g, t]) => { const c = document.createElement('button'); c.className = 'kk-chip' + (C.grade === g ? ' on' : ''); c.textContent = t; c.onclick = () => { C.grade = g; draw(); }; b.querySelector('.kk-g').append(c); });
+      [...new Set(C.subs.concat(COMMON[C.grade] || []))].forEach(s => { const on = C.subs.includes(s), c = document.createElement('button'); c.className = 'kk-chip' + (on ? ' on' : ''); c.textContent = (on ? '✓ ' : '+ ') + s; c.onclick = () => { C.subs = on ? C.subs.filter(x => x !== s) : C.subs.concat(s); draw(); }; b.querySelector('.kk-s').append(c); });
+      const add = () => { const v = b.querySelector('.kk-add').value.replace(/[<>]/g, '').trim().slice(0, 40); if (v && !C.subs.includes(v)) C.subs.push(v); draw(); };
+      b.querySelector('.kk-plus').onclick = add; b.querySelector('.kk-add').onkeydown = e => { if (e.key === 'Enter') add(); };
+      b.querySelector('.kk-ok').onclick = () => { if (!C.subs.length) return void b.querySelector('.kk-s').animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 300); LS.set('kk.classes.' + O.app, C); (then || hub)(); };
+    }; draw();
+  }
+
+  /* ---------- test prep + mock test: any class; she types the topics; key ideas + questions are made once and kept on the phone ---------- */
+  const isMath = s => /alg|geom|calc|math|stat|trig|precal/i.test(s);
   function prep() {
     const P = LS.get('kk.prep.' + O.app, null);
-    if (P && P.date && days(P.date) >= 0) return plan(P);
-    const b = sheet('🗓️ Test prep'), T = allTopics(); const sel = new Set();
-    b.innerHTML = `<p class="kk-mu">Tell me about the test. I'll make a short plan for every day until then, ending with a mock test.</p>
-      <input type="text" class="kk-n" placeholder="Test name, e.g. Unit 5 quadratics test"><input type="date" class="kk-d" value="${today()}" min="${today()}">
-      <p style="margin:10px 0 4px"><b>What's on it?</b> <span class="kk-mu">(tap all that apply)</span></p><div class="kk-tp"></div><div class="kk-row"><button class="kk-b kk-mk">Make my plan ▶</button></div>`;
-    const tp = b.querySelector('.kk-tp'); T.forEach(([id, t]) => { const c = document.createElement('button'); c.className = 'kk-chip'; c.textContent = t; c.onclick = () => { sel.has(id) ? sel.delete(id) : sel.add(id); c.classList.toggle('on'); }; tp.append(c); });
-    b.querySelector('.kk-mk').onclick = () => { const d = b.querySelector('.kk-d').value; if (!sel.size) return tp.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 300);
-      const ids = [...sel], n = Math.max(1, Math.min(10, days(d) + 1)), dl = [];
-      for (let i = 0; i < n; i++) { const dt = new Date(today() + 'T12:00'); dt.setDate(dt.getDate() + i); const ds = dt.toISOString().slice(0, 10);
-        if (i === n - 1 && n > 1) dl.push({ d: ds, k: 'mock', ids }); else dl.push({ d: ds, k: i >= ids.length ? 'mix' : 'learn', ids: i >= ids.length ? ids : [ids[i]] }); }
-      if (n === 1) dl[0] = { d: dl[0].d, k: 'mock', ids };
-      const P2 = { name: b.querySelector('.kk-n').value.trim().slice(0, 80) || 'My test', date: d, ids, days: dl, done: {} }; LS.set('kk.prep.' + O.app, P2); plan(P2); };
+    if (P && P.v === 2 && P.date && days(P.date) >= 0) return plan(P);
+    const C = classes(); if (!C || C.stale) return myClasses(prep);
+    const b = sheet('🗓️ Test prep'), sel = new Set(); let sub = C.subs[0];
+    b.innerHTML = `<p class="kk-mu">Tell me about the test. I'll make a plan for every day until then: a lesson with pictures and voice for each topic, quick checks, and a mock test at the end.</p>
+      <p style="margin:8px 0 4px"><b>Which class?</b> <button class="kk-chip kk-ed">✏️ My classes</button></p><div class="kk-row kk-c" style="margin-top:0"></div>
+      <input type="text" class="kk-n" placeholder="Test name, e.g. Unit 4 test"><input type="date" class="kk-d" value="${today()}" min="${today()}">
+      <p style="margin:10px 0 4px"><b>What's on it?</b> <span class="kk-mu">Type the topics from your study guide, separated by commas</span></p><textarea class="kk-t" rows="3" placeholder="e.g. cell organelles, mitosis, photosynthesis"></textarea>
+      <div class="kk-ls"></div><div class="kk-row"><button class="kk-b kk-mk">Make my plan ▶</button></div><div class="kk-msg"></div>`;
+    b.querySelector('.kk-ed').onclick = () => myClasses(prep);
+    const drawC = () => { const r = b.querySelector('.kk-c'); r.innerHTML = ''; C.subs.forEach(s => { const c = document.createElement('button'); c.className = 'kk-chip' + (s === sub ? ' on' : ''); c.textContent = s; c.onclick = () => { sub = s; drawC(); }; r.append(c); });
+      const L = b.querySelector('.kk-ls'); L.innerHTML = ''; sel.clear();
+      if (isMath(sub) && allTopics().length) { L.innerHTML = '<p style="margin:10px 0 4px"><b>Matching lessons</b> <span class="kk-mu">(optional, tap any)</span></p>'; allTopics().forEach(([id, t]) => { const c = document.createElement('button'); c.className = 'kk-chip'; c.textContent = t; c.onclick = () => { sel.has(id) ? sel.delete(id) : sel.add(id); c.classList.toggle('on'); }; L.append(c); }); } };
+    drawC();
+    b.querySelector('.kk-mk').onclick = () => {
+      const d = b.querySelector('.kk-d').value, tops = b.querySelector('.kk-t').value.split(/[\n,;]+/).map(s => s.replace(/[<>]/g, '').trim().slice(0, 60)).filter(Boolean).slice(0, 8);
+      if (!tops.length && !sel.size) { b.querySelector('.kk-msg').innerHTML = '<div class="kk-ex no">Type at least one topic (or tap a lesson).</div>'; return; }
+      const units = tops.map(t => ({ t })).concat([...sel].map(id => ({ t: titleOf(id), id }))), n = Math.max(1, Math.min(10, days(d) + 1)), dl = [];
+      for (let i = 0; i < n; i++) { const dt = new Date(today() + 'T12:00'); dt.setDate(dt.getDate() + i); dl.push({ d: dt.toISOString().slice(0, 10), k: i === n - 1 ? 'mock' : 'mix', u: [] }); }
+      if (n > 1) units.forEach((u, i) => { const x = dl[i % (n - 1)]; x.k = 'learn'; x.u.push(i); });
+      const P2 = { v: 2, sub, grade: C.grade, name: b.querySelector('.kk-n').value.replace(/[<>]/g, '').trim().slice(0, 80) || sub + ' test', date: d, units, days: dl, done: {}, qs: {} };
+      LS.set('kk.prep.' + O.app, P2); plan(P2); };
   }
   function plan(P) {
-    const b = sheet('🗓️ ' + P.name), dn = days(P.date);
-    b.innerHTML = `<p><b>${dn === 0 ? 'Test is TODAY. You got this. 💪' : dn === 1 ? 'Test is tomorrow.' : `Test in ${dn} days.`}</b> <span class="kk-mu">Tick each day when it's done.</span></p><div class="kk-days"></div>
+    const b = sheet('🗓️ ' + P.name), dn = days(P.date), U = P.units, all = U.map((u, j) => j);
+    b.innerHTML = `<p><b>${dn === 0 ? 'Test is TODAY. You got this. 💪' : dn === 1 ? 'Test is tomorrow.' : `Test in ${dn} days.`}</b> <span class="kk-mu">${esc(P.sub)} · tick each day when it's done.</span></p><div class="kk-days"></div>
       <div class="kk-row"><button class="kk-b kk-mt">⏱️ Mock test now</button><button class="kk-b alt kk-co">🧠 Coach</button><button class="kk-b alt kk-rs">Plan a different test</button></div>`;
-    const W = b.querySelector('.kk-days');
-    P.days.forEach((x, i) => { const r = document.createElement('div'); r.className = 'kk-day'; const lab = x.k === 'mock' ? '⏱️ Mock test: everything' : x.k === 'mix' ? '🔁 Mixed practice: ' + x.ids.map(titleOf).join(', ') : '🎬 Learn + quick check: ' + titleOf(x.ids[0]);
-      r.innerHTML = `<input type="checkbox" ${P.done[i] ? 'checked' : ''} aria-label="Done"><span class="d">${x.d === today() ? 'Today' : new Date(x.d + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span><span style="flex:1">${esc(lab)}</span><button class="kk-b alt" style="min-height:38px">Go</button>`;
+    P.days.forEach((x, i) => { const r = document.createElement('div'); r.className = 'kk-day';
+      const lab = x.k === 'mock' ? '⏱️ Mock test: everything' : x.k === 'mix' ? '🔁 Mixed practice: all topics' : '🎬 Watch & listen + quick check: ' + x.u.map(j => U[j].t).join(', ');
+      r.innerHTML = `<input type="checkbox" ${P.done[i] ? 'checked' : ''} aria-label="Done"><span class="d">${x.d === today() ? 'Today' : new Date(x.d + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span><span style="flex:1">${esc(lab)}</span><button class="kk-b alt" style="min-height:40px">Go</button>`;
       r.querySelector('input').onchange = e => { P.done[i] = e.target.checked; LS.set('kk.prep.' + O.app, P); };
-      r.querySelector('button').onclick = () => x.k === 'learn' ? lesson(x.ids[0]) : mock(x.ids, x.k === 'mock' ? 10 : 6, x.k === 'mock' ? 600 : 0);
-      W.append(r); });
-    b.querySelector('.kk-mt').onclick = () => mock(P.ids, 10, 600); b.querySelector('.kk-co').onclick = () => coach(); b.querySelector('.kk-rs').onclick = () => { LS.set('kk.prep.' + O.app, null); prep(); };
+      r.querySelector('button').onclick = () => x.k === 'learn' ? learn(P, x.u) : test(P, all, x.k === 'mock' ? 10 : 6, x.k === 'mock' ? 600 : 0);
+      b.querySelector('.kk-days').append(r); });
+    b.querySelector('.kk-mt').onclick = () => test(P, all, 10, 600); b.querySelector('.kk-co').onclick = () => coach(); b.querySelector('.kk-rs').onclick = () => { LS.set('kk.prep.' + O.app, null); prep(); };
   }
-  async function mock(ids, n, secs) {
+  async function topicPack(sub, grade, topic, test) {
+    const K = 'kk.tp.' + O.app, M = LS.get(K, {}), k = (sub + '|' + topic).toLowerCase();
+    if (M[k] && M[k].lesson) return M[k];
+    const r = await call('lesson', { grade, subject: sub, topic, test: test || '' }, 280000), x = r && r.ok;
+    if (!x || !x.lesson || !x.qs) return null;
+    M[k] = { lesson: x.lesson, qs: x.qs, at: today() }; const ks = Object.keys(M); if (ks.length > 40) ks.sort((a, b) => (M[a].at > M[b].at ? 1 : -1)).slice(0, ks.length - 40).forEach(z => delete M[z]);
+    LS.set(K, M); return M[k];
+  }
+  async function playTopic(sub, grade, topic, test, done) {
+    const b = sheet('🎬 ' + topic); b.innerHTML = '<p class="kk-mu">Making your lesson… <span class="kk-dots"><i></i><i></i><i></i></span><br>The first time takes 1 to 2 minutes. After that it opens instantly.</p>';
+    const x = await topicPack(sub, grade, topic, test);
+    if (!b.isConnected) return;
+    if (!x) { b.innerHTML = '<div class="kk-ex no">Couldn\'t make this lesson right now. Try again in a few minutes.</div>'; return; }
+    close(); if (window.CX) CX.open(x.lesson, done);
+  }
+  const pack = (P, j) => P.units[j].id ? Promise.resolve(null) : topicPack(P.sub, P.grade, P.units[j].t, P.name);
+  function learn(P, us) {
+    if (us.length === 1) { const u = P.units[us[0]]; return u.id ? lesson(u.id) : playTopic(P.sub, P.grade, u.t, P.name); }
+    const b = sheet('🎬 Today\'s lessons'); b.innerHTML = '<p class="kk-mu">Each one plays with pictures and voice. Tap ✋ Ask any time to stop and ask a question.</p>';
+    us.forEach(j => { const u = P.units[j], x = document.createElement('button'); x.className = 'kk-tile'; x.innerHTML = `<i>🎬</i><span><b>${esc(u.t)}</b><span class="kk-mu">Watch & listen, then a quick check</span></span>`; x.onclick = () => u.id ? lesson(u.id) : playTopic(P.sub, P.grade, u.t, P.name); b.append(x); });
+  }
+  async function test(P, us, n, secs) {
+    const b = sheet(secs ? '⏱️ Mock test' : '🔁 Practice'); b.innerHTML = '<p class="kk-mu">Getting questions… <span class="kk-dots"><i></i><i></i><i></i></span></p>';
+    const ids = us.map(j => P.units[j]).filter(u => u.id).map(u => u.id), extra = [];
+    for (const j of us) if (!P.units[j].id) { const x = await pack(P, j); if (x) x.qs.forEach(q => extra.push({ q, label: P.units[j].t })); }
+    if (b.isConnected) mock(ids, n, secs, extra);
+  }
+
+  async function mock(ids, n, secs, extra) {
+    extra = extra || [];
     const b = sheet(secs ? '⏱️ Mock test' : '🔁 Practice'); b.innerHTML = '<p class="kk-mu">Loading questions…</p>';
     const sets = await Promise.all(ids.map(id => fetch(CXB + id + '.json', { cache: 'no-cache' }).then(r => r.json()).then(c => (c.quiz || []).map(q => ({ q, id }))).catch(() => [])));
-    const Q = sets.flat().sort(() => Math.random() - .5).slice(0, n); if (!Q.length) { b.innerHTML = '<p>Could not load the questions. Check the internet and try again.</p>'; return; }
+    const Q = sets.flat().concat(extra.map(e => ({ q: e.q, id: '', lab: e.label }))).sort(() => Math.random() - .5).slice(0, n); if (!Q.length) { b.innerHTML = '<p>Could not load the questions. Check the internet and try again.</p>'; return; }
     let i = 0, right = 0, miss = {}; const end = secs ? Date.now() + secs * 1000 : 0; let tm = 0;
-    const fin = () => { clearInterval(tm); const pct = Math.round(right / Q.length * 100), weak = Object.keys(miss);
-      b.innerHTML = `<div style="text-align:center"><h3 style="font-size:24px">${pct >= 80 ? '🏆 Test-ready!' : pct >= 50 ? '🌟 Getting there!' : '💪 Good practice!'}</h3><p style="font-size:20px"><b>${right} / ${Q.length}</b></p><p class="kk-mu">${weak.length ? 'Watch these once more and they\'re yours:' : 'Every topic locked in. Amazing.'}</p></div><div class="kk-row kk-w" style="justify-content:center"></div><div class="kk-row" style="justify-content:center"><button class="kk-b kk-again">Try again</button></div>`;
-      weak.forEach(id => { const x = document.createElement('button'); x.className = 'kk-b alt'; x.textContent = '🎬 ' + titleOf(id); x.onclick = () => lesson(id); b.querySelector('.kk-w').append(x); });
-      b.querySelector('.kk-again').onclick = () => mock(ids, n, secs); const L = LS.get('kk.scores.' + O.app, []); L.push({ d: today(), pct, ids }); LS.set('kk.scores.' + O.app, L.slice(-30)); };
-    const one = () => { if (i >= Q.length || (end && Date.now() > end)) return fin(); const { q, id } = Q[i], W = j => (q[4] && q[4][j]) || '', R = t => String(t).replace(/^Right\.\s*/, '');
-      b.innerHTML = `<div class="kk-q"><div class="kk-row" style="justify-content:space-between;margin:0"><span class="kk-mu">Question ${i + 1} of ${Q.length} · ${esc(titleOf(id))}</span><b class="kk-tm"></b></div><p style="font-size:17px;font-weight:800">${esc(q[0])}</p>${q[1].map((o, j) => `<button class="o" data-j="${j}">${esc(o)}</button>`).join('')}<div class="kk-why"></div><div class="kk-row"><button class="kk-b kk-nx" hidden>${i + 1 < Q.length ? 'Next ›' : 'See results'}</button></div></div>`;
-      b.querySelectorAll('.o').forEach(btn => btn.onclick = () => { if (b.querySelector('.o:disabled')) return; const j = +btn.dataset.j, ok = j === q[2]; if (ok) right++; else miss[id] = 1;
+    const fin = () => { clearInterval(tm); const pct = Math.round(right / Q.length * 100), weak = Object.keys(miss).filter(k => !k.startsWith('t:')), weakT = Object.keys(miss).filter(k => k.startsWith('t:')).map(k => k.slice(2));
+      b.innerHTML = `<div style="text-align:center"><h3 style="font-size:24px">${pct >= 80 ? '🏆 Test-ready!' : pct >= 50 ? '🌟 Getting there!' : '💪 Good practice!'}</h3><p style="font-size:20px"><b>${right} / ${Q.length}</b></p><p class="kk-mu">${weak.length || weakT.length ? 'Watch these once more and they\'re yours:' : 'Every topic locked in. Amazing.'}</p></div><div class="kk-row kk-w" style="justify-content:center"></div><div class="kk-row" style="justify-content:center"><button class="kk-b kk-again">Try again</button></div>`;
+      weakT.forEach(t => b.querySelector('.kk-w').insertAdjacentHTML('beforeend', `<span class="kk-chip">🔁 ${esc(t)}</span>`)); weak.forEach(id => { const x = document.createElement('button'); x.className = 'kk-b alt'; x.textContent = '🎬 ' + titleOf(id); x.onclick = () => lesson(id); b.querySelector('.kk-w').append(x); });
+      b.querySelector('.kk-again').onclick = () => mock(ids, n, secs, extra); const L = LS.get('kk.scores.' + O.app, []); L.push({ d: today(), pct, ids }); LS.set('kk.scores.' + O.app, L.slice(-30)); };
+    const one = () => { if (i >= Q.length || (end && Date.now() > end)) return fin(); const { q, id, lab } = Q[i], W = j => (q[4] && q[4][j]) || '', R = t => String(t).replace(/^Right\.\s*/, '');
+      b.innerHTML = `<div class="kk-q"><div class="kk-row" style="justify-content:space-between;margin:0"><span class="kk-mu">Question ${i + 1} of ${Q.length} · ${esc(lab || titleOf(id))}</span><b class="kk-tm"></b></div><p style="font-size:17px;font-weight:800">${esc(q[0])}</p>${q[1].map((o, j) => `<button class="o" data-j="${j}">${esc(o)}</button>`).join('')}<div class="kk-why"></div><div class="kk-row"><button class="kk-b kk-nx" hidden>${i + 1 < Q.length ? 'Next ›' : 'See results'}</button></div></div>`;
+      b.querySelectorAll('.o').forEach(btn => btn.onclick = () => { if (b.querySelector('.o:disabled')) return; const j = +btn.dataset.j, ok = j === q[2]; if (ok) right++; else miss[id || 't:' + lab] = 1;
         b.querySelectorAll('.o').forEach(z => z.disabled = true); btn.classList.add(ok ? 'ok' : 'no'); b.querySelectorAll('.o')[q[2]].classList.add('ok');
         const w = b.querySelector('.kk-why'); w.innerHTML = ok ? `<div class="kk-ex ok"><b>✅ Why it's right:</b> ${esc(R(W(j) || q[3]))}</div>` : `<div class="kk-ex no"><b>Why “${esc(q[1][j])}” isn't it:</b> ${esc(W(j) || 'It misses the key idea of this lesson.')}</div><div class="kk-ex ok"><b>The answer is “${esc(q[1][q[2]])}”:</b> ${esc(R(W(q[2]) || q[3]))}</div>`;
         const L = q[1].map((o, k) => k === q[2] || k === j || !W(k) ? '' : `<li><b>${esc(o)}</b>: ${esc(W(k))}</li>`).join(''); if (L) w.insertAdjacentHTML('beforeend', `<details class="kk-oth"><summary>Why the other answers are wrong</summary><ul>${L}</ul></details>`);
@@ -226,5 +291,5 @@
   }
 
   function fab(label) { css(); if (document.querySelector('.kk-fab')) return; const f = document.createElement('button'); f.className = 'kk-fab kk-skin-' + O.skin; f.textContent = label || '⚡ Power-ups'; f.onclick = hub; document.body.append(f); }
-  window.KK = { init(o) { O = Object.assign(O, o || {}); return KK; }, ask, fileOf, hub, coach, prep, path, mock, fab, close, eqn };
+  window.KK = { init(o) { O = Object.assign(O, o || {}); return KK; }, ask, fileOf, hub, coach, prep, path, mock, fab, close, eqn, addTile(t) { MORE.push(t); return KK; }, myClasses, classes, topicPack, playTopic, isMath, _: { sheet, esc, LS, today, lesson, close, call, css, O: () => O } };
 })();
