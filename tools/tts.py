@@ -340,7 +340,36 @@ def render(script, out_mp3):
             print(f'  gemini voices failed ({e}); using Edge for {out_mp3}')
     return render_old(script, out_mp3)
 
+# ---- Designed narrator voices (Vamshi 12/7, Discover idea "Design Narrator Voices"): each SAP area gets its own teacher
+# voice and manner, so modules sound different and are easy to tell apart. Same speaker name (scripts may say it); only the
+# voice and how it sounds change. Panels and long interviews keep their fixed cast. Google voices only, nothing else.
+NARRATORS = [  # (words in the title, Gemini Live voice, Gemini speech voice, how the teacher sounds, label)
+    (r'pric|condition|discount|rebate|surcharge', 'Achird', 'Achird', 'a friendly, upbeat SAP pricing lead from India, natural Indian English, loves a worked number', 'Pricing'),
+    (r'bill|invoice|revenue|financ|accounting|settlement', 'Despina', 'Despina', 'a calm, precise SAP finance-integration lead from India, natural Indian English, careful with every amount', 'Billing & finance'),
+    (r'credit|risk|dunning|collection', 'Iapetus', 'Iapetus', 'a measured, serious SAP credit-management expert from India, natural Indian English, clear and steady', 'Credit'),
+    (r'deliver|picking|goods issue|shipping|transport|warehouse|availab|atp|backorder|dsd', 'Laomedeia', 'Laomedeia', 'an energetic SAP logistics lead from India, natural Indian English, quick and practical', 'Logistics'),
+    (r'output|brf|integration|interface|idoc|edi|intercompany', 'Schedar', 'Schedar', 'an even-toned SAP integration architect from India, natural Indian English, goes step by step', 'Integration'),
+]
+def narrator(script):
+    t = ' '.join(str(script.get(k, '')) for k in ('title', 'topic'))
+    if script.get('parts') or str(script.get('group', '')) in ('panel', 'long'): return None
+    for pat, lv, gv, how, lab in NARRATORS:
+        if re.search(pat, t, re.I): return lv, gv, how, lab
+    return None
+
 def render_item(s, item):
+    n = narrator(s)
+    saved = CAST_G['teacher'], LIVE_CAST['teacher'], LIVE_CAST['meera']
+    if n:
+        CAST_G['teacher'] = (saved[0][0], n[1], n[2])
+        LIVE_CAST['teacher'] = LIVE_CAST['meera'] = (n[0], saved[1][1].split(',')[0] + ', ' + n[2])
+        item['narrator'] = n[3]
+    try:
+        return _render_item(s, item)
+    finally:
+        CAST_G['teacher'], LIVE_CAST['teacher'], LIVE_CAST['meera'] = saved
+
+def _render_item(s, item):
     eng = set()
     if s.get('parts'):   # long interview: one MP3 per round, so the app can play as many rounds as the listener chooses
         item['parts'] = []
