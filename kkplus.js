@@ -168,7 +168,7 @@
     const next = (sk) => {
       sk = sk || choose(); const L = lvl(sk.id), q = sk.gen(L); area.innerHTML = `<div class="kk-mu" style="margin-top:4px">${esc(sk.g)} · <b>${esc(sk.n)}</b> · ${'★'.repeat(L)}${'☆'.repeat(3 - L)}</div>`; paintInfo();
       quizCard(area, q, ok => {
-        const x = st.s[sk.id] || (st.s[sk.id] = { n: 0, ok: 0, st: 0 }); x.n++; st.dn++;
+        const x = st.s[sk.id] || (st.s[sk.id] = { n: 0, ok: 0, st: 0 }); x.n++; st.dn++; if (KK.score) KK.score(sk.n, ok ? 1 : 0, 1);
         if (ok) { x.ok++; x.st++; st.dok++; st.run++; st.best = Math.max(st.best, st.run); } else { x.st = Math.max(0, x.st - 2); st.run = 0; }
         LS.set(key('prac'), st); paintInfo();
         const row = document.createElement('div'); row.className = 'kk-row';

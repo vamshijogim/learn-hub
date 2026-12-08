@@ -69,7 +69,7 @@
     catch (e) { return { err: 'net' }; }
   }
   const MORE = [];
-  window.CX_ASK = async a => { const C = LS.get('kk.classes.' + O.app, null), r = await call('mentor', Object.assign({ grade: C ? C.grade : O.grade }, a), 70000), x = r && r.ok;
+  window.CX_ASK = async a => { bump(t => { t.ask++; }); track('Ask mentor'); const C = LS.get('kk.classes.' + O.app, null), r = await call('mentor', Object.assign({ grade: C ? C.grade : O.grade }, a), 70000), x = r && r.ok;
     return x ? (x.cap ? 'I have answered a lot of questions today! Ask your teacher, or try me again tomorrow.' : x.say) : null; };
   /* ---------- UI shell ---------- */
   let ov = null;
@@ -88,7 +88,7 @@
 .kk-q .o{display:block;width:100%;text-align:left;margin:6px 0;border-radius:12px;padding:10px 12px;font:600 15px system-ui,sans-serif;cursor:pointer;border:2px solid transparent}.kk-q .o.ok{border-color:#22c55e!important}.kk-q .o.no{border-color:#f43f5e!important;opacity:.8}
 .kk-ex{border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14.5px}.kk-ex.ok{border-left:5px solid #22c55e}.kk-ex.no{border-left:5px solid #f43f5e}.kk-oth summary{cursor:pointer;font-weight:800;margin-top:8px}
 .kk-dots i{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 2px;animation:kkb 1s infinite}.kk-dots i:nth-child(2){animation-delay:.15s}.kk-dots i:nth-child(3){animation-delay:.3s}@keyframes kkb{50%{transform:translateY(-5px);opacity:.4}}
-.kk-fab{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9980;border:0;border-radius:999px;min-height:54px;padding:0 18px;font:900 16px Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.kk-rate{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:99990;max-width:340px;width:calc(100% - 28px);padding:12px 14px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.4);font:15px Nunito,system-ui,sans-serif;display:flex;flex-direction:column;gap:4px;background:#1e1b2e;color:#fff}.kk-rate.in{position:static;transform:none;margin:14px auto 0;box-shadow:none;background:rgba(124,58,237,.12);color:inherit;width:auto}.kk-note{border-radius:12px;border:1.5px solid #c4b5fd;padding:9px;font:15px system-ui,sans-serif;background:#fff;color:#111;margin-top:6px}.kk-fab{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9980;border:0;border-radius:999px;min-height:54px;padding:0 18px;font:900 16px Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 /* manga */.kk-skin-manga .kk-in{background:#fffdf7;color:#111;border:3px solid #111;background-image:radial-gradient(rgba(0,0,0,.07) 1px,transparent 1.2px);background-size:8px 8px}.kk-skin-manga h2,.kk-skin-manga h3,.kk-skin-manga .kk-tile b{font-family:Bangers,Impact,sans-serif;letter-spacing:1px;font-weight:400}.kk-skin-manga h2{font-size:28px}.kk-skin-manga .kk-in h2,.kk-skin-manga .kk-in h3,.kk-skin-manga .kk-in b,.kk-skin-manga .kk-in p{color:#111}.kk-skin-sparkle .kk-in h2,.kk-skin-sparkle .kk-in h3,.kk-skin-sparkle .kk-in b,.kk-skin-sparkle .kk-in p{color:#fff}.kk-in .kk-mu{color:inherit}
 .kk-skin-manga .kk-b{background:#111;color:#fff;box-shadow:3px 3px 0 #e11d48}.kk-skin-manga .kk-b.alt{background:#fff;color:#111;border:2px solid #111;box-shadow:3px 3px 0 #111}.kk-skin-manga .kk-x{background:#111;color:#fff}.kk-skin-manga .kk-tile{background:#fff;border:3px solid #111;box-shadow:5px 5px 0 #111}.kk-skin-manga .kk-tile:active{transform:translate(2px,2px);box-shadow:3px 3px 0 #111}
 .kk-skin-manga textarea,.kk-skin-manga input[type=text],.kk-skin-manga input[type=date]{border:2px solid #111;background:#fff;color:#111}.kk-skin-manga .kk-m.c{background:#fff;border:2.5px solid #111}.kk-skin-manga .kk-m.me{background:#111;color:#fff}.kk-skin-manga .kk-m.win{background:#fde047}
@@ -115,7 +115,8 @@
   function hub() {
     const b = sheet(O.name ? `${O.name}'s power-ups` : 'Power-ups');
     const T = [['🧠', 'Homework & Test Coach', 'Snap or type a problem. I hint, you solve. Never the answer.', coach], ['🗓️', 'Test prep', 'Pick the test date and topics. Get a day-by-day plan and a mock test.', prep], ['🏆', 'Level path', 'Five levels, each one harder. Unlock the next by finishing lessons.', path]];
-    T.concat(MORE).forEach(([i, t, d, f]) => { const x = document.createElement('button'); x.className = 'kk-tile'; x.innerHTML = `<i>${i}</i><span><b>${t}</b><span class="kk-mu">${d}</span></span>`; x.onclick = () => f(); b.append(x); });
+    T.concat(MORE).forEach(([i, t, d, f]) => { const x = document.createElement('button'); x.className = 'kk-tile'; x.innerHTML = `<i>${i}</i><span><b>${t}</b><span class="kk-mu">${d}</span></span>`; x.onclick = () => { track(t); f(); }; b.append(x); });
+    b.insertAdjacentHTML('beforeend', '<p class="kk-mu" style="font-size:12px;text-align:center">🔒 Dad sees how much you practise and your scores, never what you ask the coach or mentor.</p>');
   }
 
   /* ---------- coach ---------- */
@@ -267,7 +268,7 @@
     const fin = () => { clearInterval(tm); const pct = Math.round(right / Q.length * 100), weak = Object.keys(miss).filter(k => !k.startsWith('t:')), weakT = Object.keys(miss).filter(k => k.startsWith('t:')).map(k => k.slice(2));
       b.innerHTML = `<div style="text-align:center"><h3 style="font-size:24px">${pct >= 80 ? '🏆 Test-ready!' : pct >= 50 ? '🌟 Getting there!' : '💪 Good practice!'}</h3><p style="font-size:20px"><b>${right} / ${Q.length}</b></p><p class="kk-mu">${weak.length || weakT.length ? 'Watch these once more and they\'re yours:' : 'Every topic locked in. Amazing.'}</p></div><div class="kk-row kk-w" style="justify-content:center"></div><div class="kk-row" style="justify-content:center"><button class="kk-b kk-again">Try again</button></div>`;
       weakT.forEach(t => b.querySelector('.kk-w').insertAdjacentHTML('beforeend', `<span class="kk-chip">🔁 ${esc(t)}</span>`)); weak.forEach(id => { const x = document.createElement('button'); x.className = 'kk-b alt'; x.textContent = '🎬 ' + titleOf(id); x.onclick = () => lesson(id); b.querySelector('.kk-w').append(x); });
-      b.querySelector('.kk-again').onclick = () => mock(ids, n, secs, extra); const L = LS.get('kk.scores.' + O.app, []); L.push({ d: today(), pct, ids }); LS.set('kk.scores.' + O.app, L.slice(-30)); };
+      b.querySelector('.kk-again').onclick = () => mock(ids, n, secs, extra); score(extra.length && !ids.length ? (extra[0].label || 'Mock test') : 'Mock test', right, Q.length); rate('Mock test', b); const L = LS.get('kk.scores.' + O.app, []); L.push({ d: today(), pct, ids }); LS.set('kk.scores.' + O.app, L.slice(-30)); };
     const one = () => { if (i >= Q.length || (end && Date.now() > end)) return fin(); const { q, id, lab } = Q[i], W = j => (q[4] && q[4][j]) || '', R = t => String(t).replace(/^Right\.\s*/, '');
       b.innerHTML = `<div class="kk-q"><div class="kk-row" style="justify-content:space-between;margin:0"><span class="kk-mu">Question ${i + 1} of ${Q.length} · ${esc(lab || titleOf(id))}</span><b class="kk-tm"></b></div><p style="font-size:17px;font-weight:800">${esc(q[0])}</p>${q[1].map((o, j) => `<button class="o" data-j="${j}">${esc(o)}</button>`).join('')}<div class="kk-why"></div><div class="kk-row"><button class="kk-b kk-nx" hidden>${i + 1 < Q.length ? 'Next ›' : 'See results'}</button></div></div>`;
       b.querySelectorAll('.o').forEach(btn => btn.onclick = () => { if (b.querySelector('.o:disabled')) return; const j = +btn.dataset.j, ok = j === q[2]; if (ok) right++; else miss[id || 't:' + lab] = 1;
@@ -290,6 +291,35 @@
       b.append(d); });
   }
 
+  /* ---------- usage summary + feedback for Dad (Vamshi 12/7) ----------
+     Sends ONLY counts: minutes, lessons, questions asked (a number), quiz scores per topic, which tools she opened,
+     and the 👍/👎 notes she chooses to send. NEVER what she types to the coach or mentor. She is told this in the app. */
+  const UK = () => 'kk.use.' + O.app;
+  const U = () => { const u = LS.get(UK(), { days: {}, fb: [], sent: {} }), d = today(); u.days[d] = u.days[d] || { min: 0, les: 0, ask: 0, f: {}, q: {} };
+    Object.keys(u.days).sort().slice(0, -3).forEach(k => { delete u.days[k]; delete u.sent[k]; }); return [u, u.days[d]]; };
+  const bump = fn => { if (!O.app || (O.app !== 'vibha' && O.app !== 'jeevika')) return; const [u, t] = U(); fn(t, u); LS.set(UK(), u); };
+  function track(f) { f = String(f || '').replace(/[^\w &-]/g, '').trim().slice(0, 20); if (f) bump(t => { t.f[f] = (t.f[f] || 0) + 1; }); }
+  function score(topic, right, n) { topic = String(topic || 'Practice').slice(0, 50); bump(t => { const q = t.q[topic] || (t.q[topic] = [0, 0]); q[0] += +right || 0; q[1] += +n || 0; }); }
+  let busyU = false;
+  async function flush() { if (busyU || !navigator.onLine) return; const u = LS.get(UK(), null); if (!u) return; busyU = true;
+    try { for (const d of Object.keys(u.days)) { const t = u.days[d], body = { app: O.app, day: d, min: t.min, les: t.les, ask: t.ask, f: t.f, q: Object.entries(t.q).map(([k, v]) => ({ t: k, r: v[0], n: v[1] })), fb: d === today() ? u.fb : [] }, sig = JSON.stringify(body);
+        if (u.sent[d] === sig) continue; const r = await call('kstat', body, 30000); if (r && r.ok) { const v = LS.get(UK(), u); v.sent[d] = sig; if (body.fb.length) v.fb = v.fb.filter(x => !body.fb.some(y => y.id === x.id)); LS.set(UK(), v); } else break; } }
+    finally { busyU = false; } }
+  let lastAct = Date.now(); ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(e => addEventListener(e, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
+  setInterval(() => { if (document.visibilityState === 'visible' && (Date.now() - lastAct < 90000 || document.querySelector('.cx-ov'))) bump(t => { t.min++; }); }, 60000);
+  setInterval(flush, 10 * 60000); addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); }); setTimeout(flush, 15000);
+  /* 👍 / 👎 card: after a lesson (max 3 a day) or on a results screen. Her note goes to Dad, and the card says so. */
+  function rate(what, host) {
+    if (!host) { const [u, t] = U(); if ((t.rated || 0) >= 3) return; t.rated = (t.rated || 0) + 1; LS.set(UK(), u); }
+    css(); const c = document.createElement('div'); c.className = host ? 'kk-rate in' : 'kk-rate kk-skin-' + O.skin;
+    c.innerHTML = `<b>Was this helpful?</b><span class="kk-row" style="margin:6px 0 0"><button class="kk-b alt" data-r="up">👍</button><button class="kk-b alt" data-r="down">👎</button>${host ? '' : '<button class="kk-b alt" data-r="x" aria-label="Close">✕</button>'}</span>`;
+    c.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r; if (r === 'x') return c.remove();
+      if (r === 'up' || r === 'down') { c.innerHTML = `<b>${r === 'up' ? 'Nice! 🙌' : 'Thanks for telling me.'}</b><input class="kk-note" maxlength="200" placeholder="${r === 'up' ? 'What did you like? (optional)' : 'What would make it better? (optional)'}"><span class="kk-mu" style="font-size:12px">Dad reads these notes to improve your app.</span><span class="kk-row" style="margin:6px 0 0"><button class="kk-b" data-r="send">Send</button></span>`; c.dataset.v = r; return; }
+      if (r === 'send') { const note = (c.querySelector('input') || {}).value || ''; bump((t, u) => { u.fb.push({ id: Date.now().toString(36), d: today(), r: c.dataset.v, w: String(what || '').slice(0, 60), note: note.trim().slice(0, 200) }); u.fb = u.fb.slice(-10); }); c.innerHTML = '<b>Sent 💜</b>'; setTimeout(() => { if (!host) c.remove(); }, 1500); flush(); } });
+    (host || document.body).append(c); if (!host) setTimeout(() => { if (c.isConnected && !c.dataset.v) c.remove(); }, 15000); }
+  if (window.CX && !CX._kk) { const o = CX.open; CX._kk = 1; CX.open = function (id, cb) { const t = id && typeof id === 'object' ? id.title : id; bump(x => { x.les++; }); track('Lesson');
+      return o.call(CX, id, function () { try { cb && cb.apply(this, arguments); } finally { setTimeout(() => rate('Lesson: ' + t), 400); } }); }; }
+
   function fab(label) { css(); if (document.querySelector('.kk-fab')) return; const f = document.createElement('button'); f.className = 'kk-fab kk-skin-' + O.skin; f.textContent = label || '⚡ Power-ups'; f.onclick = hub; document.body.append(f); }
-  window.KK = { init(o) { O = Object.assign(O, o || {}); return KK; }, ask, fileOf, hub, coach, prep, path, mock, fab, close, eqn, addTile(t) { MORE.push(t); return KK; }, myClasses, classes, topicPack, playTopic, isMath, _: { sheet, esc, LS, today, lesson, close, call, css, O: () => O } };
+  window.KK = { init(o) { O = Object.assign(O, o || {}); return KK; }, ask, fileOf, hub, coach, prep, path, mock, fab, close, eqn, addTile(t) { MORE.push(t); return KK; }, track, score, rate, flush, myClasses, classes, topicPack, playTopic, isMath, _: { sheet, esc, LS, today, lesson, close, call, css, O: () => O } };
 })();
