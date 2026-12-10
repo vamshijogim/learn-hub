@@ -1,0 +1,109 @@
+{
+ "id": "panel-a-global-beverage-bottler-moving-direct-store-delivery-from-",
+ "fmt": 2,
+ "title": "Global Beverage Bottler Order-to-Cash Panel Interview",
+ "group": "Tough panel",
+ "kind": "panel",
+ "created": "2026-12-10",
+ "review": [
+  "Removed invented metrics and unsupported achievements from the candidate description.",
+  "Ensured all transaction codes and module references strictly match the authoritative fact list (e.g., verifying correct IDoc statuses, credit management apps, and MIGO vs delivery goods issue usage)."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, I am Maya, our CIO, and with me are Tom from sales operations and finance, and Elena our SAP solution architect. We run a high-volume direct store delivery network across multiple regions, moving from our legacy SAP ECC setup to SAP S/4HANA with complex route accounting and handheld integration. Our previous vendor lead spent all their time in status meetings while our morning truck loading runs failed every time EDI partner profiles dropped connection, so we are looking for someone who actually owns the end-to-end order-to-cash process without hiding behind slide decks. Tell me how you would run our order-to-cash landscape if we put you in charge today.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks Maya, I appreciate the directness because direct store delivery leaves zero room for delayed shipments or stuck billing blocks when drivers are out on routes. At a high level, the business problem is ensuring that pre-sales orders, route accounting settlements, and stock movements flow without manual intervention between the warehouse and financial books. In S/4HANA, we anchor this by configuring the sales document types in VOV8 and item categories in VOV7 to handle delivery-related billing and route-based pricing seamlessly. Daily use cases involve sales reps capturing store orders on mobile devices, automatic creation of outbound deliveries via background jobs, goods issue posting through VL02N using movement type 641, and settlement management for end-of-day truck reconciliations. Implementation challenges typically center around custom pricing routines and partner determination errors during high-volume morning peaks, which we resolve by optimizing access sequences and checking our message routing.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Wait, you mentioned optimizing access sequences for morning peaks, which sounds like hand-waving. Tell me exactly how you structured your condition tables and pricing procedure in V/08 for those route-specific discounts without causing short dumps during parallel order creation.",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "See, that is a fair technical trap, and the key is that we avoid custom ABAP user exits inside the pricing procedure wherever standard condition exclusion groups or requirement routines can handle the filtering. We build condition tables with specific field combinations like sales organization, distribution channel, customer hierarchy, and route, and then assign them to condition types in V/06 using access sequences in V/07. When parallel order creation hits, the system checks the pricing procedure in V/08, and if a custom requirement routine is absolutely necessary, we ensure it is optimized so we never trigger a runtime error.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "You mentioned route accounting settlements and trucks leaving the depot, but what happens when the physical stock on the delivery does not match the goods issue posting in warehouse management and finance starts screaming about variance?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That brings us straight across the SD and MM boundary into stock transport orders and inventory discrepancies, Tom. When a delivery is created via VL01N, post goods issue is executed in VL02N using movement type 641 for stock transport orders, which triggers the accounting document in the issuing plant. If the physical count on the truck differs from the system quantity, the warehouse team cannot just adjust it blindly; we have to reverse the goods movement via MIGO if necessary, or process a corrective adjustment using movement type 561 or 562 depending on the audit rules. The root cause usually traces back to a mismatch between the Blue Yonder warehouse management system interface and SAP, which we monitor using application log transaction SLG1 to catch the exact moment the IDoc failed.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Hold on, you brought up IDoc failures and interface monitoring between SAP and Blue Yonder. When an outbound delivery IDoc fails with status 51 because of a missing customer master record or partner profile mismatch in WE20, how do you handle repassing that payload without creating duplicate deliveries or messing up the sequence in WE02?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "When status 51 hits, it means the application data has a segment error, so repassing it directly through BD87 after fixing the master data in BP is the standard path. Before we reprocess, we check the inbound or outbound IDoc list in WE02 to verify the segment structure, and if the payload is corrupted beyond simple correction, we use the IDoc test tool in WE19 to simulate the posting after adjusting the segment fields. This ensures we never generate duplicate outbound deliveries when the middleware retries the transmission.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That technical cleanup sounds neat in a test client, but in the middle of a July heatwave when thousands of store orders are streaming in and half our drivers cannot settle their routes because credit blocks are locking up their invoices, I do not want to hear about IDoc segments. How do you stop credit management from freezing legitimate beverage shipments while still protecting our cash flow —",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "You stop it by moving away from archaic credit checks and configuring SAP S/4HANA credit management using FIN-FSCM, where we define credit segment rules, automated scoring, and case management in UKM_CASE rather than relying on old SD credit limits. When a truck is sitting at the loading dock and an order hits a credit block, we do not let it sit in VKM1 indefinitely; we set up automated workflow rules via SWI1 to route the credit release to the regional finance manager based on predefined risk classes. This way, valid store orders get released within minutes while high-risk accounts are flagged for review without stopping the entire morning dispatch.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Tom makes a fair point about dispatch speed, but your reliance on SWI1 workflow for credit releases assumes the underlying credit case in UKM_CASE is accurate, which rarely happens when external agency feeds time out. When the credit integration fails and the risk score defaults to zero, locking every new store account right before peak loading, how exactly do you prevent the system from auto-rejecting orders while maintaining audit compliance?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When the external credit feed drops, we configure fallback rules in the credit segment configuration so that the system retains the last known risk score for a defined grace period instead of defaulting to zero, and we log the interface exception in SLG1 for the finance team to review. If an order still gets caught, we use custom dispute cases in UDM_DISPUTE linked to the business partner to track why the override happened, satisfying auditors without halting shipments—",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Auditors and logs do not pay our raw material suppliers when credit limits are breached during a holiday surge, so tell me what this whole S/4HANA setup actually saves us in operating costs.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "The saving comes from automating the order-to-cash lifecycle so your finance team spends zero time on manual credit releases and route settlement errors, which for a beverage bottler running thousands of direct store deliveries daily translates into faster cash collection and lower working capital tied up in disputed invoices.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten global IT services firms are bidding for this multi-million dollar transformation, and your firm submitted two strong candidate profiles for this exact role. Why should we give it to you over someone who has spent twenty years purely on the client side of the beverage industry?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "A pure client-side background gives you industry knowledge, but what I bring from leading multiple global rollouts is the scar tissue of knowing every place S/4HANA and Blue Yonder integration breaks under peak load, plus the discipline to deliver a predictable release without scope creep. In my first ninety days here, I will stabilize your direct store delivery handoffs, automate your credit management exceptions, and align your order-to-cash metrics with SAP Datasphere so your leadership team has a single version of margin truth.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a bold promise given the state of our current ECC custom code spaghetti, but I appreciate that you spoke directly to our architecture rather than hiding behind generic slides. Before we conclude, do you have any question for this panel about our operating model?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Given that you are moving direct store delivery from legacy ECC to S/4HANA with handheld route settlement, how is your business change management team structured to handle the inevitable pushback from warehouse supervisors when the new automated picking and credit workflows go live?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is precisely the question we hoped you would ask, because adoption has been our biggest historical failure. We are happy to have you lead our order-to-cash account, Arjun; your grasp of the end-to-end seams between SD, EWM, and financial credit management convinced us that you actually know how to keep our trucks rolling.",
+   "interrupts": false
+  }
+ ]
+}

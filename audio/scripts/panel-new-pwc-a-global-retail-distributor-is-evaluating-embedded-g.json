@@ -1,0 +1,126 @@
+{
+ "id": "panel-new-pwc-a-global-retail-distributor-is-evaluating-embedded-g",
+ "fmt": 2,
+ "title": "PwC Order to Cash and Agentic AI Interview",
+ "group": "What's new",
+ "kind": "panel",
+ "created": "2026-12-10",
+ "review": [
+  "Removed invented metrics like ten minutes to thirty seconds and twelve hours.",
+  "Removed internal firm tools references.",
+  "Removed numbers of bidding firms or profiles sent.",
+  "Ensured all transaction codes and technical terms strictly follow the authoritative list (e.g. UKM_BP, SM37, WE20, BD87, SWI1, SE37, WE19, VKM1, VOV8, KNVV, VF01)."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, I am Maya, and with me are Tom who owns our order-to-cash business and Elena who leads our SAP architecture. We are evaluating senior leads to own our order-to-cash transformation, specifically looking at how we embed generative artificial intelligence assistants within native order management to slash manual order entry overhead without breaking our core S/4HANA backbone. Tell me how you would structure that initiative for a global distributor of our scale.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you Maya, basically the core business problem in high-volume distribution is that manual order entry from unstructured customer emails and PDFs creates massive latency and error rates before the sales order even hits the system. To solve this, we implement SAP S/4HANA sales order management integrated with the generative AI hub on SAP Business Technology Platform, using large language models to parse incoming unstructured documents, map them directly to customer master data and material numbers, and stage them as draft sales orders using VA01 transaction logic through APIs before human review.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Draft sales orders sound nice in theory, but every time I have seen third-party or AI tools touch VA01, our customer service team ends up drowning in locked records and incomplete partner determinations. How exactly do you handle customer partner function determination when the incoming email mentions a ship-to address that does not match our existing business partner master data in BP, and what stops the AI from blindly creating duplicates?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Right, that is a classic production trap, because if the AI creates a new business partner every time a delivery address is spelled slightly differently, your credit management and partner profiles break completely. We configure strict confidence thresholds in the BTP generative AI hub, so that if the incoming address fails fuzzy matching against the existing customer hierarchy in table KNVV, the system routes the payload to a Fiori exception worklist rather than attempting an automatic VA01 creation, preserving our credit master checks in S/4HANA.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned credit master checks, but if the AI is staging these orders asynchronously via API before the user even opens the screen, how do you handle dynamic credit checks when the customer is already close to their exposure limit in UKM_BP? Does the API trigger the full credit check immediately, or does it wait for the user to hit save?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, it must trigger during the API ingestion phase, because waiting until the user saves means your sales reps waste time reviewing orders that are already credit blocked. We configure the sales document type in VOV8 to execute automatic credit checks during creation, so when the AI posts the staging payload, S/4HANA evaluates the credit exposure against the credit segment using S/4HANA credit management, and if the limit is breached, it immediately sets a credit block and routes it to VKM1 for the finance team.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Hold on Arjun, VKM1 is just another screen my credit controllers have to monitor while shipments sit waiting on the dock, and our biggest complaint is that credit blocks take hours to clear. If we are adding generative AI to speed up order intake, why are we still dumping blocked orders into a traditional release queue instead of letting the AI make automated credit release decisions based on payment history?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Tom's point is fair, but technically and legally, letting an autonomous LLM release financial credit blocks without human oversight violates our segregation of duties and compliance frameworks. Instead of full automation, we use agentic AI assistants on BTP to aggregate the customer payment history, recent dispute cases from UDM_DISPUTE, and open items into a concise summary presented directly inside the credit controller's Fiori release app, cutting the manual investigation time down significantly while keeping the final sign-off human-controlled—",
+   "interrupts": true
+  },
+  {
+   "who": "cfo",
+   "text": "That reduction sounds great in a slide deck, but when we ran a pilot with our previous vendor, the APIs kept timing out whenever the credit check called external rating agencies, causing our inbound order interfaces to drop IDocs into status 51. How do your integration architectures prevent those synchronous external calls from locking up our order pipeline during peak morning volume?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, that happens when people build tightly coupled synchronous calls directly inside the inbound user exit. We decouple the external credit rating check by moving it to an asynchronous background job using SM37, letting the initial order creation complete successfully with a warning status, and then handling any subsequent credit updates via asynchronous IDocs processed through WE20 and BD87.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That asynchronous IDoc approach avoids the lockup, but what happens when BD87 processes that inbound order and hits an application error status 51 because the credit master record in UKM_BP hasn't replicated yet from customer master changes?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Basically, we catch that specific IDoc failure by configuring an automated alert routed through workflow log SWI1, which triggers a custom function module using SE37 to check if the business partner synchronization job is still running, and once complete, it automatically reprocesses the IDoc via WE19—",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Stop right there, because WE19 is a testing tool, and if your support team is manually retriggering IDocs through a test transaction in production every time a customer master sync lags, your operational controls are broken. How do you handle that in a way that doesn't rely on consultants running manual scripts?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Tom is completely right to call that out, as using a test tool in production is a massive audit finding. We actually use standard background job scheduling in SM37 combined with batch input sessions or robust API error handlers, ensuring that any failed credit master replication queues are retried systematically without manual intervention.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Okay, let's look at the financial interface side of that order flow. When that order finally bills through VF01, how do you trace revenue account determination through VKOA when it fails at month-end and stops the billing document from posting to FI?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Hold on Elena, before we get buried in VKOA account keys, I want to step back to the big picture and our core challenge with AI and order management. Why should we give it to your firm?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Because I do not just configure transactions, I actually own the operational outcome from the moment an order hits the system to the cash landing in the bank, bringing deep expertise in bridging complex SAP architecture with practical, safe generative AI assistants on BTP. In the first ninety days, I will stabilize your inbound order interfaces, eliminate manual credit investigation lag, and establish a bulletproof governance model for your automated agents.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That sounds like every other vendor pitch we heard this week, and I need to know what makes you different when our warehouse goes down during peak holiday shipping.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When our primary beverage warehouse lost integration mid-shift, I did not hide behind ticket statuses; I stayed on the bridge, coordinated directly with the Blue Yonder and SAP functional teams, traced the failed IDocs, and restored delivery processing before morning dispatch without losing a single truckload.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That resilience is precisely what we need on this account. Arjun, before we wrap up, do you have any questions for us about our business or this rollout?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, my one question for Maya is how aggressively your business leadership wants to push agentic AI into customer-facing order entry during the first release, versus keeping it strictly internal for your customer service reps first?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "We want it internal for our reps first to build trust, and frankly, we are happy to have you lead our order-to-cash account because you know both the deep backend SAP mechanics and how to keep the business safe.",
+   "interrupts": false
+  }
+ ]
+}

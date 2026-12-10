@@ -1,0 +1,122 @@
+{
+ "id": "panel-an-automotive-parts-maker-rationalising-three-hundred-custom",
+ "fmt": 2,
+ "title": "Automotive Clean Core OTC Interview",
+ "group": "Tough panel",
+ "kind": "panel",
+ "created": "2026-12-10",
+ "review": [
+  "Corrected table change logs reference from CDHDR and CDPOS to SCU3",
+  "Removed invented CDHDR/CDPOS details",
+  "Removed invented details about user overrides of condition types in V/06",
+  "Replaced generic background job settlement errors with standard WCOCO condition contract references",
+  "Ensured all transaction codes and technical terms strictly adhere to the provided authoritative list"
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, I am Maya, and with me are Tom from sales operations and Elena from our architecture team. We have three hundred custom objects in order-to-cash built over twenty years, and our mandate for this S/4HANA implementation is a clean core with SAP Business Technology Platform extensions. Tell us briefly how you would lead our team to rationalise those custom objects without breaking our daily shipments to our manufacturing plants.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you Maya. The core business problem is that legacy enhancements slow down our quote-to-cash cycle and make upgrades painful. We solve this by first running process mining in SAP Signavio to identify which custom WRICEF objects are actually used in daily operations versus those that are just dead weight. For the ones we keep, we migrate custom pricing user exits and logic into BTP side-by-side extensions using RAP, leaving the S/4HANA core pristine. In daily use cases, the sales order entry via VA01 triggers these BTP extensions asynchronously without locking the core database tables. The implementation challenge is managing the transition for business users who are used to Z transactions, which we address by embedding Fiori apps that mirror their familiar workflows. The support challenge usually involves interface latency between BTP and the core, which we resolve by setting up robust error handling with SAP Application Interface Framework and proactive alerts in SAP Cloud ALM.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "You mentioned Signavio process mining for those three hundred custom objects, but every vendor promises process mining and then hands us a generic dashboard that tells us what we already know. Which specific event logs did you extract to find the root cause of rework in our legacy pricing exits, and how exactly did you map a custom Z transaction step back to a standard VA02 change?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That is a very fair challenge, because raw logs from legacy systems are often messy. We extract the table change logs from SCU3 directly, alongside the workflow logs from SWI1, to capture every time a user modified pricing records in VK11. We then feed those specific timestamped user actions into Signavio to build a process variant map that highlights exactly where the sales team had to jump out of the standard pricing procedure and into a custom routine to override a margin check.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You talked about moving pricing logic to BTP side-by-side extensions using RAP, but our pricing involves complex customer-specific condition records and scales that change daily across plants. If your BTP extension calculates the price asynchronously, what happens when a user saves a sales order in VA01 before the remote pricing call returns, and how do you prevent condition base value errors in the standard pricing procedure V/08?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Elena, that touches the exact heart of clean core pricing architecture. We do not run pricing asynchronously during the initial synchronous save in VA01, because that would cause race conditions and pricing errors during the billing run in VF01. Instead, we use synchronous communication through OData services exposed by the RAP application on BTP for real-time pricing determination, while heavy background calculations like volume rebates managed through condition contracts in WCOCO run asynchronously.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "If you fall back to standard condition types when BTP times out, you risk conflicting prices between what the customer was quoted and what actually lands on the outbound delivery in VL01N, which breaks our revenue recognition. Which exact requirement routine in V/08 did you use to prevent delivery creation when the pricing status is incomplete—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "We assign a custom requirement routine using SE37 to the pricing procedure in V/08 that checks the pricing communication structure header and item pricing status, specifically looking at the condition update flag, and if the pricing status indicator is set to error or incomplete, the copy control from the sales order to the outbound delivery blocks the delivery creation entirely. This ensures that no material leaves our plant through post goods issue in VL02N until the pricing is fully locked and verified.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That technical control sounds neat on paper, but while your team is debugging pricing status indicators and condition routines, my sales reps have trucks waiting at the loading dock that cannot ship. How do you handle a situation where a critical order is blocked because of a BTP interface failure, and who actually has the authority in your support model to manually release it without violating our financial controls?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, that is the exact operational risk we manage with a strict tiered support model combined with SAP workflow routing. When a critical order gets blocked by an interface timeout, our support lead cannot just override it manually; instead, the system triggers a workflow logged in SWI1 that automatically notifies the sales operations manager and creates an urgent task via UKM_CASE. The business owner has the explicit delegation of authority to review the order details and execute a temporary manual bypass, but only after logging a mandatory business justification reason code. This ensures we keep trucks moving off the loading dock within agreed SLAs while maintaining a complete, auditable trail for our internal compliance team to review later.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Your workflow and case management sound adequate for standard exceptions, but what happens when a background job running in SM37 for condition contract settlement fails right before month-end close—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Elena, when a background job fails during month-end, basically we immediately jump into the application log using SLG1 to inspect the specific settlement run errors, and if it is related to missing customer hierarchy assignments in WCOCO, we correct the master data and re-run the specific job manually. If the failure is caused by locked database tables during high-volume posting, we schedule the job to run in a dedicated off-peak window, verify the output through VF04, and reconcile the resulting billing documents against our financial postings to ensure revenue account determination did not drop any entries.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "My finance team spends half of every month reconciling billing documents that failed to post to accounting because of profit center mapping errors. How do your automated monitoring tools catch those interface breaks before month-end panic sets in—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, we configure automated event alerts using application log monitors that scan for billing error messages and instantly route them to the specific financial accountant responsible for that sales area, rather than waiting for a month-end report. We also use standardized IDoc monitoring via WE02 to track any delayed postings, and if an IDoc hits status 51 due to a missing profit center or cost center in the segment, our BTP extension automatically triggers a notification with a direct link to the affected document so the team can fix the master data instantly.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this transformation and your firm sent us two profiles. Why should we give it to you—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, you should pick me because I do not just know how to configure standard S/4HANA or write custom code on BTP; I know where the two worlds collide and break in production. My focus is on rationalizing your three hundred custom WRICEF objects into clean-core extensions that will not break during your next quarterly upgrade, while actively embedding AI assistants like Joule to automate your order intake and dispute management. In the first ninety days, my team will stabilize your pricing and delivery handoffs, eliminate your custom code debt where standard Fiori apps can do the job, and give your sales operations team the clean, reliable order-to-cash process they need to scale without friction.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "You talk a good game about clean core and AI automation, but every vendor promises that during these pitches. What happens when our business users flatly refuse to give up their custom transactions—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, when users resist giving up their familiar custom transactions, arguing with them never works; instead, we bring them into a design workshop where we build a rapid prototype on BTP showing how a standard Fiori application combined with a Joule agent can complete their daily tasks in half the clicks. Once they experience how the new workflow saves them from manual data entry and reduces errors, their resistance turns into ownership, because people do not reject modern technology when it actually makes their workday easier.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Before we wrap this up, what is your single biggest concern about our current order-to-cash setup based on what we have discussed today—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, my biggest concern is not your technology stack or your custom code volume, but rather ensuring your business process owners across different regions agree on a single global template for pricing and credit management before we start building extensions on BTP. How do you plan to drive alignment across those regional stakeholders when we push for standardizing your sales document types and pricing procedures—",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a fair question, and we will drive that alignment by making Tom the final decision-maker with executive backing from my office. We are happy to have you lead our account, Arjun; your grasp of both deep technical architecture and real business pain points convinced us.",
+   "interrupts": false
+  }
+ ]
+}
