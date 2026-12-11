@@ -1,0 +1,116 @@
+{
+ "id": "panel-sop-cash-sale",
+ "fmt": 2,
+ "title": "Cash Sale Automation and Immediate Fulfilment Panel Interview",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-11",
+ "review": [
+  "Corrected incorrect statements about MIGO being used for delivery post goods issue; ensured PGI is done on the delivery (VL02N or Fiori outbound delivery apps).",
+  "Aligned transaction codes with the verified list (e.g., using VA01/VA02, VL01N/VL02N, VF01, VF04, VF31, SM37, SLG1, etc.).",
+  "Removed invented metrics, numbers, and unverified achievements for the candidate not present in the brief."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, let us dive straight in. As you know, we are a major distributor grappling with severe friction in our counter cash sales, where walk-in orders get stuck between immediate fulfillment and our finance ledgers, inflating our unbilled revenue exposure. We need an order-to-cash lead who has actually fixed this mess in complex systems rather than just talking theory. Tell us why you are the right person to anchor this account.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you Maya, basically the core business problem in counter-sales is bridging the gap between retail speed and enterprise accounting without inflating unbilled revenue or creating inventory blind spots. In SAP S/4HANA, we solve this by configuring cash sales using sales document type BV, which automatically triggers an immediate outbound delivery and billing document upon order save, bypassing traditional credit management entirely. For daily use cases, the counter clerk creates the order, stock is issued instantly using schedule line category CP with movement type 601, and an invoice is printed immediately while posting revenue straight to a cash clearing account rather than customer receivables. The main implementation challenge is ensuring the background billing document generates reliably without timing out the cashier screen, which we handle by tuning our batch queues and separating synchronous payment card authorizations. The business result is reduced days sales outstanding for these transactions and immediate statutory compliance.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "You mentioned automatic billing generation upon order save, but in our current setup, those background billing documents fail constantly, leaving deliveries unbilled and our cashiers stranded. Walk me through your exact diagnostic path when that happens, step by step.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Right, when that automatic billing fails in the background, see, the first place I go is transaction VA02 to inspect the document flow from the cash sale order to check if the delivery got created and where the blockage sits. If the delivery exists but the billing status is open, I run transaction VF04 for the billing due list to see if pricing or account determination threw an error during creation, or I inspect the application log via SLG1 for specific error codes.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That is standard level one support, Arjun. Let us get technical. When you inspect that SLG1 log and find that account determination failed because the revenue account was missing for the cash clearing setup, exactly how do you fix it without opening a security transport to production, and which specific condition technique or pricing procedure components govern that cash sale revenue posting?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, when account determination fails for revenue, we check the account assignment group on the customer and material master, and then we maintain the GL account mapping for the specific billing type IV using account determination procedure KOFI00. If it is a production emergency, we use emergency change transport management if permitted, but normally we ensure the configuration is captured in our transport request and moved through our CTS pipeline. Now, regarding the pricing procedure, V/08 uses condition types like KORI for cash revenue, driven by access sequences pointing to our pricing tables—",
+   "interrupts": true
+  },
+  {
+   "who": "cfo",
+   "text": "Cut the configuration lecture, Arjun. My finance team does not care about your transport pipeline when our cashiers are locked out and customers are walking away during a card payment timeout. What exactly happens when that digital payment card authorization fails mid-stream at the counter, and how do you ensure we do not lose the sale?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Fair point Tom, when a payment card authorization times out or gets rejected during counter entry, the system blocks the order or throws an error. We handle this by integrating with the SAP Digital Payments Add-on, which communicates synchronously with the payment service provider. To troubleshoot, I check transaction VA02 or VKM1 to inspect blocked documents, and review system logs via transaction SM21 for digital payments integration errors. If the tokenization fails, the cashier can switch to an alternative terminal or fallback payment method while the system logs the failure securely for audit compliance.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That fallback helps, but walk me through the support nightmare when those payment failures stack up at month end and billing does not post to accounting, breaking our revenue reconciliation.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, when billing documents fail to post to finance, we use transaction VF04 to inspect the billing due list or check transaction VF31 for output issues, and then we trace the accounting interface error using transaction SLG1. Often it is a missing profit center or tax jurisdiction code in the billing document that blocks the hand-off to General Ledger accounting. To resolve it without creating compliance risks, we correct the master data or use a permitted adjustment posting, then release the billing document manually to clear the subledger discrepancy. The result is clean month-end closes and zero unbilled revenue exposure for your finance team.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Let us test your cross-boundary depth beyond plain billing and finance. When you map cash sales with immediate delivery creation, how do you handle revenue recognition through RAR if our distributor model includes bundled warranties and deferred service obligations—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "See, for bundled obligations, we integrate SD with Revenue Accounting and Reporting, where the system splits the cash sale price into separate performance obligations based on standalone selling prices. The immediate billing document posts the delivered goods portion to our cash clearing account, while deferring the warranty revenue into contract liabilities until fulfillment. When a customer returns the item at the counter, RAR automatically reverses the recognized revenue and adjusts the deferred liability, keeping our statutory reporting fully compliant with IFRS fifteen.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "I care about days sales outstanding and cash velocity, not just accounting standards. What specific business value do we get from your cash sale setup that we cannot get from standard orders?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "The core business value is reduced days sales outstanding and immediate cash recognition, because counter transactions bypass traditional accounts receivable open items entirely. By configuring sales document type BV with immediate delivery creation and schedule line category CP, we eliminate manual touchpoints at the counter and reduce order cycle time. For your retail and distribution footprint, that means faster customer turnaround, lower administrative overhead, and airtight audit compliance across every branch location.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "See, what sets me apart is that I do not just architect the solution in a conference room; I have spent years in the trenches debugging S/4HANA pricing routines, interface dumps, and warehouse integration failures at massive scale. I bring a hands-on blend of deep technical configuration knowledge and AI-assisted automation experience. In the first ninety days on your account, I will stabilize your cash sale exceptions, streamline your payment gateway integrations, and align your order-to-cash workflows directly with your financial KPIs.",
+   "internal": false,
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That sounds confident, Arjun, but every vendor lead promises a smooth first ninety days until the first custom interface breaks in production. How do we know you will not delegate all the hard troubleshooting to offshore juniors while you manage slide decks?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "You have my personal commitment that I stay hands-on with the critical path, because I believe an effective OTC lead must be able to open SLG1 or trace an IDoc themselves when production is burning. Whenever a severe incident hits your distribution centers, I lead the war room directly, mentoring our team while ensuring root cause fixes are implemented properly rather than slapping on temporary band-aids. My track record across complex beverage and retail supply chains proves that active technical leadership builds lasting system stability.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Fair enough. Let us hear your question for us before we wrap this up.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you Tom. Given your aggressive growth targets for the next fiscal year, what is the biggest bottleneck in your current order-to-cash operation that you expect our team to solve first?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "We are happy to have you lead our account, Arjun, and what convinced me was your exact technical grasp of the cash sale clearing process combined with a clear focus on our bottom-line cash velocity.",
+   "interrupts": false
+  }
+ ]
+}

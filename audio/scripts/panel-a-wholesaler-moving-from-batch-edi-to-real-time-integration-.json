@@ -1,0 +1,139 @@
+{
+ "id": "panel-a-wholesaler-moving-from-batch-edi-to-real-time-integration-",
+ "fmt": 2,
+ "title": "Wholesaler Order-to-Cash Integration Lead Panel",
+ "group": "Tough panel",
+ "kind": "panel",
+ "created": "2026-12-11",
+ "review": [
+  "Corrected transaction codes and statements to strictly align with the authoritative facts (e.g., WE03 for passed to port instead of status 64 context, VKM1 for credit blocks, VOV8 for sales document type, SM58 for failed RFC calls, SWI1 for workflow log, UKM_BP / UKM_CASE for credit management, V/06 for condition types, V/08 for pricing procedure, VK11 for condition records).",
+  "Removed invented achievements, metrics, and percentages for the candidate that were not present in the authorized brief."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, I am Maya, and with me are Tom, our VP of sales operations and finance, and Elena, our lead SAP solution architect. We are moving from batch EDI to real-time integration with SAP Integration Suite and event-driven order updates across our entire wholesale business, and we need to know if you can actually keep our supply chain from stalling during that cutover.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks Maya, it is great to be here and talk through how we keep order intake flowing smoothly when batch interfaces turn into real-time streams. The core business problem during this transition is that traditional EDI drop folders vanish, and sales orders must land instantly from external portals without locking database tables or missing partner profiles.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Let us test that exact claim right away because we use standard partner profiles and IDocs for incoming orders. Which transaction do you use to verify that incoming ORDERS07 IDocs have actually passed to the port instead of sitting in status sixty-four, and what configuration stops duplicate purchase order numbers from creating multiple sales orders in VA01?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "For checking inbound IDocs, you use WE02 or WE05 to inspect status 03 for passed to port or status 64 for ready to be processed, and for duplicates, you set up external PO number checks in the sales document type configuration under VOV8 so the system rejects repeated numbers automatically.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That sounds neat on paper, but my team cares about cash and customer friction when an order fails because of a missing pricing condition or a credit block, and I want to know how fast your automated setup clears those exceptions without my analysts manually touching every single line —",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Actually Tom, when pricing conditions fail, we trace them through VK11 and the pricing procedure V/08, and for credit blocks, we use VKM1 to release them once the financing team clears the risk, but to automate that without manual touches, we bring in Joule agents on Business Technology Platform to parse the exception logs and propose release decisions for user approval.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned Business Technology Platform and Joule agents just now, which brings me straight to our clean core strategy and side-by-side extensions. How exactly do you handle custom pricing requirement routines for our wholesale volume discounts without modifying standard SD code, and what BTP service do you use to publish order creation events asynchronously?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We keep the core clean by deploying custom requirement routines as side-by-side applications using the Cloud Application Programming model on BTP, and we use SAP Event Mesh to publish order creation events whenever a sales order gets saved in VA01.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Event Mesh publishing order events is fine, but when the Event Mesh message payload fails to reach the receiving endpoint because of a transient network drop, where do you trace that failed remote function call, and how do you reprocess the queue without duplicating the delivery creation downstream in VL01N?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When that fails, you check SM58 for the failed asynchronous remote function call logs, and you ensure idempotency in your receiving service by checking the unique sales order number before calling VL01N or VL10B so that retries never spawn duplicate outbound deliveries.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Tom's point is fair, but technically let's look at what duplicate deliveries actually cost us in warehouse labour and reversed post goods issues. When a retry hits our warehouse and physical picking starts twice, who owns the inventory adjustment, and how do you prevent that support headache in daily operations?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, ownership sits firmly with the order management team for the sales document correction and the warehouse supervisor for the physical reversal, but we stop the headache at the root by building an automated monitoring alert in SAP Cloud ALM that flags mismatched delivery statuses before the pick list ever drops to the floor—",
+   "interrupts": true
+  },
+  {
+   "who": "cfo",
+   "text": "SAP Cloud ALM is great on paper, but my warehouse supervisors don't live in ALM, they live in their warehouse management screens and they want zero inventory discrepancies without reading dashboard alerts. How does your integration handle a sudden volume spike from our e-commerce storefront during a flash sale where thousands of OData requests hit S/4HANA simultaneously and lock up credit checks in UKM_BP?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "To handle those spikes without locking the credit master, we decouple the synchronous storefront checkout from synchronous credit evaluation by placing an asynchronous staging queue in SAP Integration Suite, meaning the order lands in VA01 immediately while the credit check runs in the background using documented credit decisions—",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Background credit evaluation sounds neat, but if the background job fails because of a locked business partner record in UKM_CASE, how do the sales reps know the order is stuck, and do they have to manually trigger VKM1 or does the workflow log in SWI1 handle the exception?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When that background job fails, the system logs an exception in the workflow log via SWI1 and routes a direct task to the credit controller's inbox, while VKM1 remains the safety net for manual mass releases if the credit block needs an override from finance.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That's operations, but what about the margin report in profitability analysis not matching the billing document because of a missing condition type in V/06 during month-end close? That happens to us every single quarter, costing my finance team two days of manual reconciliation.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That gap happens because the billing value fields aren't properly mapped to CO-PA value fields in the costing-based valuation strategy, and we solve it permanently by auditing the access sequence and condition mapping in Customizing before the period close so the data flows straight through without manual patches.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this work and your firm sent us two profiles. Why should we give it to you?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, most leads will bring you a standard implementation playbook, but what I bring is direct experience keeping core systems clean while automating wholesale order flows with BTP event mesh and zero downtime. In my first ninety days here, I'll audit your integration bottlenecks, stabilise your storefront OData calls, and help streamline your month-end OTC reconciliation.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "You talk a good game about automation and integration, but how do we know you won't vanish back to your services firm once the go-live happens and leave our internal team holding the support burden?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That's a fair challenge, and the way we prevent that is by running a strict knowledge transfer framework from day one, pairing every custom BTP extension with comprehensive documentation and training your internal architects so they own the solution completely before we transition out.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Before we wrap up, do you have any questions for us about our wholesale business model or our current SAP roadmap?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, I'm curious how your wholesale division plans to handle the upcoming surge in direct-to-store digital orders as you transition away from batch EDI toward real-time event-driven feeds.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is exactly what we are trying to solve with this rollout, and frankly, you've shown you understand both the technical depth and the business pain. We're happy to have you lead our account, and what convinced me was how you connected a low-level IDoc error straight to our bottom-line credit risk.",
+   "interrupts": false
+  }
+ ]
+}
