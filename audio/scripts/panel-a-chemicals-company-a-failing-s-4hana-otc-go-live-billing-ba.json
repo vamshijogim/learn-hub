@@ -1,0 +1,126 @@
+{
+ "id": "panel-a-chemicals-company-a-failing-s-4hana-otc-go-live-billing-ba",
+ "fmt": 2,
+ "title": "Saving the Chemicals OTC Go-Live",
+ "group": "Tough panel",
+ "kind": "panel",
+ "created": "2026-12-12",
+ "review": [],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome, Arjun, and thank you for making the time. As you know, our global chemicals S/4HANA implementation went live three weeks ago, and frankly, it is in trouble with a mounting billing backlog, locked-down deliveries, and a business community that has completely lost trust in the system. Your firm has put you forward to step in and steady the ship, but before we hand over the keys, my panel needs to know if you can actually stop the bleeding without breaking what is left of our supply chain.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you, Maya, and I appreciate the directness because that is exactly the reality we need to fix. When a go-live hits this kind of wall, it is usually because order-to-cash process bottlenecks are compounding upstream inventory errors and downstream billing blocks, leaving customer service reps drowning in manual workarounds. To stabilize this, we need to immediately triage the blocked documents in VKM1 and the billing due list in VF04 while running parallel sessions with your business leads to clear out root causes rather than just treating symptoms.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Triage sounds great in a slide deck, Arjun, but our credit manager spends half her day releasing orders that should never have blocked in the first place because our S/4HANA FIN-FSCM credit management rules are clashing with legacy customer master data migrated from three different ERP instances. Walk me through the exact configuration setup in UKM_BP and credit segment rules that caused this mess and how you would fix it today without opening the floodgates to bad debt.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, that cross-system credit master data mismatch happens when the credit segment assignment is disconnected from the underlying business partner risk class, so every sales order hitting VA01 triggers an automated block in UKM_CASE. To resolve that, we have to align the credit segment rules in Customizing with the correct liability categories, check our update rules for open orders and billing documents, and then use the credit management mass change tools to—",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Stop right there with the mass change tools, Arjun, because last week someone ran a mass update that released two million dollars in overdue chemical shipments to a distributor whose credit limit was already breached. I want to know specifically how your fix prevents unauthorized releases and exactly when those orders hit my accounts receivable ledger.",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, that is a fair and critical challenge, and any automated release without a delegated authority check is a massive financial exposure. The way we prevent that is by tying the credit check rule to a defined credit representative group and requiring a documented credit decision in the system before the delivery block is lifted, ensuring finance retains absolute control over high-risk accounts while day-to-day clean orders flow through automatically.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Okay, let us look under the hood of what happens after that credit block clears, because our warehouse team in the plant is screaming about outbound deliveries failing to create due to batch determination issues on hazardous materials. Tell me the exact condition technique setup for batch search strategy in SD, and what specific error log you check when the automatic split fails during VL01N.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Batch determination for chemicals is notoriously strict because of shelf-life expiration dates and hazardous material classifications, and when VL01N throws a split error, it is typically because the access sequence in the batch strategy record cannot find a matching characteristic value in the material master classification view. When that happens, I go straight to the application log in SLG1 to trace the batch search procedure step by step, verify that the selection criteria match the batch classes, and check whether our availability checking group settings in OVZ9 combined with the scope of check are inadvertently excluding restricted batches.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That log check is fine for diagnostics, but our Advanced Available to Promise setup in Fiori is currently confirming stock against future production orders that keep getting delayed, causing our deliveries to stall at post goods issue time. Exactly which custom Business Order Processing variant are you adjusting in Fiori to stop aATP from stealing inventory allocated to already confirmed customer orders?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That is a classic aATP symptom when the Configure BOP Segment and Configure BOP Variant rules are set to reallocate stock dynamically without a locked sort profile for priority customers, meaning incoming orders keep cannibalizing confirmed quantities. To fix that, we configure the alternative-based confirmation and BOP sort rules so that once an order hits a specific delivery creation status, its allocation is hard-locked against future supply fluctuations.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That lock keeps the inventory safe, but while we were sorting out those delivery locks, our billing backlog ballooned to three million dollars and our customers are refusing to pay invoices that carry incorrect tax jurisdictions. How exactly are you going to clear that VF04 backlog without triggering duplicate output messages to thousands of furious accounts?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "A massive billing backlog with tax jurisdiction errors hurts cash flow immediately, and the root cause usually lies in incorrect condition records in VK11 for the tax condition types, which then causes VF01 billing runs to fail and accumulate in the billing due list. To clear that safely without spamming customers, we run VF04 for specific sales organization ranges during off-peak hours, suppress output generation by changing the billing type settings temporarily, and use the application log to isolate the tax failures before releasing the batch—",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Stop right there, because suppressing outputs in VOFA while you clear a backlog is how you miss legal compliance deadlines and get audited by the state. How do you reprocess those billing documents through BRF+ output management without generating thousands of duplicate customer emails?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "That is a very fair compliance risk, and I misspoke by implying we suppress the output type entirely rather than routing it to a hold queue in the BRF+ output management control tables. Instead of altering VOFA, we update the output parameter determination rules so that generated invoices sit in a blocked status, allowing us to review the corrected tax jurisdictions before releasing them individually or in controlled batches through the output monitor.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Since you mentioned BRF+ output management, let us talk about the EDI 810 invoices failing downstream because our partner profiles in WE20 are rejecting the intermediate document structures due to segment syntax errors in the E1EDK01 records. What transaction do you use to test those inbound and outbound IDocs without touching production data, and how do you handle status 51 errors when the application posting fails?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "IDoc failures on 810 invoices break the cash application cycle, and status 51 specifically means the data reached the subsystem but hit an application error during posting, usually due to a missing customer master partner function mapping. For testing without risk, we use the IDoc test tool WE19 to copy the failed payload, modify the segment values in a sandbox client, and once the logic is verified, we use BD87 to reprocess the productive IDocs after correcting the partner profile settings in WE20.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "All of that technical plumbing is fine, but what this recovery means for my business in concrete terms is that our days sales outstanding drops by ten days, our hazardous material shipments leave the dock without manual intervention, and our order-to-cash run rate stabilizes so my finance team can close the month without pulling all-nighters. How quickly can you deliver those operational outcomes if we hand you the keys to this troubled account on Monday?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "In the first thirty days, we stabilize the immediate bleeding by fixing the batch determination splits and clearing the billing backlog using structured VF04 runs; by day sixty, we automate the aATP allocation locks and clean up the BRF+ output rules so invoices flow cleanly; and by day ninety, we implement advanced automation on the business technology platform to handle routine customer order status inquiries, cutting manual service calls significantly for example.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this engagement and your firm sent us two candidate profiles. Why should we give it to you specifically, instead of someone who has spent twenty years purely in chemical manufacturing instead of beverages?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Ten firms are bidding because this go-live is in critical condition, and what separates me from a candidate with only chemical experience is that I bring direct battle scars from running massive direct store delivery operations where scale, complex pricing, and strict inventory timing are daily realities. A chemical plant has strict rules, but the underlying order-to-cash mechanics are about discipline, tracing failures through SLG1 and ST22, and building trust with an angry business owner by showing up every morning with fixes instead of excuses.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "You have certainly answered every curveball we threw at you, but my business owner Tom here is still holding his breath about whether our cash flow will actually stabilize. Before we make our final decision, what is your one question for us about how our team operates?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "My question for you is this: when we implement these automated aATP locks and clean up the billing backlog, what is the single biggest internal bottleneck in your change management process that typically slows down your business users from adopting the new SOPs?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a sharp question because our biggest bottleneck has always been getting our sales operations team to trust system-driven inventory allocations instead of overriding them manually. You can tell your firm we are happy to have you lead our account starting Monday, and what convinced me was that you did not just recite transaction codes, you explained how every technical fix directly protects our cash flow and our customer relationships.",
+   "interrupts": false
+  }
+ ]
+}

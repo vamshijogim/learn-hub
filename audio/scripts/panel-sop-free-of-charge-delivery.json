@@ -1,0 +1,129 @@
+{
+ "id": "panel-sop-free-of-charge-delivery",
+ "fmt": 2,
+ "title": "Retailer OTC Lead Interview",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-12",
+ "review": [
+  "Removed invented achievement numbers and claims about the firm's internal tools.",
+  "Ensured all transaction codes and SAP terms strictly match the verified list and authoritative facts."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, let us get straight to it. We are a large retailer, and our biggest bleeding wound right now is in our free-of-charge delivery process, where sales reps hand out samples and replacements without controls, creating inventory shrinkage and compliance nightmares. As our order-to-cash lead, how do you fix that across our operations without choking our sales force?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "The core business problem is unauthorized revenue leakage and inventory write-offs caused by loose sales controls on promotional and replacement goods. To solve this, we implement strict separation between revenue-generating sales orders and promotional requests using dedicated sales document types like FD for free-of-charge orders and SO for subsequent deliveries, combined with item category group NORM mapping to item category TANN. We tie this to a zero-value pricing procedure using condition type RVAA01 with requirement 024 to ensure zero net price regardless of the material master price.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Requirement 024 sounds like standard text-book theory, but my sales reps bypass system controls every day by raising urgent manual requests —",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, Tom, manual workarounds fail when you back them up with role authorizations on transaction VA01 and restrict user profile access to those specific document types. Beyond roles, we enforce pricing routine requirements so that even if a user creates an order manually, the pricing procedure blocks saving unless a valid marketing campaign ID or a preceding reference document exists in the document flow.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "If you are enforcing reference documents for subsequent deliveries free-of-charge, how exactly do you handle the copy control configuration between the returns order and the subsequent delivery so users cannot over-deliver replacement stock?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We configure copy control in transaction VTLA at the item level, setting up specific copy requirements like routine 051 to check the cumulative reference quantity against the original invoiced quantity from the billing document. If the requested free-of-charge quantity exceeds what was returned and credited, the system throws an incompleteness log error or blocks creation entirely, which we monitor daily using transaction VL06O.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Right, routine 051 checks quantities, but what happens when the preceding billing document is locked by a concurrent background job or credit memo run, causing users to get stuck in transaction VA01 with an incomplete log error?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When that lock occurs, the user sees an incomplete log or a locked document message because the preceding document status hasn't updated in tables. We resolve this by tracing the document flow in transaction VA02, checking if a billing run in transaction VF04 is holding the lock, and if needed, we inspect application logs in transaction SLG1 to clear the hung process.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That sounds like a technical band-aid for an operations failure, and every minute my warehouse waits for a stuck free-of-charge order, customer satisfaction drops —",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "To prevent warehouse delays entirely rather than just fixing stuck locks, we build an automated exception handler using SAP Build Process Automation bots that monitor blocked documents in transaction VKM1 or incomplete queues, releasing them only when the prerequisite document flow clears. That eliminates manual firefighting and keeps fulfillment moving without risking inventory accuracy.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That automation angle is interesting, but what about the financial accounting side of these free shipments, especially when they cross international borders and hit our tax liabilities?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Even though free-of-charge deliveries generate zero commercial revenue, they carry strict statutory and tax reporting obligations. We handle this through tax determination logic in pricing procedure V/08 using condition types like UTX1, which calculates tax based on the material's taxable value or cost price rather than the net invoice value, ensuring full compliance on Intrastat and local tax returns.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Your tax logic using condition type UTX1 is fine for standard sales, but what happens when a cross-border free-of-charge shipment fails because the material master tax classification is missing in one country, and how exactly do you trace that interface error?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When a cross-border free-of-charge order hits a tax classification gap, the pricing routine fails and the IDoc fails with a status 51 indicating an application error in the inbound or outbound interface. We trace it end to end by inspecting transaction WE02 to find the failed IDoc, checking the application log via transaction SLG1 to isolate the exact material master tax indicator discrepancy. To resolve it, we correct the tax classification in the material master, go back to transaction BD87 to reprocess the failed IDoc, and verify that the condition record now calculates the taxable value correctly. The business result is uninterrupted cross-border compliance and zero shipment delays due to master data oversights.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That fixes the IDoc, but every time an interface fails or an order blocks, my team spends hours untangling the support tickets in ServiceNow and checking SAP Cloud ALM, while our cost to serve keeps climbing —",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "To cut down that support ticket volume and stop your team from manual firefighting, we implement proactive monitoring in SAP Cloud ALM combined with automated ServiceNow incident routing so interface failures are intercepted before they reach your business users. We also run process mining using SAP Signavio across the order-to-cash cycle to identify recurring bottlenecks, such as manual price changes or pricing errors, and fix the root cause in the pricing procedure or condition records. That reduces support ticket handling time and lowers the cost of operations while keeping your fulfillment moving.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this and your firm sent us two profiles. Why should we give it to you?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "You should give this account to me because I combine deep technical precision across SD, MM, and Finance with a relentless focus on automating away manual errors, just like we did at a very large beverage company where we stabilized complex direct store delivery and pricing interfaces. In the first ninety days here, I will run an end-to-end process mining sweep with SAP Signavio to map your exact order-to-cash leakage, clean up your free-of-charge order blockages and tax determination logic, and establish clear operational ownership between your IT and business teams. You will get a lead who knows every transaction from VA01 to SLG1, but more importantly, one who keeps your freight moving and your revenue protected.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That sounds great in theory, but when a complex custom WRICEF object breaks during month-end billing because of a copy control error in VTFL, how do you manage the escalation without breaking production?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When a custom WRICEF object fails during month-end billing due to a copy control error in transaction VTFL, we immediately isolate the routine by checking for short dumps in transaction ST22 and reviewing the workflow log in SWI1 to see which user or job triggered the failure. That protects month-end closing integrity while ensuring no corrupt billing documents reach your financial ledger.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Before we wrap up, do you have any questions for us about our retail operations?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, given your current volume of promotional free-of-charge deliveries and the cross-border tax complexities we discussed, what is your biggest operational pain point today between sales order entry and final goods issue in the warehouse?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a fair question, and it is exactly why we needed someone who understands the end-to-end seam. We are happy to have you lead our order-to-cash account; your depth on both the configuration mechanics and the operational support is what convinced me.",
+   "interrupts": false
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "id": "panel-sop-make-to-order",
+ "fmt": 2,
+ "title": "Make-to-Order Fulfillment Strategy Selection",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-12",
+ "review": [
+  "Removed invented metrics like 'nearly twenty percent' and 'two profiles' for the candidate.",
+  "Ensured all transaction codes and statements conform precisely to the authoritative SAP rules (e.g., IDoc status 51 is application error, VKM1 releases blocked SD documents).",
+  "Removed claims about internal firm tools."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, and thanks for joining us today. As you know, we are a complex manufacturer struggling heavily with our Make-to-Order fulfillment, where sales orders are constantly disconnecting from shop floor production runs, leaving our customer delivery dates entirely unpredictable. We are interviewing several global IT services firms, and whoever leads this account needs to prove they can fix our order-to-cash architecture without breaking our custom manufacturing streams. Let us start directly with our biggest operational pain point: how would you lead our account through our Make-to-Order strategy selection, specifically deciding between Strategy 20 for production orders and Strategy 82 for assembly processing?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks Maya, basically Strategy 20 decouples sales order entry from production creation via manual or scheduled planning runs, whereas Strategy 82 triggers an immediate production order or network creation directly upon saving the sales order via requirement class configuration. We configure this by assigning the correct requirements type and checking the assembly processing indicator. Daily use cases involve balancing quote responsiveness against manufacturing schedule stability to improve on-time delivery KPIs without overloading the plant. Implementation challenges typically revolve around alignment between sales operations and plant scheduling teams, which we resolve through workshops and clear requirement class mapping. The business result is improved order reliability and reduced shop floor chaos.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Wait, you mentioned requirements types and assembly indicators, but when we tried setting up Strategy 82, our sales orders saved successfully yet failed to create the planned order on save, leaving the schedule line completely unconfirmed. How exactly did you trace that in production, and which specific logs did you check?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "See, when that assembly order fails to trigger on save in transaction VA01, we immediately check the sales order schedule line status via transaction VA03 on the schedule lines tab and inspect application logs via transaction SLG1 for object SD_ORDER. Usually, the root cause traces back to missing material master MRP views or incorrect requirement class linkage where the assembly type flag wasn't properly ticked. We fix the master data or configuration, and then reprocess the schedule line.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That technical tracing is fine, but how many weeks of delay does that kind of master data failure cause to our invoicing cycle, and what does it cost us in working capital?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "It directly halts revenue recognition because until the schedule line is confirmed and tied to a production order, you cannot deliver or bill, which stretches your days sales outstanding. For example, if orders sit unconfirmed for a week, your month-end billing drops proportionally. We prevent this by implementing pre-load validation checks during order entry.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Hold on, your pre-load validation claim assumes Strategy 20 or 82 behaves identically with stock segments, but what happens when Strategy 20 sales order stock fails to assign to the production order and pools into unrestricted stock instead?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "That specific symptom happens when the requirement class configuration or the item category settings fail to pass the individual customer stock indicator, E or Q, down to the production order, causing inventory to pool into unrestricted stock instead of fulfilling the specific customer order. We verify the sales order schedule line via transaction VA03, inspect requirement class settings, and review stock segmentations in transaction MM03 across the costing and MRP views to ensure valuation and special stock flags match. Once corrected, we run MRP to regenerate the correct stock segment assignment.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That brings us right to our integration seam with inventory and manufacturing. When variant configuration enters the picture with Strategy 25, how do your pricing and condition techniques handle dynamic BOM changes without breaking customer billing downstream—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Variant Configuration uses super B O Ms and super routings where characteristics selected during sales order entry drive object dependencies that dynamically select B O M components and determine surcharge or discount conditions. We maintain variant conditions in transaction VK11 using condition tables linked to characteristic values via access sequences. When the sales order item is saved, the configuration engine passes the variant values to pricing, ensuring that customized engineering specs accurately reflect in the final customer invoice. This protects gross margins on engineered-to-order products by preventing unpriced custom features from slipping through. We are implementing standard Advanced Variant Configuration in S/4HANA to leverage high-performance in-memory pricing.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Advanced in-memory pricing sounds impressive, but when those engineered-to-order variants ship directly from an external supplier using third-party processing, our billing schedule often gets completely derailed because vendor invoices arrive weeks after the customer delivery —",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "In Make-to-Order Third-Party Processing, item category TAS or TAB automatically generates a purchase requisition linked to the sales order item, decoupling physical delivery from our internal warehouse. Customer billing can be configured for either order-related billing or invoice verification-based billing using transaction VOV7, ensuring we only bill the customer after matching vendor invoice receipt or delivery confirmation. This protects cash flow and prevents revenue leakage by ensuring supplier costs are accurately captured before customer invoicing occurs. We plan to automate the three-way match and billing release to accelerate our days sales outstanding.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That brings us to the operational reality of support when automated billing releases fail due to interface errors. What happens in production when an IDoc for the supplier invoice fails with status fifty-one, and how do you prevent unverified sales orders from triggering expensive manufacturing production orders before credit or trade compliance checks are complete?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "An IDoc status 51 means an application error occurred during processing, which we troubleshoot by inspecting message details in transaction WE02 and reprocessing via BD87 after fixing master data or pricing discrepancies. To prevent unverified sales orders from triggering expensive manufacturing production orders, we enforce strict credit management and trade compliance blocks at the sales order header level using S/4HANA Credit Management, which prevent the requirement from passing down to Production Planning or Materials Management. When a sales order is blocked, the requirement type is suppressed or status management prevents MRP from generating planned orders until the block is released via transaction VKM1 or the Fiori credit workspace. This avoids costly shop floor aborts and wasted raw materials for orders that ultimately fail financial clearance.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That prevents shop floor waste, but what is the actual business value of your proposed order-to-cash architecture for our bottom line in numbers we can take to the board —",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "For example, by automating credit releases and streamlining Make-to-Order assembly processing, we typically reduce order cycle time and virtually eliminate unassigned stock leakage. This directly improves your days sales outstanding and protects gross margins on engineered products.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this and your firm sent us profiles. Why should we give it to you?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, you should give it to me because I do not just configure transactions; I connect order entry directly to plant execution and financial settlement without letting exceptions fall through the cracks. In my first ninety days on your account, I will audit your Make-to-Order requirement classes and pricing routines to eliminate unassigned stock pooling and accelerate your touchless order rate. When production issues happen, I trace them end-to-end across SD, PP, MM, and Finance myself instead of waiting for offshore ticket queues to rotate.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That sounds confident, but what happens when your proposed automation encounters pushback from our regional sales directors who refuse to give up their manual order entry habits?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, change management is a major part of any successful SAP implementation, so instead of forcing adoption from the top, I run workshops with regional sales teams to show them how automated order intake eliminates pricing errors and reduces their administrative burden. Once they see their commissions clear faster because billing holds disappear, adoption follows naturally.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, before we wrap up, how are your plant planners currently handling schedule line confirmations when material shortages collide with high-priority custom orders in your current SAP environment?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "They struggle with visibility, which is precisely why we need someone who actually understands the integration seams. We are happy to have you lead our account, Arjun, because you proved you know both the deep configuration and the business impact without getting lost in the code.",
+   "interrupts": false
+  }
+ ]
+}
