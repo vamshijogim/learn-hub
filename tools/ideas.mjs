@@ -11,7 +11,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9' };
 const P = 'ideas/ideas.json';
 const db = fs.existsSync(P) ? JSON.parse(fs.readFileSync(P, 'utf8')) : { videos: {}, ideas: [] };
-const { channels } = JSON.parse(fs.readFileSync('ideas/channels.json', 'utf8'));
+const CP = 'ideas/channels.json', CF = JSON.parse(fs.readFileSync(CP, 'utf8')), channels = CF.channels || [];
+// Single videos Vamshi sent in a chat: read first; with follow:true their channel is added to channels.json for good.
+async function single(x) {
+  const v = { id: x.id, title: x.id, date: '', desc: '' };
+  try {
+    const h = await (await fetch(`https://www.youtube.com/watch?v=${x.id}`, { headers: UA })).text();
+    const j = q => { try { return JSON.parse('"' + q + '"'); } catch (e) { return q; } };
+    v.title = s(j((/"title":"((?:[^"\\]|\\.){1,200})","lengthSeconds"/.exec(h) || /<meta name="title" content="([^"]{1,200})"/.exec(h) || [, x.id])[1]), 140);
+    v.desc = s(j((/"shortDescription":"((?:[^"\\]|\\.){0,6000})"/.exec(h) || [, ''])[1]), 3000);
+    v.date = s((/"publishDate":"([\d-]{10})/.exec(h) || [, ''])[1], 10);
+    const cid = (/"channelId":"(UC[\w-]{22})"/.exec(h) || [])[1], name = s(j((/"ownerChannelName":"((?:[^"\\]|\\.){1,100})"/.exec(h) || /"author":"((?:[^"\\]|\\.){1,100})"/.exec(h) || [, 'New channel'])[1]), 60);
+    if (x.follow && cid && !channels.some(c => c.id === cid)) { channels.push({ id: cid, name }); CF.channels = channels; CF.changed = true; console.log(`following new channel ${name} (${cid})`); }
+    v.channel = name;
+  } catch (e) { console.log('single video page failed', x.id, e.message); }
+  return v;
+}
 
 const APPS = `The apps (all free web apps on phone + laptop, no paid services):
 - Mana Illu: the family hub (daily routine by the clock, reminders, to-dos, health readings, money and tax lists, a Discover page of AI news, app tiles).
@@ -60,8 +75,11 @@ For each: {"title":"at most 60 characters","app":"Mana Illu|Study Notes|VamFit|T
 Return ONLY JSON {"summary":"one sentence about the video","ideas":[...]} (ideas may be empty).${v.desc ? '\nVideo description:\n' + v.desc : ''}`;
 
 let done = 0;
-for (const ch of channels) {
-  const vids = await feed(ch);
+const ones = [];
+for (const x of CF.videos || []) if (x && /^[\w-]{11}$/.test(x.id || '') && !db.videos[x.id]) ones.push(await single(x));
+const lists = (ones.length ? [{ name: 'Sent by Vamshi', one: ones }] : []).concat(channels);
+for (const ch of lists) {
+  const vids = ch.one || await feed(ch);
   console.log(`${ch.name}: ${vids.length} videos found, ${vids.filter(v => db.videos[v.id]).length} already read`);
   for (const v of vids) {
     if (done >= MAX) break;
@@ -72,13 +90,14 @@ for (const ch of channels) {
     if (!r && v.desc) { how = 'description'; try { r = await gem([{ text: prompt(v) }]); } catch (e) { console.log('  description failed', e.message.slice(0, 80)); } }
     if (!r) continue;
     const ideas = (Array.isArray(r.ideas) ? r.ideas : []).slice(0, 12).map((x, k) => ({
-      id: `${v.id}-${k}`, video: v.id, vtitle: v.title, channel: ch.name, title: s(x.title, 70), app: s(x.app, 20), what: s(x.what, 320), why: s(x.why, 200),
+      id: `${v.id}-${k}`, video: v.id, vtitle: v.title, channel: v.channel || ch.name, title: s(x.title, 70), app: s(x.app, 20), what: s(x.what, 320), why: s(x.why, 200),
       steps: (Array.isArray(x.steps) ? x.steps : []).slice(0, 6).map(y => s(y, 160)), effort: /^[SML]$/.test(x.effort) ? x.effort : 'M', at: /^\d{1,2}:\d{2}(:\d{2})?$/.test(x.at || '') ? x.at : '', added: new Date().toISOString().slice(0, 10) })).filter(x => x.title && x.what);
     db.videos[v.id] = { title: v.title, date: v.date, read: how, summary: s(r.summary, 200), n: ideas.length };
     db.ideas = ideas.concat(db.ideas).slice(0, 400);
     done++; console.log(`  read ${v.id} by ${how}: ${ideas.length} ideas — ${v.title}`);
   }
 }
+if (CF.changed) { delete CF.changed; fs.writeFileSync(CP, JSON.stringify(CF)); }
 db.updated = new Date().toISOString();
 fs.writeFileSync(P, JSON.stringify(db, null, 1));
 console.log(`${done} videos read; ${db.ideas.length} ideas in total`);
