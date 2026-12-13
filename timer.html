@@ -13,6 +13,7 @@ h1{font-size:18px;margin:0 0 4px}.m{color:var(--mut);font-size:13px}
 button{font:inherit;border:0;border-radius:12px;padding:12px 18px;background:var(--pri);color:#04121f;font-weight:600;cursor:pointer;min-width:96px}
 button.alt{background:transparent;color:var(--ink);border:1px solid #33506f}button.on{background:var(--ok)}
 .dots{margin-top:8px;font-size:20px;letter-spacing:4px}a{color:var(--pri)}
+.pond{position:relative;margin:14px auto 0;width:100%;height:130px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#1d4f73,#0c2a44 70%)}.pond canvas{display:block;width:100%;height:100%}.pond i{position:absolute;left:0;right:0;bottom:8px;font-style:normal;font-size:12px;color:#cfe3f5;opacity:.85}
 </style></head><body>
 <div class="w">
 <h1>⏱ Study Timer</h1><div class="m">Focus, then a short break. Every 4th break is long. Works offline once opened; install it from the browser menu.</div>
@@ -20,12 +21,12 @@ button.alt{background:transparent;color:var(--ink);border:1px solid #33506f}butt
 <div class="ring"><svg width="240" height="240"><circle cx="120" cy="120" r="108" stroke="#2a4260" stroke-width="12" fill="none"/><circle id="arc" cx="120" cy="120" r="108" stroke="#5aa3ff" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="678.6" stroke-dashoffset="0"/></svg>
 <div class="t"><b id="tm">25:00</b><span id="ph">Focus</span></div></div>
 <div class="row"><button id="go">▶ Start</button><button class="alt" id="skip">⏭ Skip</button><button class="alt" id="rs">↺ Reset</button></div>
-<div class="dots" id="dots"></div><div class="m" id="today"></div>
+<div class="dots" id="dots"></div><div class="pond" aria-label="Koi pond: one fish for each focus block you finish today"><canvas id="pond"></canvas><i id="pondm"></i></div><div class="m" id="today"></div>
 <div class="m" style="margin-top:12px"><a href="./">← Study Notes</a></div>
 </div>
 <script>
 const K='st_timer',$=id=>document.getElementById(id);let S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
-S.m=S.m||[25,5,15];S.ph=S.ph||'f';S.n=S.n||0;S.day=S.day||'';S.done=S.done||0;const td=new Date().toISOString().slice(0,10);if(S.day!==td){S.day=td;S.done=0}
+S.m=S.m||[25,5,15];S.ph=S.ph||'f';S.n=S.n||0;S.day=S.day||'';S.done=S.done||0;const td=new Date().toISOString().slice(0,10);if(S.day!==td){S.day=td;S.done=0;S.koi=0}
 let left=S.left||S.m[0]*60,end=0,tick=null;const len=()=>(S.ph==='f'?S.m[0]:S.ph==='s'?S.m[1]:S.m[2])*60;
 function save(){S.left=left;localStorage.setItem(K,JSON.stringify(S))}
 function draw(){const m=Math.floor(left/60),s=left%60;$('tm').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('ph').textContent=S.ph==='f'?'Focus':S.ph==='s'?'Short break':'Long break';
@@ -37,9 +38,25 @@ function beep(){try{const c=new AudioContext(),o=c.createOscillator(),g=c.create
 function next(){if(S.ph==='f'){S.n++;S.done++;S.ph=S.n%4===0?'l':'s'}else S.ph='f';left=len();save();draw()}
 function stop(){clearInterval(tick);tick=null;save();draw()}
 function start(){if(tick)return stop();if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();end=Date.now()+left*1000;
-  tick=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){next();beep();end=Date.now()+left*1000}draw();if(left%10===0)save()},250);draw()}
+  tick=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){if(S.ph==='f'){S.koi=(S.koi||0)+1}next();beep();end=Date.now()+left*1000}draw();if(left%10===0)save()},250);draw()}
 $('go').onclick=start;$('skip').onclick=()=>{const r=!!tick;stop();next();if(r)start()};$('rs').onclick=()=>{stop();S.ph='f';S.n=0;left=len();save();draw()};
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{stop();S.m=b.dataset.m.split(',').map(Number);S.ph='f';left=len();save();draw()});
 if(left>len())left=len();draw();
+// Koi pond: one koi for every focus block finished today (skipped blocks do not count). Drawn in the browser, nothing leaves the device.
+(()=>{const cv=$('pond'),cx=cv.getContext('2d'),C=['#ff8a3d','#ffffff','#ffb347','#f25c3b','#ffd9b0'],F=[],calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let W=0,H=0,t0=0;
+ function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+ function sync(){const n=Math.min(S.koi||0,14);while(F.length<n)F.push({x:Math.random()*W,y:18+Math.random()*(H-48),a:Math.random()*6.28,v:.35+Math.random()*.35,c:C[F.length%C.length],s:.8+Math.random()*.4,p:Math.random()*6});F.length=n;
+  $('pondm').textContent=(S.koi||0)?(S.koi+' koi today'+(S.koi>14?' (pond shows 14)':'')):'Finish a focus block and a koi joins the pond'}
+ function fish(f,k){cx.save();cx.translate(f.x,f.y);cx.rotate(f.a);cx.scale(f.s,f.s);const w=Math.sin(k*.006+f.p)*.35;
+  cx.fillStyle=f.c;cx.beginPath();cx.ellipse(0,0,13,5.5,0,0,6.29);cx.fill();
+  cx.beginPath();cx.moveTo(-11,0);cx.lineTo(-21,-6+w*8);cx.lineTo(-21,6+w*8);cx.closePath();cx.fill();
+  if(f.c==='#ffffff'){cx.fillStyle='#ff6a2b';cx.beginPath();cx.ellipse(3,-1,4,2.5,0,0,6.29);cx.fill()}
+  cx.fillStyle='#0c2a44';cx.beginPath();cx.arc(8,-2,1.1,0,6.29);cx.fill();cx.restore()}
+ function frame(k){if(document.hidden){t0=0;return requestAnimationFrame(frame)}cx.clearRect(0,0,W,H);
+  for(const f of F){if(!calm){f.a+=Math.sin(k*.0007+f.p)*.012;f.x+=Math.cos(f.a)*f.v;f.y+=Math.sin(f.a)*f.v;
+   if(f.x<-25)f.x=W+20;if(f.x>W+25)f.x=-20;if(f.y<14||f.y>H-34){f.a=-f.a;f.y=Math.min(Math.max(f.y,14),H-34)}}fish(f,k)}
+  if(!calm)requestAnimationFrame(frame)}
+ size();sync();addEventListener('resize',()=>{size();if(calm)frame(0)});const d0=draw;draw=function(){d0();sync()};frame(0);if(calm)setInterval(()=>frame(0),1000)})();
+
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
