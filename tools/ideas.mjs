@@ -24,6 +24,7 @@ async function single(x) {
     const cid = (/"channelId":"(UC[\w-]{22})"/.exec(h) || [])[1], name = s(j((/"ownerChannelName":"((?:[^"\\]|\\.){1,100})"/.exec(h) || /"author":"((?:[^"\\]|\\.){1,100})"/.exec(h) || [, 'New channel'])[1]), 60);
     if (x.follow && cid && !channels.some(c => c.id === cid)) { channels.push({ id: cid, name }); CF.channels = channels; CF.changed = true; console.log(`following new channel ${name} (${cid})`); }
     v.channel = name;
+    try { const o = await (await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${x.id}&format=json`, { headers: UA })).json(); if (o.title) v.title = s(o.title, 140); if (o.author_name) { v.channel = s(o.author_name, 60); const c = channels.find(c => c.id === cid); if (c && c.name === 'New channel') { c.name = v.channel; CF.changed = true; } } } catch (e) {}
   } catch (e) { console.log('single video page failed', x.id, e.message); }
   return v;
 }
@@ -55,6 +56,8 @@ async function feed(ch) {
   const out = [];
   try {
     const x = await (await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${ch.id}`, { headers: UA })).text();
+    const au = s(((/<author>\s*<name>([^<]{1,100})<\/name>/.exec(x)) || [])[1], 60);
+    if (au && ch.name === 'New channel') { ch.name = au; CF.changed = true; for (const i of db.ideas) if (i.channel === 'New channel') i.channel = au; console.log('channel name set:', au); }
     for (const e of x.split('<entry>').slice(1)) {
       const id = (/<yt:videoId>([^<]+)/.exec(e) || [])[1], link = (/<link rel="alternate" href="([^"]+)/.exec(e) || [])[1] || '';
       if (id && !/\/shorts\//.test(link)) out.push({ id, title: s((/<title>([^<]*)/.exec(e) || [])[1], 140), date: s((/<published>([^<]*)/.exec(e) || [])[1], 10), desc: s((/<media:description>([\s\S]*?)<\/media:description>/.exec(e) || [])[1], 3000) });
