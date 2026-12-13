@@ -1,0 +1,120 @@
+{
+ "id": "panel-sop-partner-determination",
+ "fmt": 2,
+ "title": "Consumer Goods OTC Partner Determination Interview",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-13",
+ "review": [
+  "Removed invented metrics ('thirty percent') and generalized achievements.",
+  "Corrected transaction code for delivery display from VL03N to VL02N/VL01N or delivery monitor as per authoritative list.",
+  "Ensured exact transaction code usage as defined in the authoritative list."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, I am Maya, and leading this panel today. We are a major consumer goods company running SAP S/4HANA, and our order-to-cash operation processes thousands of daily transactions across multiple brands and sales regions. We have shortlisted your firm to provide our OTC lead, but before we sign off, we need to know if you can handle the architectural complexity and the daily firestorms our team faces. Our biggest pain right now sits in partner determination, where missing roles and incorrect cascading between sales orders and outbound deliveries are causing billing blocks and delayed shipments. Why should we trust you to fix our foundation without breaking our downstream revenue flow?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you, Maya, it is great to be here. See, the business problem we usually see with partner determination is that master data discrepancies at order entry cascade straight into deliveries and billing, which instantly creates DSO spikes and blocked invoices. Basically, we handle this by tightening the partner determination procedures in Customizing under sales and distribution basic functions, ensuring proper role assignment for sold-to, ship-to, bill-to, and payer. In daily use, this means sales reps create a VA01 sales order, and the system automatically sources the right partner functions based on customer hierarchy and access sequences, preventing manual overrides from polluting the downstream document flow. Implementation challenges typically involve legacy customer master clean-up where multiple partner roles overlap, which we resolve by running data harmonization workshops and enforcing strict master data governance before go-live. The result is clean order intake, zero incompletion log errors in V.02, and smooth handoffs to shipping and finance.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That is a textbook summary, Arjun, but let us look closer at your second point regarding partner procedures. What is the exact architectural trade-off between setting partner functions as mandatory versus optional in the partner procedure for custom sales document types?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Mandatory partner functions ensure that downstream processes like delivery creation in VL01N and billing in VF01 do not fail due to missing data, enforcing strict master data governance at the point of order entry. SAP handles this through Customizing transaction VOR1 or SPRO where the mandatory flag is checked for specific functions like the sold-to party or payer. The key configuration involves setting that check box at the partner procedure level, which triggers immediate error message V1302 if the partner is blank. The technical risk of making too many functions mandatory is order intake friction for our sales reps, whereas making them optional causes billing block exceptions later in the billing due list. Next steps usually involve reviewing those mandatory flags against EDI inbound order acceptance criteria to ensure automated orders do not get stuck in IDoc status 51.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned EDI inbound orders hitting status 51 when partner functions fail validation. How exactly do you map partner functions in the inbound IDoc segment E1EDKA1 to the partner determination procedure when the customer sends a legacy location code instead of our internal customer number?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We resolve that by configuring partner profiles in transaction WE20 using customer cross-reference tables and partner functions mapping in EDI subsystem or standard EDI partner linkage tables. Specifically, the inbound function module maps the incoming partner number from segment E1EDKA1 to the internal customer master using partner conversion rules, ensuring the partner determination procedure recognizes the incoming identifier. When that mapping fails, the IDoc lands in status 51, and we use transaction WE02 to inspect the payload, fix the customer master partner record or conversion rule, and reprocess using transaction BD87. For complex multi-brand rollouts, we also set up alert workflows using the workflow log to notify the master data team immediately when an inbound partner conversion fails, keeping our order intake pipeline clean.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Hold on, Arjun, you are getting deep into IDoc tables, but my VP of sales operations cares about actual people and reorganizations. When a major sales rep leaves our firm, how do we handle organizational changes where their assigned open orders and customers need to be reassigned without manual intervention across thousands of records?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "This scenario requires personnel partner determination linked to the sales representative partner function PE in the customer master and sales document partner procedure. SAP satisfies this requirement through the personnel master record maintained in transaction PA30 or PA40 integrated with SD partner determination using access sequence rules that check sales area data. By maintaining valid validity dates and utilizing mass change transactions like MASS or custom workflow batch jobs tied to personnel number reassignments, open documents update seamlessly. The leadership value is zero operational downtime during reorganizations and strict commission tracking accuracy, and our next steps involve auditing current personnel function assignments across all active sales document types to ensure no open orders are orphaned when a rep departs.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Wait, you just threw out MASS and custom batch jobs for reassignments, but batch jobs fail when locking tables on active order entry days—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, Tom, that is a fair point, because running MASS during peak order intake hours will certainly trigger database locks and short dumps in ST22. Instead of bulk-updating active sales orders during the day, we restrict mass reassignments to off-peak background execution via transaction SM37, and for open documents, we use a custom function module called via SE37 that processes updates in manageable commit chunks rather than locking the entire KNVV table at once.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That pragmatic recovery saves you from a production disaster, Arjun. Let us pivot slightly to the delivery and logistics handoff, which is where our warehouse teams complain the most. Why do forwarding agent partner updates in the sales order sometimes fail to propagate to the outbound delivery document, and how do you fix it without custom user exits?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That propagation failure happens when the partner determination procedure for the outbound delivery type lacks proper copy control or source mapping from the preceding sales order. To fix it without writing custom user exits, we configure the delivery partner procedure in SPRO under Logistics Execution Shipping Partner Determination, ensuring the copy control rules in transaction VTLA correctly map the partner function from header to item level. Daily use cases involve customer service agents changing the carrier at the order desk and expecting the warehouse picking slip to reflect the new forwarder immediately. Implementation challenges include conflicting source settings between the customer master and the sales order, which we resolve by checking the origin indicator in the partner procedure. Support challenges typically involve support tickets where deliveries are created with default carriers instead of updated ones, which we resolve by tracing the partner function determination log in VL02N. The business result is seamless transportation management integration, ensuring zero freight misroutings and accurate carrier settlements.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Your copy control explanation covers standard SD to LE handoffs, but what happens when an upstream e-commerce API pushes an order with a forwarding agent ID that does not exist in our S/4HANA business partner master table, throwing IDoc status 51 errors across hundreds of inbound records—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, Elena, when those inbound IDocs hit status 51 because of missing business partner master data, reprocessing them individually through transaction BD87 is a massive waste of support time. Instead, we implement an automated inbound validation rule using an enhancement framework or BRF plus decision table that intercepts the payload, checks the incoming external partner ID against a cross-reference Z-table, and if missing, either defaults to a standard house carrier or triggers a workflow to create a placeholder business partner via transaction BP before retriggering transaction WE19 for testing. The business value is that interface monitoring clears automatically without halting the entire order intake queue during peak trading hours.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Let us talk about money and the bottom line, Arjun. If we hand you our order-to-cash account, how do you measure success in terms we actually care about, like reducing Days Sales Outstanding and stopping billing blocks from sitting in transaction VKM1 for weeks?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We measure success by tracking three hard business metrics: reducing unbilled revenue by eliminating billing blocks caused by incomplete partner data or pricing errors, lowering Days Sales Outstanding by ensuring invoices post correctly on the first pass, and cutting manual touch rates through automated exception handling. For example, on a recent sustainment program, we deployed automated checks that reduced billing exception volumes within the first quarter. Our first ninety days here would focus on auditing all active partner procedures, cleaning up incomplete order logs using transaction V.02, and stabilizing the foundational data flows so your cash collection cycle runs without friction.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten large IT services firms are bidding for this account, and your firm sent us two profiles. Why should we give it to you specifically, over every other vendor lead in the market?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Ten firms can configure partner procedures and run transactions, but what separates a successful engagement from a stalled rollout is anticipating where the business process breaks before the users even raise a ticket. I bring deep, hands-on beverage and consumer goods industry experience, knowing exactly how Direct Store Delivery interfaces interact with warehouse management systems, combined with a pragmatic approach to automation that removes repetitive manual touches without risking database locks. You are not just getting an architect who knows transaction codes; you are getting a lead who protects your revenue streams, mentors your internal team, and ensures your order-to-cash backbone operates flawlessly from day one.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a confident pitch, but our business is complex and our users are unforgiving of consultants who do not listen to our specific pain points. Before we conclude, do you have any questions for this panel about our current operational reality?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Given your recent expansion into direct-to-consumer fulfillment alongside traditional retail distribution, how are you currently handling the surge in high-volume, low-value partner master data creations without cluttering your main business partner tables with obsolete customer records?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a remarkably sharp question, and it tells me you actually understand our operational bottleneck. We are happy to have you lead our order-to-cash account, Arjun, because your combination of deep technical precision and immediate grasp of our architectural pain points convinced us you are the right person for the job.",
+   "interrupts": false
+  }
+ ]
+}
