@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 const KEY = process.env.GEMINI_API_KEY;
 if (!KEY) { console.log('GEMINI_API_KEY secret is not set. Nothing to do.'); process.exit(0); }
-const MODEL = process.env.MODEL || 'gemini-3.5-flash-lite', FALLBACK = 'gemini-3.1-flash-lite', MAX = Number(process.env.IDEAS_MAX || 6);
+const MODEL = process.env.MODEL || 'gemini-3.5-flash-lite', FALLBACK = 'gemini-3.1-flash-lite', MAX = Number(process.env.IDEAS_MAX || 10);
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const s = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -14,7 +14,7 @@ const db = fs.existsSync(P) ? JSON.parse(fs.readFileSync(P, 'utf8')) : { videos:
 const CP = 'ideas/channels.json', CF = JSON.parse(fs.readFileSync(CP, 'utf8')), channels = CF.channels || [];
 // Single videos Vamshi sent in a chat: read first; with follow:true their channel is added to channels.json for good.
 async function single(x) {
-  const v = { id: x.id, title: x.id, date: '', desc: '' };
+  const v = { id: x.id, title: x.id, date: '', desc: '', kind: x.kind || '' };
   try {
     const h = await (await fetch(`https://www.youtube.com/watch?v=${x.id}`, { headers: UA })).text();
     const j = q => { try { return JSON.parse('"' + q + '"'); } catch (e) { return q; } };
@@ -22,7 +22,7 @@ async function single(x) {
     v.desc = s(j((/"shortDescription":"((?:[^"\\]|\\.){0,6000})"/.exec(h) || [, ''])[1]), 3000);
     v.date = s((/"publishDate":"([\d-]{10})/.exec(h) || [, ''])[1], 10);
     const cid = (/"channelId":"(UC[\w-]{22})"/.exec(h) || [])[1], name = s(j((/"ownerChannelName":"((?:[^"\\]|\\.){1,100})"/.exec(h) || /"author":"((?:[^"\\]|\\.){1,100})"/.exec(h) || [, 'New channel'])[1]), 60);
-    if (x.follow && cid && !channels.some(c => c.id === cid)) { channels.push({ id: cid, name }); CF.channels = channels; CF.changed = true; console.log(`following new channel ${name} (${cid})`); }
+    if (x.follow && cid && !channels.some(c => c.id === cid)) { channels.push(x.kind ? { id: cid, name, kind: x.kind } : { id: cid, name }); CF.channels = channels; CF.changed = true; console.log(`following new channel ${name} (${cid})`); }
     v.channel = name;
     try { const o = await (await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${x.id}&format=json`, { headers: UA })).json(); if (o.title) v.title = s(o.title, 140); if (o.author_name) { v.channel = s(o.author_name, 60); const c = channels.find(c => c.id === cid); if (c && c.name === 'New channel') { c.name = v.channel; CF.changed = true; } } } catch (e) {}
   } catch (e) { console.log('single video page failed', x.id, e.message); }
@@ -52,8 +52,20 @@ async function gem(parts) {
   throw last;
 }
 
+// A channel given by its @handle only: find its UC… id from the channel page, once, and keep it.
+async function resolve(ch) {
+  if (ch.id || !ch.handle) return ch;
+  try {
+    const h = await (await fetch(`https://www.youtube.com/${ch.handle.replace(/^@?/, '@')}`, { headers: UA })).text();
+    const id = (/<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{22})"/.exec(h) || /"externalId":"(UC[\w-]{22})"/.exec(h) || /"channelId":"(UC[\w-]{22})"/.exec(h) || [])[1];
+    if (id) { ch.id = id; CF.changed = true; console.log(`resolved ${ch.handle} -> ${id}`); } else console.log('could not resolve', ch.handle);
+  } catch (e) { console.log('handle page failed', ch.handle, e.message); }
+  return ch;
+}
+
 async function feed(ch) {
   const out = [];
+  if (!ch.id) return out;
   try {
     const x = await (await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${ch.id}`, { headers: UA })).text();
     const au = s(((/<author>\s*<name>([^<]{1,100})<\/name>/.exec(x)) || [])[1], 60);
@@ -77,27 +89,37 @@ Watch this video ("${v.title}"). List EVERY concrete idea, tool, feature or tech
 For each: {"title":"at most 60 characters","app":"Mana Illu|Study Notes|VamFit|Teen apps|All apps","what":"what to build, one or two plain sentences","why":"what gets better for the family, one sentence","steps":["3 to 5 short build steps"],"effort":"S|M|L","at":"mm:ss in the video where it is shown, or empty"}
 Return ONLY JSON {"summary":"one sentence about the video","ideas":[...]} (ideas may be empty).${v.desc ? '\nVideo description:\n' + v.desc : ''}`;
 
+// Health channels (fasting, gym, yoga): general tips only. Nothing about the family is sent (Mana Shield):
+// no age, weight, readings, medicines or names. VamFit and the weekly body check fit tips to him later, in a chat.
+const healthPrompt = v => `Watch this video ("${v.title}"). List EVERY concrete, practical health tip, routine or recipe it teaches about fasting, eating, strength training, cardio, yoga, breathing, sleep or recovery.
+For each: {"title":"at most 60 characters","type":"fasting|food|recipe|gym|yoga|breathing|sleep|recovery|other","what":"the tip itself, how to do it (sets, reps, timings, ingredients, amounts) in one to three plain sentences","why":"what it does according to the video, one sentence","steps":["3 to 6 short steps"],"caution":"who should check with a doctor first (for example people on blood pressure medicine, diabetes medicine or pregnant), or empty","at":"mm:ss in the video where it is shown, or empty"}
+Only what the video actually says; no invented numbers. Return ONLY JSON {"summary":"one sentence about the video","ideas":[...]} (ideas may be empty).${v.desc ? '\nVideo description:\n' + v.desc : ''}`;
+
 let done = 0;
+const PER = Number(process.env.IDEAS_PER_CHANNEL || 2);   // so every channel gets a turn each night
 const ones = [];
 for (const x of CF.videos || []) if (x && /^[\w-]{11}$/.test(x.id || '') && !db.videos[x.id]) ones.push(await single(x));
 const lists = (ones.length ? [{ name: 'Sent by Vamshi', one: ones }] : []).concat(channels);
+for (const ch of channels) await resolve(ch);
 for (const ch of lists) {
   const vids = ch.one || await feed(ch);
+  let mine = 0;
   console.log(`${ch.name}: ${vids.length} videos found, ${vids.filter(v => db.videos[v.id]).length} already read`);
   for (const v of vids) {
-    if (done >= MAX) break;
+    if (done >= MAX || (!ch.one && mine >= PER)) break;
     if (db.videos[v.id]) continue;
+    const health = (v.kind || ch.kind) === 'health', P2 = health ? healthPrompt : prompt;
     let r = null, how = 'video';
-    try { r = await gem([{ fileData: { fileUri: `https://www.youtube.com/watch?v=${v.id}` } }, { text: prompt(v) }]); }
+    try { r = await gem([{ fileData: { fileUri: `https://www.youtube.com/watch?v=${v.id}` } }, { text: P2(v) }]); }
     catch (e) { console.log(`  video read failed for ${v.id} (${e.message.slice(0, 80)}); using the description`); }
-    if (!r && v.desc) { how = 'description'; try { r = await gem([{ text: prompt(v) }]); } catch (e) { console.log('  description failed', e.message.slice(0, 80)); } }
+    if (!r && v.desc) { how = 'description'; try { r = await gem([{ text: P2(v) }]); } catch (e) { console.log('  description failed', e.message.slice(0, 80)); } }
     if (!r) continue;
     const ideas = (Array.isArray(r.ideas) ? r.ideas : []).slice(0, 12).map((x, k) => ({
-      id: `${v.id}-${k}`, video: v.id, vtitle: v.title, channel: v.channel || ch.name, title: s(x.title, 70), app: s(x.app, 20), what: s(x.what, 320), why: s(x.why, 200),
+      id: `${v.id}-${k}`, video: v.id, vtitle: v.title, channel: v.channel || ch.name, title: s(x.title, 70), app: health ? 'VamFit' : s(x.app, 20), ...(health ? { kind: 'health', type: s(x.type, 12), caution: s(x.caution, 200) } : {}), what: s(x.what, 320), why: s(x.why, 200),
       steps: (Array.isArray(x.steps) ? x.steps : []).slice(0, 6).map(y => s(y, 160)), effort: /^[SML]$/.test(x.effort) ? x.effort : 'M', at: /^\d{1,2}:\d{2}(:\d{2})?$/.test(x.at || '') ? x.at : '', added: new Date().toISOString().slice(0, 10) })).filter(x => x.title && x.what);
     db.videos[v.id] = { title: v.title, date: v.date, read: how, summary: s(r.summary, 200), n: ideas.length };
     db.ideas = ideas.concat(db.ideas).slice(0, 400);
-    done++; console.log(`  read ${v.id} by ${how}: ${ideas.length} ideas — ${v.title}`);
+    done++; mine++; console.log(`  read ${v.id} by ${how}: ${ideas.length} ideas — ${v.title}`);
   }
 }
 if (CF.changed) { delete CF.changed; fs.writeFileSync(CP, JSON.stringify(CF)); }
