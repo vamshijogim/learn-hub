@@ -12,6 +12,10 @@ const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKi
 const P = 'ideas/ideas.json';
 const db = fs.existsSync(P) ? JSON.parse(fs.readFileSync(P, 'utf8')) : { videos: {}, ideas: [] };
 const CP = 'ideas/channels.json', CF = JSON.parse(fs.readFileSync(CP, 'utf8')), channels = CF.channels || [];
+// Extra channels/videos kept in their own file (so the nightly save never clashes with a chat's edit); merged once.
+try { const X = JSON.parse(fs.readFileSync('ideas/health.json', 'utf8')); CF.videos = CF.videos || [];
+  for (const c of X.channels || []) if (!channels.some(o => (c.id && o.id === c.id) || (c.handle && o.handle === c.handle))) { channels.push(c); CF.channels = channels; CF.changed = true; }
+  for (const v of X.videos || []) if (!CF.videos.some(o => o.id === v.id)) { CF.videos.push(v); CF.changed = true; } } catch (e) {}
 // Single videos Vamshi sent in a chat: read first; with follow:true their channel is added to channels.json for good.
 async function single(x) {
   const v = { id: x.id, title: x.id, date: '', desc: '', kind: x.kind || '' };
