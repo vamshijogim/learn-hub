@@ -478,7 +478,213 @@
    ],
    "rule": "Just like integrals add tiny pieces early, solve big problems by asking for help early, not at night.",
    "teach": "An integral is just a mathematical tool that adds up an infinite number of tiny slices to find the total area under a curve."
+  },
+  {
+   "n": 4,
+   "week": "2026-W51",
+   "date": "2026-12-14",
+   "title": "The Robotic Arm Meltdown",
+   "topic": "The Chain Rule in Motion",
+   "panels": [
+    {
+     "bg": "lab",
+     "chars": [
+      [
+       "hana",
+       "normal",
+       "left"
+      ],
+      [
+       "kenji",
+       "happy",
+       "right"
+      ]
+     ],
+     "say": [
+      [
+       "kenji",
+       "Watch this! I programmed the servo motor speed to double instantly!"
+      ],
+      [
+       "hana",
+       "Wait, Kenji! How does that affect the gripper tip's actual acceleration?"
+      ]
+     ],
+     "sfx": "WHIRRR-ZAP"
+    },
+    {
+     "bg": "speed",
+     "chars": [
+      [
+       "kenji",
+       "shock",
+       "center"
+      ]
+     ],
+     "say": [
+      [
+       "kenji",
+       "Whoa! The robotic arm is spinning wildly out of control!"
+      ]
+     ],
+     "sfx": "CRASH!"
+    },
+    {
+     "bg": "lab",
+     "chars": [
+      [
+       "mori",
+       "normal",
+       "left"
+      ],
+      [
+       "hana",
+       "think",
+       "right"
+      ]
+     ],
+     "say": [
+      [
+       "mori",
+       "You changed motor speed over time, but forgot how motor angle affects position."
+      ],
+      [
+       "hana",
+       "We need to multiply the rates of change together to find the true velocity!"
+      ]
+     ],
+     "board": [
+      "dx/dt = (dx/d0) * (d0/dt)",
+      "Multiply nested rates!"
+     ]
+    },
+    {
+     "bg": "dots",
+     "chars": [
+      [
+       "hana",
+       "determined",
+       "center"
+      ]
+     ],
+     "say": [
+      [
+       "hana",
+       "If the gear ratio is 3 and the motor spins at 2 rad/s, the tip moves at..."
+      ]
+     ],
+     "think": "Need to apply the chain rule correctly right now!"
+    }
+   ],
+   "after": [
+    {
+     "bg": "lab",
+     "chars": [
+      [
+       "mori",
+       "normal",
+       "left"
+      ],
+      [
+       "hana",
+       "happy",
+       "right"
+      ]
+     ],
+     "say": [
+      [
+       "mori",
+       "Spot on. That is the chain rule. Engineers use it everywhere, from fluid dynamics to rocket staging."
+      ],
+      [
+       "hana",
+       "Just like breaking a big project into linked steps, working backward from our final deadline keeps everything steady."
+      ]
+     ]
+    }
+   ],
+   "choice": {
+    "q": "How should Hana calculate the total velocity of the gripper tip using the chain rule?",
+    "opts": [
+     {
+      "t": "Add the motor speed and the gear ratio together.",
+      "ok": false,
+      "res": {
+       "bg": "speed",
+       "chars": [
+        [
+         "kenji",
+         "shock",
+         "center"
+        ]
+       ],
+       "say": [
+        [
+         "kenji",
+         "Adding them made it even worse! It's launching screws across the room!"
+        ]
+       ],
+       "sfx": "PEW PEW"
+      }
+     },
+     {
+      "t": "Multiply the derivative of position with respect to angle by angle with respect to time.",
+      "ok": true,
+      "res": {
+       "bg": "lab",
+       "chars": [
+        [
+         "hana",
+         "happy",
+         "center"
+        ]
+       ],
+       "say": [
+        [
+         "hana",
+         "It worked! Multiplying the linked rates gives us the exact smooth velocity!"
+        ]
+       ],
+       "sfx": "SMOOTH"
+      }
+     }
+    ]
+   },
+   "quiz": [
+    [
+     "What does the chain rule allow you to find?",
+     [
+      "The derivative of composite functions",
+      "The integral of a constant",
+      "The limit at infinity"
+     ],
+     0,
+     "The chain rule is specifically used to differentiate nested functions by multiplying their rates of change."
+    ],
+    [
+     "If y = f(g(x)), what is dy/dx?",
+     [
+      "f'(x) + g'(x)",
+      "f'(g(x)) * g'(x)",
+      "f(g'(x))"
+     ],
+     1,
+     "You take the derivative of the outer function leaving the inner alone, then multiply by the inner derivative."
+    ],
+    [
+     "Why did Kenji's first robotic arm test fail?",
+     [
+      "He forgot to plug it in",
+      "He added rates instead of multiplying nested rates",
+      "He used too much glue"
+     ],
+     1,
+     "Nested rates of change must be multiplied together according to the chain rule, not added."
+    ]
+   ],
+   "rule": "Multiply linked rates to solve complex changes, and plan backward from your deadline.",
+   "teach": "The chain rule is a math shortcut used by engineers to figure out how fast something changes when multiple moving parts are linked together inside one another."
   }
  ],
- "updated": "2026-12-07"
+ "updated": "2026-12-14"
 }

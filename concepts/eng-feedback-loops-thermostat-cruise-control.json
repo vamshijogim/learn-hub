@@ -1,0 +1,122 @@
+{
+ "id": "eng-feedback-loops-thermostat-cruise-control",
+ "track": "eng",
+ "subj": "Control",
+ "title": "Feedback loops (thermostat, cruise control)",
+ "hook": "Ever wonder how a robot car holds its speed uphill? Let's check the code!",
+ "nodes": [
+  {
+   "id": "a",
+   "label": "Target Speed",
+   "sub": "60 MPH setpoint",
+   "detail": "This is the speed you want your car to cruise at, locked into the computer's memory."
+  },
+  {
+   "id": "b",
+   "label": "Wheel Sensor",
+   "sub": "measures actual speed",
+   "detail": "A tiny magnet counts wheel rotations every millisecond to see how fast you are really rolling."
+  },
+  {
+   "id": "c",
+   "label": "The Error",
+   "sub": "Error = Target - Actual",
+   "detail": "The computer compares your goal speed to your real speed to find the gap, called the error."
+  },
+  {
+   "id": "d",
+   "label": "Brain (PID)",
+   "sub": "math calculates throttle",
+   "detail": "The controller uses a neat formula to decide how much gas to give you based on that error."
+  },
+  {
+   "id": "e",
+   "label": "Engine Output",
+   "sub": "burns fuel to accelerate",
+   "detail": "The engine physically pushes more power to the wheels to fight gravity and drag."
+  }
+ ],
+ "edges": [
+  [
+   "a",
+   "c",
+   "sets goal"
+  ],
+  [
+   "b",
+   "c",
+   "feeds actual"
+  ],
+  [
+   "c",
+   "d",
+   "computes gap"
+  ],
+  [
+   "d",
+   "e",
+   "applies power"
+  ],
+  [
+   "e",
+   "b",
+   "drives wheels"
+  ]
+ ],
+ "steps": [
+  {
+   "n": "a",
+   "say": "First, you set your target speed to 60 miles per hour. This is our baseline goal."
+  },
+  {
+   "n": "b",
+   "say": "Next, the wheel sensor checks your actual speed right now as you hit a steep hill."
+  },
+  {
+   "n": "c",
+   "say": "Then, the computer subtracts actual speed from target speed. If you drop to 55, the error is 5!"
+  },
+  {
+   "n": "d",
+   "say": "After that, the brain calculates how much extra gas you need to close that gap fast."
+  },
+  {
+   "n": "e",
+   "say": "Finally, the engine outputs more power, speeding you back up to 60. That loop never stops!"
+  }
+ ],
+ "quiz": [
+  [
+   "What does the error value represent in cruise control?",
+   [
+    "The car's total weight",
+    "The difference between target and actual speed",
+    "The time it takes to brake"
+   ],
+   1,
+   "Error is simply the gap between where you want to be and where you actually are."
+  ],
+  [
+   "Which part measures the real-world speed?",
+   [
+    "The wheel sensor",
+    "The target button",
+    "The fuel tank"
+   ],
+   0,
+   "The wheel sensor tracks actual wheel rotations to report real speed."
+  ],
+  [
+   "Why is a feedback loop called a loop?",
+   [
+    "Because it travels in a circle forever",
+    "Because it only runs once",
+    "Because it drains the battery"
+   ],
+   0,
+   "It constantly measures, compares, and adjusts in a continuous cycle."
+  ]
+ ],
+ "tip": "Error = Target minus Actual. The brain always fights to make error zero!",
+ "date": "2026-12-14"
+}
