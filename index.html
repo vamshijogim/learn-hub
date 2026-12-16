@@ -141,9 +141,10 @@ const clean=t=>scrub(t).trim();
 
 /* ============ state ============ */
 const DEF={model:'gemini-3.8-flash',fast:'gemini-3.5-flash-lite',limit:0,research:true,bg:true,bgMax:200,level:'scratch',role:'SAP Order-to-Cash (OTC) consultant',background:'',focus:'Order-to-Cash (SD) and its integrations',rate:1,voiceA:'',voiceB:'',stage:'prep'};
-let S=normState(LS.get('sc_state',null));
+let S=normState(LS.get('sc_state',null));try{cachePrune(S)}catch(e){}
 function normState(s){s=s||{};s.set=Object.assign({},DEF,s.set||{});s.usage=s.usage||{day:'',calls:0,tokens:0,bg:0};s.cache=s.cache||{};if(s.set.role==='Executive / VP-level SAP leader'&&!s.set.level)s.set.role=DEF.role;if(!s.set.bgV){s.set.bgV=1;if(Number(s.set.bgMax)<=40)s.set.bgMax=200}s.prog=s.prog||{};s.queue=[];s.sopSkip=s.sopSkip||{};s.sopFail=s.sopFail||{};s.customFams=Array.isArray(s.customFams)?s.customFams:[];s.lib=(Array.isArray(s.lib)?s.lib:[]).filter(x=>x&&x.kind!=='sop');s.chat=Array.isArray(s.chat)?s.chat:[];return s}
-function save(){if(!LS.set('sc_state',S)){S.cache={};if(!LS.set('sc_state',S))toast('Browser storage is full. Delete old items in Library.',true)}}
+function cachePrune(s){try{const c=s&&s.cache;if(!c)return;const now=Date.now(),ks=Object.keys(c).filter(k=>{const x=c[k];if(!x||!(now-x.t<30*864e5)){delete c[k];return false}return true}).sort((a,b)=>c[b].t-c[a].t);let n=0;ks.forEach((k,i)=>{n+=String(c[k].v||'').length;if(i>=60||n>1200000)delete c[k]})}catch(e){}}
+function save(){cachePrune(S);if(!LS.set('sc_state',S)){S.cache={};if(!LS.set('sc_state',S))toast('Browser storage is full. Delete old items in Library.',true)}}
 const hasKey=()=>!!LS.raw('sc_key');
 let LASTSRC=[];
 
@@ -2343,7 +2344,7 @@ function otherJob(){
 }
 /* Your design: the SOP pipeline comes first (one family at a time, in OTC order); other tabs get every 4th turn. */
 async function builderTick(){
-  if(BG.busy||!S.set.bg||!hasKey()||U.load||BG.pause>Date.now())return;
+  if(BG.busy||!S.set.bg||!hasKey()||U.load||BG.pause>Date.now())return;   if(document.hidden||innerWidth<60||innerHeight<60)return;   if(matchMedia('(pointer:coarse)').matches&&innerWidth<900&&(S.usage.day===dkey()?(S.usage.bg||0):0)>=20){BG.note='phone: background building paused for today (laptop builds the rest)';return}
   const day=dkey();if(S.usage.day!==day)S.usage={day,calls:0,tokens:0,bg:0};
   if((S.usage.bg||0)>=Number(S.set.bgMax)){BG.note='daily background budget used';return}
   BG.turn=(BG.turn||0)+1;
