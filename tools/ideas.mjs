@@ -9,8 +9,13 @@ const BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const s = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9' };
-const P = 'ideas/ideas.json';
+const P = 'ideas/ideas.json', PV = 'ideas/vamfit.json';
 const db = fs.existsSync(P) ? JSON.parse(fs.readFileSync(P, 'utf8')) : { videos: {}, ideas: [] };
+// Health tips (gym, food, yoga, fasting) live in ideas/vamfit.json and show in VamFit, not in Mana Illu Discover (Vamshi 12/16).
+try { const V = JSON.parse(fs.readFileSync(PV, 'utf8')), have = new Set(db.ideas.map(x => x.id)); for (const x of V.ideas || []) if (!have.has(x.id)) db.ideas.push(x); } catch (e) {}
+// Safety (Vamshi 12/16, after a 7-day water-only fast reached the app): never show these, whatever the video says.
+export const UNSAFE = /water[- ]only|dry fast|(extended|prolonged|long|multi[- ]?day|two[- ]day|2[- ]day|three[- ]day|3[- ]day|five[- ]day|5[- ]day|seven[- ]day|7[- ]day|36[- ]hour|42[- ]hour|48[- ]hour|72[- ]hour|\d+[- ]day)\s+(water\s+)?fast|fast(ing)?\s+(for|of|up to)\s+(\d+|two|three|four|five|six|seven|several)\s+days|(36|42|48|72|96|120|168)[- ]?(h|hr|hour)|stepping up fasting|alternate[- ]day fast|\bdetox|\bcleanse\b|\bflush (out )?(toxins|the body|your system)|\bfasting days?\b|\b(one|1|full)[- ]day fasts?\b|\b\d+\s*(or|to|-)\s*\d+[- ]day fasts?|\b24[- ]?(h|hr|hour)s?\s+fast|no other calories|under (proper |medical |a doctor'?s )?supervision|medically supervised|stop (taking )?(your )?(medicine|medication|insulin)|skip (your )?(medicine|medication)|instead of (medicine|medication)|\bcure[sd]?\b|reverse[sd]? (diabetes|blood pressure|hypertension)|enema|urine therapy|fasting (while|during) pregnan/i;
+export const unsafe = x => UNSAFE.test([x.title, x.what, x.why, ...(x.steps || [])].join(' '));
 const CP = 'ideas/channels.json', CF = JSON.parse(fs.readFileSync(CP, 'utf8')), channels = CF.channels || [];
 // Extra channels/videos kept in their own file (so the nightly save never clashes with a chat's edit); merged once.
 try { const X = JSON.parse(fs.readFileSync('ideas/health.json', 'utf8')); CF.videos = CF.videos || [];
@@ -97,7 +102,7 @@ Return ONLY JSON {"summary":"one sentence about the video","ideas":[...]} (ideas
 // no age, weight, readings, medicines or names. VamFit and the weekly body check fit tips to him later, in a chat.
 const healthPrompt = v => `Watch this video ("${v.title}"). List EVERY concrete, practical health tip, routine or recipe it teaches about fasting, eating, strength training, cardio, yoga, breathing, sleep or recovery.
 For each: {"title":"at most 60 characters","type":"fasting|food|recipe|gym|yoga|breathing|sleep|recovery|other","what":"the tip itself, how to do it (sets, reps, timings, ingredients, amounts) in one to three plain sentences","why":"what it does according to the video, one sentence","steps":["3 to 6 short steps"],"caution":"who should check with a doctor first (for example people on blood pressure medicine, diabetes medicine or pregnant), or empty","at":"mm:ss in the video where it is shown, or empty"}
-Only what the video actually says; no invented numbers. Return ONLY JSON {"summary":"one sentence about the video","ideas":[...]} (ideas may be empty).${v.desc ? '\nVideo description:\n' + v.desc : ''}`;
+Only what the video actually says; no invented numbers. Leave out any fast longer than one day, water-only or dry fasts, detox or cleanse routines, and anything the video says needs medical supervision or changes medicines. Return ONLY JSON {"summary":"one sentence about the video","ideas":[...]} (ideas may be empty).${v.desc ? '\nVideo description:\n' + v.desc : ''}`;
 
 let done = 0;
 const PER = Number(process.env.IDEAS_PER_CHANNEL || 2);   // so every channel gets a turn each night
@@ -128,5 +133,9 @@ for (const ch of lists) {
 }
 if (CF.changed) { delete CF.changed; fs.writeFileSync(CP, JSON.stringify(CF)); }
 db.updated = new Date().toISOString();
-fs.writeFileSync(P, JSON.stringify(db, null, 1));
+const safe = db.ideas.filter(x => !unsafe(x)), dropped = db.ideas.length - safe.length;
+const fit = safe.filter(x => x.kind === 'health'), rest = safe.filter(x => x.kind !== 'health');
+fs.writeFileSync(P, JSON.stringify({ ...db, ideas: rest }, null, 1));
+fs.writeFileSync(PV, JSON.stringify({ updated: db.updated, ideas: fit.slice(0, 200) }, null, 1));
+console.log(`${dropped} unsafe ideas left out; ${fit.length} health tips to VamFit, ${rest.length} app ideas to Mana Illu`);
 console.log(`${done} videos read; ${db.ideas.length} ideas in total`);
