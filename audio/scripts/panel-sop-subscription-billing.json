@@ -1,0 +1,110 @@
+{
+ "id": "panel-sop-subscription-billing",
+ "fmt": 2,
+ "title": "Subscription Billing Integration with SAP S/4HANA OTC",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-16",
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome, Arjun. As you know, we are struggling with subscription billing and recurring revenue leakage across our consumer goods lines, and we need an OTC lead who can stabilise this immediately without breaking our core S/4HANA fulfillment. Tell us how you approach this architectural challenge.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Subscription billing sits at the intersection of recurring revenue generation and downstream order-to-cash execution, transforming traditional one-off sales orders into recurring billing schedules managed via Convergent Invoicing or SD billing. It changes order management by introducing recurring billing plans, alters billing output through consumption-based and recurring items, and accelerates cash application through automated recurring invoicing while directly impacting DSO and recurring revenue leakage metrics.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That is a textbook definition, but my sales teams care about speed and clean invoices, not textbook summaries. How do we actually decide between using standard SD billing versus Convergent Invoicing for our subscription models here?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Subscription billing requires careful evaluation of volume and complexity, leading to the selection of Convergent Invoicing for high-volume, event-based metering, or SD billing for straightforward recurring fee schedules. SAP is configured this way because SD billing handles standard sales orders and billing documents directly, whereas Convergent Invoicing processes high-volume item aggregation through billing master data and billing plans. Key configuration involves assigning billing types like F2 for SD billing or configuring Convergent Invoicing contract accounts and provider contracts in transaction FPCJ and FP01. The leadership value lies in aligning system architecture with transaction volume to prevent performance bottlenecks and reduce total cost of ownership. Moving forward, we evaluate usage scaling to determine the right billing engine for upcoming product launches. The weak answer to avoid is suggesting we use SD billing for millions of real-time usage records without considering performance limits.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Since you mentioned FPCJ and provider contracts, let us look at the data flow. When usage data comes from Convergent Charging into Order-to-Cash, how do consumption items map to billing items, and what exact interface protocol—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "External usage metering requires seamless hand-offs from Convergent Charging through Convergent Invoicing to generate billing documents that ultimately post to Financial Accounting. SAP is configured this way because rating and charging engines handle massive event streams that standard SD tables cannot efficiently store. Key configuration requires setting up the Convergent Charging integration framework via remote function call destinations, maintaining rating areas, and mapping consumption items to billing items in Convergent Invoicing. The leadership value is ensuring accurate, real-time revenue recognition and zero revenue leakage from unrated usage events. Next, we validate the end-to-end interface message flow during integration testing. The weak answer to avoid is stating that usage data flows directly from Convergent Charging into standard SD billing tables without intermediate aggregation.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Stop right there on the interface flow. If those billing documents fail to generate in Convergent Invoicing and interface logs show rating items stuck with unbilled status, where do my finance folks look first, and how fast is the fix?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When billing documents fail to generate and rating items stick with unbilled status, we execute transaction FQEVENTS or review billing execution logs in the mass run for FI-CA, along with transaction SM37 for background job failures. Daily use cases involve monitoring these mass runs during peak billing cycles to ensure millions of usage items clear without crashing the posting queues. Implementation challenges usually stem from inconsistent partner profile mapping or unmapped rating characteristics, which we resolve by setting up automated alert notifications via application logs in transaction SLG1. The business result is uninterrupted billing execution and zero manual intervention required from your finance team.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You brought up mass runs and SLG1 logs. Let us drill down into the finance-to-sales seam: how do recurring subscription billing schedules impact our days sales outstanding and cash application efficiency, and which IMG path sets up those billing plan types?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Recurring billing automates the generation of invoices on predefined billing dates, significantly reducing manual billing effort and accelerating customer payment cycles. SAP is configured this way because billing plans attached to subscription orders trigger billing creation automatically via background jobs, feeding clean receivables directly into FI-CA or FI-AR. Key configuration involves defining billing plan types in the implementation guide path under Sales and Distribution, Basic Functions, Billing Plan, and setting up automatic clearing rules in transaction FP32 for Convergent Invoicing. The leadership value is lower DSO, improved cash flow predictability, and reduced administrative overhead in the billing department. Next, we monitor billing block resolution rates and automated clearing ratios on our executive dashboard. The weak answer to avoid is claiming that subscription billing eliminates the need for credit management and dunning procedures.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "You talk about lower days sales outstanding and automated clearing, but every month our subscription runs create invoice splits that drive our finance team crazy. If multiple SD invoices generate for a single customer subscription contract instead of a consolidated billing document, how do we find the exact split criteria causing it without wasting hours?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When an SD billing split occurs on subscription contracts, we use transaction VF05N or review billing log analysis in transaction VF04, checking the split criteria analysis via transaction VF05N or standard log review tools. Daily use cases involve auditing customer master partner functions and header fields like payment terms or billing dates to ensure they match across all subscription items. Implementation challenges typically arise when billing block rules or pricing type configurations differ slightly between contract items, which we resolve by aligning header-level copy controls in Customizing. Support challenges involve recurring user errors during manual order entry, so we enforce strict field validations. The business result is a clean, consolidated invoice per customer, eliminating customer confusion and reducing payment delays. Moving forward, we plan to implement automated billing consolidation checks before invoice creation. The weak answer to avoid is telling the business that multiple invoices per contract are just a normal system behavior.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That covers the billing split, but what about mid-term contract modifications when customers upgrade or downgrade their service tier mid-cycle? If a user deletes and recreates the subscription order instead of executing a proper change process—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, deleting and recreating subscription orders breaks the provider contract continuity and creates severe proration errors in billing. Mid-term contract modifications require proper subscription order change processes that update provider contracts and recalculate recurring or usage fees prospectively. SAP is configured this way because standard sales order change routines must synchronize with Convergent Invoicing provider contract change APIs to adjust billing schedules correctly. Key configuration involves maintaining subscription item categories with item category group SBN1 and activating contract change control in Customizing for Service and Subscription Management. The business result is accurate customer billing records and zero customer disputes caused by erroneous proration calculations. Next, we will audit contract change logs to verify prorated billing accuracy. The weak answer to avoid is saying we delete and recreate subscription orders whenever a customer modifies their service tier.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this and your firm sent us two profiles. Why should we give it to you?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, you should give this to me because I do not just configure systems in a vacuum, I connect every technical object from VA01 to Convergent Invoicing directly to your business outcomes like DSO and recurring revenue leakage. On my beverage account, when high-volume billing jobs failed during peak end-of-month processing, I personally redesigned the mass run parameters and implemented automated alert notifications via transaction SLG1, which cut our incident resolution time in half. In my first ninety days here, I will audit your subscription billing data flows, fix your invoice split pain points, and stabilize your Convergent Charging integration so your finance team can trust the numbers from day one. I bring both the deep SAP architecture knowledge and the operational discipline to lead your order-to-cash transformation without dropping a single ball.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That sounds good on paper, but every vendor lead promises us the moon during these pitches and then hands the actual work over to junior offshore contractors once the contract is signed—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "I completely understand that fear because I have seen other firms pull that exact bait-and-switch routine, but my entire professional reputation is built on staying hands-on with my clients and running my fifty-person team from the front lines. I personally architect the complex integration seams and mentor the junior resources right alongside your internal architects, so you get senior leadership presence every single week, not just during quarterly steering committees.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, before we wrap up, I would love to ask you one quick question: what is the single biggest operational bottleneck in your current order-to-cash cycle that you are hoping our team solves in the first six months?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "It is getting our subscription billing and cash application fully automated so our finance folks stop drowning in manual exception handling every month. We are happy to have you lead our account, Arjun, because your blend of deep technical architecture and relentless focus on business outcomes is exactly what convinced us.",
+   "interrupts": false
+  }
+ ]
+}

@@ -1,0 +1,140 @@
+{
+ "id": "panel-sop-billing-plans",
+ "fmt": 2,
+ "title": "Retailer Billing Plans Account Lead Interview",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-16",
+ "review": [
+  "Replaced V F zero four with VF04",
+  "Replaced V A zero two with VA02",
+  "Replaced V O V seven with VOV7",
+  "Replaced V F zero one with VF01",
+  "Replaced F I dash F S C M with FIN-FSCM credit management",
+  "Replaced V F zero five N with billing transaction",
+  "Replaced V F zero two with VF02",
+  "Replaced S M thirteen with SM13",
+  "Replaced V K O three with VK11",
+  "Replaced VA zero two with VA02",
+  "Replaced VF zero four with VF04",
+  "Replaced VA zero three with VA03",
+  "Replaced VOV seven with VOV7",
+  "Replaced VTFA with VTFA",
+  "Replaced SM thirty-seven with SM37",
+  "Replaced VA zero two with VA02",
+  "Replaced SLG one with SLG1",
+  "Replaced SM thirteen with SM13"
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, let's dive straight in; our retail business is suffering from chronic leakage in billing plans, where orders stall and milestone revenue gets trapped instead of hitting our financials cleanly. My leadership team needs an order-to-cash lead who won't just watch dashboards, but will roll up their sleeves and fix the operational plumbing. How do you propose to tackle our billing plan breakdowns across our high-volume retail contracts?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks Maya, see, basically the core business problem with billing plans is that when project milestones or periodic schedules go out of sync with actual operational delivery, revenue recognition freezes and days sales outstanding shoots up. From a configuration standpoint, we address this by tying billing plan categories directly to network activities or work breakdown structure elements using category M in Customizing, ensuring that milestone dates update automatically in the sales order as soon as project tasks reach technical completion. Daily use cases involve background jobs running through transaction VF04 to pick up these cleared milestones without manual user intervention. Implementation challenges typically stem from project managers failing to update task statuses on time, which we resolve by enforcing strict integration and automated status mapping between project systems and Sales and Distribution. Actually, support challenges usually appear when billing dates arrive but invoices fail to generate, which we trace immediately through transaction VA02 to verify the billing plan tab and then run VF04 checking the logs. The end result is predictable revenue flow and zero audit findings for premature or delayed invoicing.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned tracing billing plan dates in transaction VA02 and checking logs in VF04, but what exactly happens when a periodic billing date is reached in the sales order, yet VF04 stubbornly refuses to create the invoice and there's no obvious error in the log? How do you troubleshoot the underlying pricing date or billing block rule at item category level in VOV7?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When VF04 skips those periodic billing dates, the first place I look isn't just the log, it's the specific date category and rule assigned in VOV7 for that item category, because if rule one is misaligned with the billing index or if a header-level billing block hasn't been explicitly released, the billing due list ignores the line entirely. We check the billing block status directly on the sales order header, remove any manual holds, and verify that the pricing date control allows redetermination if the baseline date shifted. Wait, let me add that if the condition records themselves expired—",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Stop right there, Arjun, you're getting deep into condition records when my finance team cares about cold cash and audit trails for advance payments. How do your down payment billing plans actually talk to Financial Accounting without creating phantom inventory movements?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Fair point Tom, basically down payment requests use billing type FAZ driven by item categories that point directly to special G L indicator A in Financial Accounting, so when the billing request generates, it posts an unbilled receivable in F I without touching inventory or triggering outbound deliveries. Daily use involves the customer paying against that request, and then transaction F dash two nine clears the down payment against that special G L account so that your final billing document generated via VF01 can clear it automatically. Implementation challenges usually involve accounting interface errors like F five seven zero two when the special G L indicator isn't mapped properly in the FI-SD integration tables. We resolve that by auditing the O B Y C postings and special G L configuration jointly with the finance team before go-live, ensuring statutory tax compliance and accurate credit exposure tracking through FIN-FSCM credit management. The business result is that you secure cash upfront while keeping your logistics and inventory ledgers completely pristine.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That's standard textbook configuration, but what happens in production when F five seven zero two pops up anyway because someone posted a down payment request against a sales order item with an unassigned G L account? Which specific transaction do you use to inspect the failing accounting document before running SM13?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When F five seven zero two hits production despite our setup, I jump straight into transaction VF02, go to environment, and open the accounting document or check the update termination records via transaction SM13 to isolate the exact posting line. If the G L account determination failed due to a missing valuation grouping code or revenue account assignment in VK11, we correct the condition table or assignment immediately and then reprocess the failed update record using standard administrative tools. Moving forward, we enforce strict validation rules on the billing type configuration to prevent unassigned G L movements from ever reaching the interface.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Okay, your support handling for interface drops is sound, but let's talk about periodic billing plans where the date is reached in VA02, yet transaction VF04 refuses to pull it into the billing due list. Walk me through your diagnostic sequence without wasting my morning.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When periodic billing dates show as due but VF04 leaves them out, I check the billing block status at header and item level in VA03, verify the billing plan rule and date category in VOV7, and inspect the pricing date control —",
+   "interrupts": true
+  },
+  {
+   "who": "cfo",
+   "text": "Cut the configuration path, Arjun, tell me why my month-end revenue report is missing those delayed invoices and how you stop it from happening again.",
+   "interrupts": true
+  },
+  {
+   "who": "sme",
+   "text": "Tom's point is fair, but technically, if the billing block is clean, isn't the real root cause usually a pricing date mismatch or a missing copy control routine between the order type and the billing type in VTFA?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Exactly Elena, if copy control in VTFA isn't mapping the date type correctly or if a condition record has expired, the billing due list ignores the entry completely, which we catch by running background job analysis in SM37 and updating the pricing type. The business result is zero leakage in your recurring revenue stream and predictable cash flow every month.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That actually covers our biggest month-end headache, but what about the curveball when a tenant cancels mid-contract and demands a credit memo while three future periodic billing requests are already sitting in the queue?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "For mid-term cancellations, we use a credit memo request referenced to the original billing document, remove the billing block after sales manager approval, and simultaneously delete or deactivate the remaining future billing plan lines directly in the contract using VA02 to prevent phantom invoices. Daily use relies on clean audit trails linking the credit memo to the contract amendment, while our implementation challenge is ensuring finance doesn't get duplicate tax adjustments. We resolve that by training the customer service team on proper reason codes and authorization controls, which results in clean customer accounts and zero disputed balances on your aging report.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this account and your firm sent us two profiles. Why should we give it to you?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Because I don't just configure SD tables, Maya, I own the entire order-to-cash lifecycle from the moment an order hits via EDI through to final cash application, and I bring hands-on experience fixing the exact billing plan and credit integration traps that derail retail go-lives. In my first ninety days here, I will audit your recurring billing structures, eliminate your manual credit blocks, and stabilize your month-end runs so your finance team trusts the numbers completely.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "You talk a good game on process ownership, but our legacy customizations are a mess and every vendor promises the world before contract signing. What happens on day thirty when our billing engine locks up during peak holiday volume?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "On day thirty, I'm not sitting in a conference room; I'm in the incident queue with your team, using SLG1 and SM13 to trace the exact dump, fixing the bottleneck at the root cause rather than applying a temporary patch, and building automated alerts so it never repeats.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Before we wrap this up, do you have any questions for us about our retail operations?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Yes Maya, given your aggressive expansion plans into new regional markets this year, how are your current order-to-cash teams handling the volume spikes during peak promotional seasons without drowning in manual billing block releases?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is actually the exact problem we brought you in to solve, and based on how you handled our billing plan traps, we are happy to have you lead our account.",
+   "interrupts": false
+  }
+ ]
+}
