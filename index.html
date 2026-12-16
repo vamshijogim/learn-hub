@@ -388,14 +388,14 @@ async function loRun(gen){
     if(t.ready&&!t.audio)await Promise.race([t.ready,pnWait(LO.started?6000:25000)]);LO.started=true;if(gen!==LO.gen)return;LO.note=t.audio?(t.src==='kk'?'On-device voice (unlimited)':''):'Browser voice (natural voices busy)';if(t.rec)LO.note='Studio recording';loBar();
     await loPlayTake(t,gen);if(gen!==LO.gen)return;LO.i++;
     if(LO.i>=LO.takes.length&&LO.more){LO.note='Preparing the next part…';loBar();await LO.more;}}
-  const fl=LO_FLOW[U.tab];if(gen===LO.gen&&fl&&fl.next&&LO.tabAt===U.tab&&!txtOwn(gen)){LO.note='Next one…';loBar();await pnWait(2500);if(gen===LO.gen&&LO.tabAt===U.tab){let r=false;try{r=fl.next()}catch(e){}if(r===true)return loPlay(true);if(r==='load'){LO.on=false;LO.takes=[];LO.note='';loBar();LO.wasLoad=true;return}}}
-  if(gen===LO.gen){LO.on=false;LO.note='Finished';loBar();setTimeout(()=>{if(gen===LO.gen&&!LO.on){LO.takes=[];loBar()}},4000)}}
+  const fl=LO_FLOW[U.tab];if(gen===LO.gen&&fl&&fl.next&&LO.tabAt===U.tab&&!txtOwn(gen)){LO.note='Next one…';loBar();await pnWait(2500);if(gen===LO.gen&&LO.tabAt===U.tab){let r=false;try{r=fl.next()}catch(e){}if(r===true)return loPlay(true);if(r==='load'){LO.on=false;loFree(),LO.takes=[];LO.note='';loBar();LO.wasLoad=true;return}}}
+  if(gen===LO.gen){LO.on=false;LO.note='Finished';loBar();setTimeout(()=>{if(gen===LO.gen&&!LO.on){loFree(),LO.takes=[];loBar()}},4000)}}
 async function loPlay(force,txt,ttl){LO.own=!!txt;setTimeout(()=>KK.load(),3000);
   if(LO_OWN.has(U.tab)&&!force)return;
   if(!txt&&LO_FLOW[U.tab]&&LO_FLOW[U.tab].reveal){try{LO_FLOW[U.tab].reveal()}catch(e){}}
   const fq=!txt&&LO_FLOW[U.tab]&&LO_FLOW[U.tab].pick?loText(LO_FLOW[U.tab].pick):'';const t=txt||(fq.length>60?fq:loText());if(t.length<(force?60:400)){if(force)toast('Nothing to play on this page yet. Pick a topic (or tap 🎙 and say it).');return}
   const sig=hash(U.tab+'|'+t);if(!force&&(LO.heard[sig]||sig===LO.sig))return;LO.sig=sig;LO.heard[sig]=1;
-  loStop(true);podHush();LO.sess=(LO.sess||0)+1;LO.tabAt=U.tab;const gen=++LO.gen,label=ttl||tabLabel();LO.title=label;LO.on=true;LO.paused=false;LO.takes=[];LO.i=0;LO.more=null;LO.dia=null;LO.started=false;LO.note='Preparing your lesson…';loBar();
+  loStop(true);podHush();LO.sess=(LO.sess||0)+1;LO.tabAt=U.tab;const gen=++LO.gen,label=ttl||tabLabel();LO.title=label;LO.on=true;LO.paused=false;loFree(),LO.takes=[];LO.i=0;LO.more=null;LO.dia=null;LO.started=false;LO.note='Preparing your lesson…';loBar();
   const rec=await loRecording(t);if(gen!==LO.gen)return;
   if(rec){LO.title=rec.title;const sp=await pvSpec(rec.id,-1);if(gen!==LO.gen)return;LO.dia=sp?sp.dia:null;LO.takes=[{audio:'audio/'+rec.file,rec:true,lines:sp?sp.lines:null}];return loRun(gen)}
   const parts=loParts(t),prep=loPrep(),add=lines=>{const ts=loTakes(lines);ts.forEach(prep);LO.takes.push(...ts);LO.pk=(LO.pk||0)+1};LO.pLen=parts.map(p=>p.length);LO.pk=0;
@@ -405,7 +405,8 @@ async function loPlay(force,txt,ttl){LO.own=!!txt;setTimeout(()=>KK.load(),3000)
   LO.dia=first.dia||null;add(first);
   if(parts.length>1)LO.more=(async()=>{for(let k=1;k<parts.length;k++){if(gen!==LO.gen)return;try{add(await loScript(parts[k],label,k+1,parts.length,LO.dia))}catch(e){}}})();
   memLog&&memLog('listened',label);loRun(gen)}
-function loStop(quiet){LO.gen++;if(!quiet)LO.sess=(LO.sess||0)+1;LO.on=false;LO.paused=false;try{if(PL.gem){PL.gem.pause();PL.gem=null}}catch(e){}if(PL.on)plStop();document.body.classList.remove('lo-act');if(!quiet){LO.takes=[];loBar()}}
+function loFree(){try{(LO.takes||[]).forEach(t=>{if(t&&typeof t.audio==='string'&&t.audio.indexOf('blob:')===0){try{if(PL.gem&&PL.gem.src===t.audio){PL.gem.pause();PL.gem=null}}catch(e){}URL.revokeObjectURL(t.audio);t.audio=null}})}catch(e){}}
+function loStop(quiet){LO.gen++;if(!quiet)LO.sess=(LO.sess||0)+1;LO.on=false;LO.paused=false;try{if(PL.gem){PL.gem.pause();PL.gem=null}}catch(e){}if(PL.on)plStop();document.body.classList.remove('lo-act');if(!quiet){loFree(),LO.takes=[];loBar()}}
 function loBar(){setTimeout(loViz,0);let b=document.getElementById('lobar');if(!b){b=document.createElement('div');b.id='lobar';document.body.append(b)}
   if(!LO.takes.length&&!LO.on){b.style.display='none';document.body.classList.remove('lo-act');return}
   document.body.classList.add('lo-act');b.style.display='flex';
@@ -2998,7 +2999,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&LO.big){LO.big=fals
 
 /* Always the newest version: check the live page every 3 minutes and when the app comes back to the screen; if it changed, show an update bar (one tap reloads). */
 const BUILD='2026-12-06j';
-async function updCheck(){try{const t=await (await fetch('index.html?nc='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.innerHTML='<span>🔄 A newer version of Study Notes is ready.</span><button type="button" class="btn sm">Update now</button>';b.querySelector('button').onclick=()=>{try{save()}catch(e){}location.reload()};document.body.append(b)}}catch(e){}}
+async function updCheck(){try{const r=await fetch('index.html',{method:'HEAD',cache:'no-store'}),e=r.ok&&(r.headers.get('etag')||r.headers.get('last-modified'));if(!e)return;if(!updCheck.e){updCheck.e=e;return}if(e!==updCheck.e&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.innerHTML='<span>🔄 A newer version of Study Notes is ready.</span><button type="button" class="btn sm">Update now</button>';b.querySelector('button').onclick=()=>{try{save()}catch(e){}location.reload()};document.body.append(b)}}catch(e){}}
 setInterval(updCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});setTimeout(updCheck,4000);
 
 /* panel header buttons act on press, so a refresh between press and release cannot swallow the tap; the click that follows is ignored */
@@ -3136,7 +3137,7 @@ function mpMode(){if(LO.on||LO.takes.length)return 'lo';const a=document.getElem
 function mpTL(){const m=mpMode();
   if(m==='ep'){const a=document.getElementById('podAud'),d=POD.q.map((t,j)=>j===POD.qi&&a&&isFinite(a.duration)&&a.duration>0?a.duration:(+t.secs||0)),st=[];let s=0;d.forEach(x=>{st.push(s);s+=x});return{d,st,total:s,ready:s,pos:(st[POD.qi]||0)+(a?a.currentTime||0:0),est:false,i:POD.qi,n:d.length}}
   if(m!=='lo')return null;const T=LO.takes;let ch=0,du=0;
-  T.forEach(t=>{if(t.ch==null)t.ch=arr(t.lines).reduce((n,l)=>n+str(l&&l.text).length,0);if(t.audio&&!t.dur&&!t.probe){t.probe=1;try{const x=new Audio();x.preload='metadata';x.onloadedmetadata=()=>{if(isFinite(x.duration))t.dur=x.duration};x.src=t.audio}catch(e){}}if(t.dur&&t.ch){ch+=t.ch;du+=t.dur}});
+  T.forEach(t=>{if(t.ch==null)t.ch=arr(t.lines).reduce((n,l)=>n+str(l&&l.text).length,0);if(t.audio&&!t.dur&&!t.probe){t.probe=1;try{const x=new Audio();x.preload='metadata';x.onloadedmetadata=()=>{if(isFinite(x.duration))t.dur=x.duration;try{x.removeAttribute('src');x.load()}catch(e){}};x.src=t.audio}catch(e){}}if(t.dur&&t.ch){ch+=t.ch;du+=t.dur}});
   const cps=du>15&&ch?ch/du:14,d=T.map(t=>t.dur||(t.ch?t.ch/cps:20)),st=[];let s=0;d.forEach(x=>{st.push(s);s+=x});let rest=0;
   if(LO.more&&LO.pLen&&LO.pk<LO.pLen.length){const dn=LO.pLen.slice(0,LO.pk).reduce((a,b)=>a+b,0),lf=LO.pLen.slice(LO.pk).reduce((a,b)=>a+b,0);if(dn)rest=s*lf/dn}
   const i=Math.min(LO.i,T.length),t=T[i];let off=0;if(t){if(t.audio&&PL.gem&&isFinite(PL.gem.currentTime))off=PL.gem.currentTime;else if(!t.audio&&PL.q&&PL.q.length)off=(PL.i||0)/PL.q.length*d[i]}
