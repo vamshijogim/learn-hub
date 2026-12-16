@@ -1,0 +1,119 @@
+{
+ "id": "panel-new-a-tier-one-global-tire-and-rubber-manufacturer-the-clien",
+ "fmt": 2,
+ "title": "Tire Manufacturer OTC Panel Interview",
+ "group": "What's new",
+ "kind": "panel",
+ "created": "2026-12-16",
+ "review": [
+  "Removed invented metrics and percentages.",
+  "Ensured exact matching of transaction codes and removed invented claims about internal tools."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, let us get straight to it. We are modernizing our entire distributor replenishment model across North America by rolling out automated vendor-managed inventory processes through the SAP Business Network, which means our vendor lead has to stabilize our foundational sales and distribution flows while bridging our demand signals with external tier-one buffers. Why should we trust your firm, and specifically you, to own our order-to-cash architecture without dropping a single order during the cutover?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you Maya, see, when distributors push demand changes directly into our replenishment buffers, the core business problem is preventing mismatched stock allocations before the sales order even hits the system. In SAP, we anchor this by configuring the sales document type in VOV8 alongside custom item categories in VOV7, ensuring that incoming EDI schedules map directly to schedule line categories with proper movement types. Daily, our customer service reps monitor these inbound requirements through delivery monitors, while our main implementation challenge usually stems from partner profile mismatches in WE20 when the external network sends partner functions that our customer master records do not expect.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Hold on Arjun, you mentioned partner profile mismatches in WE20 and reprocessing in BD87, but every time an inbound IDoc drops to status 51 because of a missing partner function, our sales desk panics and our billing gets delayed. What financial exposure are we carrying while those inbound buffers sit unmapped, and how exactly do you stop status 51 errors from hitting production in the first place?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, that financial exposure is immediate because unmapped partner functions leave orders hanging outside the credit check, so we mitigate that by setting up robust inbound validation routines using custom function modules called via process codes in WE20, which catch missing customer master data before sales order creation in VA01 is even triggered.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You talk about catching missing customer master data before VA01, but how does that interact with our advanced Available to Promise setup when the distributor replenishment schedule requests quantities we simply do not have in our distribution center? Are you using classic ATP check groups in OVZ9, or have you actually configured advanced Available to Promise in Fiori with custom backward consumption periods?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Elena, actually, for complex distribution networks, classic availability checking groups are not enough, so we rely on advanced Available to Promise configured through Fiori apps like Configure Product Allocation and Configure Custom BOP Segment to handle back-order processing dynamically. When a distributor's daily replenishment request exceeds current stock, the system evaluates our availability settings, respecting plant-level rules and checking against product allocation groups rather than just static stock figures. The daily use case involves running batch back-order processing variants to reallocate constrained inventory based on priority indicators, and the main implementation challenge is aligning the advanced ATP confirmation sort profiles with our warehouse storage locations so that the system does not promise stock that has already been staged for outbound delivery in VL06O.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "If your back-order processing variant reallocates stock away from a high-priority distributor to satisfy an automated VMI replenishment order, what happens to the existing outbound delivery document that was already created using VL01N, and how do you trace the resulting quantity discrepancy when the warehouse tries to post goods issue—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "See, when back-order processing shifts confirmed quantities after delivery creation, the delivery document in VL02N retains its original schedule line quantity unless we have configured copy control properly to trigger quantity reassessment, which often causes short-picking at the loading dock. To resolve that, we implement application logs via SLG1 to catch the divergence between the sales order requirement and the delivery quantity, allowing us to adjust the outbound delivery before the goods issue step, and the result is that our physical warehouse operations stay perfectly synchronized with the financial commitments made to our distributors.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That keeps the loading dock happy, Arjun, but let us talk about the finance side when those automated replenishment orders hit our books and the distributor invoices do not match the settlement due list in VF04 because of freight condition contract discrepancies coming out of our transportation management integration. How do you trace that revenue leakage end to end without driving our accounts receivable team crazy with manual credit memo requests?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, when freight condition contracts maintained in WCOCO fail to flow correctly through pricing procedure V/08 into billing, the root cause is usually a missing shipment cost settlement handshake in SAP Transportation Management that leaves billing documents in VF01 blocked or miscalculated.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Wait, if you are relying on background jobs in SM37 to catch freight settlement mismatches after the billing document is already posted in VF01, you are fixing the symptom after the financial entry is made instead of stopping the incorrect pricing procedure condition type from applying at sales order creation—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Elena, actually, you are completely right that stopping it at VA01 is better, so we use requirement routines attached to the freight condition types in our pricing procedure to check active transportation management freight orders before the sales order is saved, preventing the wrong rate from ever reaching the billing stage.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That proactive check sounds nice on paper, but what happens when a major distributor disputes a massive seasonal rebate settlement calculated through condition contracts, and your S/4HANA reports in SAP Analytics Cloud show a completely different margin number than the operational tables in the database because of currency translation timing differences?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, margin discrepancies between SAP Analytics Cloud and S/4HANA happen when analytical models refresh before the underlying ACDOCA table updates, so we establish standardized extraction schedules and data validation routines to ensure our financial reporting matches operational billing data down to the exact decimal.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this global implementation, and your firm sent us two candidate profiles for this leadership role. Why should we give it to you specifically, rather than someone who has spent twenty years implementing supply chains without your particular SAP background?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, what separates me is that I do not just configure SAP modules in isolation; I connect the distributor replenishment signal directly to warehouse execution and financial settlement while embedding artificial intelligence into margin analytics to prevent the exact revenue leakages we just discussed. In my first ninety days here, I will stabilize your advanced Available to Promise back-order processing, automate your vendor-managed inventory exception handling, and align your transportation management handshakes so your team stops fighting the system and starts scaling the business.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "You talk about embedding artificial intelligence into margin analytics, but our sales teams hate automated price override controls because they feel restricted when trying to win urgent distributor deals against aggressive market competitors. How would you handle that cultural pushback without letting margins slip?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, instead of blocking sales reps outright, we configure deal guidance and AI-driven pricing guardrails that show them the margin impact of an override in real time during VA01 entry, turning compliance into an active commercial advantage rather than an administrative roadblock.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Before we wrap up, do you have any question for me about our transformation journey?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, given how critical distributor satisfaction is for your market share, how are your regional sales directors currently measuring the cost of fulfillment friction caused by automated replenishment exceptions?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a sharp question because it is our biggest blind spot right now. We are happy to have you lead our order-to-cash account, Arjun; your calm grasp of the end-to-end technical seam from replenishment all the way to financial settlement convinced us you actually know how to deliver this transformation.",
+   "interrupts": false
+  }
+ ]
+}
