@@ -1,0 +1,35 @@
+# By hand only (no schedule): the nightly podcast job already runs this step.
+name: horoscope
+on:
+  workflow_dispatch:
+    inputs:
+      max:
+        description: How many videos to read
+        default: '10'
+permissions:
+  contents: write
+concurrency:
+  group: horoscope
+  cancel-in-progress: false
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Read the newest forecasts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HORO_MAX: ${{ github.event.inputs.max || '10' }}
+        run: node tools/horoscope.mjs
+      - name: Save
+        run: |
+          git config user.name "podcast-bot"
+          git config user.email "podcast-bot@users.noreply.github.com"
+          git add horoscope
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "Raasi phalalu update"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin main && break; sleep 5; done
