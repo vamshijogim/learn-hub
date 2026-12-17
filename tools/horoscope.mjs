@@ -20,17 +20,17 @@ export function classify(title, now = new Date()) {
   if (!TOPIC.test(t) && !R.length) return null;
   const yr = (/(?:^|\D)(20\d\d)(?:\D|$)/.exec(t) || [])[1], mo = MON.findIndex(re => re.test(t));
   let per = '';
-  if (/దినఫల|దిన ఫల|రోజు వారీ|నేటి రాశి|today|daily|ದಿನ ಭವಿಷ್ಯ|ನಿತ್ಯ ಭವಿಷ್ಯ/i.test(t)) per = 'daily';
+  if (/దినఫల|దిన ఫల|రోజు వారీ|నేటి రాశి|today|daily|dina\s*(bhavishya|phal)|nitya\s*bhavishya|ದಿನ\s*ಭವಿಷ್ಯ|ನಿತ್ಯ\s*ಭವಿಷ್ಯ|ಇಂದಿನ|ఈ రోజు|నేడు/i.test(t)) per = 'daily';
   else if (/ఈ వారం|వారఫల|వార ఫల|వార రాశి|weekly|this week|ವಾರ ಭವಿಷ್ಯ|ಈ ವಾರ/i.test(t)) per = 'weekly';
-  else if (yr && +yr >= now.getFullYear() && mo < 0) per = 'yearly';
+  else if (yr && +yr >= now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0) && mo < 0) per = 'yearly'; // from November, only next year's forecasts are worth reading
   else if (yr && mo >= 0 && /వార్షిక|సంవత్సర|yearly|year|ವರ್ಷ|ugadi|ఉగాది|ಯುಗಾದಿ/i.test(t)) per = 'yearly';
   else if (mo >= 0 || /మాస ఫల|నెల|monthly|ತಿಂಗಳ/i.test(t)) per = 'monthly';
   else if (/గోచార|మార్పు|transit|గురు|శని|రాహు|కేతు|ಶನಿ|ಗುರು|ರಾಹು|ಕೇತು/i.test(t) && R.length) per = 'yearly';
-  if (!per) return null;
+  if (!per || (per === 'yearly' && yr && +yr < now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0))) return null;
   return { per, r: all || R.length > 3 ? [] : R, year: yr ? +yr : per === 'yearly' ? now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0) : 0, month: mo };
 }
 // Kept out whatever a host says: fear, death, illness claims and cures, surgery, gems and paid rituals, gambling, market tips.
-export const UNSAFE = /\b(death|die[sd]?|dying|fatal|suicid|widow|curse[ds]?|black magic|evil eye|surger|operation|caesarean|cesarean|pregnan|conceiv|birth of|cancer (?!raasi|rashi)|tumou?r|heart attack|stroke|cure[sd]?|miracle|medicine|medication|gemstone|\bgem\b|ruby|sapphire|coral ring|rudraksha|talisman|yantra|pay (for|a)|consultation|whats ?app|call us|lottery|gambl|bett?ing|stock|share market|shares|trading|crypto|invest (in|all)|loan shark|divorce|affair|enemy will|lucky number|144 years|guaranteed|100 ?%)\b/i;
+export const UNSAFE = /\b(death|die[sd]?|dying|fatal|suicid|widow|curse[ds]?|black magic|evil eye|surger|operation|caesarean|cesarean|pregnan|conceiv|birth of|cancer (?!raasi|rashi)|tumou?r|heart attack|stroke|cure[sd]?|miracle|medicine|medication|gemstone|\bgem\b|ruby|sapphire|coral ring|rudraksha|talisman|yantra|pay (for|a)|consultation|whats ?app|call us|lottery|gambl|bett?ing|stock|share market|shares|trading|crypto|invest\w*|loan shark|divorce|affair|enemy will|lucky number|144 years|guaranteed|100 ?%)\b/i;
 const clean = (v, n) => { const t = s(v, n); return t && !UNSAFE.test(t) ? t : ''; };
 const list = (v, k, n) => (Array.isArray(v) ? v : []).map(x => clean(x, n)).filter(x => x.length > 5).slice(0, k);
 export function row(x) { if (!x || typeof x !== 'object') return null; const o = { say: clean(x.say, 420), good: list(x.good, 4, 130), care: list(x.care, 4, 130), practice: clean(x.practice, 160) }; return o.say || o.good.length || o.care.length ? o : null; }
@@ -101,7 +101,7 @@ async function main() {
     const r = {}; for (const k of Object.keys(g?.raasi || {})) { const i = NAME.findIndex(n => n.toLowerCase() === k.toLowerCase()), x = i >= 0 && (!v.c.r.length || v.c.r.includes(i)) ? row(g.raasi[k]) : null; if (x) r[i] = x; }
     if (!Object.keys(r).length) { console.log(`  nothing usable in ${v.id}`); continue; }
     const f = v.c.per === 'daily' ? dayOf(v.title, g.for, v.date ? new Date(v.date + 'T23:00:00Z') : today) : s(g.for, 60);
-    db[v.c.per].unshift({ id: v.id, host: s(g.host, 60) || v.ch.name, ch: s(v.ch.name, 50), for: f, year: v.c.per === 'yearly' ? v.c.year || today.getFullYear() : undefined, month: v.c.per === 'monthly' ? v.c.month : undefined, at: v.date || iso(today), r });
+    db[v.c.per].unshift({ id: v.id, host: s(g.host, 60).split(/[\s.,]+/).some(w => w.length > 4 && v.title.toLowerCase().includes(w.toLowerCase())) ? s(g.host, 60) : v.ch.name, ch: s(v.ch.name, 50), for: f, year: v.c.per === 'yearly' ? v.c.year || today.getFullYear() : undefined, month: v.c.per === 'monthly' ? v.c.month : undefined, at: v.date || iso(today), r });
     console.log(`  read ${v.id} (${v.c.per}): ${Object.keys(r).map(i => NAME[i]).join(', ')} — ${v.title.slice(0, 70)}`);
   }
   db.daily = db.daily.filter(e => e.for >= ago(2)).slice(0, 12); db.weekly = db.weekly.filter(e => e.at >= ago(8)).slice(0, 60); db.monthly = db.monthly.filter(e => e.at >= ago(45)).slice(0, 60); db.yearly = db.yearly.filter(e => (e.year || 0) >= today.getFullYear()).slice(0, 120);
