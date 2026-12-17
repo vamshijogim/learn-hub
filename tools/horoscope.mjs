@@ -36,11 +36,12 @@ const list = (v, k, n) => (Array.isArray(v) ? v : []).map(x => clean(x, n)).filt
 export function row(x) { if (!x || typeof x !== 'object') return null; const o = { say: clean(x.say, 420), good: list(x.good, 4, 130), care: list(x.care, 4, 130), practice: clean(x.practice, 160) }; return o.say || o.good.length || o.care.length ? o : null; }
 
 // ---- every {id, title} on a YouTube page, whatever layout it uses ----
+export function ageDate(x, now = Date.now()) { const m = /(\d+)\s*(minute|hour|day|week|month|year)s?\s+ago/i.exec(x || ''); return m ? new Date(now - m[1] * { minute: 6e4, hour: 36e5, day: 864e5, week: 7 * 864e5, month: 30 * 864e5, year: 365 * 864e5 }[m[2].toLowerCase()]).toISOString().slice(0, 10) : ''; }
 export function walk(o, out = new Map(), depth = 0) {
   if (!o || typeof o !== 'object' || depth > 60) return out;
-  const put = (id, t) => { if (/^[\w-]{11}$/.test(id || '') && t && !out.has(id)) out.set(id, s(t, 160)); };
-  if (o.contentId && o.metadata?.lockupMetadataViewModel) put(o.contentId, o.metadata.lockupMetadataViewModel.title?.content);
-  if (o.videoId && o.title) put(o.videoId, o.title.simpleText || (o.title.runs || []).map(r => r.text).join(''));
+  const put = (id, t, age) => { if (/^[\w-]{11}$/.test(id || '') && t && !out.has(id)) out.set(id, { title: s(t, 160), date: ageDate(age) }); };
+  if (o.contentId && o.metadata?.lockupMetadataViewModel) put(o.contentId, o.metadata.lockupMetadataViewModel.title?.content, JSON.stringify(o.metadata.lockupMetadataViewModel.metadata || ''));
+  if (o.videoId && o.title) put(o.videoId, o.title.simpleText || (o.title.runs || []).map(r => r.text).join(''), o.publishedTimeText?.simpleText);
   if (o.overlayMetadata?.primaryText) put(o.onTap?.innertubeCommand?.reelWatchEndpoint?.videoId, o.overlayMetadata.primaryText.content);
   for (const k of Object.keys(o)) walk(o[k], out, depth + 1);
   return out;
@@ -48,7 +49,7 @@ export function walk(o, out = new Map(), depth = 0) {
 export function initial(h) { const i = h.indexOf('ytInitialData = '); if (i < 0) return null; const t = h.slice(i + 16); let d = 0, q = false, e = false; for (let j = 0; j < t.length; j++) { const c = t[j]; if (e) { e = false; continue; } if (c === '\\') { e = true; continue; } if (c === '"') q = !q; if (q) continue; if (c === '{') d++; if (c === '}' && !--d) { try { return JSON.parse(t.slice(0, j + 1)); } catch (x) { return null; } } } return null; }
 async function page(u) { try { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(30000) }); return await r.text(); } catch (e) { return ''; } }
 async function videos(ch) {
-  const M = new Map(), add = m => m.forEach((t, id) => { if (!M.has(id)) M.set(id, { id, title: t, date: '' }); });
+  const M = new Map(), add = m => m.forEach((v, id) => { if (!M.has(id)) M.set(id, { id, ...v }); });
   const x = await page(`https://www.youtube.com/feeds/videos.xml?channel_id=${ch.id}`);
   for (const e of x.split('<entry>').slice(1)) { const id = (/<yt:videoId>([^<]+)/.exec(e) || [])[1]; if (id) M.set(id, { id, title: s((/<title>([^<]*)/.exec(e) || [])[1], 160), date: (/<published>([\d-]{10})/.exec(e) || [])[1] || '' }); }
   const y = new Date().getFullYear(), tabs = ['videos', 'shorts'].map(t => `https://www.youtube.com/channel/${ch.id}/${t}`).concat((ch.find || []).map(q => `https://www.youtube.com/channel/${ch.id}/search?query=${encodeURIComponent(q.replace('{Y}', y).replace('{Y1}', y + 1))}`));
@@ -81,8 +82,10 @@ async function main() {
   if (!KEY) { console.log('GEMINI_API_KEY is not set. Nothing to do.'); return; }
   const db = fs.existsSync(P) ? JSON.parse(fs.readFileSync(P, 'utf8')) : {}; for (const k of ['daily', 'weekly', 'monthly', 'yearly']) db[k] = Array.isArray(db[k]) ? db[k] : []; db.seen = db.seen || {};
   const CF = JSON.parse(fs.readFileSync(C, 'utf8')), today = new Date(), iso = d => d.toISOString().slice(0, 10), ago = n => iso(new Date(today - n * 864e5));
-  const pool = [];
-  for (const ch of CF.channels) { const V = await videos(ch); let n = 0; for (const v of V) { const c = classify(v.title, today); if (!c || db.seen[v.id] || (v.date && v.date < ago({ daily: 2, weekly: 8, monthly: 25, yearly: 200 }[c.per]))) continue; if (c.per === 'daily' && c.r.length) continue; n++; pool.push({ ...v, c, ch }); } console.log(`${ch.name}: ${V.length} videos found, ${n} forecasts not read yet`); }
+  const KEEP = { daily: 2, weekly: 8, monthly: 25, yearly: 200 }, pool = [];
+  // an old forecast must never look current: the date comes from the feed, the page ("3 days ago"), the title or the video's own page
+  const old = v => { const e = v.c.per === 'daily' ? titleDay(v.title) : ''; return (e && e < ago(1)) || (v.date && v.date < ago(KEEP[v.c.per])); };
+  for (const ch of CF.channels) { const V = await videos(ch); let n = 0; for (const v of V) { const c = classify(v.title, today); if (!c || db.seen[v.id] || old({ ...v, c })) continue; if (c.per === 'daily' && c.r.length) continue; n++; pool.push({ ...v, c, ch }); } console.log(`${ch.name}: ${V.length} videos found, ${n} forecasts not read yet`); }
   for (const v of CF.videos || []) if (!db.seen[v.id]) pool.push({ id: v.id, title: v.title, date: '', c: classify(v.title, today) || { per: 'yearly', r: [], year: today.getFullYear() + 1 }, ch: { name: v.host || '' }, sent: 1 });
   // newest daily first, then videos that cover all 12, then the raashi with the fewest notes so every raashi fills up
   const count = (per, r) => db[per].filter(e => e.r[r]).length, dayN = {};
@@ -90,25 +93,39 @@ async function main() {
   let done = 0;
   while (done < MAX && pool.length) {
     pool.sort((a, b) => rank(a) - rank(b) || (b.date > a.date ? 1 : -1)); const v = pool.shift();
-    if (v.c.per === 'daily') { if (dayN[v.ch.name]) continue; dayN[v.ch.name] = 1; }
+    if (v.c.per === 'daily' && dayN[v.ch.name]) continue;
+    if (!v.date && !v.sent) { v.date = s((/"publishDate":"([\d-]{10})/.exec(await page(`https://www.youtube.com/watch?v=${v.id}`)) || [])[1], 10); if (old(v)) { db.seen[v.id] = iso(today); continue; } if (!v.date && v.c.per !== 'yearly' && !(v.c.per === 'daily' && titleDay(v.title))) { console.log(`  no date for ${v.id}, left out`); continue; } }
+    if (v.c.per === 'daily') dayN[v.ch.name] = 1;
     let g; try { g = await gem([{ fileData: { fileUri: `https://www.youtube.com/watch?v=${v.id}` } }, { text: prompt(v, v.c) }]); } catch (e) { console.log(`  could not read ${v.id}: ${e.message.slice(0, 90)}`); done++; db.seen['!' + v.id] = (db.seen['!' + v.id] || 0) + 1; if (db.seen['!' + v.id] >= 3) { db.seen[v.id] = iso(today); delete db.seen['!' + v.id]; } continue; }
     done++; db.seen[v.id] = iso(today); delete db.seen['!' + v.id];
     const r = {}; for (const k of Object.keys(g?.raasi || {})) { const i = NAME.findIndex(n => n.toLowerCase() === k.toLowerCase()), x = i >= 0 && (!v.c.r.length || v.c.r.includes(i)) ? row(g.raasi[k]) : null; if (x) r[i] = x; }
     if (!Object.keys(r).length) { console.log(`  nothing usable in ${v.id}`); continue; }
-    const f = v.c.per === 'daily' ? dayOf(v.title, g.for, today) : s(g.for, 60);
+    const f = v.c.per === 'daily' ? dayOf(v.title, g.for, v.date ? new Date(v.date + 'T23:00:00Z') : today) : s(g.for, 60);
     db[v.c.per].unshift({ id: v.id, host: s(g.host, 60) || v.ch.name, ch: s(v.ch.name, 50), for: f, year: v.c.per === 'yearly' ? v.c.year || today.getFullYear() : undefined, month: v.c.per === 'monthly' ? v.c.month : undefined, at: v.date || iso(today), r });
     console.log(`  read ${v.id} (${v.c.per}): ${Object.keys(r).map(i => NAME[i]).join(', ')} — ${v.title.slice(0, 70)}`);
   }
   db.daily = db.daily.filter(e => e.for >= ago(2)).slice(0, 12); db.weekly = db.weekly.filter(e => e.at >= ago(8)).slice(0, 60); db.monthly = db.monthly.filter(e => e.at >= ago(45)).slice(0, 60); db.yearly = db.yearly.filter(e => (e.year || 0) >= today.getFullYear()).slice(0, 120);
   for (const k of Object.keys(db.seen)) if (typeof db.seen[k] === 'string' && db.seen[k] < ago(420)) delete db.seen[k];
+  // two or more hosts on the same raashi and year: one combined note, and where they differ
+  db.merge = db.merge && typeof db.merge === 'object' ? db.merge : {}; let mg = 0;
+  for (const y of Object.keys(db.merge)) if (+y < today.getFullYear()) delete db.merge[y];
+  for (const y of [...new Set(db.yearly.map(e => e.year))]) for (let i = 0; i < 12; i++) {
+    const E = db.yearly.filter(e => e.year === y && e.r[i]).slice(0, 8), ids = E.map(e => e.id).sort().join(','); if (E.length < 2 || mg >= 12 || db.merge[y]?.[i]?.ids === ids) continue;
+    try { mg++; const g = await gem([{ text: `These are short notes from ${E.length} South Indian astrologers on ${NAME[i]} raashi for ${y}. Combine them into one clear yearly guide in plain English. Keep only what the notes say; where hosts disagree, say so in "differ".\nReturn ONLY JSON {"say":"2 to 4 sentences, with months when given","good":["4 to 6 short lines: what to go for"],"care":["4 to 6 short lines: what to avoid"],"differ":"one or two sentences, or empty"}\n${JSON.stringify(E.map(e => ({ host: e.host, period: e.for, ...e.r[i] })))}` }]);
+      const o = { say: clean(g.say, 600), good: list(g.good, 6, 130), care: list(g.care, 6, 130), differ: clean(g.differ, 320), ids }; if (o.say && o.good.length && o.care.length) (db.merge[y] = db.merge[y] || {})[i] = o; } catch (e) { console.log('  combine failed', NAME[i], e.message.slice(0, 80)); }
+  }
   db.updated = new Date().toISOString(); fs.writeFileSync(P, JSON.stringify(db)); console.log(`${done} videos read; daily ${db.daily.length}, weekly ${db.weekly.length}, monthly ${db.monthly.length}, yearly ${db.yearly.length}`);
 }
 // the day a daily video is for: "17th December 2026" in the title, or what the host said, else the next day in India
 export function dayOf(title, said, now) {
+  const d = titleDay(title); if (d) return d;
+  if (/^20\d\d-\d\d-\d\d$/.test(said || '') && Math.abs(Date.parse(said) - now) < 3 * 864e5) return said;
+  return new Date(+now + 5.5 * 36e5).toISOString().slice(0, 10);
+}
+export function titleDay(title) {
   const m = /(\d{1,2})(?:st|nd|rd|th)?[\s,.-]+(\p{L}+)[\s,.-]+(20\d\d)/u.exec(title) || [], k = m[2] ? MON.findIndex(re => re.test(' ' + m[2] + ' ')) : -1;
   if (k >= 0) return `${m[3]}-${String(k + 1).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
   const n = /(\d{1,2})[-/.](\d{1,2})[-/.](20\d\d)/.exec(title); if (n && +n[2] <= 12) return `${n[3]}-${n[2].padStart(2, '0')}-${n[1].padStart(2, '0')}`;
-  if (/^20\d\d-\d\d-\d\d$/.test(said || '') && Math.abs(Date.parse(said) - now) < 3 * 864e5) return said;
-  return new Date(+now + 5.5 * 36e5).toISOString().slice(0, 10);
+  return '';
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) await main();
