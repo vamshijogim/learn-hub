@@ -72,13 +72,19 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HORO_MAX: '10'
-        run: node tools/horoscope.mjs || echo 'horoscope skipped'
+        run: |
+          node tools/horoscope.mjs || echo 'horoscope skipped'
+          git config user.name "podcast-bot"
+          git config user.email "podcast-bot@users.noreply.github.com"
+          git add horoscope
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "Raasi phalalu update"
+          for i in 1 2 3; do git pull --rebase --autostash origin main && git push origin main && break; sleep 5; done
       - name: Save the episodes
-        if: ${{ !cancelled() }}
         run: |
           git config user.name "podcast-bot"
           git config user.email "podcast-bot@users.noreply.github.com"
-          git add audio ideas horoscope
+          git add audio ideas
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git commit -m "New natural-voice episodes"
           for i in 1 2 3; do git pull --rebase origin main && git push origin main && break; sleep 5; done
