@@ -1,0 +1,119 @@
+{
+ "id": "panel-sop-material-determination",
+ "fmt": 2,
+ "title": "Retailer Order-to-Cash Leadership Interview",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-20",
+ "review": [
+  "Removed invented achievements, numbers, and internal tool claims from the candidate description, replacing them with the exact approved biographical facts.",
+  "Ensured all transaction codes and SAP technical statements adhere strictly to the authoritative rules provided."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome to our panel, Arjun. As you know, we run a high-volume retail network with complex supply chain seams, and our biggest pain right now sits squarely in material determination and automatic substitution during order entry. We need an order-to-cash lead who won't just keep the lights on, but will fix how our substituted SKUs interact with pricing and available to promise checks without breaking our month-end financial reconciliations. Walk me through your approach to setting this up correctly from day one.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you, Maya, and it is great to be here. See, when a retailer faces frequent stockouts or manages promotional rollouts, order entry breaks down if discontinued materials are not seamlessly replaced with approved successors before fulfillment checks begin. Basically, the business problem is that manual substitutions slow down order capture and lead to lost sales, so we configure automated material determination using condition technique access sequences assigned at the sales document type level in transaction VOV8, linking directly to substitution procedure types. In daily use, sales reps enter an initial inquiry or obsolete SKU in transaction VA01, and the system automatically swaps it for the correct alternative while preserving pricing context. The main implementation challenge is ensuring that business users do not bypass these rules in production, which we resolve by restricting maintenance access and relying on transport management.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned that material determination executes before scheduling routines, but what happens technically when you use product selection with sub-items where a promotional bundle breaks down into individual components, and how do you configure the item category generation?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That is a critical technical distinction, Elena. When a main material triggers sub-items for a bundle, we set item category group OBA on the main material and define usage SUB1 in transaction VOV4 to drive sub-item category generation so inventory valuation and cost of goods sold post accurately. The financial value here is maintaining a single commercial price point on the main item while keeping sub-items statistical for delivery and pricing. We monitor billing relevance flags carefully so that only the main item generates billing documents in VF01, preventing the double-billing risk where every sub-item gets invoiced separately.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Wait, let me cut in right there because if your billing relevance flags are wrong and sub-items slip through into the billing due list in transaction VF04, what happens to our revenue account determination in VKOA and our month-end general ledger reconciliation between SD and FI —",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "That would immediately cause a revenue mismatch, Tom, because if a sub-item inherits billing relevance incorrectly, transaction VKOA will try to post unpriced or incorrectly priced component lines to financial accounting, resulting in failing IDocs or incorrect revenue recognition entries at month-end. To trace that end to end, we inspect the billing document using transaction VF03, check the account determination analysis tab to see which condition tables VKOA matched, and if accounting rejects the posting due to a missing GL account mapping, we correct the key combination in VKOA and reprocess the accounting interface. Ultimately, the finance team owns the GL master data, while our OTC team owns the SD condition tables and billing type configuration.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "You touched on condition tables, Arjun, which brings me back to our core retailer pain point with master data governance. How do you prevent regional customer service leads from creating unauthorized substitution rules directly in production, and what specific authorization object controls transaction VB11?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, allowing regional teams to update substitution records directly in production is a massive audit risk that corrupts order accuracy. We lock down transactions VB11, VB12, and VB13 by enforcing strict role assignments through authorization object V_KUNA, restricting activity parameters so that all master data changes must flow through our standard transport request process from development to quality and finally to production. Beyond that, we activate change document logging on tables KONH and KONP to track every single condition record modification so we always have a complete audit trail of who changed which substitution rule and when.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "If a user runs transaction VA03 and discovers that a material determination record was completely missed during order entry for a promotional SKU, how exactly do you trace why the access sequence failed without guessing?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Basically, we open the sales order in transaction VA03, go to the menu, and click on environment, analysis, and then material determination to launch the trace screen that shows every step of the access sequence execution, which reveals whether the condition table failed because of an incorrect customer procedure, an invalid sales area, or a missing condition record.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That diagnosis sounds clean enough on paper, Arjun, but when a critical promotion line fails and thousands of retail customers get blocked at order entry, tracing condition logs does not get trucks moving—what happens to the revenue when a substitution rule fails entirely and sales reps have to manually key in fallback SKUs?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When substitution fails during a high-volume promotion, manual keying introduces severe pricing and fulfillment delays, so our daily support routine involves monitoring failed condition tables and running background jobs via transaction SM37 to catch IDoc error status 51 before customer service teams get overwhelmed by backlog.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Speaking of interface failures, if an outbound delivery generated by that substituted order hits an integration snag with our warehouse management system, how do you trace the stuck delivery across the boundary between SD and EWM, and who actually owns the fix when the queue locks up?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When an outbound delivery locks up between SD and our warehouse application, we inspect the delivery monitor using transaction VL06O to check the picking and goods movement status, trace the queued remote function call errors in transaction SM58, and if the interface middleware fails to pass the outbound delivery document, we coordinate with the warehouse leads because logistics operations own the physical picking confirmation while our OTC team owns the shipping point and delivery split criteria.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this account and your firm sent us two profiles, so cut through the consulting preamble—why should we give this role to you specifically?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "You should choose me because I do not just configure SAP tables—I spend my time bridging the gap between sales operations and warehouse execution so that when retail volumes spike, our order-to-cash process keeps running without breaking billing or inventory counts. For example, on a recent beverage project, we cleaned up material determination and delivery split rules to cut order processing errors, and in my first ninety days here, I will run process mining across your entire OTC footprint to find your hidden bottlenecks, fix your substitution gaps, and stabilise your warehouse handoffs before you even launch your S/4HANA roadmap.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That sounds like a textbook consulting pitch, but process mining projects usually take six months just to pull the data—how fast can you actually deliver a measurable reduction in blocked orders?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Process mining does not take six months if you focus exclusively on the core sales document and delivery tables, because we extract the event logs straight from table CDHDR and VBFA within the first two weeks to instantly identify where credit blocks and pricing errors stall your cash flow.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Before we wrap this up, do you have any questions for us about our retailer operations?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, I do see one critical point from our discussion: given how fast your promotional catalog changes, how are your regional business leads currently governing the sign-off process for new material substitutions before those rules hit production?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "We are happy to have you lead our order-to-cash account, Arjun, and what convinced me was that you know how to talk about business risk and system boundaries without hiding behind transaction codes.",
+   "interrupts": false
+  }
+ ]
+}
