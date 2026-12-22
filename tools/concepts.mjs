@@ -29,10 +29,12 @@ let idx = { items: [] }; try { idx = JSON.parse(fs.readFileSync(IDX, 'utf8')); }
 if (!Array.isArray(idx.items)) idx.items = [];
 const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const have = new Set(idx.items.map(x => x.id));
+/* A lesson goes live only when its own moving picture exists in scenes.js. */
+let DRAWN = ''; try { DRAWN = fs.readFileSync('scenes.js', 'utf8'); } catch {}
 const todo = [];
 for (let k = 0; k < 16 && todo.length < PER_RUN; k++) for (const tr of Object.keys(TRACKS)) {
   const t = TRACKS[tr].topics[k]; if (!t) continue; const id = `${tr}-${slug(t[1])}`;
-  if (!have.has(id) && todo.length < PER_RUN) todo.push({ tr, subj: t[0], title: t[1], id });
+  if (!have.has(id) && DRAWN.includes(`S['${id}']`) && todo.length < PER_RUN) todo.push({ tr, subj: t[0], title: t[1], id });
 }
 if (!todo.length) { console.log('All concept maps are written.'); process.exit(0); }
 
@@ -56,7 +58,7 @@ async function aj(p) {
 
 const prompt = t => `Make an animated concept map that teaches "${t.title}" (${t.subj}) to ${TRACKS[t.tr].who}.
 The learner taps through it step by step while a voice reads each step. The boxes light up in order, so order matters: follow how the idea actually flows (cause -> effect, input -> process -> output, or the steps you do).
-Rules: every fact and number correct; plain words a 14-year-old understands; one concrete everyday example carried through all steps; friendly and encouraging; school-safe; no brands, no real people, no links.
+Rules: every fact and number correct; plain words a 14-year-old understands; one concrete everyday example carried through all steps; teach like a great university lecturer: open with a real question, build one idea per step, and say WHY it is true, not only what to do; no game talk, no cheering, no exclamation marks; school-safe; no brands, no real people, no links.
 Return ONLY JSON:
 {"hook":"one curious opening line, max 120 chars",
  "nodes":[ 5 to 8 boxes: {"id":"a","label":"max 20 chars","sub":"tiny formula, number or example, max 24 chars","detail":"one or two plain sentences, max 170 chars"} ],

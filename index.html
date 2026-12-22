@@ -266,7 +266,7 @@ function speakNext(){
   if(PL.q[PL.i].pause){const tok={};PL.cur=tok;bar();setTimeout(()=>{if(PL.cur!==tok||!PL.on)return;PL.i++;speakNext()},PL.q[PL.i].pause);return}
   const c=PL.q[PL.i],u=new SpeechSynthesisUtterance(c.t),v=pickVoice(c.r);
   if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
-  u.rate=Number(S.set.rate)||1;u.pitch={a:0.9,b:1.2,c:1.05,d:0.8}[c.r]||1;
+  u.rate=Number(S.set.rate)||1;u.pitch=1;
   u.onend=u.onerror=()=>{if(PL.cur!==u)return;PL.i++;speakNext()};
   PL.cur=u;speechSynthesis.speak(u);bar();
   document.querySelectorAll('.turn').forEach((e,i)=>e.classList.toggle('now',PL.on&&i===c.n&&U.tab==='interview'));

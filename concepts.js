@@ -72,8 +72,27 @@
   function css() { if (document.getElementById('cxcss')) return; const s = document.createElement('style'); s.id = 'cxcss'; s.textContent = CSS + CSS2; document.head.append(s); }
   let idxP = null;
   const index = () => idxP || (idxP = fetch(BASE + 'concepts/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })));
-  const speak = (t, onEnd, onB) => { try { const S = window.speechSynthesis; if (!S) return onEnd && onEnd(); S.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; const v = S.getVoices().find(x => /en-(US|IN|GB)/.test(x.lang) && /female|zira|samantha|google us/i.test(x.name)) || S.getVoices().find(x => /^en/.test(x.lang)); if (v) u.voice = v; u.onboundary = e => { if (onB && e.name !== 'sentence') onB(e.charIndex); }; u.onend = () => onEnd && onEnd(); u.onerror = () => onEnd && onEnd(); S.speak(u); } catch (e) { onEnd && onEnd(); } };
-  const hush = () => { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} };
+  /* Voice: every lesson line is pre-recorded in a natural voice (audio/cx, made by tools/cx_voice.py: free, no key). A line with no recording
+     (a mentor answer, a brand-new lesson) uses the most natural voice this phone or laptop has. */
+  const cxKey = t => { let a = 0x811c9dc5, b = 0x1000193; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = Math.imul(b ^ c, 2246822519) >>> 0; } return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0'); };
+  const VX = { a: null, set: null, p: null, n: 0, ok: false };
+  const vxLoad = () => VX.p || (VX.p = fetch(BASE + 'audio/cx/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : { k: [] }).then(d => { VX.set = new Set(d.k || []); }).catch(() => { VX.set = new Set(); VX.p = null; }));
+  const vxEl = () => VX.a || (VX.a = Object.assign(new Audio(), { preload: 'auto' }));
+  /* iPhone only lets a page talk after a tap: the first tap plays a tiny silence so later steps can speak by themselves */
+  const vxUnlock = () => { if (VX.ok) return; VX.ok = true; try { const a = vxEl(); if (!a.src) { a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; const p = a.play(); p && p.catch(() => {}); } } catch (e) {} };
+  addEventListener('click', vxUnlock, { capture: true, once: true });
+  const vScore = v => (/natural|neural|premium|enhanced/i.test(v.name) ? 60 : 0) + (/google/i.test(v.name) ? 30 : 0) + (/online/i.test(v.name) ? 25 : 0) + (/ava|allison|samantha|zoe|aria|jenny|emma/i.test(v.name) ? 15 : 0) + (/en-US/i.test(v.lang) ? 5 : 0) - (/espeak|compact|desktop|albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i.test(v.name) ? 80 : 0);
+  const naturalVoice = () => { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a))[0] || null; } catch (e) { return null; } };
+  const device = (t, n, onEnd, onB) => { try { const S = window.speechSynthesis; if (!S) return onEnd && onEnd(); const u = new SpeechSynthesisUtterance(t), v = naturalVoice(); if (v) { u.voice = v; u.lang = v.lang; } u.rate = 0.95; u.onboundary = e => { if (n === VX.n && onB && e.name !== 'sentence') onB(e.charIndex); }; u.onend = u.onerror = () => { if (n === VX.n) onEnd && onEnd(); }; VX.u = u; S.speak(u); } catch (e) { onEnd && onEnd(); } };
+  const speak = async (t, onEnd, onB) => { t = String(t || '').trim(); hush(); const n = VX.n; if (!t) return onEnd && onEnd(); if (!VX.set) await Promise.race([vxLoad(), new Promise(z => setTimeout(z, 2500))]); if (n !== VX.n) return;
+    if (!VX.set || !VX.set.has(cxKey(t))) return device(t, n, onEnd, onB);
+    const a = vxEl(); let gone = false, raf = 0; const back = () => { if (gone || n !== VX.n) return; gone = true; cancelAnimationFrame(raf); a.onended = a.onerror = null; try { a.pause(); } catch (e) {} device(t, n, onEnd, onB); };
+    a.onended = () => { if (gone || n !== VX.n) return; gone = true; cancelAnimationFrame(raf); onEnd && onEnd(); }; a.onerror = back; a.src = BASE + 'audio/cx/' + cxKey(t) + '.mp3';
+    const tick = () => { if (gone || n !== VX.n) return; if (onB && a.duration) onB(Math.floor(Math.min(1, a.currentTime / Math.max(.1, a.duration - .3)) * (t.length - 1))); raf = requestAnimationFrame(tick); };
+    setTimeout(() => { if (!gone && n === VX.n && !a.currentTime) back(); }, 6000);
+    try { await a.play(); tick(); } catch (e) { back(); } };
+  const hush = () => { VX.n++; try { if (VX.a) { VX.a.onended = VX.a.onerror = null; VX.a.pause(); } } catch (e) {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} };
+  vxLoad(); try { speechSynthesis.getVoices(); } catch (e) {}
 
 
   /* Stage: a clean study card. Left: the step is written out. Right: a precise subject diagram that draws itself (graph, triangle, force vectors, molecule, cell, code).
@@ -233,15 +252,19 @@
     const d = await index(), items = (d.items || []).filter(x => x.track === track && !BAD.test(x.title));
     if (!items.length) { el.innerHTML = ''; return; }
     const p = LS.get(), n = items.filter(x => p[x.id] && p[x.id].done).length;
-    el.innerHTML = `<div class="cx-card"><h3>🎬 See it move</h3><p>Pick a topic. Each step is drawn as a diagram while a voice explains. Tap any step. ${n ? `${n} of ${items.length} done ⭐` : ''}</p><div class="cx-chips">${items.map(x => `<button class="cx-chip${p[x.id] && p[x.id].done ? ' done' : ''}" data-cx="${esc(x.id)}"><small>${esc(x.subj)}</small>${esc(x.title)}${p[x.id] && p[x.id].done ? ' ✓' : ''}</button>`).join('')}</div></div>`;
+    el.innerHTML = `<div class="cx-card"><h3>🎬 See it move</h3><p>Pick a topic. Each step is a moving picture, and a voice explains it. ${n ? `${n} of ${items.length} done ⭐` : ''}</p><div class="cx-chips">${items.map(x => `<button class="cx-chip${p[x.id] && p[x.id].done ? ' done' : ''}" data-cx="${esc(x.id)}"><small>${esc(x.subj)}</small>${esc(x.title)}${p[x.id] && p[x.id].done ? ' ✓' : ''}</button>`).join('')}</div></div>`;
     el.querySelectorAll('[data-cx]').forEach(b => b.addEventListener('click', () => open(b.dataset.cx, () => card(el, track))));
   }
+
+  let PLP = null; const player = () => window.CXL && window.CXS ? Promise.resolve(true) : (PLP = PLP || Promise.all(['scenes.js', 'lesson.js'].map(f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + f + '?v=20261222a'; s.onload = ok; s.onerror = no; document.head.append(s); }))).then(() => !!(window.CXL && window.CXS)).catch(() => { PLP = null; return false; }));
+  if (window.CX_V2) setTimeout(player, 1500);
 
   async function open(id, onClose) {
     css(); let c;
     if (id && typeof id === 'object') c = id;                       /* a lesson made on the fly (any class, any topic) plays the same way */
     else { if (!/^[a-z0-9-]{3,60}$/.test(id)) return; try { c = await fetch(BASE + 'concepts/' + id + '.json', { cache: 'no-cache' }).then(r => r.json()); } catch (e) { return; } }
     if (!c || !Array.isArray(c.steps) || !c.steps.length || BAD.test(JSON.stringify(c))) return;
+    if (window.CX_V2 && await player()) return window.CXL.open(c, { speak, hush, get: LS.get, set: LS.set }, onClose);   /* the full-screen player; the older view below stays as a safety net */
     const ov = document.createElement('div'); ov.className = 'cx-ov'; ov.setAttribute('role', 'dialog');
     ov.innerHTML = `<div class="cx-in"><div class="cx-top"><h2>${esc(c.title)}</h2><button class="cx-x" aria-label="Close">✕</button></div><div class="cx-hook">${esc(c.hook)}</div><div class="cx-st"></div><ol class="cx-tl"></ol><div class="cx-quiz"></div><div class="cx-cap"><div class="cx-say"></div><div class="cx-dots">${c.steps.map(() => '<i></i>').join('')}</div><div class="cx-btns"><button class="cx-b alt" data-k="back">⏮ Back</button><button class="cx-b" data-k="next">Next ⏭</button><button class="cx-b alt" data-k="auto">▶ Play all</button><button class="cx-b alt" data-k="voice"></button></div></div></div>`;
     document.body.append(ov); const prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
@@ -308,7 +331,7 @@
       else if (a === 'voice') { voice = !voice; localStorage.setItem('cx.voice', voice ? '1' : '0'); if (!voice) hush(); paint(); } });
     if (window.CX_V2) { auto = true; paint(); fl.intro(voice, () => { if (ov.isConnected && i < 0 && !ov.dataset.qz) go(0); }); } else { paint(); go(0); }
   }
-  window.CX = { card, open };
+  window.CX = { card, open, speak, hush, naturalVoice };
   const fill = () => document.querySelectorAll(".cxslot:not([data-done])").forEach(e => { e.dataset.done = 1; card(e, e.dataset.track); });
   fill(); new MutationObserver(fill).observe(document.documentElement, { childList: true, subtree: true });
 })();

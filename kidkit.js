@@ -93,6 +93,7 @@
 .kk-skin-manga .kk-b{background:#111;color:#fff;box-shadow:3px 3px 0 #e11d48}.kk-skin-manga .kk-b.alt{background:#fff;color:#111;border:2px solid #111;box-shadow:3px 3px 0 #111}.kk-skin-manga .kk-x{background:#111;color:#fff}.kk-skin-manga .kk-tile{background:#fff;border:3px solid #111;box-shadow:5px 5px 0 #111}.kk-skin-manga .kk-tile:active{transform:translate(2px,2px);box-shadow:3px 3px 0 #111}
 .kk-skin-manga textarea,.kk-skin-manga input[type=text],.kk-skin-manga input[type=date]{border:2px solid #111;background:#fff;color:#111}.kk-skin-manga .kk-m.c{background:#fff;border:2.5px solid #111}.kk-skin-manga .kk-m.me{background:#111;color:#fff}.kk-skin-manga .kk-m.win{background:#fde047}
 .kk-skin-manga .kk-chip{color:#111}.kk-skin-manga .kk-chip.on{background:#fde047}.kk-skin-manga .kk-day{background:#fff;border:2px solid #111}.kk-skin-manga .kk-lv{background:#fff;border:3px solid #111;box-shadow:4px 4px 0 #111}.kk-skin-manga .kk-bar{background:#e5e7eb;border:1.5px solid #111}.kk-skin-manga .kk-bar i{background:#e11d48}
+.kk-fab{min-width:52px;height:52px;padding:0 13px!important;border-radius:26px!important;font-size:20px!important}.kk-fab .kk-fl{display:none}@media (hover:hover){.kk-fab:hover .kk-fl,.kk-fab:focus-visible .kk-fl{display:inline}}
 .kk-skin-manga .kk-q .o{background:#fff;border:2px solid #111;color:#111}.kk-skin-manga .kk-ex{background:#fff;border:2px solid #111}.kk-skin-manga .kk-dots i{background:#111}.kk-fab.kk-skin-manga{background:#111;color:#fff;border:3px solid #fff;font-family:Bangers,Impact,sans-serif;letter-spacing:1px;font-weight:400;font-size:20px;box-shadow:4px 4px 0 #e11d48}
 /* sparkle */.kk-skin-sparkle .kk-in{background:radial-gradient(circle at 20% 0,#5b2378,#22102f 60%);color:#fff;border:1px solid rgba(255,170,220,.35)}.kk-skin-sparkle h2,.kk-skin-sparkle h3{font-family:Fredoka,Nunito,sans-serif}.kk-skin-sparkle .kk-b{background:linear-gradient(135deg,#ff5fa2,#b98cff);color:#fff}.kk-skin-sparkle .kk-b.alt,.kk-skin-sparkle .kk-x{background:rgba(255,255,255,.12);color:#fff}
 .kk-skin-sparkle .kk-tile{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,170,220,.3)}.kk-skin-sparkle textarea,.kk-skin-sparkle input{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,170,220,.35)}.kk-skin-sparkle .kk-m.c{background:rgba(255,255,255,.1)}.kk-skin-sparkle .kk-m.me{background:linear-gradient(135deg,#ff5fa2,#b98cff)}.kk-skin-sparkle .kk-m.win{background:#3ddc97;color:#102}
@@ -105,7 +106,7 @@
     ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.kk-x')) close(); });
     document.body.append(ov); const b = ov.querySelector('.kk-body'); if (typeof body === 'string') b.innerHTML = body; else if (body) b.append(body); return b;
   }
-  function close() { if (ov) { ov.remove(); ov = null; } try { speechSynthesis.cancel(); } catch (e) {} }
+  function close() { if (ov) { ov.remove(); ov = null; } try { window.CX && CX.hush ? CX.hush() : speechSynthesis.cancel(); } catch (e) {} }
   const lesson = id => { if (!window.CX) return; close(); CX.open(id); };
   const allTopics = () => O.ladder.flatMap(L => L.t);
   const titleOf = id => (allTopics().find(x => x[0] === id) || [id, id.replace(/^(g9|eng)-/, '').replace(/-/g, ' ')])[1];
@@ -306,7 +307,7 @@
         if (u.sent[d] === sig) continue; const r = await call('kstat', body, 30000); if (r && r.ok) { const v = LS.get(UK(), u); v.sent[d] = sig; if (body.fb.length) v.fb = v.fb.filter(x => !body.fb.some(y => y.id === x.id)); LS.set(UK(), v); } else break; } }
     finally { busyU = false; } }
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(e => addEventListener(e, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
-  setInterval(() => { if (document.visibilityState === 'visible' && (Date.now() - lastAct < 90000 || document.querySelector('.cx-ov'))) bump(t => { t.min++; }); }, 60000);
+  setInterval(() => { if (document.visibilityState === 'visible' && (Date.now() - lastAct < 90000 || document.querySelector('.cx-ov,.cl'))) bump(t => { t.min++; }); }, 60000);
   setInterval(flush, 10 * 60000); addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); }); setTimeout(flush, 15000);
   /* 👍 / 👎 card: after a lesson (max 3 a day) or on a results screen. Her note goes to Dad, and the card says so. */
   function rate(what, host) {
@@ -320,6 +321,6 @@
   if (window.CX && !CX._kk) { const o = CX.open; CX._kk = 1; CX.open = function (id, cb) { const t = id && typeof id === 'object' ? id.title : id; bump(x => { x.les++; }); track('Lesson');
       return o.call(CX, id, function () { try { cb && cb.apply(this, arguments); } finally { setTimeout(() => rate('Lesson: ' + t), 400); } }); }; }
 
-  function fab(label) { css(); if (document.querySelector('.kk-fab')) return; const f = document.createElement('button'); f.className = 'kk-fab kk-skin-' + O.skin; f.textContent = label || '⚡ Power-ups'; f.onclick = hub; document.body.append(f); }
+  function fab(label) { css(); if (document.querySelector('.kk-fab')) return; const f = document.createElement('button'); f.className = 'kk-fab kk-skin-' + O.skin; const lb = (label || '⚡ Power-ups').split(' '); f.setAttribute('aria-label', lb.slice(1).join(' ')); f.innerHTML = '<span>' + lb[0] + '</span><span class="kk-fl"> ' + lb.slice(1).join(' ') + '</span>'; f.onclick = hub; document.body.append(f); }
   window.KK = { init(o) { O = Object.assign(O, o || {}); return KK; }, ask, fileOf, hub, coach, prep, path, mock, fab, close, eqn, addTile(t) { MORE.push(t); return KK; }, track, score, rate, flush, myClasses, classes, topicPack, playTopic, isMath, _: { sheet, esc, LS, today, lesson, close, call, css, O: () => O } };
 })();

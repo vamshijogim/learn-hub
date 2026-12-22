@@ -231,7 +231,7 @@
     if (C && C.data) return draw(C.data);
     if (b.isConnected) { b.innerHTML = `<div class="kk-ex no">Couldn't load this week's ${kind === 'ai' ? 'stories' : 'quests'} right now.</div><div class="kk-row"><button class="kk-b">Try again</button></div>`; b.querySelector('.kk-b').onclick = () => feed(kind, b, draw); }
   }
-  function readAloud(text) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.02; speechSynthesis.speak(u); } catch (e) {} }
+  function readAloud(text) { if (window.CX && CX.speak) { const L = String(text).match(/[^.!?]+[.!?]*\s*/g) || [text]; let i = 0; const nx = () => { if (i < L.length) CX.speak(L[i++], nx); }; return nx(); } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.02; speechSynthesis.speak(u); } catch (e) {} }
   const toCX = (c, labs, id) => ({ id: 'gen-' + String(id).replace(/[^a-z0-9-]/gi, '').toLowerCase().slice(0, 40), track: 'gen', subj: c.sub || c.tag || 'Engineering', title: c.t, fig: '', hook: c.hook || '',
     nodes: c.panels.map((p, i) => ({ id: 's' + i, label: labs[i] || 'Part ' + (i + 1), sub: '', detail: p.length > 140 ? p.slice(0, 137) + '…' : p })), edges: c.panels.slice(1).map((p, i) => ['s' + i, 's' + (i + 1), '']),
     steps: c.panels.map((p, i) => ({ n: 's' + i, say: p })), quiz: c.q && c.o ? [[c.q, c.o, c.a, (c.w || [])[c.a] || '', c.w || []]] : [], tip: '' });
@@ -241,7 +241,7 @@
       ${c.panels.map((p, i) => `<div class="kk-day" style="align-items:flex-start"><span class="d" style="min-width:28px;font-size:20px">${i + 1}</span><span>${esc(p)}</span></div>`).join('')}
       <div class="kk-row">${window.CX ? '<button class="kk-b kk-play">▶ Watch & listen</button>' : ''}<button class="kk-b alt kk-say">🔊 Read to me</button></div><div class="kk-qh"></div>`;
     d.querySelector('.kk-say').onclick = () => readAloud([c.t, c.hook].concat(c.panels).filter(Boolean).join('. '));
-    const pl = d.querySelector('.kk-play'); if (pl) pl.onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} KK.close(); CX.open(toCX(c, labs || [], id || c.t)); };
+    const pl = d.querySelector('.kk-play'); if (pl) pl.onclick = () => { try { window.CX && CX.hush ? CX.hush() : speechSynthesis.cancel(); } catch (e) {} KK.close(); CX.open(toCX(c, labs || [], id || c.t)); };
     if (c.q) { const h = d.querySelector('.kk-qh'); h.insertAdjacentHTML('beforeend', '<p class="kk-mu" style="margin:10px 0 0"><b>Quick check</b></p>'); quizCard(h, { q: c.q, o: c.o, a: c.a, w: c.w }, ok => ok && onRight && onRight()); }
     host.append(d); return d;
   }

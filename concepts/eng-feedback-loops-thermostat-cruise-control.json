@@ -3,37 +3,37 @@
  "track": "eng",
  "subj": "Control",
  "title": "Feedback loops (thermostat, cruise control)",
- "hook": "Ever wonder how a robot car holds its speed uphill? Let's check the code!",
+ "hook": "A car on cruise control has never seen this hill. So how does it hold its speed?",
  "nodes": [
   {
    "id": "a",
-   "label": "Target Speed",
-   "sub": "60 MPH setpoint",
-   "detail": "This is the speed you want your car to cruise at, locked into the computer's memory."
+   "label": "Set the goal",
+   "sub": "",
+   "detail": "We want 60 miles per hour. We could just fix the gas pedal in one place. But then every hill and every gust of wind would change our speed. We need something smarter."
   },
   {
    "id": "b",
-   "label": "Wheel Sensor",
-   "sub": "measures actual speed",
-   "detail": "A tiny magnet counts wheel rotations every millisecond to see how fast you are really rolling."
+   "label": "Measure",
+   "sub": "",
+   "detail": "So the car measures itself. A hill arrives, and the sensor reads 55. The car does not know there is a hill. It only knows its speed is wrong, and that is enough."
   },
   {
    "id": "c",
-   "label": "The Error",
-   "sub": "Error = Target - Actual",
-   "detail": "The computer compares your goal speed to your real speed to find the gap, called the error."
+   "label": "Find the error",
+   "sub": "",
+   "detail": "Subtract: 60 minus 55 is 5. This one number, the error, says which way to correct and how strongly. Everything the controller does comes from it."
   },
   {
    "id": "d",
-   "label": "Brain (PID)",
-   "sub": "math calculates throttle",
-   "detail": "The controller uses a neat formula to decide how much gas to give you based on that error."
+   "label": "Respond",
+   "sub": "",
+   "detail": "The controller adds gas in proportion to the error. Big error, big push. Small error, gentle push. Too strong, and the car would overshoot and swing back and forth."
   },
   {
    "id": "e",
-   "label": "Engine Output",
-   "sub": "burns fuel to accelerate",
-   "detail": "The engine physically pushes more power to the wheels to fight gravity and drag."
+   "label": "Close the loop",
+   "sub": "",
+   "detail": "More gas changes the speed, the sensor sees it, and the cycle repeats many times a second. Your body holds its temperature the same way. That is feedback."
   }
  ],
  "edges": [
@@ -66,57 +66,72 @@
  "steps": [
   {
    "n": "a",
-   "say": "First, you set your target speed to 60 miles per hour. This is our baseline goal."
+   "say": "We want 60 miles per hour. We could just fix the gas pedal in one place. But then every hill and every gust of wind would change our speed. We need something smarter."
   },
   {
    "n": "b",
-   "say": "Next, the wheel sensor checks your actual speed right now as you hit a steep hill."
+   "say": "So the car measures itself. A hill arrives, and the sensor reads 55. The car does not know there is a hill. It only knows its speed is wrong, and that is enough."
   },
   {
    "n": "c",
-   "say": "Then, the computer subtracts actual speed from target speed. If you drop to 55, the error is 5!"
+   "say": "Subtract: 60 minus 55 is 5. This one number, the error, says which way to correct and how strongly. Everything the controller does comes from it."
   },
   {
    "n": "d",
-   "say": "After that, the brain calculates how much extra gas you need to close that gap fast."
+   "say": "The controller adds gas in proportion to the error. Big error, big push. Small error, gentle push. Too strong, and the car would overshoot and swing back and forth."
   },
   {
    "n": "e",
-   "say": "Finally, the engine outputs more power, speeding you back up to 60. That loop never stops!"
+   "say": "More gas changes the speed, the sensor sees it, and the cycle repeats many times a second. Your body holds its temperature the same way. That is feedback."
   }
  ],
  "quiz": [
   [
-   "What does the error value represent in cruise control?",
+   "Target 70, sensor reads 64. What is the error?",
    [
-    "The car's total weight",
-    "The difference between target and actual speed",
-    "The time it takes to brake"
+    "6",
+    "−6",
+    "134"
+   ],
+   0,
+   "Right. Error = target − actual = 70 − 64 = 6. Positive means we are too slow.",
+   [
+    "Right. Error = target − actual = 70 − 64 = 6. Positive means we are too slow.",
+    "−6 is actual minus target. Keep the order: target first, so the sign tells you which way to correct.",
+    "That is the sum. The error is a difference."
+   ]
+  ],
+  [
+   "What does the controller need to know about the hill?",
+   [
+    "Its height",
+    "Its angle",
+    "Nothing"
+   ],
+   2,
+   "Right. It reacts to the error, whatever caused it. That is the power of feedback.",
+   [
+    "It never measures the hill. It only sees that the speed is wrong.",
+    "It never measures the hill. It only sees that the speed is wrong.",
+    "Right. It reacts to the error, whatever caused it. That is the power of feedback."
+   ]
+  ],
+  [
+   "What happens if the correction is far too strong?",
+   [
+    "It reaches 60 and stops",
+    "It overshoots and swings back and forth",
+    "Nothing changes"
    ],
    1,
-   "Error is simply the gap between where you want to be and where you actually are."
-  ],
-  [
-   "Which part measures the real-world speed?",
+   "Right. Too much push overshoots, then it corrects too much the other way, again and again.",
    [
-    "The wheel sensor",
-    "The target button",
-    "The fuel tank"
-   ],
-   0,
-   "The wheel sensor tracks actual wheel rotations to report real speed."
-  ],
-  [
-   "Why is a feedback loop called a loop?",
-   [
-    "Because it travels in a circle forever",
-    "Because it only runs once",
-    "Because it drains the battery"
-   ],
-   0,
-   "It constantly measures, compares, and adjusts in a continuous cycle."
+    "A very strong push carries it past 60 before the loop can react.",
+    "Right. Too much push overshoots, then it corrects too much the other way, again and again.",
+    "A stronger correction changes a lot. That is the problem."
+   ]
   ]
  ],
- "tip": "Error = Target minus Actual. The brain always fights to make error zero!",
+ "tip": "Measure, compare, correct, repeat. The loop never needs to know what caused the error.",
  "date": "2026-12-14"
 }

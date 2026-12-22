@@ -3,43 +3,43 @@
  "track": "eng",
  "subj": "Computing",
  "title": "Binary numbers and logic gates",
- "hook": "Ever wonder how your manga reader tablet turns 1s and 0s into crisp panel art? Let's build the logic.",
+ "hook": "How can a machine that only knows on and off do arithmetic? We will build the answer from one switch.",
  "nodes": [
   {
    "id": "transist",
-   "label": "The Transistor",
-   "sub": "0V = OFF, 5V = ON",
-   "detail": "Billions of tiny switches control electricity inside your devices, acting as the foundation of all computing."
+   "label": "One switch",
+   "sub": "",
+   "detail": "A computer is billions of copies of one part: the transistor. Put voltage on its gate and current flows. Take it away and the flow stops. On is 1, off is 0."
   },
   {
    "id": "binary",
-   "label": "Binary Numbers",
-   "sub": "Base-2: 0, 1, 10, 11",
-   "detail": "Instead of ten fingers, computers use two states: off and on, represented by zeros and ones."
+   "label": "Counting with switches",
+   "sub": "",
+   "detail": "Why only two states? Because on and off are hard to confuse, even with noise. In a row, each switch is worth double the one to its right. Here 4 plus 2 plus 1 makes 7."
   },
   {
    "id": "andgate",
-   "label": "AND Gate",
-   "sub": "Output = A AND B",
-   "detail": "A logic circuit that only turns ON if both of its inputs receive power at the exact same time."
+   "label": "AND",
+   "sub": "",
+   "detail": "Now let switches control switches. Put two in a line, and current passes only if both are on. That is AND: a decision, made by nothing but wiring."
   },
   {
    "id": "orgate",
-   "label": "OR Gate",
-   "sub": "Output = A OR B",
-   "detail": "A circuit that turns ON if at least one of its inputs receives power, giving it multiple pathways."
+   "label": "OR",
+   "sub": "",
+   "detail": "Put the two switches side by side instead, and current has two possible paths. Either one is enough. That is OR. Same parts, different wiring, different logic."
   },
   {
    "id": "notgate",
-   "label": "NOT Gate",
-   "sub": "Output = NOT A",
-   "detail": "An inverter that flips the signal. If it gets a 1, it outputs a 0, and vice versa."
+   "label": "NOT",
+   "sub": "",
+   "detail": "NOT gives the opposite of its input. It looks humble, but AND, OR and NOT together are enough to build any logical rule you can write down."
   },
   {
    "id": "alu",
-   "label": "The ALU",
-   "sub": "Adds 8-bit numbers",
-   "detail": "By combining gates into massive arrays, the Arithmetic Logic Unit does math for your CPU at light speed."
+   "label": "Arithmetic appears",
+   "sub": "",
+   "detail": "Adding in binary needs one rule: 1 plus 1 is 0, carry 1. Carry is an AND. So gates can add 3 and 5. Nobody taught the machine arithmetic. We wired it."
   }
  ],
  "edges": [
@@ -82,61 +82,76 @@
  "steps": [
   {
    "n": "transist",
-   "say": "Welcome! Every computer starts with the transistor, a microscopic switch that flips between off and on using voltage."
+   "say": "A computer is billions of copies of one part: the transistor. Put voltage on its gate and current flows. Take it away and the flow stops. On is 1, off is 0."
   },
   {
    "n": "binary",
-   "say": "Because these switches only have two states, computers use binary code, counting in base-two using zeros and ones."
+   "say": "Why only two states? Because on and off are hard to confuse, even with noise. In a row, each switch is worth double the one to its right. Here 4 plus 2 plus 1 makes 7."
   },
   {
    "n": "andgate",
-   "say": "We combine these switches into logic gates. An AND gate only outputs a one if input A and input B are both one."
+   "say": "Now let switches control switches. Put two in a line, and current passes only if both are on. That is AND: a decision, made by nothing but wiring."
   },
   {
    "n": "orgate",
-   "say": "Next, the OR gate outputs a one if either input A or input B receives power, letting signals combine flexibly."
+   "say": "Put the two switches side by side instead, and current has two possible paths. Either one is enough. That is OR. Same parts, different wiring, different logic."
   },
   {
    "n": "notgate",
-   "say": "The NOT gate does the opposite, reversing the input signal from zero to one, or one to zero."
+   "say": "NOT gives the opposite of its input. It looks humble, but AND, OR and NOT together are enough to build any logical rule you can write down."
   },
   {
    "n": "alu",
-   "say": "When you wire thousands of these gates together, you get an ALU that performs lightning-fast math for your phone or tablet!"
+   "say": "Adding in binary needs one rule: 1 plus 1 is 0, carry 1. Carry is an AND. So gates can add 3 and 5. Nobody taught the machine arithmetic. We wired it."
   }
  ],
  "quiz": [
   [
-   "How many states does a single standard binary digit have?",
+   "What is 1011 in binary, as a normal number?",
    [
-    "1",
-    "2",
-    "10"
+    "7",
+    "11",
+    "1011"
    ],
    1,
-   "Binary is base-two, meaning it uses only two states: 0 and 1."
+   "Right. 8 + 0 + 2 + 1 = 11. Each place is worth double the next.",
+   [
+    "7 is 0111. Here the switch worth 8 is on, so it must be at least 8.",
+    "Right. 8 + 0 + 2 + 1 = 11. Each place is worth double the next.",
+    "1011 only looks like a thousand and eleven. In binary the places are 8, 4, 2, 1."
+   ]
   ],
   [
-   "Which logic gate requires both inputs to be ON for the output to be ON?",
+   "Two switches are wired in a line. Which gate is that?",
    [
-    "OR Gate",
-    "NOT Gate",
-    "AND Gate"
+    "OR",
+    "NOT",
+    "AND"
    ],
    2,
-   "An AND gate demands that all conditions are met before passing the signal."
+   "Right. In a line, current passes only if both are on. That is AND.",
+   [
+    "OR is two switches side by side, so current has two paths.",
+    "NOT has a single input and gives its opposite.",
+    "Right. In a line, current passes only if both are on. That is AND."
+   ]
   ],
   [
-   "What does a NOT gate do to an input of 1?",
+   "Adding 1 + 1 in binary gives 0 and carries 1. Which gate produces the carry?",
    [
-    "Turns it into 0",
-    "Keeps it at 1",
-    "Turns it into 2"
+    "AND",
+    "OR",
+    "NOT"
    ],
    0,
-   "A NOT gate is an inverter, flipping the incoming state to its opposite."
+   "Right. You carry only when both digits are 1, and that is exactly AND.",
+   [
+    "Right. You carry only when both digits are 1, and that is exactly AND.",
+    "OR would also carry for 1 + 0, which is wrong.",
+    "NOT looks at one input only. A carry depends on both digits."
+   ]
   ]
  ],
- "tip": "AND needs both hands to clap; OR is fine with just one; NOT is a rebel that always does the opposite!",
+ "tip": "One idea to keep: wire switches in a line for AND, side by side for OR. Everything else is built from there.",
  "date": "2026-12-17"
 }

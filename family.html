@@ -203,8 +203,8 @@ async function at(prompt,o={}){return callGemini(buildBody(prompt,o),o.fast?S.se
 function speak(text,code){
   try{
     const ss=window.speechSynthesis;if(!ss){toast('Read-aloud is not supported in this browser',true);return}
-    ss.cancel();const u=new SpeechSynthesisUtterance(str(text));u.lang=code||'en-US';u.rate=0.9;
-    const v=ss.getVoices().find(v=>v.lang.toLowerCase().startsWith((code||'en').slice(0,2).toLowerCase()));
+    ss.cancel();const u=new SpeechSynthesisUtterance(str(text));u.lang=code||'en-US';u.rate=0.95;
+    const nv=v=>(/natural|neural|premium|enhanced|online/i.test(v.name)?60:0)+(/google/i.test(v.name)?30:0)+(v.lang.replace('_','-').toLowerCase()===(code||'en-US').toLowerCase()?5:0)-(/espeak|compact|desktop/i.test(v.name)?80:0);const v=ss.getVoices().filter(v=>v.lang.toLowerCase().startsWith((code||'en').slice(0,2).toLowerCase())).sort((a,b)=>nv(b)-nv(a))[0];
     if(v)u.voice=v;else if(code&&!code.startsWith('en')&&ss.getVoices().length)toast('No voice installed for this language in your browser/computer',true);
     ss.speak(u);
   }catch(e){toast('Read-aloud failed',true)}
