@@ -16,6 +16,7 @@ nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:10px 16px 4
 nav button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:12px;padding:7px 9px;border-radius:14px;cursor:pointer;text-align:left;line-height:1.3}
 nav button b{display:block;font-size:14px}nav button span{color:var(--mut)}
 nav button.on{background:var(--pri2);border-color:var(--pri)}
+.wnb{font:600 14px/1 inherit;font-family:inherit;background:#c2410c;color:#fff;border:0;border-radius:99px;min-height:36px;padding:0 13px;cursor:pointer}.pp{scroll-margin-top:90px}.pph{display:flex;gap:10px;align-items:baseline}.pph b{font-size:34px;line-height:1.1}.ppg{display:grid;gap:9px;margin-top:12px}.ppr{display:grid;grid-template-columns:minmax(0,220px) minmax(60px,1fr) 46px;gap:10px;align-items:center;font-size:15px;line-height:1.3}.ppr i{height:12px;border-radius:99px;background:var(--line);overflow:hidden;display:block}.ppr u{display:block;height:100%;background:var(--ok);border-radius:99px}.ppr b{text-align:right;font-variant-numeric:tabular-nums}.pps{display:flex;gap:6px;align-items:flex-end;height:110px;margin-top:18px;max-width:520px}.pps i{flex:1;background:var(--pri);border-radius:6px 6px 0 0;position:relative}.pps em{position:absolute;top:-20px;left:0;right:0;text-align:center;font-style:normal;font-size:13px}@media(max-width:560px){.ppr{grid-template-columns:minmax(0,1fr) 90px 42px}}
 main{max-width:1100px;margin:0 auto;padding:4px 16px 96px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
 h2{font-size:22px;margin:4px 0 8px}h3{font-size:18px;margin:4px 0 6px}
@@ -508,9 +509,12 @@ function pathStages(){
   const integ=arr(S.libAdded).filter(a=>/^OTC integration/.test(a.area)).map(a=>a.scenario).concat(ARCH[0][3]);
   st.push(['Stage 7 · OTC integrations',integ,true]);return st;
 }
+/* Progress picture (his idea, approved 12/23): one bar per stage, drawn on the device */
+function progPic(st){const R=st.map(([n,t])=>[n.replace(/^Stage \d+ · /,''),t.filter(isDone).length,t.length]),d=R.reduce((a,x)=>a+x[1],0),T=R.reduce((a,x)=>a+x[2],0),pc=T?Math.round(100*d/T):0,sc=arr(S.mem&&S.mem.log).filter(x=>x.score!=null&&!isNaN(x.score)).slice(-10);
+  return `<div class="card pp"><h2>Your progress</h2><div class="pph"><b>${pc}%</b><span class="mut">${d} of ${T} topics done</span></div><div class="ppg">${R.map(x=>`<div class="ppr"><span>${esc(x[0])}</span><i role="img" aria-label="${x[1]} of ${x[2]} done"><u style="width:${x[2]?100*x[1]/x[2]:0}%"></u></i><b>${x[1]}/${x[2]}</b></div>`).join('')}</div>${sc.length>1?`<h3>Your last ${sc.length} answer scores</h3><div class="pps" role="img" aria-label="Scores: ${sc.map(x=>x.score).join(', ')}">${sc.map(x=>`<i style="height:${Math.max(6,Math.min(100,x.score*10))}%"><em>${x.score}</em></i>`).join('')}</div>`:''}</div>`}
 function pathBoard(){
   const st=pathStages(),all=st.flatMap(s=>s[1]),done=all.filter(isDone).length,here=all.find(t=>!isDone(t));
-  return `<div class="card"><h2>Your learning path — SAP Order-to-Cash from scratch</h2><p class="mut">${done} of ${all.length} topics opened${here?'. You are at <b>'+esc(here)+'</b>':''}. Tap a topic for its lesson, ▤ for its SOP.</p>
+  return progPic(st)+`<div class="card"><h2>Your learning path — SAP Order-to-Cash from scratch</h2><p class="mut">${done} of ${all.length} topics opened${here?'. You are at <b>'+esc(here)+'</b>':''}. Tap a topic for its lesson, ▤ for its SOP.</p>
   <div class="path">${st.map(([name,ts,sop])=>`<details class="pcol" ${ts.includes(here)?'open':''}><summary><b>${esc(name)}</b><span class="mut">${ts.filter(isDone).length}/${ts.length}</span></summary>${ts.map(t=>`<div class="pt"><button class="t ${isDone(t)?'done':''} ${t===here?'here':''}" data-a="pathGo" data-t="${esc(t)}">${isDone(t)?'✓ ':''}${esc(t.replace(' (SAP Architecture Center reference architecture)',''))}</button>${sop?`<button class="s" title="Open its SOP" data-a="pathSop" data-t="${esc(t)}">▤</button>`:''}</div>`).join('')}</details>`).join('')}</div></div>`;
 }
 views.roadmap=()=>{
@@ -1523,7 +1527,7 @@ async function sendChat(){
   const t=clean(U.m.chatIn);if(!t)return;memLog('mentor question',t);U.m.chatIn='';S.chat.push({r:'u',t});S.chat=S.chat.slice(-60);save();
   await run('Mentor is thinking…',async()=>{
     const hist=S.chat.slice(-12).map(m=>({role:m.r==='u'?'user':'model',text:m.t}));while(hist.length&&hist[0].role!=='user')hist.shift();
-    const reply=await at('',{contents:hist,temp:0.6,search:!!S.set.research,sys:`Learner progress on the OTC roadmap: ${allTopics().filter(isDone).length} of ${allTopics().length} core topics done; most recent done: ${allTopics().filter(isDone).slice(-3).join('; ')||'none yet'}; next planned: ${nextTopic()||'finished'}. `+'You are chatting as the mentor. '+MENTOR_SCOPE+' For SAP questions, answer in under 170 words: first the simple explanation with an analogy, then the real SAP detail (tcode/app/config), then how to say it in an executive interview. End with one question that checks understanding or one next step.'});
+    const reply=await at('',{contents:hist,temp:0.6,search:!!S.set.research,sys:`Learner progress on the OTC roadmap: ${allTopics().filter(isDone).length} of ${allTopics().length} core topics done; most recent done: ${allTopics().filter(isDone).slice(-3).join('; ')||'none yet'}; next planned: ${nextTopic()||'finished'}. `+'You are chatting as the mentor. Start with one line that repeats what they want to know. End with two short checks they can answer yes or no, to see if they understood. '+MENTOR_SCOPE+' For SAP questions, answer in under 170 words: first the simple explanation with an analogy, then the real SAP detail (tcode/app/config), then how to say it in an executive interview. End with one question that checks understanding or one next step.'});
     S.chat.push({r:'m',t:reply,src:LASTSRC.slice(0,4)});S.chat=S.chat.slice(-60);save();
   });
 }
@@ -2404,14 +2408,19 @@ views.pm=()=>window.CLASSPATH?CLASSPATH.html('ulta'):'<div class="card">The guid
 {const _st=views.settings;views.settings=()=>memoryCard()+_st();
  const _qb2=views.qbank;views.qbank=()=>pqHtml()+_qb2();
  const _mn=views.mentor;views.mentor=()=>(memContext()?'':'<div class="card fb info"><b>Your mentor doesn\'t know you yet.</b> Tell it about your background and goals once, and every lesson, mock interview and episode will be built around you. <button class="btn sm" data-a="tab" data-t="settings">Tell my mentor</button></div>')+_mn();}
+/* New signal: whatsnew.json in this app; what was opened is kept on this device (12/22) */
+const WN={L:[],get(){try{return JSON.parse(localStorage.getItem('wn.seen'))||{}}catch(e){return{}}},fresh(){const s=WN.get();return WN.L.filter(x=>!s[x.id]&&Date.now()-new Date(x.d+'T12:00')<45*864e5)},mark(L){const s=WN.get();L.forEach(x=>s[x.id]=1);try{localStorage.setItem('wn.seen',JSON.stringify(s))}catch(e){}}};
+fetch('whatsnew.json?'+Math.floor(Date.now()/6e5),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;WN.L=j.items;const h=/^#new-(\w+)$/.exec(location.hash);if(h&&views[h[1]]){history.replaceState(null,'',location.pathname);go(h[1]);wnTo(h[1])}else if(WN.fresh().length)render()}).catch(()=>{});
+const wnTo=t=>{if(t==='roadmap')setTimeout(()=>{const e=$('.pp');if(e)e.scrollIntoView({block:'start'})},500)};
+const wnCard=()=>U.wn&&WN.L.length?`<div class="card"><h2>New in Study Notes</h2>${WN.L.map(x=>`<button class="opt" data-a="wnGo" data-id="${esc(x.id)}"><b>${esc(x.t)}</b><br><span class="mut">${esc(x.w)}</span></button>`).join('')}<button class="btn sm alt" data-a="wnAll">Mark all as seen</button></div>`:'';
 const FROM_MANA=()=>{try{return !!sessionStorage.getItem('fromMana')}catch(e){return false}};
 function render(){if(window.SN_DIAG&&SN_DIAG.lt!==U.tab){SN_DIAG.lt=U.tab;snStep('render '+U.tab)}
   for(const k in SPK)delete SPK[k];
   const y=window.scrollY;
-  $('#app').innerHTML=`<header><div class="kick">STUDY NOTES<span>Practice &amp; mentor workspace — runs in this browser</span></div><div class="hrow">${FROM_MANA()?'<a class="backm" href="../mana-illu/">‹ Mana Illu</a>':''}<h1>Study Notes</h1>${U.tab==='drive'||U.tab==='mentor'||U.tab==='pm'?'':'<button class="askb" data-a="fab" title="Ask the mentor">Ask</button>'}</div></header>
+  $('#app').innerHTML=`<header><div class="kick">STUDY NOTES<span>Practice &amp; mentor workspace — runs in this browser</span></div><div class="hrow">${FROM_MANA()?'<a class="backm" href="../mana-illu/">‹ Mana Illu</a>':''}<h1>Study Notes</h1>${WN.fresh().length?`<button class="wnb" data-a="wnT" aria-expanded="${!!U.wn}">New ${WN.fresh().length}</button>`:''}${U.tab==='drive'||U.tab==='mentor'||U.tab==='pm'?'':'<button class="askb" data-a="fab" title="Ask the mentor">Ask</button>'}</div></header>
   <nav>${MAINT.map(k=>{const t=TABS.find(x=>x[0]===k);return `<button class="${U.tab===k?'on':''}" data-a="tab" data-t="${k}"><b>${k==='roadmap'?'Learn':t[2]}</b></button>`}).join('')}<button class="${MAINT.includes(U.tab)?'':'on'}" data-a="moreT" aria-expanded="${!!U.more}"><b>${MAINT.includes(U.tab)?'More':esc(tabLabel())} ${U.more?'▴':'▾'}</b></button></nav>
   ${U.more?`<div class="moreg">${TABS.filter(x=>!MAINT.includes(x[0])).concat(MORE).map(([k,e,l])=>`<button class="tag ${U.tab===k?'on':''}" data-a="tab" data-t="${k}">${e} ${l}</button>`).join('')}</div>`:''}
-  <main>${U.tab==='pm'||U.tab==='roadmap'?'':loStrip()}${U.load?`<div class="load">⏳ ${esc(U.load)}</div>`:''}${views[U.tab]()}${U.tab==='roadmap'?loStrip():''}${U.tab==='pm'?'':topStrip()}</main>`;
+  <main>${wnCard()}${U.tab==='pm'||U.tab==='roadmap'?'':loStrip()}${U.load?`<div class="load">⏳ ${esc(U.load)}</div>`:''}${views[U.tab]()}${U.tab==='roadmap'?loStrip():''}${U.tab==='pm'?'':topStrip()}</main>`;
   const r=$('#restore');if(r)r.onchange=restoreFile;
   const c=$('#chat');if(c)c.scrollTop=c.scrollHeight;
   window.scrollTo(0,y);
@@ -2521,6 +2530,7 @@ const A={
   ivMic:()=>listen(t=>{U.m.ivAns=(U.m.ivAns?U.m.ivAns+' ':'')+t;render()}),
   ivNext:()=>{const V=U.iv;V.i++;V.fb=null;U.m.ivAns='';render();play([{text:V.qs[V.i],role:'a'}],'Interviewer')},
   ivEnd:()=>{const V=U.iv;const n=V.score.length;toast(n?`Done. Average score ${(V.score.reduce((a,b)=>a+b,0)/n).toFixed(1)}/10`:'Done');U.iv=null;render()},
+  wnT:()=>{U.wn=!U.wn;render();if(U.wn)scrollTo(0,0)},wnGo:d=>{const x=WN.L.find(y=>y.id===d.id);if(!x)return;WN.mark([x]);U.wn=false;go(x.go);wnTo(x.go)},wnAll:()=>{WN.mark(WN.L);U.wn=false;render()},
   send:sendChat,mic:()=>listen(t=>{U.m.chatIn=(U.m.chatIn?U.m.chatIn+' ':'')+t;render()}),
   chatClear:()=>{if(confirm('Clear the chat?')){S.chat=[];save();render()}},
   say:d=>{const s=SPK[d.id];if(s)play(s.items||[{text:s.text}],s.title)},
