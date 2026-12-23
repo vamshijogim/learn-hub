@@ -256,7 +256,7 @@
     el.querySelectorAll('[data-cx]').forEach(b => b.addEventListener('click', () => open(b.dataset.cx, () => card(el, track))));
   }
 
-  let PLP = null; const player = () => window.CXL && window.CXS ? Promise.resolve(true) : (PLP = PLP || Promise.all(['kit.js', 'scenes.js', 'lesson.js'].map(f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + f + '?v=20261223a'; s.onload = ok; s.onerror = no; document.head.append(s); }))).then(() => !!(window.CXL && window.CXS)).catch(() => { PLP = null; return false; }));
+  let PLP = null; const player = () => window.CXL && window.CXS ? Promise.resolve(true) : (PLP = PLP || Promise.all(['kit.js', 'scenes.js', 'lesson.js'].map(f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + f + '?v=20261223h'; s.onload = ok; s.onerror = no; document.head.append(s); }))).then(() => !!(window.CXL && window.CXS)).catch(() => { PLP = null; return false; }));
   if (window.CX_V2) setTimeout(player, 1500);
 
   async function open(id, onClose) {

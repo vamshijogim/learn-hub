@@ -186,10 +186,15 @@
         ['Check the lengths', 'These are typical ranges, not Ulta\u2019s plan. Replace them with the contract dates.']]]]
   };
 
+  /* each part of the program manager guide has a spoken, moving lesson (concepts/pm-*.json, made by tools/pm_lessons.py), one step per line */
+  const LESS = { 'The business in plain words': 'pm-business', 'How their year runs': 'pm-year', 'SAP subjects to refresh': 'pm-sap-retail', 'First week': 'pm-first-week', 'Days 8 to 30: take control': 'pm-days-8-30', 'Days 31 to 60: prove it': 'pm-days-31-60', 'Days 61 to 90: lead ahead': 'pm-days-61-90', 'Managing a new team': 'pm-team', 'Being firm about deadlines': 'pm-deadlines', 'The long bond with the client': 'pm-client-bond', 'Plan template with exit gates': 'pm-gates' };
+  { const u = D.ulta, row = (g, n, link) => { const r = u.more[g][2].find(x => x[0] === n); if (r) r[2] = link; }; u.more[0][2].forEach(r => { r[2] = u.src[0][1]; }); row(0, 'Strategy words to use', u.src[1][1]); row(0, 'Who leads', u.src[2][1]); }
+  const LBL = { [D.ulta.src[0][1]]: 'Annual report', [D.ulta.src[1][1]]: 'Latest results', [D.ulta.src[2][1]]: 'Leadership page' };
+
   const KEY = 'cp.v1', esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const get = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const set = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
-  const link = (u, t) => /^https:\/\//.test(u || '') ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t || 'Official page')}</a>` : '';
+  const link = (u, t) => /^https:\/\//.test(u || '') ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t || LBL[u] || 'Official page')}</a>` : '';
   const NAMES = {}; let namesP;
   const base = (() => { const s = document.currentScript; return s ? new URL('.', s.src).href : 'https://vamshijogim.github.io/learn-hub/'; })();
   const names = () => namesP || (namesP = fetch(base + 'concepts/index.json').then(r => r.json()).then(j => { (j.items || j).forEach(x => { NAMES[x.id] = x.t || x.title; }); }).catch(() => { namesP = null; }));
@@ -219,24 +224,43 @@
 .cp .cp-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.cp .cp-st div{background:var(--b);border:1px solid var(--l);border-radius:16px;padding:14px}.cp .cp-st b{display:block;font-size:24px;color:var(--c)}.cp .cp-st span{font-size:14px;color:var(--m)}
 .cp .cp-m{background:var(--b);border:1px solid var(--l);border-radius:16px;padding:14px 16px;margin-bottom:10px}.cp .cp-m div{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:15px;padding:5px 0}.cp .cp-m i{display:block;height:10px;border-radius:9px;background:var(--a);animation:cpg .8s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}.cp .cp-m em{font-style:normal;text-align:right;color:var(--m)}@keyframes cpg{from{transform:scaleX(0)}}
 .cp-o{position:fixed;inset:0;z-index:9990;overflow:auto;overscroll-behavior:contain;background:#f5f5f7}.cp-o.dk{background:#000}.cp-o .cp-w{max-width:860px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 18px calc(60px + env(safe-area-inset-bottom))}.cp-o .cp-h{position:sticky;top:0;display:flex;justify-content:flex-end;padding:6px 0;z-index:2}.cp-o .cp-x{border:0;border-radius:99px;min-height:44px;padding:0 20px;font:600 16px/1 system-ui,sans-serif;background:#3a3a3c;color:#fff;cursor:pointer}
+.cp .cp-av{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px;align-items:center}.cp .cp-av .cp-see{margin:0;min-height:44px}.cp button.cp-go{font:600 15px/1.2 inherit;font-family:inherit;border:0;background:#0066cc;color:#fff;border-radius:99px;padding:0 18px;min-height:44px;cursor:pointer}
+.cp button.cp-tt{font:inherit;font-weight:700;color:var(--a);background:none;border:0;padding:2px 0;text-align:left;cursor:pointer;min-height:32px}.cp .cp-tt i{font-style:normal;font-size:12px;margin-left:8px}.cp .cp-r.on .cp-tt{opacity:.7}.cp .cp-r{scroll-margin-top:120px}.cp summary::before{display:none!important}.cp .cp-r.now{background:color-mix(in srgb,var(--a) 12%,transparent);box-shadow:-10px 0 0 color-mix(in srgb,var(--a) 12%,transparent),10px 0 0 color-mix(in srgb,var(--a) 12%,transparent)}
+.cp-ap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:9995;width:min(94vw,640px);background:#1d1d1f;color:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 14px 44px rgba(0,0,0,.35);font:16px/1.45 system-ui,sans-serif}.cp-ap small{display:block;color:#c7c7cc;font-size:13px}.cp-ap b{display:block;font-size:17px}.cp-ap p{margin:4px 0 8px;color:#e5e5ea;max-height:5.8em;overflow:auto}.cp-ap .cp-aw i{display:block;height:4px;border-radius:4px;background:#48484a}.cp-ap u{display:block;height:100%;border-radius:4px;background:#4aa8ff;transition:width .4s}.cp-ab{display:flex;gap:8px;margin-top:10px}.cp-ab button{flex:1;min-height:46px;border:0;border-radius:12px;background:#3a3a3c;color:#fff;font-size:18px;cursor:pointer}@media(min-width:900px){.cp-ap{bottom:20px}}
 @media (prefers-reduced-motion:reduce){.cp *{animation:none!important;transition:none!important}}`;
     document.head.append(s);
   }
   const tick = (id, k, on, body) => `<div class="cp-r${on ? ' on' : ''}"><input type="checkbox" data-cpk="${esc(id + '|' + k)}"${on ? ' checked' : ''} aria-label="Done: ${esc(k)}"><div>${body}</div></div>`;
   function html(id, theme) {
-    const d = D[id]; if (!d) return ''; css(); names(); const S = get(), on = k => !!S[id + '|' + k], see = canSee();
-    let h = `<div class="cp ${theme || 'auto'}" data-cp="${id}"><h2>${esc(d.t)}</h2><p>${esc(d.sub)}</p>`;
+    const d = D[id]; if (!d) return ''; css(); names(); const S = get(), on = k => !!S[id + '|' + k], see = canSee(), talk = !!(window.CX && window.CX.speak);
+    let h = `<div class="cp ${theme || 'auto'}" data-cp="${id}"><h2>${esc(d.t)}</h2><p>${esc(d.sub)}</p>${talk ? `<div class="cp-av"><button class="cp-go" data-cpa="${id}|all">🎧 Listen to the whole guide</button></div>` : ''}`;
     if (d.stats) h += `<div class="cp-st">${d.stats.map(x => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>`;
     if (d.mix) h += `<h3>What they sell</h3><div class="cp-m">${d.mix.map(x => `<div><span>${esc(x[0])}</span><i style="width:${x[1] / d.mix[0][1] * 100}%"></i><em>${x[1]}%</em></div>`).join('')}</div>`;
     if (d.terms) {
       const W = d.terms.map((t, i) => when(d, t, i)), f = Math.max(0, W.findIndex(w => w === 'now' || w === 'next'));
       h += `<h3>${d.grades ? 'Year by year' : 'Semester by semester'}</h3>` + d.terms.map((t, i) => `<details${i === f ? ' open' : ''}><summary>${esc(t[0])}${W[i] ? ` <span class="cp-t ${W[i]}">${TAG[W[i]]}</span>` : ''}</summary><div class="cp-in">${t[3].map(c => `<div class="cp-r"><div><b>${esc(c[1])}</b><span class="s">${esc(c[0])}</span><span class="s">${esc(c[2])}. Why it matters: ${esc(c[3].charAt(0).toLowerCase() + c[3].slice(1))}.</span>${see ? c[4].map(x => `<button class="cp-see" data-cps="${x}">Watch: ${esc(pretty(x))}</button>`).join('') : ''}</div></div>`).join('')}</div></details>`).join('');
     }
-    h += (d.terms ? `<h3>What you can join and apply for</h3>` : `<h3>Your playbook</h3>`) + d.more.map((g, i) => { const n = g[2].filter(x => on(x[0])).length; return `<details${!d.terms && i === 0 ? ' open' : ''}><summary>${esc(g[0])}<span class="cp-n">${g[2].length ? `${n} of ${g[2].length}` : ''}</span></summary><div class="cp-in"><p>${esc(g[1])}</p>${g[2].map(x => tick(id, x[0], on(x[0]), `<b>${esc(x[0])}</b><span class="s">${esc(x[1])}</span>${link(x[2])}`)).join('')}</div></details>`; }).join('');
+    h += (d.terms ? `<h3>What you can join and apply for</h3>` : `<h3>Your playbook</h3>`) + d.more.map((g, i) => { const n = g[2].filter(x => on(x[0])).length; return `<details${!d.terms && i === 0 ? ' open' : ''}><summary>${esc(g[0])}<span class="cp-n">${g[2].length ? `${n} of ${g[2].length}` : ''}</span></summary><div class="cp-in"><p>${esc(g[1])}</p>${g[2].length ? `<div class="cp-av">${see && LESS[g[0]] ? `<button class="cp-go" data-cpl="${LESS[g[0]]}">▶ Watch and listen</button>` : ''}${talk ? `<button class="cp-see" data-cpa="${esc(id + '|' + i)}">🎧 Audio only</button>` : ''}</div>` : ''}${g[2].map((x, k) => tick(id, x[0], on(x[0]), see && LESS[g[0]] ? `<button class="cp-tt" data-cpl="${LESS[g[0]]}" data-at="${k}">${esc(x[0])}<i aria-hidden="true">▶</i></button><span class="s">${esc(x[1])}</span>${link(x[2])}` : `<b>${esc(x[0])}</b><span class="s">${esc(x[1])}</span>${link(x[2])}`)).join('')}</div></details>`; }).join('');
     return h + `<h3>Where this comes from</h3><p>${esc(d.note)}</p>${d.src.map(x => link(x[1], x[0])).join('')}</div>`;
   }
+  /* Audio only: reads the guide line by line in the recorded human voice, marks the line it is on, and can pause, go back and skip. */
+  let AP = null;
+  const lines = async (id, w) => { const out = [], L = D[id].more; for (let i = 0; i < L.length; i++) { if (w !== 'all' && +w !== i) continue; const g = L[i]; let c = null; if (LESS[g[0]] && id === 'ulta') try { c = await fetch(base + 'concepts/' + LESS[g[0]] + '.json').then(r => r.json()); } catch (e) {}
+      g[2].forEach((x, k) => out.push({ sec: g[0], t: x[0], say: c && c.steps[k] ? c.steps[k].say : x[0] + '. ' + x[1], first: !k })); } return out; };
+  function stopAudio() { if (!AP) return; const a = AP; AP = null; a.run++; clearTimeout(a.tm); CX.hush(); a.el.remove(); document.querySelectorAll('.cp-r.now').forEach(r => r.classList.remove('now')); }
+  async function listen(id, w) {
+    stopAudio(); const L = await lines(id, w); if (!L.length) return; css();
+    const el = document.createElement('div'); el.className = 'cp-ap'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Audio player'); el.innerHTML = '<div class="cp-aw"><small></small><b></b><p aria-live="polite"></p><i><u></u></i></div><div class="cp-ab"><button data-x="b" aria-label="Back">⏮</button><button data-x="p" aria-label="Pause">⏸</button><button data-x="n" aria-label="Next">⏭</button><button data-x="x" aria-label="Close audio">✕</button></div>'; document.body.append(el);
+    const a = AP = { el, i: 0, run: 0, on: true, tm: 0 }, q = s => el.querySelector(s);
+    const go = k => { if (AP !== a) return; if (k >= L.length) { q('p').textContent = 'That is the end. Tap back to hear the last line again.'; a.on = false; a.i = L.length; q('[data-x=p]').textContent = '▶'; return; } a.i = Math.max(0, k); const x = L[a.i], me = ++a.run; clearTimeout(a.tm); q('small').textContent = x.sec + ', ' + (a.i + 1) + ' of ' + L.length; q('b').textContent = x.t; q('p').textContent = x.say; q('u').style.width = (a.i + 1) / L.length * 100 + '%';
+      document.querySelectorAll('.cp-r.now').forEach(r => r.classList.remove('now')); const inp = [...document.querySelectorAll('[data-cpk]')].find(z => z.dataset.cpk === id + '|' + x.t); if (inp) { const d = inp.closest('details'), r = inp.closest('.cp-r'); if (d) d.open = true; r.classList.add('now'); r.scrollIntoView({ block: innerWidth < 900 ? 'start' : 'center', behavior: 'smooth' }); }
+      CX.speak(x.say, () => { if (AP === a && a.run === me && a.on) a.tm = setTimeout(() => go(a.i + 1), 600); }); };
+    el.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const k = b.dataset.x; if (k === 'x') return stopAudio(); if (k === 'p') { a.on = !a.on; b.textContent = a.on ? '⏸' : '▶'; b.setAttribute('aria-label', a.on ? 'Pause' : 'Play'); if (a.on) go(a.i >= L.length ? 0 : a.i); else { a.run++; clearTimeout(a.tm); CX.hush(); } return; } a.on = true; q('[data-x=p]').textContent = '⏸'; go(k === 'n' ? a.i + 1 : a.i - 1); };
+    go(0);
+  }
+  async function lesson(id, at) { stopAudio(); let c; try { c = await fetch(base + 'concepts/' + id + '.json', { cache: 'no-cache' }).then(r => r.json()); } catch (e) { return; } if (at != null) c._at = at; CX.open(c); }
   let O = null, back = null;
-  function close() { if (!O) return; O.remove(); O = null; document.documentElement.style.overflow = ''; if (back && back.isConnected) back.focus(); }
+  function close() { if (!O) return; stopAudio(); O.remove(); O = null; document.documentElement.style.overflow = ''; if (back && back.isConnected) back.focus(); }
   async function open(id, theme) {
     if (!D[id]) return; css(); await names(); close(); back = document.activeElement;
     O = document.createElement('div'); O.className = 'cp-o ' + (theme || 'dk'); O.setAttribute('role', 'dialog'); O.setAttribute('aria-modal', 'true'); O.setAttribute('aria-label', D[id].t);
@@ -245,6 +269,6 @@
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && O && !document.querySelector('.cl')) close(); });
   document.addEventListener('change', e => { const k = e.target && e.target.dataset && e.target.dataset.cpk; if (!k) return; const S = get(); if (e.target.checked) S[k] = today(); else delete S[k]; set(S); e.target.closest('.cp-r').classList.toggle('on', e.target.checked); const D1 = e.target.closest('details'), n = D1 && D1.querySelector('.cp-n'); if (n) n.textContent = `${D1.querySelectorAll('[data-cpk]:checked').length} of ${D1.querySelectorAll('[data-cpk]').length}`; });
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cps],[data-cpo]'); if (!b) return; if (b.dataset.cps) { if (canSee()) CX.open(b.dataset.cps); } else open(b.dataset.cpo, b.dataset.cpt || 'dk'); });
-  window.CLASSPATH = { html, open, close, ids: Object.keys(D) };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cps],[data-cpo],[data-cpl],[data-cpa]'); if (!b) return; if (b.dataset.cpl) return lesson(b.dataset.cpl, b.dataset.at == null ? null : +b.dataset.at); if (b.dataset.cpa) { const [i, w] = b.dataset.cpa.split('|'); return listen(i, w); } if (b.dataset.cps) { if (canSee()) CX.open(b.dataset.cps); } else open(b.dataset.cpo, b.dataset.cpt || 'dk'); });
+  window.CLASSPATH = { html, open, close, ids: Object.keys(D), stopAudio, lines: () => Object.keys(D).filter(k => k !== 'ulta').flatMap(k => D[k].more.flatMap(g => g[2].map(x => x[0] + '. ' + x[1]))) };
 })();

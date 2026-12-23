@@ -59,6 +59,10 @@ def lines():
                 t = (ex[j] if j < len(ex) else '') or ''
                 if j == q[2]: t = t or q[3]; add(t); add(re.sub(r'^Right\.\s*', '', t))
                 else: add(t + ' Try again.')
+    try:  # lines of the class and career paths (classpath.js), read by the audio player
+        js = "const w={};globalThis.window=w;globalThis.document={currentScript:null,addEventListener(){}};require(process.argv[1]);console.log(JSON.stringify(w.CLASSPATH.lines()))"
+        for t in json.loads(subprocess.run(['node', '-e', js, os.path.join(ROOT, 'classpath.js')], capture_output=True, text=True, check=True).stdout): add(t)
+    except Exception as e: print('path lines skipped:', e)
     return seen
 
 def main():

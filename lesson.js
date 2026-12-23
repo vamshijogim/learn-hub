@@ -94,7 +94,7 @@
     ov.addEventListener('click', e => { const s = e.target.closest('.cl-p [data-s]'); if (s) { if (quizOn) { again(); } return go(+s.dataset.s); } const b = e.target.closest('[data-k]'); if (b) act(b.dataset.k); });
     const key = e => { if (ov.querySelector('.cl-a')) return; if (e.key === 'Escape') close(); else if (quizOn || /INPUT/.test(e.target.tagName)) return; else if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(Math.max(0, i - 1)); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); play(); } };
     const vis = () => { if (document.hidden) pause(); }; addEventListener('keydown', key); document.addEventListener('visibilitychange', vis);
-    intro(); ov.tabIndex = -1; ov.focus({ preventScroll: true });
+    if (c._at != null && c.steps[c._at]) { mount(); auto = true; go(c._at); } else intro(); ov.tabIndex = -1; ov.focus({ preventScroll: true });
   }
   window.CXL = { open };
 })();
