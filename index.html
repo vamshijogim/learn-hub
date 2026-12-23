@@ -109,9 +109,11 @@ nav{display:flex;overflow-x:auto;gap:6px;padding:8px 12px;-webkit-overflow-scrol
 /* first screen and touch sizes (design review 12/22) */
 .btn,.btn.sm,.tag,.subnav .tag,select,main input:not([type=checkbox]):not([type=radio]):not([type=range]),.pt button.t,.pt button.s,button.pnst{min-height:44px!important}.btn,.btn.sm,.tag{display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .btn[hidden],.tag[hidden]{display:none}.pt button.t{padding:8px 12px;font-size:14px;border-radius:10px}.pt button.s{min-width:44px}.pt .btn{flex:0 0 auto}
-button,.btn,select,input,textarea{font-family:inherit}.lib,.opt,summary{min-height:44px}summary{display:flex;align-items:center}#app summary::before{content:'›';margin-right:8px;font-size:18px;line-height:1;transition:transform .15s}#app details[open]>summary::before{transform:rotate(90deg)}.lsup .btn{background:var(--pri)!important;color:#fff!important;border-color:var(--pri)!important}.backm{min-height:44px;display:inline-flex;align-items:center;color:var(--pri);text-decoration:none;font-weight:600}
+button,.btn,select,input,textarea{font-family:inherit}.lib,.opt,summary{min-height:44px}summary{display:flex;align-items:center}#app summary::before{content:'›';margin-right:8px;font-size:18px;line-height:1;transition:transform .15s}#app details[open]>summary::before{transform:rotate(90deg)}.lsup .btn{color:#fff!important;border-color:#0066cc!important}.backm{min-height:44px;display:inline-flex;align-items:center;color:var(--pri);text-decoration:none;font-weight:600}
+.pcol{align-self:start}.pcol::after{display:none!important}.pcol>summary{justify-content:flex-start}.pcol>summary .mut{margin-left:auto}nav{display:grid!important;grid-template-columns:repeat(6,1fr)!important;overflow:visible!important}nav button{min-height:48px!important;padding:8px 6px!important;text-align:center!important}nav button.on{background:#0066cc!important;border-color:#0066cc!important}nav button.on b{color:#fff!important}.moreg{display:flex;flex-wrap:wrap;gap:8px;max-width:1100px;margin:0 auto;padding:4px 16px 8px}.moreg .tag{margin:0}.moreg .tag.on{border-color:var(--pri);color:var(--pri)}.askb,.lsup .btn{background:#0066cc!important}
+@media (max-width:640px){nav{grid-template-columns:repeat(3,1fr)!important}nav button b{white-space:normal!important;font-size:14px!important}.moreg{padding:4px 12px 8px}#mpbar .mpstg{display:none!important}#mpbar .mbn{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
 header .hrow{display:flex;align-items:center;gap:10px}header .hrow h1{margin:0;flex:1;font-size:26px;letter-spacing:-.02em;color:var(--ink)}
-.askb{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--pri);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.askb{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#0066cc;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .lo-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.lo-strip .btn{white-space:nowrap}.how>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mut);font-size:14px}.how{border:0!important;padding:0!important;margin:0!important;background:none!important}
 main>.strip{margin-top:28px}.lscard .lsup{margin-top:0}:root:not([data-x]) .mut{color:var(--mut)}
 @media (max-width:640px){nav button{min-height:44px}header .kick{display:none}.lscard .btn{white-space:normal;text-align:left}}
@@ -507,8 +509,8 @@ function pathStages(){
 }
 function pathBoard(){
   const st=pathStages(),all=st.flatMap(s=>s[1]),done=all.filter(isDone).length,here=all.find(t=>!isDone(t));
-  return `<div class="card"><h2>Your learning path — SAP Order-to-Cash from scratch</h2><p class="mut">Left to right, top to bottom: learn each stage before the next. ✓ = you've opened it (${done} of ${all.length}). The outlined topic is where you are${here?': <b>'+esc(here)+'</b>':''}. Click a topic for its Mentor lesson; ▤ opens its SOP.</p>
-  <div class="path">${st.map(([name,ts,sop])=>`<div class="pcol"><h4>${esc(name)} (${ts.filter(isDone).length}/${ts.length})</h4>${ts.map(t=>`<div class="pt"><button class="t ${isDone(t)?'done':''} ${t===here?'here':''}" data-a="pathGo" data-t="${esc(t)}">${isDone(t)?'✓ ':''}${esc(t.replace(' (SAP Architecture Center reference architecture)',''))}</button>${sop?`<button class="s" title="Open its SOP" data-a="pathSop" data-t="${esc(t)}">▤</button>`:''}</div>`).join('')}</div>`).join('')}</div></div>`;
+  return `<div class="card"><h2>Your learning path — SAP Order-to-Cash from scratch</h2><p class="mut">${done} of ${all.length} topics opened${here?'. You are at <b>'+esc(here)+'</b>':''}. Tap a topic for its lesson, ▤ for its SOP.</p>
+  <div class="path">${st.map(([name,ts,sop])=>`<details class="pcol" ${ts.includes(here)?'open':''}><summary><b>${esc(name)}</b><span class="mut">${ts.filter(isDone).length}/${ts.length}</span></summary>${ts.map(t=>`<div class="pt"><button class="t ${isDone(t)?'done':''} ${t===here?'here':''}" data-a="pathGo" data-t="${esc(t)}">${isDone(t)?'✓ ':''}${esc(t.replace(' (SAP Architecture Center reference architecture)',''))}</button>${sop?`<button class="s" title="Open its SOP" data-a="pathSop" data-t="${esc(t)}">▤</button>`:''}</div>`).join('')}</details>`).join('')}</div></div>`;
 }
 views.roadmap=()=>{
   const all=allTopics(),done=all.filter(isDone).length,nx=nextTopic(),e=nx?esc(nx):'';
@@ -1192,7 +1194,7 @@ function libraryHtml(){
   <div class="card weekly"><b>🗓️ Weekly check</b> (SAP Help, SAP Community, the web): ${W.date?`last run ${esc(W.date)} — ${arr(W.added).length} new famil${arr(W.added).length===1?'y':'ies'} added, ${arr(W.changed).length} changed${W.error?' · last error: '+esc(W.error):''}. Next ${esc(addDays(W.date,7))}.`:'not run yet. It runs by itself once a week while the page is open.'}
   ${arr(W.added).length||arr(W.changed).length?`<ul>${arr(W.added).map(a=>`<li>➕ <b>${esc(a.scenario)}</b> (${esc(a.area)}) — ${esc(a.why_now)} ${a.source_url?link(a.source_url,'source'):''}</li>`).join('')}${arr(W.changed).map(c=>`<li>🔄 <b>${esc(c.scenario)}</b> — ${esc(c.what_changed)} ${c.source_url?link(c.source_url,'source'):''}</li>`).join('')}</ul>`:''}
   <button class="btn sm" data-a="weeklyNow">Run the weekly check now</button></div>
-  ${groups.map(([name,fams])=>`<h3 class="stg">${esc(name)} · ${fams.filter(f=>sget(SOPE.key('variants',f))).length}/${fams.length} mapped · ${fams.filter(f=>famState(f).s===2).length} full</h3><div class="grid4">${fams.map(famCard).join('')}</div>`).join('')}</details>`;
+  ${groups.map(([name,fams],gi)=>`<details class="how" ${gi===0?'open':''}><summary><b>${esc(name)}</b>&nbsp; <span class="mut">${fams.filter(f=>famState(f).s===2).length} of ${fams.length} ready</span></summary><div class="grid4">${fams.map(famCard).join('')}</div></details>`).join('')}</details>`;
 }
 const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 
@@ -1950,9 +1952,9 @@ function mentorHtml(){
   return `<div class="card"><div class="mut">Your mentor · week ${esc(str(M.week))} · ${done} of ${tw.length} done</div><h2 style="margin:4px 0">Path to VP, the SME route</h2><p style="margin:4px 0">${esc(str(M.north_star))}</p>
   ${M.nudge?`<div class="fb info" style="margin:8px 0"><b>This week:</b> ${esc(str(M.nudge))}</div>`:''}
   ${tw.map(x=>{const k=mentorReady(x.id),u=mUrl(x.source&&x.source.url);return `<div class="turn a" style="max-width:100%;margin:10px 0"><b>${dn[x.id]?'✅ ':''}${esc(str(x.t))}</b> <span class="pill">${esc(str(x.track))}</span>
-    <p style="margin:6px 0"><b>Why now:</b> ${esc(str(x.why_now))}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">source${x.source.date?' · '+esc(str(x.source.date)):''}</a>`:''}</p>
+    <details class="how"><summary>Why now, and a VP-level answer</summary><p style="margin:6px 0"><b>Why now:</b> ${esc(str(x.why_now))}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">source${x.source.date?' · '+esc(str(x.source.date)):''}</a>`:''}</p>
     <p style="margin:6px 0"><b>A VP-level answer:</b> ${esc(str(x.vp_answer))}</p>
-    <p style="margin:6px 0"><b>Prove it this week:</b> ${esc(str(x.prove_it))}</p>
+    <p style="margin:6px 0"><b>Prove it this week:</b> ${esc(str(x.prove_it))}</p></details>
     <button class="btn sm" data-a="mentorPlay" data-id="${esc(str(x.id))}">${k>=0?'▶ Listen':'▶ Listen now'}</button> <button class="btn sm alt" data-a="mentorDone" data-id="${esc(str(x.id))}">${dn[x.id]?'Done ✓':'Mark done'}</button></div>`}).join('')}
   <details><summary>The path: ${esc(arr(M.phases).map(p=>str(p.name)).join(' → '))}</summary>${arr(M.phases).map(p=>`<div style="margin:8px 0"><b>${esc(str(p.name))}</b> <span class="mut">${esc(str(p.window))}</span><p style="margin:2px 0">${esc(str(p.goal))}</p><ul>${arr(p.proof).map(q=>`<li>${esc(str(q))}</li>`).join('')}</ul></div>`).join('')}</details>
   <details><summary>Every topic, by track (basics to VP)</summary>${arr(M.tracks).map(t=>`<div style="margin:8px 0"><b>${esc(str(t.name))}</b><p class="mut" style="margin:2px 0">${esc(str(t.why))}</p><ul>${arr(t.topics).map(q=>`<li>${esc(str(q.t))} <span class="mut">level ${esc(str(q.level))}</span></li>`).join('')}</ul></div>`).join('')}</details>
@@ -2394,6 +2396,7 @@ function bgLine(){
 
 /* ============ render + events ============ */
 const TABS=[['prep','🧭','Prep Plan','Start from zero → panel ready, any industry'],['qbank','✏️','Practice','Get asked a hard question'],['interview','🎙️','Panel Session','A tough live panel, start to finish'],['mentor','🧑‍🏫','Mentor','Be taught the topic'],['sop','📋','SOP Builder','Scenario → config, errors, fixes'],['cert','🏅','Certification','Exam-style practice + learning path'],['whatsnew','📰',"What's New in SAP",'Joule, new releases, roadmap'],['company','🏢','Company Prep','Tailor everything to a client'],['pm','🤝','Program Manager','Ulta guide: business, team, deadlines'],['notes','🗒️','My Notes','Review what you saved'],['roadmap','🗺️','Learning path','Know what to study, step by step'],['drive','🚗','Drive mode','Listen and talk: car, walk, gym']];
+const MAINT=['roadmap','qbank','mentor','sop','pm'];
 const MORE=[['knowledge','📚','Knowledge base'],['research','🔎','Research'],['course','🎓','Course'],['joule','✨','Joule'],['library','📚','Library'],['settings','⚙️','Settings']];
 views.pm=()=>window.CLASSPATH?CLASSPATH.html('ulta'):'<div class="card">The guide did not load. Reload the page.</div>';
 {const _st=views.settings;views.settings=()=>memoryCard()+_st();
@@ -2403,9 +2406,9 @@ const FROM_MANA=()=>{try{return !!sessionStorage.getItem('fromMana')}catch(e){re
 function render(){if(window.SN_DIAG&&SN_DIAG.lt!==U.tab){SN_DIAG.lt=U.tab;snStep('render '+U.tab)}
   for(const k in SPK)delete SPK[k];
   const y=window.scrollY;
-  $('#app').innerHTML=`<header><div class="kick">STUDY NOTES<span>Practice &amp; mentor workspace — runs in this browser</span></div><div class="hrow">${FROM_MANA()?'<a class="backm" href="../mana-illu/">‹ Mana Illu</a>':''}<h1>Study Notes</h1>${U.tab==='drive'||U.tab==='mentor'||U.tab==='pm'?'':'<button class="askb" data-a="fab" title="Ask the mentor">Ask</button>'}</div><p>SAP OTC mastery, from consultant to Director / VP — learn it, defend it under pressure, and stay current.</p><div class="legend"><b>Practice</b> = a hard question, with the model answer · <b>Panel Session</b> = a tough panel, then your turn · <b>Mentor</b> = a taught lesson or a full course · <b>What's New</b> = the latest SAP developments · <b>SOP Builder</b> = config, errors, fixes</div></header>
-  <nav>${TABS.map(([k,e,l,d])=>`<button class="${U.tab===k?'on':''}" data-a="tab" data-t="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</nav>
-  <div class="subnav">More tools: ${MORE.map(([k,e,l])=>`<button class="tag ${U.tab===k?'on':''}" data-a="tab" data-t="${k}">${e} ${l}</button>`).join('')}</div>
+  $('#app').innerHTML=`<header><div class="kick">STUDY NOTES<span>Practice &amp; mentor workspace — runs in this browser</span></div><div class="hrow">${FROM_MANA()?'<a class="backm" href="../mana-illu/">‹ Mana Illu</a>':''}<h1>Study Notes</h1>${U.tab==='drive'||U.tab==='mentor'||U.tab==='pm'?'':'<button class="askb" data-a="fab" title="Ask the mentor">Ask</button>'}</div></header>
+  <nav>${MAINT.map(k=>{const t=TABS.find(x=>x[0]===k);return `<button class="${U.tab===k?'on':''}" data-a="tab" data-t="${k}"><b>${k==='roadmap'?'Learn':t[2]}</b></button>`}).join('')}<button class="${MAINT.includes(U.tab)?'':'on'}" data-a="moreT" aria-expanded="${!!U.more}"><b>${MAINT.includes(U.tab)?'More':esc(tabLabel())} ${U.more?'▴':'▾'}</b></button></nav>
+  ${U.more?`<div class="moreg">${TABS.filter(x=>!MAINT.includes(x[0])).concat(MORE).map(([k,e,l])=>`<button class="tag ${U.tab===k?'on':''}" data-a="tab" data-t="${k}">${e} ${l}</button>`).join('')}</div>`:''}
   <main>${U.tab==='pm'||U.tab==='roadmap'?'':loStrip()}${U.load?`<div class="load">⏳ ${esc(U.load)}</div>`:''}${views[U.tab]()}${U.tab==='roadmap'?loStrip():''}${U.tab==='pm'?'':topStrip()}</main>`;
   const r=$('#restore');if(r)r.onchange=restoreFile;
   const c=$('#chat');if(c)c.scrollTop=c.scrollHeight;
@@ -2430,7 +2433,7 @@ const A={
   drvRec:async d=>{if(!POD.idx)await podLoad();driveStop();U.m.podG=d.g||'all';const L=podList();const k=Math.max(0,L.findIndex(x=>!(S.podDone||{})[x.id]));podPlay(k)},
   podPlay:d=>podPlay(+d.i),podNext:()=>podStep(POD.qi+1),podPrev:()=>podStep(Math.max(0,POD.qi-1)),sessMin:d=>{S.set.sessMin=Number(d.v);save();const t=POD.q[POD.qi];if(t){const a=podAudio(),pos=a.currentTime,k=t.k,id=t.id;POD.q=podQueue(k);const j=POD.q.findIndex(q=>q.id===id);if(j>=0){POD.qi=j}else{podStep(0);return}}render()},podG:d=>{U.m.podG=d.k;POD.cur=-1;render()},
   podToggle:()=>{const a=podAudio();if(a.paused)a.play().catch(()=>{});else a.pause()},podSeek:d=>{const a=podAudio();a.currentTime=Math.max(0,a.currentTime+Number(d.s))},
-  tab:d=>{if(d.t==='knowledge')U.kbIdx=null;go(d.t)},
+  tab:d=>{if(d.t==='knowledge')U.kbIdx=null;U.more=false;go(d.t)},
   drvList:d=>driveStart(d.k),drvNext:()=>driveSkip(1),drvPrev:()=>driveSkip(-1),drvStop:driveStop,
   drvVoice:(d,el)=>{S.set.driveVoice=!S.set.driveVoice;save();if(S.set.driveVoice&&SRX()){try{const r=new (SRX())();r.onresult=()=>{};r.onerror=()=>{};r.start();setTimeout(()=>{try{r.stop()}catch(e){}},300)}catch(e){}}render()},
   drvRate:d=>{S.set.rate=Number(d.r);save();render()},
@@ -3006,7 +3009,7 @@ function stgBar(){const b=document.getElementById('mpbar');if(b&&b.style.display
     if(r){const S=stgNow();r.style.display=S?'block':'none';if(S)stgPaint(r,S)}}
   const v=document.getElementById('loviz');if(v&&v.style.display!=='none'&&LO.fl){try{gdFlow(v,[(v.querySelector('.vc')||{}).textContent||''])}catch(e){}try{gdScene(v)}catch(e){}}}
 
-Object.assign(A,{loBig:()=>{if(!LO.mapOn){LO.mapOn=true;LO.flFor=null;LO.big=false}LO.big=!LO.big;if(!LO.big)fsExit();loViz();const v=document.getElementById('loviz');if(v){const b=v.querySelector('.gdv');if(b)b.dataset.k=''}stgBar()}});
+Object.assign(A,{moreT:()=>{U.more=!U.more;render()},loBig:()=>{if(!LO.mapOn){LO.mapOn=true;LO.flFor=null;LO.big=false}LO.big=!LO.big;if(!LO.big)fsExit();loViz();const v=document.getElementById('loviz');if(v){const b=v.querySelector('.gdv');if(b)b.dataset.k=''}stgBar()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&LO.big){LO.big=false;loViz()}});
 
 /* Always the newest version: check the live page every 3 minutes and when the app comes back to the screen; if it changed, show an update bar (one tap reloads). */
