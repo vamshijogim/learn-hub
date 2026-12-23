@@ -146,7 +146,7 @@
       a.textContent = t; a.style.whiteSpace = 'pre-wrap'; H.push({ w: 'me', t: q }, { w: 'c', t }); H = H.slice(-12);
       a.insertAdjacentHTML('afterend', '<div class="kk-row"><button class="kk-b alt kz-n">Save in My notes</button><button class="kk-b alt kz-v">Read it aloud</button></div>'); $(d, '.kz-n').onclick = () => addNote(last, t); $(d, '.kz-v').onclick = () => speak(t);
       d.insertAdjacentHTML('beforeend', checks(['Can you say the answer in one sentence, without looking?', 'Could you explain it or solve one on your own?'], 'You\'ve got it. Say it out loud to someone today.', 'That\'s normal. Let\'s try another way.', 1)); wire(d, () => ask('Explain it again in a simpler way, with an everyday example.', 'simpler')); return t; };
-    $(m, '.kz-g').onclick = () => { const q = I.value; if (q.trim() && !busy) { I.value = ''; ask(q); } }; I.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $(m, '.kz-g').click(); } };
+    $(m, '.kz-g').onclick = () => { const q = I.value; if (!q.trim()) { I.placeholder = 'Type your question here first, then tap Ask.'; I.focus(); return; } if (!busy) { I.value = ''; ask(q); } }; I.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $(m, '.kz-g').click(); } };
     on(m, '[data-x]', e => { const q = I.value.trim(); if (q) { I.value = ''; last = q; ask(e.dataset.x, e.textContent.toLowerCase()); } else if (last) ask(e.dataset.x, e.textContent.toLowerCase()); else { I.focus(); say('Type your question first'); } });
     if (seed) ask(seed); else if (voice && T) T.click();
   }
