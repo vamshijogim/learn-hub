@@ -36,7 +36,7 @@
     if (!document.getElementById('clcss')) { const s = document.createElement('style'); s.id = 'clcss'; s.textContent = CSS; document.head.append(s); }
     const skin = /^(sparkle|manga|studio)$/.test(window.CX_SKIN || '') ? window.CX_SKIN : 'studio', P = window.CXS.pal[skin], N = c.steps.length, node = i => (c.nodes || []).find(n => n.id === c.steps[i].n) || {};
     const ov = document.createElement('div'), was = document.activeElement, bodyO = document.body.style.overflow; ov.className = 'cl'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', c.title);
-    Object.entries({ b: P.bg, b2: P.bg2, k: P.ink, m: P.mute, a: P.A, y: P.B, g: P.D, r: P.R }).forEach(([k, v]) => ov.style.setProperty('--' + k, v)); if (skin === 'sparkle') ov.style.setProperty('--a', P.C); if (skin === 'manga') ov.style.setProperty('--a', P.B);
+    Object.entries({ b: P.bg, b2: P.bg2, k: P.ink, m: P.mute, a: P.A, y: P.B, g: P.D, r: P.R }).forEach(([k, v]) => ov.style.setProperty('--' + k, v)); if (skin === 'sparkle') ov.style.setProperty('--a', P.C); if (skin === 'manga') ov.style.setProperty('--a', P.A);
     ov.innerHTML = `<div class="cl-t"><h2>${esc(c.title)}<small>${esc(c.subj || 'Lesson')}</small></h2><button class="cl-i" data-k="voice"></button><button class="cl-i" data-k="close" aria-label="Close lesson">${ic('x')}</button></div>
 <div class="cl-p">${c.steps.map((s, i) => `<button data-s="${i}" aria-label="Step ${i + 1}: ${esc(node(i).label || '')}"><i></i></button>`).join('')}</div>
 <div class="cl-m two"><div class="cl-s"></div><div class="cl-w" aria-live="polite"><b></b><p></p></div></div>

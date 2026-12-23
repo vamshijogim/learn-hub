@@ -7,8 +7,8 @@
   const W = 360, H = 300, PI = Math.PI;
   const PAL = {
     studio: { bg: '#0f1729', bg2: '#16213a', ink: '#f4f7fb', mute: '#93a1ba', grid: 'rgba(147,161,186,.15)', A: '#4cc2ff', B: '#ffc24b', C: '#ff7eb6', D: '#5ce0a0', R: '#ff7b72' },
-    manga: { bg: '#121216', bg2: '#1e1e25', ink: '#ffffff', mute: '#a3a3b0', grid: 'rgba(255,255,255,.11)', A: '#4cc9f0', B: '#ffd23f', C: '#ff5d7d', D: '#74e39a', R: '#ff6b5e' },
-    sparkle: { bg: '#22123a', bg2: '#311b52', ink: '#fff7fd', mute: '#c0a9d8', grid: 'rgba(255,214,239,.13)', A: '#8fd9ff', B: '#ffd479', C: '#ff93cc', D: '#93efb6', R: '#ff8f84' } };
+    manga: { bg: '#ffffff', bg2: '#f1f1f6', ink: '#1d1d1f', mute: '#63636a', grid: 'rgba(0,0,0,.08)', A: '#0a66c2', B: '#a35c00', C: '#c2185b', D: '#1b7f3b', R: '#cf2a27' },
+    sparkle: { bg: '#ffffff', bg2: '#f1f1f6', ink: '#1d1d1f', mute: '#63636a', grid: 'rgba(0,0,0,.08)', A: '#0a66c2', B: '#a35c00', C: '#c2185b', D: '#1b7f3b', R: '#cf2a27' } };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, p) => a + (b - a) * p, ez = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
   const seq = (t, s, d) => ez(clamp((t - s) / (d || .6), 0, 1)), rnd = (v, n) => { const m = Math.pow(10, n || 0), r = Math.round(v * m) / m; return (Object.is(r, -0) ? 0 : r).toFixed(n || 0).replace('-', '−'); };
   const F = '"Inter",system-ui,-apple-system,"Segoe UI",sans-serif';

@@ -317,7 +317,8 @@
     c.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r; if (r === 'x') return c.remove();
       if (r === 'up' || r === 'down') { c.innerHTML = `<b>${r === 'up' ? 'Nice! 🙌' : 'Thanks for telling me.'}</b><input class="kk-note" maxlength="200" placeholder="${r === 'up' ? 'What did you like? (optional)' : 'What would make it better? (optional)'}"><span class="kk-mu" style="font-size:12px">Dad reads these notes to improve your app.</span><span class="kk-row" style="margin:6px 0 0"><button class="kk-b" data-r="send">Send</button></span>`; c.dataset.v = r; return; }
       if (r === 'send') { const note = (c.querySelector('input') || {}).value || ''; bump((t, u) => { u.fb.push({ id: Date.now().toString(36), d: today(), r: c.dataset.v, w: String(what || '').slice(0, 60), note: note.trim().slice(0, 200) }); u.fb = u.fb.slice(-10); }); c.innerHTML = '<b>Sent 💜</b>'; setTimeout(() => { if (!host) c.remove(); }, 1500); flush(); } });
-    (host || document.body).append(c); if (!host) setTimeout(() => { if (c.isConnected && !c.dataset.v) c.remove(); }, 15000); }
+    (host || document.body).append(c); if (!host) { const off = e => { if (c.isConnected && c.contains(e.target)) return; if (!c.dataset.v) c.remove(); if (!c.isConnected) ['pointerdown', 'wheel', 'touchmove'].forEach(n => removeEventListener(n, off, true)); }; ['pointerdown', 'wheel', 'touchmove'].forEach(n => addEventListener(n, off, { passive: true, capture: true })); }
+    if (!host) setTimeout(() => { if (c.isConnected && !c.dataset.v) c.remove(); }, 15000); }
   if (window.CX && !CX._kk) { const o = CX.open; CX._kk = 1; CX.open = function (id, cb) { const t = id && typeof id === 'object' ? id.title : id; bump(x => { x.les++; }); track('Lesson');
       return o.call(CX, id, function () { try { cb && cb.apply(this, arguments); } finally { setTimeout(() => rate('Lesson: ' + t), 400); } }); }; }
 
