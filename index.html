@@ -2413,7 +2413,7 @@ const WN={L:[],get(){try{return JSON.parse(localStorage.getItem('wn.seen'))||{}}
 fetch('whatsnew.json?'+Math.floor(Date.now()/6e5),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;WN.L=j.items;const h=/^#new-(\w+)$/.exec(location.hash);if(h&&views[h[1]]){history.replaceState(null,'',location.pathname);go(h[1]);wnTo(h[1])}else if(WN.fresh().length)render()}).catch(()=>{});
 const wnTo=t=>{if(t==='roadmap')setTimeout(()=>{const e=$('.pp');if(e)e.scrollIntoView({block:'start'})},500)};
 const wnCard=()=>U.wn&&WN.L.length?`<div class="card"><h2>New in Study Notes</h2>${WN.L.map(x=>`<button class="opt" data-a="wnGo" data-id="${esc(x.id)}"><b>${esc(x.t)}</b><br><span class="mut">${esc(x.w)}</span></button>`).join('')}<button class="btn sm alt" data-a="wnAll">Mark all as seen</button></div>`:'';
-const FROM_MANA=()=>{try{return !!sessionStorage.getItem('fromMana')}catch(e){return false}};
+const FROM_MANA=()=>{try{return window.top===window.self&&!!(sessionStorage.getItem('fromMana')||localStorage.getItem('mana.k'))}catch(e){return false}}; // on any device where Mana Illu is set up
 function render(){if(window.SN_DIAG&&SN_DIAG.lt!==U.tab){SN_DIAG.lt=U.tab;snStep('render '+U.tab)}
   for(const k in SPK)delete SPK[k];
   const y=window.scrollY;
