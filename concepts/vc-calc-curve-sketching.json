@@ -1,0 +1,219 @@
+{
+ "id": "vc-calc-curve-sketching",
+ "track": "cls",
+ "subj": "Calculus",
+ "title": "Curve Sketching",
+ "hook": "Two small questions let you draw almost any curve.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Up or down?",
+   "sub": "",
+   "detail": "The first derivative tells you the direction. Positive means the curve climbs. Negative means it falls."
+  },
+  {
+   "id": "s2",
+   "label": "Flat spots",
+   "sub": "",
+   "detail": "Where the slope is zero, the curve may turn. Those points are possible peaks and valleys."
+  },
+  {
+   "id": "s3",
+   "label": "Smile or frown",
+   "sub": "",
+   "detail": "The second derivative tells you how it bends. Positive bends like a smile. Negative bends like a frown."
+  },
+  {
+   "id": "s4",
+   "label": "Where the bend flips",
+   "sub": "",
+   "detail": "The point where a frown becomes a smile is an inflection point. Here it is at zero."
+  },
+  {
+   "id": "s5",
+   "label": "The recipe",
+   "sub": "",
+   "detail": "Find where the slope is zero. Check the signs in between. Check the bend. Then draw it with confidence."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "The first derivative tells you the direction. Positive means the curve climbs. Negative means it falls.",
+   "v": [
+    "graph",
+    {
+     "t": "Follow the slope",
+     "f": [
+      [
+       "x^3/3-x",
+       ""
+      ]
+     ],
+     "x": [
+      -2.5,
+      2.5
+     ],
+     "y": [
+      -2,
+      2
+     ],
+     "tan": "x^3/3-x"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Where the slope is zero, the curve may turn. Those points are possible peaks and valleys.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "x^3/3-x",
+       ""
+      ]
+     ],
+     "x": [
+      -2.5,
+      2.5
+     ],
+     "y": [
+      -2,
+      2
+     ],
+     "pt": [
+      [
+       -1,
+       0.667,
+       "peak"
+      ],
+      [
+       1,
+       -0.667,
+       "valley"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "The second derivative tells you how it bends. Positive bends like a smile. Negative bends like a frown.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "0.4*x^2-1.5",
+       "smile"
+      ],
+      [
+       "1.5-0.4*x^2",
+       "frown"
+      ]
+     ],
+     "x": [
+      -3,
+      3
+     ],
+     "y": [
+      -2.5,
+      2.5
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "The point where a frown becomes a smile is an inflection point. Here it is at zero.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "x^3/3-x",
+       ""
+      ]
+     ],
+     "x": [
+      -2.5,
+      2.5
+     ],
+     "y": [
+      -2,
+      2
+     ],
+     "pt": [
+      [
+       0,
+       0,
+       "bend flips"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Find where the slope is zero. Check the signs in between. Check the bend. Then draw it with confidence.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Solve f′ = 0",
+      "Sign of f′: up or down",
+      "Sign of f″: smile or frown",
+      "Draw it"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "f′ = 0 and f″ is positive. What is this point?",
+   [
+    "A peak",
+    "A valley",
+    "An inflection point"
+   ],
+   1,
+   "Flat, and bending like a smile, means the bottom of a valley."
+  ],
+  [
+   "f′ is negative on an interval. What does f do?",
+   [
+    "It is below zero",
+    "It bends down",
+    "It goes down"
+   ],
+   2,
+   "f′ is the slope, and a negative slope means going down."
+  ]
+ ],
+ "tip": "First derivative: up or down. Second: smile or frown.",
+ "date": "2026-12-23"
+}

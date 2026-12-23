@@ -1,0 +1,142 @@
+{
+ "id": "vc-stats-joint-distributions",
+ "track": "cls",
+ "subj": "Statistics",
+ "title": "Joint Distributions",
+ "hook": "Sleep and grades: two random things in one table.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "One table, two things",
+   "sub": "",
+   "detail": "Put one quantity across and the other down. Each box holds the chance of that exact pair, and all boxes add to 1."
+  },
+  {
+   "id": "s2",
+   "label": "Forget one",
+   "sub": "",
+   "detail": "Want the chance of good sleep alone? Add along its row: 0.2 plus 0.4 is 0.6. That is called a marginal."
+  },
+  {
+   "id": "s3",
+   "label": "Zoom in on a row",
+   "sub": "",
+   "detail": "Now you know the person slept well. Keep only that row, and divide by its total so it adds to 1 again."
+  },
+  {
+   "id": "s4",
+   "label": "Are they independent?",
+   "sub": "",
+   "detail": "If they were, each box would be its row total times its column total. Here 0.6 times 0.5 is 0.3, but the box says 0.4. So they are linked."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Put one quantity across and the other down. Each box holds the chance of that exact pair, and all boxes add to 1.",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       0.3,
+       0.1
+      ],
+      [
+       0.2,
+       0.4
+      ]
+     ],
+     "l": "Rows: sleep. Columns: grades."
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Want the chance of good sleep alone? Add along its row: 0.2 plus 0.4 is 0.6. That is called a marginal.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "0.2 + 0.4",
+      "P(good sleep) = 0.6"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Now you know the person slept well. Keep only that row, and divide by its total so it adds to 1 again.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "0.4 ÷ 0.6",
+      "P(good grade | good sleep)",
+      "≈ 0.67"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "If they were, each box would be its row total times its column total. Here 0.6 times 0.5 is 0.3, but the box says 0.4. So they are linked.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "If independent",
+      "0.6 × 0.5",
+      "0.30"
+     ],
+     "b": [
+      "In the table",
+      "good and good",
+      "0.40"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "How do you get the chance of one variable alone?",
+   [
+    "Multiply all boxes",
+    "Add over the other one",
+    "Take the largest box"
+   ],
+   1,
+   "Adding over the other variable gives the marginal."
+  ],
+  [
+   "All the boxes of a joint table add to:",
+   [
+    "0",
+    "The number of boxes",
+    "1"
+   ],
+   2,
+   "Something has to happen, so the total is 1."
+  ]
+ ],
+ "tip": "Add across a row to forget one of them.",
+ "date": "2026-12-23"
+}

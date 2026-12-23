@@ -1,0 +1,152 @@
+{
+ "id": "vc-stats-poisson-distribution",
+ "track": "cls",
+ "subj": "Statistics",
+ "title": "Poisson Distribution",
+ "hook": "How many texts will you get in the next hour?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Rare events, many chances",
+   "sub": "",
+   "detail": "Texts, goals, typing mistakes. Lots of moments when one could happen, a tiny chance at each. Only the average matters."
+  },
+  {
+   "id": "s2",
+   "label": "The shape",
+   "sub": "",
+   "detail": "With an average of 3 an hour, two or three are most likely. Zero happens, but only 5 times in 100."
+  },
+  {
+   "id": "s3",
+   "label": "The formula",
+   "sub": "",
+   "detail": "Here is the machine behind it. Lambda is the average, and k is the number you are asking about."
+  },
+  {
+   "id": "s4",
+   "label": "Change the time",
+   "sub": "",
+   "detail": "Twice the time, twice the average. Three an hour means six in two hours. Then use the same formula."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Texts, goals, typing mistakes. Lots of moments when one could happen, a tiny chance at each. Only the average matters.",
+   "v": [
+    "dots",
+    {
+     "n": 120,
+     "on": 3,
+     "c": 20,
+     "l": "120 half-minutes, about 3 texts"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "With an average of 3 an hour, two or three are most likely. Zero happens, but only 5 times in 100.",
+   "v": [
+    "dist",
+    {
+     "k": "bars",
+     "d": [
+      0.05,
+      0.149,
+      0.224,
+      0.224,
+      0.168,
+      0.101,
+      0.05,
+      0.022
+     ],
+     "hot": [
+      2,
+      3
+     ],
+     "t": "Average 3 per hour"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Here is the machine behind it. Lambda is the average, and k is the number you are asking about.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "P(k) = e^(−λ) · λ^k ÷ k!",
+      "λ = 3, k = 0",
+      "e^(−3) ≈ 0.05"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Twice the time, twice the average. Three an hour means six in two hours. Then use the same formula.",
+   "v": [
+    "bars",
+    {
+     "t": "Average count",
+     "d": [
+      [
+       "1 hour",
+       3
+      ],
+      [
+       "2 hours",
+       6
+      ],
+      [
+       "4 hours",
+       12
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "A shop gets 4 calls an hour. What average do you use for 30 minutes?",
+   [
+    "4",
+    "8",
+    "2"
+   ],
+   2,
+   "Half the time, half the average."
+  ],
+  [
+   "Which one fits Poisson?",
+   [
+    "Goals in a match",
+    "The height of students",
+    "One coin flip"
+   ],
+   0,
+   "Many moments, each with a small chance of a goal."
+  ]
+ ],
+ "tip": "Many small chances, each unlikely, one average: think Poisson.",
+ "date": "2026-12-23"
+}

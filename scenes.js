@@ -359,7 +359,7 @@
 
   /* ---------- engine ---------- */
   function mount(host, c, skin, onTouch) {
-    const P = PAL[skin] || PAL.studio, sc = S[c.id] || pathScene(c), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const P = PAL[skin] || PAL.studio, sc = S[c.id] || (window.CXK && window.CXK.scene(c)) || pathScene(c), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
     host.innerHTML = '<canvas class="cx-cv" role="img"></canvas><div class="cx-sl" hidden><label><span></span><input type="range"></label></div>';
     const cv = host.querySelector('canvas'), x = cv.getContext('2d'), g = pen(x, P), sl = host.querySelector('.cx-sl'), inp = sl.querySelector('input');
     let k = 0, cur = {}, from = {}, to = {}, t0 = performance.now(), T0 = t0, last = t0, raf = 0, drag = null, dT0 = 0; const s = {};

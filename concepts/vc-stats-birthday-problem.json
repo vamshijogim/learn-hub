@@ -1,0 +1,162 @@
+{
+ "id": "vc-stats-birthday-problem",
+ "track": "cls",
+ "subj": "Statistics",
+ "title": "Birthday Problem",
+ "hook": "In a room of 23 people, two probably share a birthday.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The surprise",
+   "sub": "",
+   "detail": "How many people until a shared birthday is more likely than not? Most people guess 180. The answer is 23."
+  },
+  {
+   "id": "s2",
+   "label": "Count pairs, not people",
+   "sub": "",
+   "detail": "It feels wrong because you think about your own birthday. But any pair can match, and 23 people make 253 pairs."
+  },
+  {
+   "id": "s3",
+   "label": "Turn it around",
+   "sub": "",
+   "detail": "At least one match is messy to count. So count no match at all: everyone has a different day. Then subtract from one."
+  },
+  {
+   "id": "s4",
+   "label": "It rises fast",
+   "sub": "",
+   "detail": "Watch the curve. Slow at first, then steep, because every new person makes a pair with everyone already in the room."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "How many people until a shared birthday is more likely than not? Most people guess 180. The answer is 23.",
+   "v": [
+    "bars",
+    {
+     "t": "Chance of a shared birthday",
+     "d": [
+      [
+       "10 people",
+       12
+      ],
+      [
+       "23 people",
+       51
+      ],
+      [
+       "40 people",
+       89
+      ],
+      [
+       "60 people",
+       99
+      ]
+     ],
+     "u": "%"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "It feels wrong because you think about your own birthday. But any pair can match, and 23 people make 253 pairs.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "23 people",
+      "23 × 22 ÷ 2",
+      "= 253 pairs"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "At least one match is messy to count. So count no match at all: everyone has a different day. Then subtract from one.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "365/365 × 364/365 × 363/365 …",
+      "after 23 people ≈ 0.49",
+      "1 − 0.49 = 0.51"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Watch the curve. Slow at first, then steep, because every new person makes a pair with everyone already in the room.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "1-exp(-x*x/730)",
+       "chance"
+      ]
+     ],
+     "x": [
+      0,
+      70
+     ],
+     "y": [
+      0,
+      1
+     ],
+     "go": "1-exp(-x*x/730)",
+     "xl": "people",
+     "v": [
+      23,
+      "23"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why does 23 people give such a high chance?",
+   [
+    "23 is half of 46",
+    "There are 253 pairs",
+    "Birthdays bunch up in summer"
+   ],
+   1,
+   "Every pair is another chance to match."
+  ],
+  [
+   "The chance of no match is 0.11. What is the chance of at least one match?",
+   [
+    "0.11",
+    "0.5",
+    "0.89"
+   ],
+   2,
+   "1 minus 0.11 is 0.89."
+  ]
+ ],
+ "tip": "When \"at least one\" is hard, work out \"none\" and subtract from 1.",
+ "date": "2026-12-23"
+}

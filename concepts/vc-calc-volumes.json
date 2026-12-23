@@ -1,0 +1,169 @@
+{
+ "id": "vc-calc-volumes",
+ "track": "cls",
+ "subj": "Calculus",
+ "title": "Volumes",
+ "hook": "Spin a curve around a line and it becomes a solid. Now slice it like bread.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Spin it",
+   "sub": "",
+   "detail": "Take the curve root x and spin it around the axis. It sweeps out a solid shape, like a bowl on its side."
+  },
+  {
+   "id": "s2",
+   "label": "Slice it",
+   "sub": "",
+   "detail": "Cut across it and each slice is a thin disk. Its radius is the height of the curve."
+  },
+  {
+   "id": "s3",
+   "label": "Add the disks",
+   "sub": "",
+   "detail": "Integrate from 0 to 4. Pi times x squared over 2 gives 8 pi, which is about 25."
+  },
+  {
+   "id": "s4",
+   "label": "Washers",
+   "sub": "",
+   "detail": "If the solid has a hole, each slice is a ring. Take the outer disk and subtract the inner one."
+  },
+  {
+   "id": "s5",
+   "label": "Shells",
+   "sub": "",
+   "detail": "Sometimes it is easier to use thin tubes. Unroll a tube and it is a flat sheet: circumference, times height, times thickness."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Take the curve root x and spin it around the axis. It sweeps out a solid shape, like a bowl on its side.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "sqrt(x)",
+       "√x"
+      ],
+      [
+       "-sqrt(x)",
+       ""
+      ]
+     ],
+     "x": [
+      0,
+      4.5
+     ],
+     "y": [
+      -2.6,
+      2.6
+     ],
+     "go": "sqrt(x)"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Cut across it and each slice is a thin disk. Its radius is the height of the curve.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "radius = √x",
+      "area = π (√x)² = π x",
+      "slice = π x dx"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Integrate from 0 to 4. Pi times x squared over 2 gives 8 pi, which is about 25.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "V = ∫₀⁴ π x dx",
+      "= π × 16 / 2",
+      "= 8π ≈ 25.1"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "If the solid has a hole, each slice is a ring. Take the outer disk and subtract the inner one.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "ring area = π R² − π r²",
+      "V = ∫ π (R² − r²) dx"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Sometimes it is easier to use thin tubes. Unroll a tube and it is a flat sheet: circumference, times height, times thickness.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "2π r × height × dr",
+      "V = ∫ 2π r h dr"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Slices across the axis have a hole. Which method?",
+   [
+    "Disks",
+    "Washers",
+    "Substitution"
+   ],
+   1,
+   "Subtract the inner disk from the outer one."
+  ],
+  [
+   "A disk's radius is 3 and its thickness dx. What is its volume?",
+   [
+    "6π dx",
+    "3π dx",
+    "9π dx"
+   ],
+   2,
+   "π r² dx = π × 9 dx."
+  ]
+ ],
+ "tip": "Disk: π r² times thickness. Add the disks.",
+ "date": "2026-12-23"
+}

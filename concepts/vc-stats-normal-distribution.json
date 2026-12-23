@@ -1,0 +1,134 @@
+{
+ "id": "vc-stats-normal-distribution",
+ "track": "cls",
+ "subj": "Statistics",
+ "title": "Normal Distribution",
+ "hook": "Heights, scores, errors: why does the same bell keep showing up?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The bell",
+   "sub": "",
+   "detail": "Most values sit near the middle, and fewer sit far away, equally on both sides. The middle is the mean."
+  },
+  {
+   "id": "s2",
+   "label": "The width",
+   "sub": "",
+   "detail": "The standard deviation is one step away from the middle. A bigger step makes a wider, flatter bell."
+  },
+  {
+   "id": "s3",
+   "label": "68, 95, 99.7",
+   "sub": "",
+   "detail": "About 68 percent of values fall within one step of the middle, 95 within two, and nearly all within three."
+  },
+  {
+   "id": "s4",
+   "label": "The z-score",
+   "sub": "",
+   "detail": "How unusual is a score of 650 if the mean is 500 and one step is 100? It is one and a half steps up. That number is the z-score."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Most values sit near the middle, and fewer sit far away, equally on both sides. The middle is the mean.",
+   "v": [
+    "dist",
+    {
+     "m": 0,
+     "s": 1,
+     "t": "The bell curve"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "The standard deviation is one step away from the middle. A bigger step makes a wider, flatter bell.",
+   "v": [
+    "dist",
+    {
+     "m": 0,
+     "s": 1,
+     "two": [
+      0,
+      1.8
+     ],
+     "t": "Same middle, wider spread"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "About 68 percent of values fall within one step of the middle, 95 within two, and nearly all within three.",
+   "v": [
+    "dist",
+    {
+     "m": 0,
+     "s": 1,
+     "shade": [
+      -1,
+      1
+     ],
+     "l": "68% within one step"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "How unusual is a score of 650 if the mean is 500 and one step is 100? It is one and a half steps up. That number is the z-score.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "z = (650 − 500) ÷ 100",
+      "z = 1.5",
+      "better than about 93%"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Mean 70, standard deviation 5. About 95% of values lie between:",
+   [
+    "65 and 75",
+    "60 and 80",
+    "55 and 85"
+   ],
+   1,
+   "Two steps each way: 70 − 10 and 70 + 10."
+  ],
+  [
+   "What is the z-score of a value equal to the mean?",
+   [
+    "1",
+    "50",
+    "0"
+   ],
+   2,
+   "It is zero steps from the middle."
+  ]
+ ],
+ "tip": "68, 95, 99.7: within 1, 2 and 3 steps of the middle.",
+ "date": "2026-12-23"
+}

@@ -1,0 +1,181 @@
+{
+ "id": "vc-physics-friction",
+ "track": "cls",
+ "subj": "Physics",
+ "title": "Friction",
+ "hook": "Pushing a heavy box is hardest at the very start. Why does it get easier?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Friction matches you",
+   "sub": "",
+   "detail": "Push a heavy box gently and it stays. Friction pushes back exactly as hard as you do. Push harder, and friction grows to match."
+  },
+  {
+   "id": "s2",
+   "label": "Up to a limit",
+   "sub": "",
+   "detail": "But friction has a maximum. When you pass it the box jumps loose, and the friction while sliding is smaller."
+  },
+  {
+   "id": "s3",
+   "label": "What sets the limit",
+   "sub": "",
+   "detail": "The limit is a number for the two surfaces, called mu, times how hard they press together. The contact area does not matter much."
+  },
+  {
+   "id": "s4",
+   "label": "On a slope",
+   "sub": "",
+   "detail": "Tilt a board slowly until a block slides. At that angle, mu equals the tangent of the angle. You can measure friction with a board and a protractor."
+  },
+  {
+   "id": "s5",
+   "label": "Friction is useful",
+   "sub": "",
+   "detail": "Without friction you could not walk. Your foot pushes back on the ground, and friction pushes you forward. A car's tires work the same way."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Push a heavy box gently and it stays. Friction pushes back exactly as hard as you do. Push harder, and friction grows to match.",
+   "v": [
+    "move",
+    {
+     "k": "push",
+     "m": "box",
+     "F": [
+      [
+       "your push",
+       0
+      ],
+      [
+       "friction",
+       180
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "But friction has a maximum. When you pass it the box jumps loose, and the friction while sliding is smaller.",
+   "v": [
+    "graph",
+    {
+     "t": "Friction as you push harder",
+     "f": [
+      [
+       "x*(1-step(x-6))+4.5*step(x-6)",
+       "friction"
+      ]
+     ],
+     "x": [
+      0,
+      10
+     ],
+     "y": [
+      0,
+      8
+     ],
+     "xl": "your push (N)",
+     "yl": "N",
+     "pt": [
+      [
+       6,
+       6,
+       "it slips here"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "The limit is a number for the two surfaces, called mu, times how hard they press together. The contact area does not matter much.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "limit = μ × N",
+      "sliding = μₖ × N",
+      "μₖ is smaller than μ"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Tilt a board slowly until a block slides. At that angle, mu equals the tangent of the angle. You can measure friction with a board and a protractor.",
+   "v": [
+    "move",
+    {
+     "k": "incline",
+     "deg": 27
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Without friction you could not walk. Your foot pushes back on the ground, and friction pushes you forward. A car's tires work the same way.",
+   "v": [
+    "words",
+    {
+     "e": "👟",
+     "w": [
+      "Foot pushes back",
+      "Friction pushes you forward",
+      "On ice, it cannot"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "You push a box with 20 N and it does not move. How big is friction?",
+   [
+    "Zero",
+    "More than 20 N",
+    "20 N"
+   ],
+   2,
+   "The box is still, so the forces balance. Friction is exactly 20 N."
+  ],
+  [
+   "Why is a box easier to keep moving than to start?",
+   [
+    "Sliding friction is smaller",
+    "It gets lighter",
+    "Its mass drops"
+   ],
+   0,
+   "The sliding value μₖ is smaller than the value that holds it still."
+  ]
+ ],
+ "tip": "Friction matches your push until its limit, then drops when things slide.",
+ "date": "2026-12-23"
+}

@@ -1,0 +1,161 @@
+{
+ "id": "vc-stats-probability-counting",
+ "track": "cls",
+ "subj": "Statistics",
+ "title": "Probability & Counting",
+ "hook": "Two dice, one question: how often do they add to 7? Count, then divide.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "List every case",
+   "sub": "",
+   "detail": "Roll two dice. The first can land 6 ways, and for each of those the second can land 6 ways. That makes 6 times 6, so 36 equal cases."
+  },
+  {
+   "id": "s2",
+   "label": "Count the ones you want",
+   "sub": "",
+   "detail": "Which pairs add to 7? One and six, two and five, three and four, and the same three pairs swapped. That is 6 cases out of 36."
+  },
+  {
+   "id": "s3",
+   "label": "Multiply the choices",
+   "sub": "",
+   "detail": "Counting by hand gets slow. If you make choices one after another, multiply them. Three shirts, two pants and two shoes make twelve outfits."
+  },
+  {
+   "id": "s4",
+   "label": "Does order matter?",
+   "sub": "",
+   "detail": "Picking a president and a deputy: order matters. Picking two friends for a movie: it does not, so divide by the number of ways to swap them."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Roll two dice. The first can land 6 ways, and for each of those the second can land 6 ways. That makes 6 times 6, so 36 equal cases.",
+   "v": [
+    "dots",
+    {
+     "n": 36,
+     "on": 36,
+     "c": 6,
+     "l": "6 × 6 = 36 equal cases"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Which pairs add to 7? One and six, two and five, three and four, and the same three pairs swapped. That is 6 cases out of 36.",
+   "v": [
+    "dots",
+    {
+     "n": 36,
+     "on": 6,
+     "c": 6,
+     "l": "6 of 36 = 1/6"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Counting by hand gets slow. If you make choices one after another, multiply them. Three shirts, two pants and two shoes make twelve outfits.",
+   "v": [
+    "tree",
+    {
+     "r": "Shirt",
+     "b": [
+      [
+       "",
+       "Pants A",
+       [
+        [
+         "",
+         "Shoes 1"
+        ],
+        [
+         "",
+         "Shoes 2"
+        ]
+       ]
+      ],
+      [
+       "",
+       "Pants B",
+       [
+        [
+         "",
+         "Shoes 1"
+        ],
+        [
+         "",
+         "Shoes 2"
+        ]
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Picking a president and a deputy: order matters. Picking two friends for a movie: it does not, so divide by the number of ways to swap them.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Order matters",
+      "5 × 4",
+      "= 20 ways"
+     ],
+     "b": [
+      "Order does not",
+      "5 × 4 ÷ 2",
+      "= 10 pairs"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "You flip a coin 3 times. How many different results are there?",
+   [
+    "8",
+    "6",
+    "3"
+   ],
+   0,
+   "Two choices each time: 2 × 2 × 2 = 8."
+  ],
+  [
+   "What is the chance that two dice add to 7?",
+   [
+    "1/12",
+    "1/6",
+    "7/36"
+   ],
+   1,
+   "Six of the 36 equal cases add to 7."
+  ]
+ ],
+ "tip": "Probability = ways you want ÷ all equally likely ways.",
+ "date": "2026-12-23"
+}

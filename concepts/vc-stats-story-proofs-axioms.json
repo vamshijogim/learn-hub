@@ -1,0 +1,137 @@
+{
+ "id": "vc-stats-story-proofs-axioms",
+ "track": "cls",
+ "subj": "Statistics",
+ "title": "Story Proofs, Axioms",
+ "hook": "All of probability stands on two small rules.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The two rules",
+   "sub": "",
+   "detail": "Rule one: nothing has chance 0 and everything together has chance 1. Rule two: if two events cannot both happen, add their chances."
+  },
+  {
+   "id": "s2",
+   "label": "The complement",
+   "sub": "",
+   "detail": "From those rules comes the most useful trick here. The chance that something happens is one minus the chance that it does not."
+  },
+  {
+   "id": "s3",
+   "label": "A story proof",
+   "sub": "",
+   "detail": "Choosing 3 of 10 people for a team is the same as choosing the 7 who stay home. One story, two counts, so the counts must be equal."
+  },
+  {
+   "id": "s4",
+   "label": "When events overlap",
+   "sub": "",
+   "detail": "If both can happen, adding counts the overlap twice. So add the two chances, then take the overlap away once."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Rule one: nothing has chance 0 and everything together has chance 1. Rule two: if two events cannot both happen, add their chances.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "P(nothing) = 0",
+      "P(everything) = 1",
+      "P(A or B) = P(A) + P(B)"
+     ],
+     "t": "Rule 2 needs A and B apart"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "From those rules comes the most useful trick here. The chance that something happens is one minus the chance that it does not.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Rain",
+      "30%",
+      "0.3"
+     ],
+     "b": [
+      "No rain",
+      "100% − 30%",
+      "0.7"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Choosing 3 of 10 people for a team is the same as choosing the 7 who stay home. One story, two counts, so the counts must be equal.",
+   "v": [
+    "dots",
+    {
+     "n": 10,
+     "on": 3,
+     "c": 5,
+     "l": "Pick 3 to go = pick 7 to stay"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "If both can happen, adding counts the overlap twice. So add the two chances, then take the overlap away once.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "P(A or B)",
+      "= P(A) + P(B)",
+      "− P(A and B)"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "The chance of rain is 0.3. What is the chance of no rain?",
+   [
+    "0.3",
+    "1.3",
+    "0.7"
+   ],
+   2,
+   "The two together must make 1."
+  ],
+  [
+   "Choosing 2 of 9 cards has as many ways as choosing how many of 9?",
+   [
+    "7",
+    "2 only",
+    "11"
+   ],
+   0,
+   "Picking the 2 you keep is the same as picking the 7 you leave."
+  ]
+ ],
+ "tip": "To prove two counts are equal, tell one story that counts the same thing twice.",
+ "date": "2026-12-23"
+}

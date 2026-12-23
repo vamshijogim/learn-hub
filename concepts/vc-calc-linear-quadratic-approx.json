@@ -1,0 +1,188 @@
+{
+ "id": "vc-calc-linear-quadratic-approx",
+ "track": "cls",
+ "subj": "Calculus",
+ "title": "Linear & Quadratic Approx",
+ "hook": "How does a calculator know the square root of 4.1? It uses a line.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Zoom in",
+   "sub": "",
+   "detail": "Close to a point, a smooth curve looks almost like its tangent line. So near that point we can use the line instead."
+  },
+  {
+   "id": "s2",
+   "label": "The formula",
+   "sub": "",
+   "detail": "Start at a value you know. Add the slope there, times how far you move."
+  },
+  {
+   "id": "s3",
+   "label": "Square root of 4.1",
+   "sub": "",
+   "detail": "At 4 the root is 2, and the slope is one quarter. Move 0.1 to the right. You get 2.025. The true value is 2.0248."
+  },
+  {
+   "id": "s4",
+   "label": "Bend it",
+   "sub": "",
+   "detail": "A line cannot bend. Add a term that uses the second derivative, and the approximation curves with the function."
+  },
+  {
+   "id": "s5",
+   "label": "Famous ones near 0",
+   "sub": "",
+   "detail": "Engineers use these every day for small x. Sine of x is about x. E to the x is about 1 plus x."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Close to a point, a smooth curve looks almost like its tangent line. So near that point we can use the line instead.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "sqrt(x)",
+       "√x"
+      ],
+      [
+       "2+(x-4)/4",
+       "tangent at 4"
+      ]
+     ],
+     "x": [
+      0,
+      9
+     ],
+     "y": [
+      0,
+      3.6
+     ],
+     "pt": [
+      [
+       4,
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Start at a value you know. Add the slope there, times how far you move.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "f(x) ≈ f(a) + f′(a)(x − a)"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "At 4 the root is 2, and the slope is one quarter. Move 0.1 to the right. You get 2.025. The true value is 2.0248.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "√4 = 2, slope = 1/4",
+      "2 + 0.25 × 0.1",
+      "√4.1 ≈ 2.025"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "A line cannot bend. Add a term that uses the second derivative, and the approximation curves with the function.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "cos(x)",
+       "cos x"
+      ],
+      [
+       "1-x^2/2",
+       "1 − x²/2"
+      ]
+     ],
+     "x": [
+      -3,
+      3
+     ],
+     "y": [
+      -2,
+      1.6
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Engineers use these every day for small x. Sine of x is about x. E to the x is about 1 plus x.",
+   "v": [
+    "eq",
+    {
+     "t": "For small x",
+     "l": [
+      "sin x ≈ x",
+      "eˣ ≈ 1 + x",
+      "cos x ≈ 1 − x²/2"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Use a tangent line: √9.06 is about…",
+   [
+    "3.06",
+    "3.03",
+    "3.01"
+   ],
+   2,
+   "Slope of √x at 9 is 1/6. 3 + 0.06/6 = 3.01."
+  ],
+  [
+   "When does the tangent line work best?",
+   [
+    "Close to the point",
+    "Far from the point",
+    "Everywhere"
+   ],
+   0,
+   "The curve bends away from the line as you move off."
+  ]
+ ],
+ "tip": "Zoom in far enough and every smooth curve looks straight.",
+ "date": "2026-12-23"
+}

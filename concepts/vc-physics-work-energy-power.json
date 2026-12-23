@@ -1,0 +1,178 @@
+{
+ "id": "vc-physics-work-energy-power",
+ "track": "cls",
+ "subj": "Physics",
+ "title": "Work, Energy, Power",
+ "hook": "Carry a heavy bag along a flat hall for an hour. Physics says the work you did on it is zero.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Work",
+   "sub": "",
+   "detail": "Work is force times the distance moved along that force. Carrying a bag level, your force is up but the motion is sideways. So the work is zero."
+  },
+  {
+   "id": "s2",
+   "label": "Moving energy",
+   "sub": "",
+   "detail": "Work done on an object becomes kinetic energy: half the mass times speed squared. Double the speed and it has four times the energy."
+  },
+  {
+   "id": "s3",
+   "label": "Stored energy",
+   "sub": "",
+   "detail": "Lift something and the work is stored as potential energy: mass, times g, times height. Let it go and it comes back as motion."
+  },
+  {
+   "id": "s4",
+   "label": "A quick answer",
+   "sub": "",
+   "detail": "How fast is a ball after falling 5 meters? Set stored energy equal to moving energy. The mass cancels, and v is about 9.9 meters per second."
+  },
+  {
+   "id": "s5",
+   "label": "Power",
+   "sub": "",
+   "detail": "Power is how quickly work is done. Two people climb the same stairs and do the same work. The faster one has more power."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Work is force times the distance moved along that force. Carrying a bag level, your force is up but the motion is sideways. So the work is zero.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "W = F × d × cos θ",
+      "lift 50 N by 2 m: 100 J",
+      "carry it level: 0 J"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Work done on an object becomes kinetic energy: half the mass times speed squared. Double the speed and it has four times the energy.",
+   "v": [
+    "graph",
+    {
+     "t": "K = ½ m v²",
+     "f": [
+      [
+       "x^2",
+       "m = 2 kg"
+      ]
+     ],
+     "x": [
+      0,
+      6
+     ],
+     "y": [
+      0,
+      36
+     ],
+     "go": "x^2",
+     "xl": "speed (m/s)",
+     "yl": "joules"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Lift something and the work is stored as potential energy: mass, times g, times height. Let it go and it comes back as motion.",
+   "v": [
+    "move",
+    {
+     "k": "pend",
+     "t": "Height ↔ speed"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "How fast is a ball after falling 5 meters? Set stored energy equal to moving energy. The mass cancels, and v is about 9.9 meters per second.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "m g h = ½ m v²",
+      "v = √(2 g h)",
+      "v = √(2 × 9.8 × 5) ≈ 9.9 m/s"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Power is how quickly work is done. Two people climb the same stairs and do the same work. The faster one has more power.",
+   "v": [
+    "bars",
+    {
+     "t": "Same 3000 J climb",
+     "d": [
+      [
+       "in 10 s",
+       300
+      ],
+      [
+       "in 20 s",
+       150
+      ],
+      [
+       "in 60 s",
+       50
+      ]
+     ],
+     "u": "W"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "A car goes from 10 to 20 m/s. How does its kinetic energy change?",
+   [
+    "4 times bigger",
+    "2 times bigger",
+    "No change"
+   ],
+   0,
+   "Kinetic energy goes with v², and 2² is 4."
+  ],
+  [
+   "What is power?",
+   [
+    "Force times mass",
+    "Work divided by time",
+    "Energy times time"
+   ],
+   1,
+   "Power says how fast work is done, in joules per second, or watts."
+  ]
+ ],
+ "tip": "Energy is never lost. Ask where it went.",
+ "date": "2026-12-23"
+}

@@ -1,0 +1,113 @@
+@ stats | Statistics
+# Probability & Counting | Two dice, one question: how often do they add to 7? Count, then divide. | Probability = ways you want ÷ all equally likely ways.
+- List every case | Roll two dice. The first can land 6 ways, and for each of those the second can land 6 ways. That makes 6 times 6, so 36 equal cases. | dots {n:36,on:36,c:6,l:"6 × 6 = 36 equal cases"}
+- Count the ones you want | Which pairs add to 7? One and six, two and five, three and four, and the same three pairs swapped. That is 6 cases out of 36. | dots {n:36,on:6,c:6,l:"6 of 36 = 1/6"}
+- Multiply the choices | Counting by hand gets slow. If you make choices one after another, multiply them. Three shirts, two pants and two shoes make twelve outfits. | tree {r:"Shirt",b:[["","Pants A",[["","Shoes 1"],["","Shoes 2"]]],["","Pants B",[["","Shoes 1"],["","Shoes 2"]]]]}
+- Does order matter? | Picking a president and a deputy: order matters. Picking two friends for a movie: it does not, so divide by the number of ways to swap them. | two {a:["Order matters","5 × 4","= 20 ways"],b:["Order does not","5 × 4 ÷ 2","= 10 pairs"]}
+? You flip a coin 3 times. How many different results are there? | 8 | 6 | 3 | Two choices each time: 2 × 2 × 2 = 8.
+? What is the chance that two dice add to 7? | 1/6 | 1/12 | 7/36 | Six of the 36 equal cases add to 7.
+# Story Proofs, Axioms | All of probability stands on two small rules. | To prove two counts are equal, tell one story that counts the same thing twice.
+- The two rules | Rule one: nothing has chance 0 and everything together has chance 1. Rule two: if two events cannot both happen, add their chances. | eq {l:["P(nothing) = 0","P(everything) = 1","P(A or B) = P(A) + P(B)"],t:"Rule 2 needs A and B apart"}
+- The complement | From those rules comes the most useful trick here. The chance that something happens is one minus the chance that it does not. | two {a:["Rain","30%","0.3"],b:["No rain","100% − 30%","0.7"]}
+- A story proof | Choosing 3 of 10 people for a team is the same as choosing the 7 who stay home. One story, two counts, so the counts must be equal. | dots {n:10,on:3,c:5,l:"Pick 3 to go = pick 7 to stay"}
+- When events overlap | If both can happen, adding counts the overlap twice. So add the two chances, then take the overlap away once. | eq {l:["P(A or B)","= P(A) + P(B)","− P(A and B)"]}
+? The chance of rain is 0.3. What is the chance of no rain? | 0.7 | 0.3 | 1.3 | The two together must make 1.
+? Choosing 2 of 9 cards has as many ways as choosing how many of 9? | 7 | 2 only | 11 | Picking the 2 you keep is the same as picking the 7 you leave.
+# Birthday Problem | In a room of 23 people, two probably share a birthday. | When "at least one" is hard, work out "none" and subtract from 1.
+- The surprise | How many people until a shared birthday is more likely than not? Most people guess 180. The answer is 23. | bars {t:"Chance of a shared birthday",d:[["10 people",12],["23 people",51],["40 people",89],["60 people",99]],u:"%"}
+- Count pairs, not people | It feels wrong because you think about your own birthday. But any pair can match, and 23 people make 253 pairs. | eq {l:["23 people","23 × 22 ÷ 2","= 253 pairs"]}
+- Turn it around | At least one match is messy to count. So count no match at all: everyone has a different day. Then subtract from one. | eq {l:["365/365 × 364/365 × 363/365 …","after 23 people ≈ 0.49","1 − 0.49 = 0.51"]}
+- It rises fast | Watch the curve. Slow at first, then steep, because every new person makes a pair with everyone already in the room. | graph {f:[["1-exp(-x*x/730)","chance"]],x:[0,70],y:[0,1],go:"1-exp(-x*x/730)",xl:"people",v:[23,"23"]}
+? Why does 23 people give such a high chance? | There are 253 pairs | 23 is half of 46 | Birthdays bunch up in summer | Every pair is another chance to match.
+? The chance of no match is 0.11. What is the chance of at least one match? | 0.89 | 0.11 | 0.5 | 1 minus 0.11 is 0.89.
+# Conditional Probability | New information shrinks the world. Then you count again. | P(A given B) = the part of B that is also A.
+- Shrink the world | A family has two children. All we know is that one is a girl. Boy and boy is now impossible, so three equal cases are left. | tree {r:"Two kids",b:[["","Girl, girl"],["","Girl, boy"],["","Boy, girl"]]}
+- Count inside it | In how many of those three are both girls? One. So the chance is one third, not one half. | dots {n:3,on:1,c:3,l:"1 of the 3 cases left"}
+- The rule | That is all conditional probability is: take the chance of both, and divide by the chance of what you now know. | eq {l:["P(A | B)","= P(A and B) ÷ P(B)"]}
+- Independent | Sometimes the news changes nothing. A coin does not remember the last flip. Then we call the events independent, and you may multiply. | two {a:["Coin flips","No memory","Independent"],b:["Cards, not put back","One less card","Not independent"]}
+? A coin landed heads 5 times. What is the chance of heads next? | 1/2 | Less than 1/2 | 1/64 | A coin has no memory.
+? What does "given B" do? | Keeps only the cases where B is true | Makes B more likely | Adds B to A | You throw away every case where B is false, then count.
+# Conditioning, Total Probability | A test is 95% accurate and says yes. Your real chance may still be tiny. | Always ask how common the thing was before the test.
+- Split into cases | Hard question? Split it into cases that cannot overlap, solve each one, then add them, each with its own weight. | tree {r:"Day",b:[["0.3","Rain",[["0.8","Late"]]],["0.7","Dry",[["0.1","Late"]]]]}
+- Add the branches | Late on a rainy day: 0.3 times 0.8 is 0.24. Late on a dry day: 0.7 times 0.1 is 0.07. Together, 0.31. | eq {l:["0.3 × 0.8 = 0.24","0.7 × 0.1 = 0.07","P(late) = 0.31"]}
+- A rare thing | Now 1000 people take a test, and 10 truly have the condition. The test is right 95% of the time. | dots {n:200,on:2,c:20,l:"Only 1 in 100 has it"}
+- Bayes in numbers | It finds about 10 real cases, but also flags about 50 healthy people. So a yes is right only about 1 time in 6. | bars {t:"Everyone the test flags",d:[["Really have it",10],["Healthy, flagged by mistake",50]]}
+? A yes on the test: why is it often wrong for a rare thing? | Healthy people are far more numerous | The test is broken | People lie | A small error rate on many healthy people makes many false alarms.
+? P(rain) = 0.3 and P(late given rain) = 0.8. What is P(rain and late)? | 0.24 | 1.1 | 0.5 | Multiply along the branch.
+# Monty Hall, Simpson's | Three doors, one car. The host opens a door. Should you switch? | Ask how the information was chosen, not only what it says.
+- Pick a door | You pick door 1. Your chance is one third, so the other two doors together hold two thirds. | dots {n:3,on:1,c:3,l:"Your door: 1 of 3"}
+- The host knows | The host opens a door with a goat behind it, and always does that on purpose. The two thirds now sit on the one door left. | tree {r:"Car is",b:[["1/3","Your door",[["","Switch: lose"]]],["2/3","Another door",[["","Switch: win"]]]]}
+- Switch | So switching wins two times out of three. Try it with 100 doors where the host opens 98: would you stay with your first guess? | bars {t:"Chance to win",d:[["Stay",33],["Switch",67]],u:"%"}
+- Simpson's paradox | One more trap. A doctor can be better at easy cases and better at hard cases, and still look worse overall, by taking more of the hard ones. | two {a:["Dr. A","Hard: 70 of 90","Easy: 10 of 10","All: 80%"],b:["Dr. B","Hard: 2 of 10","Easy: 81 of 90","All: 83%"]}
+? Why does switching win more often? | Your first pick is wrong 2 times out of 3 | The host likes you | The doors are shuffled | Whenever your first pick was wrong, switching finds the car.
+? Dr. A is better in both groups but worse overall. Why? | Dr. A takes more hard cases | The sums are wrong | Dr. B is luckier | The mix of cases is different, so the totals mislead.
+# Expectation, Indicators | What would you get on average if you could play forever? | The average of a sum is the sum of the averages. Always.
+- The balance point | Expectation is the long-run average. For one die it is 3.5: the point where the six numbers would balance. | dist {k:"bars",d:[0.1667,0.1667,0.1667,0.1667,0.1667,0.1667],x:[1,2,3,4,5,6],l:"Balance point 3.5"}
+- How to compute it | Multiply each value by its chance, then add. A game pays 10 dollars one time in five, and nothing otherwise. It is worth 2 dollars. | eq {l:["10 × 0.2 = 2","0 × 0.8 = 0","average = $2"]}
+- Averages just add | Two dice? Do not list 36 cases. Add the averages: 3.5 plus 3.5 is 7. This works even when the parts depend on each other. | eq {l:["E(X + Y)","= E(X) + E(Y)","3.5 + 3.5 = 7"]}
+- Yes or no counters | To count how many, give each thing a 1 for yes and a 0 for no. The average of each counter is just its chance. Add them up. | dots {n:10,on:3,c:5,l:"10 tries × 0.3 each = 3 on average"}
+? 20 guesses, each right with chance 1/4. How many right on average? | 5 | 4 | 10 | 20 × 1/4 = 5.
+? What does an average of 3.5 on a die mean? | The long-run mean of many rolls | 3.5 is the most common roll | Half the rolls are 3 | You never roll 3.5. It is where the results settle.
+# Poisson Distribution | How many texts will you get in the next hour? | Many small chances, each unlikely, one average: think Poisson.
+- Rare events, many chances | Texts, goals, typing mistakes. Lots of moments when one could happen, a tiny chance at each. Only the average matters. | dots {n:120,on:3,c:20,l:"120 half-minutes, about 3 texts"}
+- The shape | With an average of 3 an hour, two or three are most likely. Zero happens, but only 5 times in 100. | dist {k:"bars",d:[0.05,0.149,0.224,0.224,0.168,0.101,0.05,0.022],hot:[2,3],t:"Average 3 per hour"}
+- The formula | Here is the machine behind it. Lambda is the average, and k is the number you are asking about. | eq {l:["P(k) = e^(−λ) · λ^k ÷ k!","λ = 3, k = 0","e^(−3) ≈ 0.05"]}
+- Change the time | Twice the time, twice the average. Three an hour means six in two hours. Then use the same formula. | bars {t:"Average count",d:[["1 hour",3],["2 hours",6],["4 hours",12]]}
+? A shop gets 4 calls an hour. What average do you use for 30 minutes? | 2 | 4 | 8 | Half the time, half the average.
+? Which one fits Poisson? | Goals in a match | The height of students | One coin flip | Many moments, each with a small chance of a goal.
+# Normal Distribution | Heights, scores, errors: why does the same bell keep showing up? | 68, 95, 99.7: within 1, 2 and 3 steps of the middle.
+- The bell | Most values sit near the middle, and fewer sit far away, equally on both sides. The middle is the mean. | dist {m:0,s:1,t:"The bell curve"}
+- The width | The standard deviation is one step away from the middle. A bigger step makes a wider, flatter bell. | dist {m:0,s:1,two:[0,1.8],t:"Same middle, wider spread"}
+- 68, 95, 99.7 | About 68 percent of values fall within one step of the middle, 95 within two, and nearly all within three. | dist {m:0,s:1,shade:[-1,1],l:"68% within one step"}
+- The z-score | How unusual is a score of 650 if the mean is 500 and one step is 100? It is one and a half steps up. That number is the z-score. | eq {l:["z = (650 − 500) ÷ 100","z = 1.5","better than about 93%"]}
+? Mean 70, standard deviation 5. About 95% of values lie between: | 60 and 80 | 65 and 75 | 55 and 85 | Two steps each way: 70 − 10 and 70 + 10.
+? What is the z-score of a value equal to the mean? | 0 | 1 | 50 | It is zero steps from the middle.
+# Midterm Review | Six ideas so far. Here is how to know which one a question wants. | Read the question once for the story, once for the numbers.
+- Start with the story | Before any formula, ask what is random, and what you already know. That picks the tool. | flow {n:["What is random?","What do I know already?","Pick the tool","Check: is it between 0 and 1?"]}
+- Find the clue words | At least one means turn it around. Given means shrink the world. On average means expectation. | two {a:["The words","at least one","given that","on average"],b:["The tool","1 − none","condition","expectation"]}
+- Which distribution? | A fixed number of yes or no tries is binomial. Counting events over time is Poisson. A measurement around a middle is often normal. | words {e:"🧭",w:["Tries: binomial","Events in time: Poisson","Measurements: normal"]}
+- One worked problem | Ten questions, each guessed right with chance one quarter. At least one right? Turn it around: none right is 0.75 to the tenth, about 0.06. | eq {l:["0.75¹⁰ ≈ 0.06","1 − 0.06","≈ 0.94"]}
+? "At least one" in a question suggests what? | 1 minus the chance of none | Add all the chances | Use the bell curve | None is one easy case. Subtract it from 1.
+? Counting cars that pass in ten minutes fits which one? | Poisson | Normal | Binomial | Events over time with a steady average.
+# MGFs | One function that stores every average of a random thing. | Slope at zero gives the mean. Curvature at zero gives the second moment.
+- Moments | The mean is the first moment. The average of the square is the second. Together they tell you the center and the spread. | eq {l:["E(X): the center","E(X²): with it, the spread","Var = E(X²) − E(X)²"]}
+- One function holds them all | Take the average of e to the t X. It looks strange, but every moment is packed inside it. That is the moment generating function. | eq {l:["M(t) = E( e^(tX) )","M(0) = 1"]}
+- Read the slope at zero | Unpack it with derivatives. The slope at t equals zero is the mean. The second derivative there is the second moment. | graph {f:[["0.5+0.5*exp(x)","M(t) of a coin"]],x:[-2,2],y:[0,4],pt:[[0,1,"slope ½ = mean"]],xl:"t"}
+- Why bother | Because adding independent things turns into multiplying their functions. And a function matches only one distribution, so it works like a fingerprint. | two {a:["Random things","X + Y","hard to add"],b:["Their MGFs","M × N","easy to multiply"]}
+? How do you get the mean from M(t)? | The slope at t = 0 | The value at t = 0 | The highest point | The first derivative at zero is E(X).
+? X and Y are independent. The MGF of X + Y is: | The product of both MGFs | The sum of both MGFs | Always 1 | Sums turn into products. That is the point of MGFs.
+# Joint Distributions | Sleep and grades: two random things in one table. | Add across a row to forget one of them.
+- One table, two things | Put one quantity across and the other down. Each box holds the chance of that exact pair, and all boxes add to 1. | mat {m:[[0.3,0.1],[0.2,0.4]],l:"Rows: sleep. Columns: grades."}
+- Forget one | Want the chance of good sleep alone? Add along its row: 0.2 plus 0.4 is 0.6. That is called a marginal. | eq {l:["0.2 + 0.4","P(good sleep) = 0.6"]}
+- Zoom in on a row | Now you know the person slept well. Keep only that row, and divide by its total so it adds to 1 again. | eq {l:["0.4 ÷ 0.6","P(good grade | good sleep)","≈ 0.67"]}
+- Are they independent? | If they were, each box would be its row total times its column total. Here 0.6 times 0.5 is 0.3, but the box says 0.4. So they are linked. | two {a:["If independent","0.6 × 0.5","0.30"],b:["In the table","good and good","0.40"]}
+? How do you get the chance of one variable alone? | Add over the other one | Multiply all boxes | Take the largest box | Adding over the other variable gives the marginal.
+? All the boxes of a joint table add to: | 1 | 0 | The number of boxes | Something has to happen, so the total is 1.
+# Covariance | When one goes up, does the other? Put a number on it. | Correlation is not cause. Ice cream does not make sunburn.
+- Moving together | Take two quantities. When both are usually above their averages at the same time, they move together, and the covariance is positive. | graph {f:[["0.8*x",""]],x:[-3,3],y:[-3,3],pt:[[-2,-1.8,""],[-1,-0.5,""],[0,0.3,""],[1,0.6,""],[2,1.9,""]],t:"Up together"}
+- Moving apart | When one is high as the other is low, it is negative. More hours on the phone, fewer hours of sleep. | graph {f:[["-0.8*x",""]],x:[-3,3],y:[-3,3],pt:[[-2,1.8,""],[-1,0.5,""],[0,0.2,""],[1,-1,""],[2,-1.5,""]],t:"One up, one down"}
+- Correlation | Covariance depends on the units. Divide by both standard deviations and you get correlation, always between minus one and one. | eq {l:["ρ = Cov ÷ (σ₁ · σ₂)","−1 ≤ ρ ≤ 1"]}
+- Not the same as cause | Ice cream sales and sunburns rise together. Neither causes the other. A hot sun causes both. | tree {r:"Hot sun",b:[["","More ice cream"],["","More sunburn"]]}
+? The correlation is −0.9. What does it mean? | One goes up when the other goes down | They have no link | One causes the other | A strong link in opposite directions.
+? Independent variables have a covariance of: | 0 | 1 | −1 | No link means no shared movement. The reverse is not always true.
+# Beta Distribution | How sure are you that a coin is fair after only 4 flips? | More data, narrower curve.
+- A curve about a chance | Sometimes the unknown thing is a probability itself. The beta curve lives between 0 and 1, and shows which values are believable. | graph {f:[["6*x*(1-x)","after 1 yes, 1 no"]],x:[0,1],y:[0,4],xl:"the chance"}
+- Start with no idea | Before any data, every value is equally believable, so the curve is flat. That flat line is beta 1, 1. | graph {f:[["1","beta(1, 1)"]],x:[0,1],y:[0,4],xl:"the chance"}
+- Learn from data | Now you see 4 yes and 2 no. Just add them: beta 1 and 1 becomes beta 5 and 3. The hill moves toward the yes side. | graph {f:[["105*x^4*(1-x)^2","beta(5, 3)"]],x:[0,1],y:[0,4],xl:"the chance"}
+- More data, more sure | With ten times the data the same hill becomes tall and thin. The center hardly moves, but the doubt shrinks. | two {a:["6 tries","wide hill","still unsure"],b:["60 tries","thin hill","quite sure"]}
+? You start with beta(1, 1) and see 3 yes, 1 no. What do you have now? | beta(4, 2) | beta(3, 1) | beta(1, 3) | Add the yes count to the first number and the no count to the second.
+? What does a thin, tall beta curve tell you? | You are fairly sure of the chance | The chance is high | You need a new coin | Narrow means little doubt, wherever its center is.
+# CLT, LLN | One roll is chaos. A thousand rolls are almost certain. | Four times the data, half the error.
+- The law of large numbers | Roll once and anything can happen. Keep rolling, and the running average settles down on 3.5. | graph {f:[["3.5+2.5*cos(x*1.9)/(1+x*0.45)","running average"],["3.5",""]],x:[0,40],y:[0,7],go:"3.5+2.5*cos(x*1.9)/(1+x*0.45)",xl:"rolls"}
+- The central limit theorem | Now take averages of 30 rolls, again and again. Those averages pile up into a bell, even though one die is flat. | dist {m:3.5,s:0.31,t:"Averages of 30 rolls"}
+- Any starting shape | That is the magic. Flat, lopsided or lumpy at the start: averages of many still make a bell. This is why the bell is everywhere. | two {a:["One roll","flat","1 to 6"],b:["Average of 30","a bell","close to 3.5"]}
+- How fast | The spread of the average shrinks with the square root of the sample. Four times the people gives half the error. | bars {t:"Error of a poll",d:[["100 people",10],["400 people",5],["1600 people",2.5]],u:"%"}
+? What shape do averages of many rolls make? | A bell | A flat line | A staircase | That is the central limit theorem.
+? A poll of 400 has an error of 5%. How many people for 2.5%? | 1600 | 800 | 500 | Half the error needs four times the people.
+# A Look Ahead | You can now read the news like a statistician. Where next? | Keep asking: compared with what, and how many people?
+- What you own now | You can count cases, update on news, find averages, and say how sure you are. That is most of everyday statistics. | words {e:"🎒",w:["Count","Update on new facts","Average","Say how sure"]}
+- Statistics goes backward | Probability starts from the machine and predicts the data. Statistics starts from the data and guesses the machine. | two {a:["Probability","known coin","what will we see?"],b:["Statistics","known results","what coin was it?"]}
+- Chains of chance | Next come Markov chains, where tomorrow depends only on today. They run weather models and next word guesses. | tree {r:"Sunny",b:[["0.8","Sunny again"],["0.2","Rainy next"]]}
+- Where it is used | Medicine tests, engineering safety, sports, and every AI model. You will meet these ideas in all of them. | ring {n:["Medicine","Engineering","Sports","AI"],c:"Chance"}
+? What does statistics do? | Uses data to guess what made it | Predicts data from a known machine | Only draws charts | It works backward, from the results to the cause.
+? In a Markov chain, tomorrow depends on: | Only today | The whole past | Nothing | Only the current state matters.

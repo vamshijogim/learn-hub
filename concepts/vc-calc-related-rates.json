@@ -1,0 +1,166 @@
+{
+ "id": "vc-calc-related-rates",
+ "track": "cls",
+ "subj": "Calculus",
+ "title": "Related Rates",
+ "hook": "A balloon fills at a steady rate, yet it grows more and more slowly. Why?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Linked changes",
+   "sub": "",
+   "detail": "When two quantities are linked, their rates are linked too. If the radius grows, the volume must grow."
+  },
+  {
+   "id": "s2",
+   "label": "Write the link",
+   "sub": "",
+   "detail": "Start with an equation that is always true. For a sphere, volume is four thirds pi r cubed."
+  },
+  {
+   "id": "s3",
+   "label": "Differentiate in time",
+   "sub": "",
+   "detail": "Take the derivative of both sides with respect to time. The chain rule puts dr dt next to it."
+  },
+  {
+   "id": "s4",
+   "label": "Now the numbers",
+   "sub": "",
+   "detail": "Air enters at 100 cubic centimeters a second, and the radius is 5. Then dr dt is 100 over 100 pi, about 0.32 centimeters a second."
+  },
+  {
+   "id": "s5",
+   "label": "Why it slows",
+   "sub": "",
+   "detail": "The same air must cover a bigger surface as the balloon grows. So the radius grows more slowly."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "When two quantities are linked, their rates are linked too. If the radius grows, the volume must grow.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Air goes in",
+      "Volume grows",
+      "Radius grows"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Start with an equation that is always true. For a sphere, volume is four thirds pi r cubed.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "V = (4/3) π r³"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Take the derivative of both sides with respect to time. The chain rule puts dr dt next to it.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "V = (4/3) π r³",
+      "dV/dt = 4 π r² × dr/dt"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Air enters at 100 cubic centimeters a second, and the radius is 5. Then dr dt is 100 over 100 pi, about 0.32 centimeters a second.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "100 = 4 π (25) dr/dt",
+      "dr/dt = 1/π",
+      "≈ 0.32 cm/s"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "The same air must cover a bigger surface as the balloon grows. So the radius grows more slowly.",
+   "v": [
+    "graph",
+    {
+     "t": "How fast the radius grows",
+     "f": [
+      [
+       "100/(4*pi*x^2)",
+       "dr/dt"
+      ]
+     ],
+     "x": [
+      1,
+      10
+     ],
+     "y": [
+      0,
+      8
+     ],
+     "go": "100/(4*pi*x^2)",
+     "xl": "radius (cm)"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "When do you put in the numbers?",
+   [
+    "After differentiating",
+    "Before differentiating",
+    "First of all"
+   ],
+   0,
+   "Numbers put in early turn into constants, and their rates vanish."
+  ],
+  [
+   "A square's side grows 2 cm/s. How fast does its area grow when the side is 5?",
+   [
+    "10 cm²/s",
+    "20 cm²/s",
+    "4 cm²/s"
+   ],
+   1,
+   "A = s², so dA/dt = 2s ds/dt = 2 × 5 × 2 = 20."
+  ]
+ ],
+ "tip": "Write the equation first. Differentiate with time. Numbers go in last.",
+ "date": "2026-12-23"
+}

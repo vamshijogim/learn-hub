@@ -1,0 +1,161 @@
+{
+ "id": "vc-calc-methods-of-integration",
+ "track": "cls",
+ "subj": "Calculus",
+ "title": "Methods of Integration",
+ "hook": "Differentiating follows rules. Integrating is more like solving a puzzle.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Substitution",
+   "sub": "",
+   "detail": "This is the chain rule backward. If you see a function and also its derivative, call the function u."
+  },
+  {
+   "id": "s2",
+   "label": "By parts",
+   "sub": "",
+   "detail": "This is the product rule backward. Use it for products like x times e to the x."
+  },
+  {
+   "id": "s3",
+   "label": "Choose u well",
+   "sub": "",
+   "detail": "Pick as u the part that gets simpler when you differentiate. Logs first, then powers of x, then exponentials."
+  },
+  {
+   "id": "s4",
+   "label": "Partial fractions",
+   "sub": "",
+   "detail": "Break one hard fraction into two easy ones. Each easy one becomes a log."
+  },
+  {
+   "id": "s5",
+   "label": "Always check",
+   "sub": "",
+   "detail": "You can always test your answer. Differentiate it, and you must get back what you started with."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "This is the chain rule backward. If you see a function and also its derivative, call the function u.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "∫ 2x cos(x²) dx",
+      "u = x², du = 2x dx",
+      "∫ cos u du = sin(x²) + C"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "This is the product rule backward. Use it for products like x times e to the x.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "∫ u dv = u v − ∫ v du",
+      "∫ x eˣ dx",
+      "= x eˣ − eˣ + C"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Pick as u the part that gets simpler when you differentiate. Logs first, then powers of x, then exponentials.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Log",
+      "Powers of x",
+      "Trig",
+      "Exponential"
+     ],
+     "t": "Choose u from the top"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Break one hard fraction into two easy ones. Each easy one becomes a log.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "1 / (x² − 1)",
+      "½/(x − 1) − ½/(x + 1)",
+      "½ ln|x − 1| − ½ ln|x + 1|"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "You can always test your answer. Differentiate it, and you must get back what you started with.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Integrate",
+      "Get F(x)",
+      "Differentiate",
+      "Get f(x)"
+     ],
+     "c": "check"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Best first move for ∫ 3x² (x³ + 1)⁵ dx?",
+   [
+    "By parts",
+    "Expand it all",
+    "u = x³ + 1"
+   ],
+   2,
+   "3x² is exactly the derivative of x³ + 1."
+  ],
+  [
+   "In ∫ x ln x dx, which part should be u?",
+   [
+    "ln x",
+    "x",
+    "dx"
+   ],
+   0,
+   "ln x turns into 1/x, which is simpler. Logs come first."
+  ]
+ ],
+ "tip": "Look for a function and its own derivative. Then use substitution.",
+ "date": "2026-12-23"
+}

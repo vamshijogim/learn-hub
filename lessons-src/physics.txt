@@ -1,0 +1,96 @@
+@ physics | Physics
+# Powers of 10, Units, Dimensions | A virus and a galaxy fit on the same ruler, if the ruler counts in tens. | If the units do not match, the answer is wrong. Check units first.
+- Ten by ten | How can one ruler measure a cell and a planet? Count in tens. Each step on this ruler is ten times bigger than the last one. | time {e:[["10⁻⁵ m","a human cell"],["10⁰ m","one long step"],["10³ m","a ten minute walk"],["10⁷ m","across the Earth"]]}
+- Three base units | Mechanics needs only three basic measurements: length in meters, mass in kilograms, and time in seconds. Everything else is built from these. | words {e:"📏",w:["Length: meter","Mass: kilogram","Time: second"]}
+- Built units | Speed is a length divided by a time. Force is a mass, times a length, divided by time squared. We call that one a newton. | eq {l:["speed = m / s","acceleration = m / s²","force = kg · m / s²","1 newton"]}
+- The unit check | Say you forget whether distance is half a t squared, or half a t. Check the units. Only one of them gives meters. | two {a:["½ a t²","(m/s²) × s²","= m","It can be right"],b:["½ a t","(m/s²) × s","= m/s","It must be wrong"]}
+? A formula for distance gives an answer in m/s. What does that tell you? | The formula is wrong | The object is slow | You need a calculator | Distance must come out in meters. Wrong units always mean a wrong formula.
+? How many times bigger is 10⁶ than 10³? | 1000 times | 3 times | 2 times | 10⁶ divided by 10³ is 10³, which is 1000.
+# 1D Kinematics | Three words describe every straight-line trip: where, how fast, and how the speed changes. | Slope of position is velocity. Slope of velocity is acceleration.
+- Position | Draw where the car is at each moment. That line is its whole story. A steep part means it covers a lot of ground quickly. | graph {t:"Position over time",f:[["0.5*x^2","position"]],x:[0,4],y:[0,8],go:"0.5*x^2",xl:"time (s)",yl:"m"}
+- Velocity is the slope | How fast is it going at one instant? Take the slope of the position line at that instant. Watch the slope grow as the line gets steeper. | graph {t:"Velocity is the slope",f:[["0.5*x^2",""]],x:[0,4],y:[0,8],tan:"0.5*x^2"}
+- Constant acceleration | Here the speed goes up by the same amount every second. The dots spread out, because each second the car covers more ground than the last. | move {k:"line",acc:1,t:"Speeding up"}
+- Two formulas | With steady acceleration, two lines are enough. The first gives the speed at any time. The second gives the place. | eq {l:["v = v₀ + a t","x = x₀ + v₀ t + ½ a t²"]}
+- Try numbers | Start from rest and speed up at 3 meters per second squared, for 4 seconds. The speed is 12 meters per second. The distance is half of 3, times 16, which is 24 meters. | eq {t:"a = 3 m/s², t = 4 s",l:["v = 3 × 4 = 12 m/s","x = ½ × 3 × 4²","x = 24 m"]}
+? On a position graph, what is the slope? | Velocity | Acceleration | Distance | Slope is change in position over change in time. That is velocity.
+? A bike starts from rest with a = 2 m/s². How fast is it after 5 s? | 10 m/s | 25 m/s | 7 m/s | v = a t = 2 × 5 = 10 m/s.
+# Vectors | "Walk 5 kilometers" is not enough to meet you. Which way? | Split into across and up, add each part, then put it back together.
+- Size and direction | Some quantities need a direction as well as a size. Displacement, velocity and force are like this. We draw them as arrows. | vec {free:1,a:[[3,1,"velocity"],[-2,2,"force"]]}
+- Adding tip to tail | To add two arrows, start the second one where the first one ends. The sum runs from the very start to the very end. | vec {a:[[4,0,"4 km east"],[0,3,"3 km north"]],sum:"sum: 5 km"}
+- Splitting an arrow | Any arrow can be split into an across part and an up part. Cosine gives the part next to the angle. Sine gives the part opposite it. | vec {a:[[4,0,"A cos θ"],[0,3,"A sin θ"]],sum:"A"}
+- Add by parts | This makes adding easy. Add all the across parts. Add all the up parts. Then use Pythagoras to get the size. | eq {t:"(4, 1) + (−1, 3)",l:["across: 4 − 1 = 3","up: 1 + 3 = 4","size = √(3² + 4²) = 5"]}
+- Dot product | One way to multiply arrows asks how much they point the same way. Same direction gives the biggest answer. At right angles the answer is zero. | graph {t:"A·B = A B cos θ",f:[["cos(x)","cos θ"]],x:[0,6.3],y:[-1.2,1.2],go:"cos(x)",xl:"angle (radians)"}
+? You walk 3 km east then 4 km north. How far are you from the start? | 5 km | 7 km | 1 km | The two parts are at right angles, so use Pythagoras: √(9 + 16) = 5.
+? When is the dot product of two arrows zero? | At right angles | When parallel | When equal | cos 90° is 0, so neither arrow has any part along the other.
+# 3D Kinematics | Drop one ball and throw another sideways. They land together. Why? | Across and up-down never affect each other. Time links them.
+- Two motions at once | A thrown ball does two things at once. Sideways, nothing pushes it, so it keeps its speed. Up and down, gravity pulls it. | move {k:"proj",t:"One throw, two motions"}
+- They are independent | Because gravity only pulls down, the sideways motion does not change the fall. That is why a dropped ball and a thrown ball land at the same moment. | two {a:["Sideways","No force","Speed stays the same","x = vₓ t"],b:["Up and down","Gravity","Speed changes by 9.8 each second","y = vᵧ t − ½ g t²"]}
+- The path is a parabola | Put the two together and you get a curve. Height depends on time squared, while distance depends on time. That shape is a parabola. | graph {f:[["2*x-0.2*x^2","height"]],x:[0,10],y:[0,6],go:"2*x-0.2*x^2",xl:"distance"}
+- A cliff problem | A ball rolls off a 20 meter cliff at 6 meters per second. First find the fall time, about 2 seconds. Then the distance out is 6 times 2, about 12 meters. | eq {l:["20 = ½ × 9.8 × t²","t ≈ 2.0 s","x = 6 × 2.0 ≈ 12 m"]}
+- The third direction | Real space has three directions, but nothing new happens. Use one more letter, z, and treat each direction on its own line. | eq {l:["r = (x, y, z)","velocity: one part for each","a = (0, −g, 0)"]}
+? With no air, what is the sideways acceleration of a thrown ball? | Zero | 9.8 m/s² | It depends on speed | Gravity pulls straight down, so nothing changes the sideways speed.
+? A ball is dropped and another is thrown flat from the same height. Which lands first? | Same time | The dropped one | The thrown one | Both have the same up-down motion, so they take the same time.
+# Circular Motion | A car at a steady 30 on a bend is accelerating. How can that be? | Steady speed on a circle still needs a pull to the center: v² / r.
+- Direction changes | Acceleration means velocity changes. On a circle the speed can stay the same, but the direction keeps turning. So the velocity is changing all the time. | move {k:"circle",t:"Velocity keeps turning"}
+- Toward the center | Which way does it change? Always toward the center. Let go of the string, and the ball leaves in a straight line along its velocity. | words {e:"🎡",w:["Velocity: along the circle","Acceleration: to the center","No pull means a straight line"]}
+- How big | The pull needed is speed squared divided by radius. Double the speed and you need four times the pull. | graph {t:"a = v² / r",f:[["x^2/10","r = 10 m"]],x:[0,10],y:[0,10],go:"x^2/10",xl:"speed (m/s)",yl:"a (m/s²)"}
+- Who does the pulling? | The pull always comes from something real. Friction for a car, the string for a ball, and gravity for the Moon. | two {a:["The motion","Car on a bend","Ball on a string","The Moon"],b:["The pull","Friction","Tension","Gravity"]}
+- On the road | A car takes a 50 meter bend at 10 meters per second. Ten squared over 50 is 2 meters per second squared. At 20 it would need 8. | bars {t:"Pull needed on a 50 m bend",d:[["at 10 m/s",2],["at 20 m/s",8],["at 30 m/s",18]],u:"m/s²"}
+? You double your speed on the same bend. How much more pull do you need? | 4 times | 2 times | The same | The pull goes with v², and 2² is 4.
+? A ball on a string is let go. Which way does it go? | Straight along its velocity | Out from the center | It keeps circling | With no pull, it keeps the velocity it had: a straight line.
+# Newton's Laws | On ice, one small push could carry you forever. So what does a force really do? | Add all the forces first. The sum, divided by mass, is the acceleration.
+- First law | Without a net force, nothing changes. A still book stays still. A moving puck keeps moving at the same speed in the same direction. | move {k:"line",t:"No net force: same speed forever"}
+- Second law | A net force changes velocity. More force means more acceleration. More mass means less. Force equals mass times acceleration. | bars {t:"Same 100 N push",d:[["10 kg box",10],["20 kg box",5],["50 kg box",2]],u:"m/s²"}
+- Third law | You push the wall, and the wall pushes you, equally hard. The two forces act on different objects, so they never cancel each other. | two {a:["You act","Foot pushes ground back","Rocket pushes gas down"],b:["It answers","Ground pushes foot forward","Gas pushes rocket up"]}
+- Draw every force | To solve any problem, draw the object alone, with an arrow for each force on it. This is a free body diagram. | move {k:"push",m:"5 kg",F:[["push 30 N",0],["friction 10 N",180],["normal",90],["weight",270]]}
+- Then add | Up and down cancel here. Sideways, 30 minus 10 leaves 20 newtons. Divide by 5 kilograms and you get 4 meters per second squared. | eq {l:["net force = 30 − 10 = 20 N","a = F / m = 20 / 5","a = 4 m/s²"]}
+? A puck slides at constant speed. What is the net force on it? | Zero | Forward | Backward | Constant velocity means no acceleration, so the forces add to zero.
+? A 12 N net force acts on a 3 kg cart. What is its acceleration? | 4 m/s² | 36 m/s² | 15 m/s² | a = F / m = 12 / 3 = 4 m/s².
+# Weight, Free Fall | Astronauts float, yet gravity up there is almost as strong as here. | Weight is gravity's pull. What you feel is the floor pushing back.
+- Mass and weight | Mass is how much matter you have, and it is the same everywhere. Weight is gravity's pull on it, so it depends on where you stand. | bars {t:"Weight of a 60 kg person",d:[["On Earth",588],["On Mars",223],["On the Moon",97]],u:"N"}
+- Everything falls the same | A heavy ball is pulled harder, but it is also harder to speed up. The two effects cancel exactly. Without air, all things fall at 9.8. | move {k:"fall",t:"Free fall"}
+- What a scale reads | A scale does not measure gravity. It measures how hard it has to push you up. In a lift starting upward, that is more than your weight. | move {k:"push",m:"you",F:[["scale pushes up",90,14],["gravity",270]]}
+- Three lift rides | For a 60 kilogram person: standing still, 588 newtons. Speeding up at 2 upward, 708. Speeding up at 2 downward, 468. | bars {t:"Scale reading in a lift",d:[["Standing still",588],["Starting up",708],["Starting down",468]],u:"N"}
+- Weightless | If the lift falls freely, you and the floor fall together. The floor stops pushing, and you float. In orbit, astronauts are falling around the Earth all the time. | words {e:"🧑‍🚀",w:["Gravity still pulls","No floor pushes back","So you feel no weight"]}
+? Why do astronauts float in orbit? | They fall together with the ship | There is no gravity there | They have no mass | Gravity is still strong there. They and the ship fall around Earth together.
+? A lift starts moving up. What does the scale show? | More than usual | Less than usual | Zero | The scale must hold your weight and also speed you up.
+# Friction | Pushing a heavy box is hardest at the very start. Why does it get easier? | Friction matches your push until its limit, then drops when things slide.
+- Friction matches you | Push a heavy box gently and it stays. Friction pushes back exactly as hard as you do. Push harder, and friction grows to match. | move {k:"push",m:"box",F:[["your push",0],["friction",180]]}
+- Up to a limit | But friction has a maximum. When you pass it the box jumps loose, and the friction while sliding is smaller. | graph {t:"Friction as you push harder",f:[["x*(1-step(x-6))+4.5*step(x-6)","friction"]],x:[0,10],y:[0,8],xl:"your push (N)",yl:"N",pt:[[6,6,"it slips here"]]}
+- What sets the limit | The limit is a number for the two surfaces, called mu, times how hard they press together. The contact area does not matter much. | eq {l:["limit = μ × N","sliding = μₖ × N","μₖ is smaller than μ"]}
+- On a slope | Tilt a board slowly until a block slides. At that angle, mu equals the tangent of the angle. You can measure friction with a board and a protractor. | move {k:"incline",deg:27}
+- Friction is useful | Without friction you could not walk. Your foot pushes back on the ground, and friction pushes you forward. A car's tires work the same way. | words {e:"👟",w:["Foot pushes back","Friction pushes you forward","On ice, it cannot"]}
+? You push a box with 20 N and it does not move. How big is friction? | 20 N | Zero | More than 20 N | The box is still, so the forces balance. Friction is exactly 20 N.
+? Why is a box easier to keep moving than to start? | Sliding friction is smaller | It gets lighter | Its mass drops | The sliding value μₖ is smaller than the value that holds it still.
+# Hooke's Law, SHM | A guitar string, a car's suspension and a swing all follow one simple rule. | A pull back that grows with distance always makes a wave in time.
+- The spring rule | Pull a spring twice as far and it pulls back twice as hard. That is Hooke's law. The minus sign says it always pulls back toward rest. | graph {t:"F = −k x",f:[["-1.5*x","spring force"]],x:[-3,3],y:[-5,5],go:"-1.5*x",xl:"stretch"}
+- It overshoots | Let go, and the mass is pulled to the middle. But it arrives moving fast, so it flies past, and the spring pulls it back again. | move {k:"spring",t:"Back and forth"}
+- A wave in time | Plot its position over time and a smooth wave appears. This is simple harmonic motion. | graph {t:"Position over time",f:[["2*cos(2*x)","x = A cos(ω t)"]],x:[0,6.3],y:[-3,3],go:"2*cos(2*x)",xl:"time"}
+- How long is one swing? | The time for one full cycle depends on the mass and the stiffness. It does not depend on how far you pulled it. | eq {l:["T = 2π √(m / k)","more mass: slower","stiffer spring: faster"]}
+- A pendulum too | A pendulum follows the same pattern for small swings. Its time depends on length and gravity, not on the mass. Height turns into speed and back. | move {k:"pend",t:"T = 2π √(L / g)"}
+? You pull the spring twice as far before letting go. What happens to the time of one cycle? | It stays the same | It doubles | It halves | T = 2π√(m/k). The distance you pull is not in it.
+? A spring with k = 200 N/m is stretched 0.1 m. How hard does it pull? | 20 N | 2000 N | 200 N | F = k x = 200 × 0.1 = 20 N.
+# Work, Energy, Power | Carry a heavy bag along a flat hall for an hour. Physics says the work you did on it is zero. | Energy is never lost. Ask where it went.
+- Work | Work is force times the distance moved along that force. Carrying a bag level, your force is up but the motion is sideways. So the work is zero. | eq {l:["W = F × d × cos θ","lift 50 N by 2 m: 100 J","carry it level: 0 J"]}
+- Moving energy | Work done on an object becomes kinetic energy: half the mass times speed squared. Double the speed and it has four times the energy. | graph {t:"K = ½ m v²",f:[["x^2","m = 2 kg"]],x:[0,6],y:[0,36],go:"x^2",xl:"speed (m/s)",yl:"joules"}
+- Stored energy | Lift something and the work is stored as potential energy: mass, times g, times height. Let it go and it comes back as motion. | move {k:"pend",t:"Height ↔ speed"}
+- A quick answer | How fast is a ball after falling 5 meters? Set stored energy equal to moving energy. The mass cancels, and v is about 9.9 meters per second. | eq {l:["m g h = ½ m v²","v = √(2 g h)","v = √(2 × 9.8 × 5) ≈ 9.9 m/s"]}
+- Power | Power is how quickly work is done. Two people climb the same stairs and do the same work. The faster one has more power. | bars {t:"Same 3000 J climb",d:[["in 10 s",300],["in 20 s",150],["in 60 s",50]],u:"W"}
+? A car goes from 10 to 20 m/s. How does its kinetic energy change? | 4 times bigger | 2 times bigger | No change | Kinetic energy goes with v², and 2² is 4.
+? What is power? | Work divided by time | Force times mass | Energy times time | Power says how fast work is done, in joules per second, or watts.
+# Momentum | Why bend your knees when you land? You are stretching out time. | Total momentum before equals total momentum after.
+- Mass in motion | Momentum is mass times velocity. A slow truck and a fast baseball are both hard to stop, for different reasons. | bars {t:"Momentum",d:[["Truck, 2000 kg at 1 m/s",2000],["Runner, 70 kg at 8 m/s",560],["Baseball, 0.15 kg at 40",6]],u:"kg·m/s"}
+- Impulse | To change momentum, a force must act for some time. The same change over a longer time needs a smaller force. That is what airbags do. | graph {t:"Same stop, two ways",f:[["8*exp(-4*(x-2)^2)","hard floor"],["2*exp(-0.25*(x-5)^2)","airbag"]],x:[0,10],y:[0,9],xl:"time",yl:"force"}
+- It is conserved | When two carts hit, each pushes the other equally hard for the same time. One gains what the other loses. The total never changes. | move {k:"collide"}
+- When they stick | A moving cart hits an equal cart at rest and they stick. The mass doubles, so the speed halves. | move {k:"collide",stick:1}
+- Worked example | A 2 kilogram cart at 6 meters per second hits a 4 kilogram cart at rest, and they stick. Twelve equals 6 v. They leave at 2 meters per second. | eq {l:["2 × 6 + 4 × 0 = (2 + 4) v","12 = 6 v","v = 2 m/s"]}
+? Why does an airbag protect you? | It makes the stop take longer | It removes your momentum change | It makes you lighter | The momentum change is the same, but over more time the force is smaller.
+? Two skaters at rest push apart. What is their total momentum after? | Zero | Twice as big | It depends on mass | It was zero before, so it must be zero after.
+# Angular Momentum | A skater pulls in her arms and spins faster. Nobody pushed her. | Mass closer in, spin faster. Mass further out, spin slower.
+- Spinning has inertia | Turning things resist change too. It depends on the mass, and even more on how far the mass is from the axis. Far away counts more. | bars {t:"Same mass, moved out",d:[["at 1 m",1],["at 2 m",4],["at 3 m",9]],u:"× harder to spin"}
+- Angular momentum | Multiply this rotational inertia, called I, by the spin rate, omega. That is angular momentum, L. | eq {l:["p = m v","L = I ω"]}
+- It is conserved | With no outside twist, L stays the same. Pull the mass in, and I gets smaller. So omega must get bigger. | move {k:"spin"}
+- The numbers | If the skater's I drops from 4 to 1, her spin goes up 4 times. One turn a second becomes four. | eq {l:["I₁ ω₁ = I₂ ω₂","4 × 1 = 1 × ω₂","ω₂ = 4 turns per second"]}
+- Planets do it too | A planet close to the Sun moves faster, and one far away moves slower. It is the same rule that makes the skater spin. | move {k:"circle",t:"Closer in: faster"}
+? A skater pulls in her arms. What stays the same? | Angular momentum | Spin rate | Rotational inertia | With no outside twist, L = I ω cannot change.
+? Where should mass be to make a wheel hard to spin up? | At the rim | At the center | It does not matter | Rotational inertia grows with distance squared.

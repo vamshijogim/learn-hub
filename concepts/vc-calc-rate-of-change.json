@@ -1,0 +1,177 @@
+{
+ "id": "vc-calc-rate-of-change",
+ "track": "cls",
+ "subj": "Calculus",
+ "title": "Rate of Change",
+ "hook": "A speed camera needs two photos. Calculus needs only one instant.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Average rate",
+   "sub": "",
+   "detail": "You drive 120 miles in 2 hours. Your average is 60 miles per hour. That is change in distance, divided by change in time."
+  },
+  {
+   "id": "s2",
+   "label": "As a slope",
+   "sub": "",
+   "detail": "On a graph, the average rate is the slope of a straight line between two points on the curve."
+  },
+  {
+   "id": "s3",
+   "label": "But right now?",
+   "sub": "",
+   "detail": "At one instant no time passes and no distance is covered. Zero over zero tells us nothing. So we take a smaller and smaller step instead."
+  },
+  {
+   "id": "s4",
+   "label": "The tangent",
+   "sub": "",
+   "detail": "The slopes settle down to one number. That number is the slope of the line that just touches the curve."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "You drive 120 miles in 2 hours. Your average is 60 miles per hour. That is change in distance, divided by change in time.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Δy / Δx",
+      "120 miles / 2 hours",
+      "60 mph on average"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "On a graph, the average rate is the slope of a straight line between two points on the curve.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "0.25*x^2+0.5",
+       ""
+      ],
+      [
+       "1.25*x-0.5",
+       "average"
+      ]
+     ],
+     "x": [
+      0,
+      6
+     ],
+     "y": [
+      0,
+      8
+     ],
+     "pt": [
+      [
+       1,
+       0.75
+      ],
+      [
+       4,
+       4.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "At one instant no time passes and no distance is covered. Zero over zero tells us nothing. So we take a smaller and smaller step instead.",
+   "v": [
+    "bars",
+    {
+     "t": "Slope of x² at 3, step h",
+     "d": [
+      [
+       "h = 1",
+       7
+      ],
+      [
+       "h = 0.1",
+       6.1
+      ],
+      [
+       "h = 0.01",
+       6.01,
+       "6.01"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "The slopes settle down to one number. That number is the slope of the line that just touches the curve.",
+   "v": [
+    "graph",
+    {
+     "t": "Rate at one instant",
+     "f": [
+      [
+       "x^2/3",
+       ""
+      ]
+     ],
+     "x": [
+      -3,
+      4
+     ],
+     "y": [
+      -1,
+      5
+     ],
+     "tan": "x^2/3"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What does the average rate of change measure?",
+   [
+    "Slope between two points",
+    "Height of the curve",
+    "Area under the curve"
+   ],
+   0,
+   "It is change in y divided by change in x between two points."
+  ],
+  [
+   "For x², the slopes near x = 3 go 7, 6.1, 6.01. What is the rate at 3?",
+   [
+    "7",
+    "6",
+    "9"
+   ],
+   1,
+   "As the step shrinks, the slopes settle on 6."
+  ]
+ ],
+ "tip": "Average rate: slope between two points. Instant rate: let the points meet.",
+ "date": "2026-12-23"
+}

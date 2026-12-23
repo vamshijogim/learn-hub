@@ -1,0 +1,155 @@
+{
+ "id": "vc-stats-conditioning-total-probability",
+ "track": "cls",
+ "subj": "Statistics",
+ "title": "Conditioning, Total Probability",
+ "hook": "A test is 95% accurate and says yes. Your real chance may still be tiny.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Split into cases",
+   "sub": "",
+   "detail": "Hard question? Split it into cases that cannot overlap, solve each one, then add them, each with its own weight."
+  },
+  {
+   "id": "s2",
+   "label": "Add the branches",
+   "sub": "",
+   "detail": "Late on a rainy day: 0.3 times 0.8 is 0.24. Late on a dry day: 0.7 times 0.1 is 0.07. Together, 0.31."
+  },
+  {
+   "id": "s3",
+   "label": "A rare thing",
+   "sub": "",
+   "detail": "Now 1000 people take a test, and 10 truly have the condition. The test is right 95% of the time."
+  },
+  {
+   "id": "s4",
+   "label": "Bayes in numbers",
+   "sub": "",
+   "detail": "It finds about 10 real cases, but also flags about 50 healthy people. So a yes is right only about 1 time in 6."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Hard question? Split it into cases that cannot overlap, solve each one, then add them, each with its own weight.",
+   "v": [
+    "tree",
+    {
+     "r": "Day",
+     "b": [
+      [
+       "0.3",
+       "Rain",
+       [
+        [
+         "0.8",
+         "Late"
+        ]
+       ]
+      ],
+      [
+       "0.7",
+       "Dry",
+       [
+        [
+         "0.1",
+         "Late"
+        ]
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Late on a rainy day: 0.3 times 0.8 is 0.24. Late on a dry day: 0.7 times 0.1 is 0.07. Together, 0.31.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "0.3 × 0.8 = 0.24",
+      "0.7 × 0.1 = 0.07",
+      "P(late) = 0.31"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Now 1000 people take a test, and 10 truly have the condition. The test is right 95% of the time.",
+   "v": [
+    "dots",
+    {
+     "n": 200,
+     "on": 2,
+     "c": 20,
+     "l": "Only 1 in 100 has it"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "It finds about 10 real cases, but also flags about 50 healthy people. So a yes is right only about 1 time in 6.",
+   "v": [
+    "bars",
+    {
+     "t": "Everyone the test flags",
+     "d": [
+      [
+       "Really have it",
+       10
+      ],
+      [
+       "Healthy, flagged by mistake",
+       50
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "A yes on the test: why is it often wrong for a rare thing?",
+   [
+    "The test is broken",
+    "People lie",
+    "Healthy people are far more numerous"
+   ],
+   2,
+   "A small error rate on many healthy people makes many false alarms."
+  ],
+  [
+   "P(rain) = 0.3 and P(late given rain) = 0.8. What is P(rain and late)?",
+   [
+    "0.24",
+    "1.1",
+    "0.5"
+   ],
+   0,
+   "Multiply along the branch."
+  ]
+ ],
+ "tip": "Always ask how common the thing was before the test.",
+ "date": "2026-12-23"
+}

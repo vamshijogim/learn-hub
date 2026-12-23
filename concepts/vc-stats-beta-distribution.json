@@ -1,0 +1,167 @@
+{
+ "id": "vc-stats-beta-distribution",
+ "track": "cls",
+ "subj": "Statistics",
+ "title": "Beta Distribution",
+ "hook": "How sure are you that a coin is fair after only 4 flips?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "A curve about a chance",
+   "sub": "",
+   "detail": "Sometimes the unknown thing is a probability itself. The beta curve lives between 0 and 1, and shows which values are believable."
+  },
+  {
+   "id": "s2",
+   "label": "Start with no idea",
+   "sub": "",
+   "detail": "Before any data, every value is equally believable, so the curve is flat. That flat line is beta 1, 1."
+  },
+  {
+   "id": "s3",
+   "label": "Learn from data",
+   "sub": "",
+   "detail": "Now you see 4 yes and 2 no. Just add them: beta 1 and 1 becomes beta 5 and 3. The hill moves toward the yes side."
+  },
+  {
+   "id": "s4",
+   "label": "More data, more sure",
+   "sub": "",
+   "detail": "With ten times the data the same hill becomes tall and thin. The center hardly moves, but the doubt shrinks."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Sometimes the unknown thing is a probability itself. The beta curve lives between 0 and 1, and shows which values are believable.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "6*x*(1-x)",
+       "after 1 yes, 1 no"
+      ]
+     ],
+     "x": [
+      0,
+      1
+     ],
+     "y": [
+      0,
+      4
+     ],
+     "xl": "the chance"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Before any data, every value is equally believable, so the curve is flat. That flat line is beta 1, 1.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "1",
+       "beta(1, 1)"
+      ]
+     ],
+     "x": [
+      0,
+      1
+     ],
+     "y": [
+      0,
+      4
+     ],
+     "xl": "the chance"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Now you see 4 yes and 2 no. Just add them: beta 1 and 1 becomes beta 5 and 3. The hill moves toward the yes side.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "105*x^4*(1-x)^2",
+       "beta(5, 3)"
+      ]
+     ],
+     "x": [
+      0,
+      1
+     ],
+     "y": [
+      0,
+      4
+     ],
+     "xl": "the chance"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "With ten times the data the same hill becomes tall and thin. The center hardly moves, but the doubt shrinks.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "6 tries",
+      "wide hill",
+      "still unsure"
+     ],
+     "b": [
+      "60 tries",
+      "thin hill",
+      "quite sure"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "You start with beta(1, 1) and see 3 yes, 1 no. What do you have now?",
+   [
+    "beta(3, 1)",
+    "beta(1, 3)",
+    "beta(4, 2)"
+   ],
+   2,
+   "Add the yes count to the first number and the no count to the second."
+  ],
+  [
+   "What does a thin, tall beta curve tell you?",
+   [
+    "You are fairly sure of the chance",
+    "The chance is high",
+    "You need a new coin"
+   ],
+   0,
+   "Narrow means little doubt, wherever its center is."
+  ]
+ ],
+ "tip": "More data, narrower curve.",
+ "date": "2026-12-23"
+}

@@ -15,6 +15,7 @@ on:
     - cron: '17 3 * * *'
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: podcast
   cancel-in-progress: false
@@ -88,3 +89,8 @@ jobs:
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git commit -m "New natural-voice episodes"
           for i in 1 2 3; do git pull --rebase origin main && git push origin main && break; sleep 5; done
+      - name: Start tonight's new lessons
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run lessons.yml --ref main || true

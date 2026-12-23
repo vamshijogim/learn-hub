@@ -1,0 +1,194 @@
+{
+ "id": "vc-physics-vectors",
+ "track": "cls",
+ "subj": "Physics",
+ "title": "Vectors",
+ "hook": "\"Walk 5 kilometers\" is not enough to meet you. Which way?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Size and direction",
+   "sub": "",
+   "detail": "Some quantities need a direction as well as a size. Displacement, velocity and force are like this. We draw them as arrows."
+  },
+  {
+   "id": "s2",
+   "label": "Adding tip to tail",
+   "sub": "",
+   "detail": "To add two arrows, start the second one where the first one ends. The sum runs from the very start to the very end."
+  },
+  {
+   "id": "s3",
+   "label": "Splitting an arrow",
+   "sub": "",
+   "detail": "Any arrow can be split into an across part and an up part. Cosine gives the part next to the angle. Sine gives the part opposite it."
+  },
+  {
+   "id": "s4",
+   "label": "Add by parts",
+   "sub": "",
+   "detail": "This makes adding easy. Add all the across parts. Add all the up parts. Then use Pythagoras to get the size."
+  },
+  {
+   "id": "s5",
+   "label": "Dot product",
+   "sub": "",
+   "detail": "One way to multiply arrows asks how much they point the same way. Same direction gives the biggest answer. At right angles the answer is zero."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Some quantities need a direction as well as a size. Displacement, velocity and force are like this. We draw them as arrows.",
+   "v": [
+    "vec",
+    {
+     "free": 1,
+     "a": [
+      [
+       3,
+       1,
+       "velocity"
+      ],
+      [
+       -2,
+       2,
+       "force"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "To add two arrows, start the second one where the first one ends. The sum runs from the very start to the very end.",
+   "v": [
+    "vec",
+    {
+     "a": [
+      [
+       4,
+       0,
+       "4 km east"
+      ],
+      [
+       0,
+       3,
+       "3 km north"
+      ]
+     ],
+     "sum": "sum: 5 km"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Any arrow can be split into an across part and an up part. Cosine gives the part next to the angle. Sine gives the part opposite it.",
+   "v": [
+    "vec",
+    {
+     "a": [
+      [
+       4,
+       0,
+       "A cos θ"
+      ],
+      [
+       0,
+       3,
+       "A sin θ"
+      ]
+     ],
+     "sum": "A"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "This makes adding easy. Add all the across parts. Add all the up parts. Then use Pythagoras to get the size.",
+   "v": [
+    "eq",
+    {
+     "t": "(4, 1) + (−1, 3)",
+     "l": [
+      "across: 4 − 1 = 3",
+      "up: 1 + 3 = 4",
+      "size = √(3² + 4²) = 5"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "One way to multiply arrows asks how much they point the same way. Same direction gives the biggest answer. At right angles the answer is zero.",
+   "v": [
+    "graph",
+    {
+     "t": "A·B = A B cos θ",
+     "f": [
+      [
+       "cos(x)",
+       "cos θ"
+      ]
+     ],
+     "x": [
+      0,
+      6.3
+     ],
+     "y": [
+      -1.2,
+      1.2
+     ],
+     "go": "cos(x)",
+     "xl": "angle (radians)"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "You walk 3 km east then 4 km north. How far are you from the start?",
+   [
+    "7 km",
+    "5 km",
+    "1 km"
+   ],
+   1,
+   "The two parts are at right angles, so use Pythagoras: √(9 + 16) = 5."
+  ],
+  [
+   "When is the dot product of two arrows zero?",
+   [
+    "When parallel",
+    "When equal",
+    "At right angles"
+   ],
+   2,
+   "cos 90° is 0, so neither arrow has any part along the other."
+  ]
+ ],
+ "tip": "Split into across and up, add each part, then put it back together.",
+ "date": "2026-12-23"
+}

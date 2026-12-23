@@ -1,0 +1,175 @@
+{
+ "id": "vc-physics-hooke-s-law-shm",
+ "track": "cls",
+ "subj": "Physics",
+ "title": "Hooke's Law, SHM",
+ "hook": "A guitar string, a car's suspension and a swing all follow one simple rule.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The spring rule",
+   "sub": "",
+   "detail": "Pull a spring twice as far and it pulls back twice as hard. That is Hooke's law. The minus sign says it always pulls back toward rest."
+  },
+  {
+   "id": "s2",
+   "label": "It overshoots",
+   "sub": "",
+   "detail": "Let go, and the mass is pulled to the middle. But it arrives moving fast, so it flies past, and the spring pulls it back again."
+  },
+  {
+   "id": "s3",
+   "label": "A wave in time",
+   "sub": "",
+   "detail": "Plot its position over time and a smooth wave appears. This is simple harmonic motion."
+  },
+  {
+   "id": "s4",
+   "label": "How long is one swing?",
+   "sub": "",
+   "detail": "The time for one full cycle depends on the mass and the stiffness. It does not depend on how far you pulled it."
+  },
+  {
+   "id": "s5",
+   "label": "A pendulum too",
+   "sub": "",
+   "detail": "A pendulum follows the same pattern for small swings. Its time depends on length and gravity, not on the mass. Height turns into speed and back."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Pull a spring twice as far and it pulls back twice as hard. That is Hooke's law. The minus sign says it always pulls back toward rest.",
+   "v": [
+    "graph",
+    {
+     "t": "F = −k x",
+     "f": [
+      [
+       "-1.5*x",
+       "spring force"
+      ]
+     ],
+     "x": [
+      -3,
+      3
+     ],
+     "y": [
+      -5,
+      5
+     ],
+     "go": "-1.5*x",
+     "xl": "stretch"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Let go, and the mass is pulled to the middle. But it arrives moving fast, so it flies past, and the spring pulls it back again.",
+   "v": [
+    "move",
+    {
+     "k": "spring",
+     "t": "Back and forth"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Plot its position over time and a smooth wave appears. This is simple harmonic motion.",
+   "v": [
+    "graph",
+    {
+     "t": "Position over time",
+     "f": [
+      [
+       "2*cos(2*x)",
+       "x = A cos(ω t)"
+      ]
+     ],
+     "x": [
+      0,
+      6.3
+     ],
+     "y": [
+      -3,
+      3
+     ],
+     "go": "2*cos(2*x)",
+     "xl": "time"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "The time for one full cycle depends on the mass and the stiffness. It does not depend on how far you pulled it.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "T = 2π √(m / k)",
+      "more mass: slower",
+      "stiffer spring: faster"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "A pendulum follows the same pattern for small swings. Its time depends on length and gravity, not on the mass. Height turns into speed and back.",
+   "v": [
+    "move",
+    {
+     "k": "pend",
+     "t": "T = 2π √(L / g)"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "You pull the spring twice as far before letting go. What happens to the time of one cycle?",
+   [
+    "It doubles",
+    "It stays the same",
+    "It halves"
+   ],
+   1,
+   "T = 2π√(m/k). The distance you pull is not in it."
+  ],
+  [
+   "A spring with k = 200 N/m is stretched 0.1 m. How hard does it pull?",
+   [
+    "2000 N",
+    "200 N",
+    "20 N"
+   ],
+   2,
+   "F = k x = 200 × 0.1 = 20 N."
+  ]
+ ],
+ "tip": "A pull back that grows with distance always makes a wave in time.",
+ "date": "2026-12-23"
+}

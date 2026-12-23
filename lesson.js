@@ -65,7 +65,7 @@
       stop(); quizOn = true; auto = false; if (scene) { scene.destroy(); scene = null; } ov.querySelectorAll('.cl-p button').forEach(b => { b.className = 'dn'; }); bar.hidden = true; m.classList.remove('two'); let right = 0; const Q = c.quiz || [];
       const say = t => { if (voice && t) H.speak(t); }, clean = t => String(t || '').replace(/^Right\.\s*/, '');
       const names = ['', 'one quick question', 'two quick questions', 'three quick questions'];
-      const finish = () => { const p = H.get(); p[c.id] = { done: 1, score: right, at: Date.now() }; H.set(p); const n = Q.length;
+      const finish = () => { const p = H.get(); p[c.id] = { done: 1, score: right, at: Date.now(), t: c.title }; H.set(p); const n = Q.length;
         m.innerHTML = `<div class="cl-q cl-f">${n ? `<div class="n">${right}/${n}</div><h3>${right === n ? 'You really get this.' : right ? 'Good work. You know more than you did.' : 'Tough one. Watch it once more.'}</h3>` : '<h3>That is the whole idea.</h3>'}${c.tip ? `<p>${esc(c.tip)}</p>` : ''}<button class="cl-go" data-k="${right === n ? 'close' : 'again'}">${right === n ? 'Done' : 'Watch again'}</button><button class="cl-go s" data-k="${right === n ? 'again' : 'close'}">${right === n ? 'Watch again' : 'Close'}</button></div>`;
         if (n) say(`You got ${right} out of ${n}. ${right === n ? 'Perfect!' : 'Great work!'}`); m.querySelector('.cl-go').focus({ preventScroll: true }); };
       const ask = k => { if (k >= Q.length) return finish(); const x = Q[k], ex = j => (x[4] && x[4][j]) || ''; let tries = 0;

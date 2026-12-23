@@ -1,0 +1,177 @@
+{
+ "id": "vc-physics-momentum",
+ "track": "cls",
+ "subj": "Physics",
+ "title": "Momentum",
+ "hook": "Why bend your knees when you land? You are stretching out time.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Mass in motion",
+   "sub": "",
+   "detail": "Momentum is mass times velocity. A slow truck and a fast baseball are both hard to stop, for different reasons."
+  },
+  {
+   "id": "s2",
+   "label": "Impulse",
+   "sub": "",
+   "detail": "To change momentum, a force must act for some time. The same change over a longer time needs a smaller force. That is what airbags do."
+  },
+  {
+   "id": "s3",
+   "label": "It is conserved",
+   "sub": "",
+   "detail": "When two carts hit, each pushes the other equally hard for the same time. One gains what the other loses. The total never changes."
+  },
+  {
+   "id": "s4",
+   "label": "When they stick",
+   "sub": "",
+   "detail": "A moving cart hits an equal cart at rest and they stick. The mass doubles, so the speed halves."
+  },
+  {
+   "id": "s5",
+   "label": "Worked example",
+   "sub": "",
+   "detail": "A 2 kilogram cart at 6 meters per second hits a 4 kilogram cart at rest, and they stick. Twelve equals 6 v. They leave at 2 meters per second."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Momentum is mass times velocity. A slow truck and a fast baseball are both hard to stop, for different reasons.",
+   "v": [
+    "bars",
+    {
+     "t": "Momentum",
+     "d": [
+      [
+       "Truck, 2000 kg at 1 m/s",
+       2000
+      ],
+      [
+       "Runner, 70 kg at 8 m/s",
+       560
+      ],
+      [
+       "Baseball, 0.15 kg at 40",
+       6
+      ]
+     ],
+     "u": "kg·m/s"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "To change momentum, a force must act for some time. The same change over a longer time needs a smaller force. That is what airbags do.",
+   "v": [
+    "graph",
+    {
+     "t": "Same stop, two ways",
+     "f": [
+      [
+       "8*exp(-4*(x-2)^2)",
+       "hard floor"
+      ],
+      [
+       "2*exp(-0.25*(x-5)^2)",
+       "airbag"
+      ]
+     ],
+     "x": [
+      0,
+      10
+     ],
+     "y": [
+      0,
+      9
+     ],
+     "xl": "time",
+     "yl": "force"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "When two carts hit, each pushes the other equally hard for the same time. One gains what the other loses. The total never changes.",
+   "v": [
+    "move",
+    {
+     "k": "collide"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "A moving cart hits an equal cart at rest and they stick. The mass doubles, so the speed halves.",
+   "v": [
+    "move",
+    {
+     "k": "collide",
+     "stick": 1
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "A 2 kilogram cart at 6 meters per second hits a 4 kilogram cart at rest, and they stick. Twelve equals 6 v. They leave at 2 meters per second.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "2 × 6 + 4 × 0 = (2 + 4) v",
+      "12 = 6 v",
+      "v = 2 m/s"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why does an airbag protect you?",
+   [
+    "It removes your momentum change",
+    "It makes you lighter",
+    "It makes the stop take longer"
+   ],
+   2,
+   "The momentum change is the same, but over more time the force is smaller."
+  ],
+  [
+   "Two skaters at rest push apart. What is their total momentum after?",
+   [
+    "Zero",
+    "Twice as big",
+    "It depends on mass"
+   ],
+   0,
+   "It was zero before, so it must be zero after."
+  ]
+ ],
+ "tip": "Total momentum before equals total momentum after.",
+ "date": "2026-12-23"
+}

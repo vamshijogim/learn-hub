@@ -1,0 +1,172 @@
+{
+ "id": "vc-physics-3d-kinematics",
+ "track": "cls",
+ "subj": "Physics",
+ "title": "3D Kinematics",
+ "hook": "Drop one ball and throw another sideways. They land together. Why?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Two motions at once",
+   "sub": "",
+   "detail": "A thrown ball does two things at once. Sideways, nothing pushes it, so it keeps its speed. Up and down, gravity pulls it."
+  },
+  {
+   "id": "s2",
+   "label": "They are independent",
+   "sub": "",
+   "detail": "Because gravity only pulls down, the sideways motion does not change the fall. That is why a dropped ball and a thrown ball land at the same moment."
+  },
+  {
+   "id": "s3",
+   "label": "The path is a parabola",
+   "sub": "",
+   "detail": "Put the two together and you get a curve. Height depends on time squared, while distance depends on time. That shape is a parabola."
+  },
+  {
+   "id": "s4",
+   "label": "A cliff problem",
+   "sub": "",
+   "detail": "A ball rolls off a 20 meter cliff at 6 meters per second. First find the fall time, about 2 seconds. Then the distance out is 6 times 2, about 12 meters."
+  },
+  {
+   "id": "s5",
+   "label": "The third direction",
+   "sub": "",
+   "detail": "Real space has three directions, but nothing new happens. Use one more letter, z, and treat each direction on its own line."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "A thrown ball does two things at once. Sideways, nothing pushes it, so it keeps its speed. Up and down, gravity pulls it.",
+   "v": [
+    "move",
+    {
+     "k": "proj",
+     "t": "One throw, two motions"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Because gravity only pulls down, the sideways motion does not change the fall. That is why a dropped ball and a thrown ball land at the same moment.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Sideways",
+      "No force",
+      "Speed stays the same",
+      "x = vₓ t"
+     ],
+     "b": [
+      "Up and down",
+      "Gravity",
+      "Speed changes by 9.8 each second",
+      "y = vᵧ t − ½ g t²"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Put the two together and you get a curve. Height depends on time squared, while distance depends on time. That shape is a parabola.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "2*x-0.2*x^2",
+       "height"
+      ]
+     ],
+     "x": [
+      0,
+      10
+     ],
+     "y": [
+      0,
+      6
+     ],
+     "go": "2*x-0.2*x^2",
+     "xl": "distance"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "A ball rolls off a 20 meter cliff at 6 meters per second. First find the fall time, about 2 seconds. Then the distance out is 6 times 2, about 12 meters.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "20 = ½ × 9.8 × t²",
+      "t ≈ 2.0 s",
+      "x = 6 × 2.0 ≈ 12 m"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Real space has three directions, but nothing new happens. Use one more letter, z, and treat each direction on its own line.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "r = (x, y, z)",
+      "velocity: one part for each",
+      "a = (0, −g, 0)"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "With no air, what is the sideways acceleration of a thrown ball?",
+   [
+    "Zero",
+    "9.8 m/s²",
+    "It depends on speed"
+   ],
+   0,
+   "Gravity pulls straight down, so nothing changes the sideways speed."
+  ],
+  [
+   "A ball is dropped and another is thrown flat from the same height. Which lands first?",
+   [
+    "The dropped one",
+    "Same time",
+    "The thrown one"
+   ],
+   1,
+   "Both have the same up-down motion, so they take the same time."
+  ]
+ ],
+ "tip": "Across and up-down never affect each other. Time links them.",
+ "date": "2026-12-23"
+}

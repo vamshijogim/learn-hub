@@ -1,0 +1,85 @@
+@ algebra | Algebra 2
+# Polynomial Arithmetic | Polynomials add like money: dollars with dollars, cents with cents. | Only like terms can join: same letter, same power.
+- What one looks like | A polynomial is a sum of powers of x, each with a number in front. The highest power is its degree. This one has degree 2. | eq {l:["3x² + 5x − 2","degree 2"]}
+- Add like terms | To add, join only the same powers. x squared with x squared, x with x, numbers with numbers. | eq {l:["(3x² + 5x) + (x² − 2x)","3x² + x²  and  5x − 2x","4x² + 3x"]}
+- Subtract with care | A minus in front changes every sign inside. This is where most marks are lost. | eq {l:["(4x + 1) − (x − 6)","4x + 1 − x + 6","3x + 7"]}
+- Multiply with a box | Every part of the first multiplies every part of the second. Draw a box so nothing is missed, then add the pieces. | mat {m:[["x²","3x"],["2x","6"]],h:["x","3"],v:["x","2"],l:"(x + 2)(x + 3) = x² + 5x + 6"}
+? What is (x + 4)(x + 1)? | x² + 5x + 4 | x² + 4 | 2x + 5 | x², plus x, plus 4x, plus 4.
+? What is (5x − 2) − (3x − 7)? | 2x + 5 | 2x − 9 | 8x − 9 | Minus a minus 7 becomes plus 7.
+# Complex Numbers | What number times itself gives −1? Give it a name and carry on. | i² = −1. Everything else is ordinary algebra.
+- A new number | No ordinary number squares to minus one. So we name one: i. Then i squared is minus one, by definition. | eq {l:["x² = −1","i = √−1","i² = −1"]}
+- A point, not a line | A complex number has two parts, like 3 plus 2i. Go 3 across and 2 up. Ordinary numbers are the flat line. | vec {a:[[3,0,"3"],[0,2,"2i"]],sum:"3 + 2i"}
+- Add and multiply | Add part by part. Multiply as usual, and wherever i squared appears, write minus one. | eq {l:["(1 + 2i)(3 + i)","3 + i + 6i + 2i²","3 + 7i − 2","1 + 7i"]}
+- Multiplying by i turns | Here is why engineers love it. Multiply by i and the arrow turns a quarter turn. Do it twice and it points backward: minus one. | vec {free:true,a:[[2,0,"1"],[0,2,"i"],[-2,0,"i² = −1"]]}
+? What is i² ? | −1 | 1 | i | That is how i is defined.
+? What is (2 + 3i) + (1 − i)? | 3 + 2i | 3 + 4i | 5i | Add the plain parts, then the i parts.
+# Factorization | Undo a multiplication: find the two brackets that made it. | Always multiply back to check.
+- Take out what is common | First look for something every term shares. Here both have 3x, so pull it out front. | eq {l:["6x² + 9x","3x · 2x + 3x · 3","3x(2x + 3)"]}
+- Two numbers | For x squared plus 5x plus 6, find two numbers that multiply to 6 and add to 5. That is 2 and 3. | mat {m:[["x²","3x"],["2x","6"]],h:["x","3"],v:["x","2"],l:"(x + 2)(x + 3)"}
+- Difference of squares | A square minus a square always splits the same way: once with minus, once with plus. The middle terms cancel. | eq {l:["x² − 9","x² − 3²","(x − 3)(x + 3)"]}
+- Why it helps | If two things multiply to zero, one of them is zero. So the brackets hand you the places where the graph crosses the line. | graph {f:[["(x-3)*(x+3)","x² − 9"]],x:[-5,5],y:[-10,8],pt:[[-3,0,"−3"],[3,0,"3"]]}
+? Factor x² + 7x + 12. | (x + 3)(x + 4) | (x + 2)(x + 6) | (x + 1)(x + 12) | 3 × 4 = 12 and 3 + 4 = 7.
+? Factor x² − 25. | (x − 5)(x + 5) | (x − 5)² | (x + 5)² | A difference of squares.
+# Polynomial Division | Long division works for polynomials too, step by step. | Remainder 0 means it is a factor.
+- Same as numbers | Divide, multiply, subtract, bring down. The same four steps you learned with numbers. | ring {n:["Divide","Multiply","Subtract","Bring down"],c:"Repeat"}
+- Do one | Divide x squared plus 5x plus 6 by x plus 2. x goes into x squared x times, which uses up 2x. Then 3x is left, and x goes in 3 times. | eq {l:["(x² + 5x + 6) ÷ (x + 2)","x, and 3x + 6 is left","x + 3"]}
+- The remainder trick | Want only the remainder? Put the number in. Dividing by x minus 2 leaves exactly the value at 2. | eq {l:["p(x) = x² + 1","divide by (x − 2)","remainder = p(2) = 5"]}
+- Zero means a factor | If the value is zero, there is no remainder. So x minus that number is a factor, and the graph crosses right there. | graph {f:[["x^2-x-2","p(x)"]],x:[-3,4],y:[-4,6],pt:[[2,0,"p(2) = 0"]]}
+? p(3) = 0. What do you know? | (x − 3) is a factor | (x + 3) is a factor | p has no factors | Remainder zero means x − 3 divides it.
+? What is the remainder of x² + 1 divided by (x − 1)? | 2 | 1 | 0 | Put in 1: 1 + 1 = 2.
+# Polynomial Graphs | Read a wild curve from two clues: its ends and its zeros. | Ends come from the first term. Crossings come from the factors.
+- The ends | Far out, only the highest power matters. An even power sends both ends the same way. An odd power sends them opposite ways. | graph {f:[["x^2","even"],["x^3","odd"]],x:[-2.5,2.5],y:[-5,5]}
+- The crossings | Each factor gives a place where the curve meets the line. Three factors here, so three crossings. | graph {f:[["(x+2)*x*(x-2)","(x+2)·x·(x−2)"]],x:[-3,3],y:[-6,6],pt:[[-2,0,"−2"],[0,0,""],[2,0,"2"]]}
+- Touch or cross | A factor that appears twice only touches the line and turns back. A factor that appears once goes through. | graph {f:[["(x-1)^2*(x+2)","touch at 1"]],x:[-3,3],y:[-4,8],pt:[[1,0,"touch"],[-2,0,"cross"]]}
+- Sketch it | So mark the zeros, choose the ends, and join them with a smooth curve. No table needed. | flow {n:["Mark the zeros","Look at the first term","Touch or cross?","Join smoothly"]}
+? The ends of y = x⁴ go: | Both up | Both down | One up, one down | An even power with a plus in front.
+? y = (x − 5)² at x = 5 will: | Touch the line and turn back | Cross the line | Miss the line | The factor appears twice.
+# Rational Exponents | What does a power of one half mean? | The bottom of the fraction is the root. The top is the power.
+- Half a power | If x to the half times x to the half is x, then x to the half must be the square root. The rules leave no choice. | eq {l:["x^(½) · x^(½) = x¹","x^(½) = √x"]}
+- Any root | In the same way a power of one third is the cube root. Eight to the one third is 2, because 2 times 2 times 2 is 8. | eq {l:["8^(1/3)","∛8 = 2"]}
+- Top and bottom | For 8 to the two thirds, take the root first and then the power. Root of 8 is 2, and 2 squared is 4. | eq {l:["8^(2/3)","(∛8)² = 2²","4"]}
+- Negative powers | A minus in the power flips it over. It makes a fraction, not a negative number. | eq {l:["4^(−½)","1 ÷ √4","½"]}
+? What is 27^(2/3)? | 9 | 18 | 3 | The cube root of 27 is 3, and 3² = 9.
+? What is 9^(−½)? | 1/3 | −3 | −4.5 | Root of 9 is 3, then flip it.
+# Exponential Models | Doubling feels slow, and then it is everywhere. | Same amount each step: a line. Same percent each step: exponential.
+- Adding or multiplying | A line adds the same amount each step. An exponential multiplies by the same amount. Watch which one wins. | graph {f:[["2*x+1","adds 2"],["2^x","doubles"]],x:[0,6],y:[0,40]}
+- The model | Start amount, times the growth factor, to the power of the time. For 5 percent growth the factor is 1.05. | eq {l:["y = a · bᵗ","$100 at 5%","100 · 1.05ᵗ"]}
+- Money over time | One hundred dollars at 5 percent is about 163 after ten years, and about 265 after twenty. The growth itself grows. | bars {t:"$100 at 5% a year",d:[["Now",100],["10 years",163],["20 years",265],["30 years",432]],u:"$"}
+- Decay | If the factor is below one, it shrinks. Half gone every step is called a half-life. It gets close to zero but never lands on it. | graph {f:[["8*0.5^x","half each step"]],x:[0,6],y:[0,9],go:"8*0.5^x"}
+? A phone loses 20% of its value each year. The factor is: | 0.8 | 0.2 | 1.2 | 80% is left each year.
+? Which one is exponential? | A count that doubles every hour | A tank filling 5 gallons a minute | A steady drive | Multiplying by the same factor each step.
+# Logarithms | A logarithm asks one question: what power? | log turns multiplying into adding.
+- What power? | Two to what power gives 8? The answer is 3. That question is the logarithm. | eq {l:["2³ = 8","log₂ 8 = 3"]}
+- The mirror | The logarithm undoes the exponential. Its graph is the same curve, mirrored: fast becomes slow. | graph {f:[["2^x","2ˣ"],["ln(x+0.0001)/ln(2)","log₂ x"]],x:[-3,6],y:[-3,6]}
+- Three rules | Multiplying inside becomes adding outside. Dividing becomes subtracting. A power comes down in front. | eq {l:["log(ab) = log a + log b","log(a/b) = log a − log b","log(aⁿ) = n · log a"]}
+- Solve for time | When will money double at 5 percent? The unknown is up in the power, so take logs to bring it down. About 14 years. | eq {l:["1.05ᵗ = 2","t = log 2 ÷ log 1.05","t ≈ 14.2 years"]}
+? What is log₁₀ 1000? | 3 | 100 | 30 | 10³ = 1000.
+? log 4 + log 25 equals: | log 100 | log 29 | log 6.25 | Adding logs multiplies the numbers inside.
+# Function Transformations | One graph, moved, flipped and stretched. That is most graphs. | Inside the bracket: sideways, and the opposite way.
+- Up and down | Add a number outside and the whole curve lifts. Subtract, and it drops. | graph {f:[["x^2","x²"],["x^2+2","x² + 2"]],x:[-3,3],y:[-1,8]}
+- Left and right | A number inside moves it sideways, and the opposite way to what you expect. x minus 2 moves it right, because x must be 2 to get back to zero. | graph {f:[["x^2","x²"],["(x-2)^2","(x − 2)²"]],x:[-3,5],y:[-1,8]}
+- Flip | A minus in front turns it upside down. | graph {f:[["x^2","x²"],["-x^2","−x²"]],x:[-3,3],y:[-6,6]}
+- Stretch | A number above 1 in front makes it steeper. A number between 0 and 1 makes it flatter. | graph {f:[["3*x^2","3x²"],["0.3*x^2","0.3x²"]],x:[-3,3],y:[-1,8]}
+? y = (x + 3)² is x² moved: | 3 left | 3 right | 3 up | x + 3 is zero at x = −3.
+? y = −x² + 1 is x²: | Flipped, then up 1 | Flipped, then down 1 | Moved left 1 | The minus flips it, the plus 1 lifts it.
+# Equations Review | Every equation is solved the same way: undo, in reverse order. | Put your answer back in. It takes five seconds.
+- Undo in reverse | x was multiplied by 3, then 4 was added. So first take away 4, then divide by 3. | eq {l:["3x + 4 = 19","3x = 15","x = 5"]}
+- Quadratics | See a square? Move everything to one side so it equals zero, then factor, or use the formula. | eq {l:["x² − 5x + 6 = 0","(x − 2)(x − 3) = 0","x = 2 or x = 3"]}
+- Two equations | Two unknowns need two facts. The answer is the point where both lines meet. | graph {f:[["x+1","y = x + 1"],["-x+5","y = 5 − x"]],x:[-1,6],y:[-1,6],pt:[[2,3,"(2, 3)"]]}
+- False answers | When you square both sides, a false answer can sneak in. Here 1 looks fine, but it fails when you test it in the first line. | eq {l:["√(x + 3) = x − 3","gives x = 6 or x = 1","test: only 6 works"]}
+? Solve 2x − 7 = 9. | x = 8 | x = 1 | x = 16 | Add 7 to get 16, then halve it.
+? Why check answers after squaring both sides? | Squaring can add false answers | Squaring is not allowed | To make it longer | A false answer fits the squared line, not the first one.
+# Trigonometry | One point walking around a circle draws every wave there is. | Sine is the height. Cosine is how far across.
+- Right triangles | In a right triangle the angle fixes the shape, so the ratios of the sides are fixed too. We call them sine, cosine and tangent. | eq {l:["sin = opposite ÷ hypotenuse","cos = adjacent ÷ hypotenuse","tan = opposite ÷ adjacent"]}
+- Around a circle | Now let a point walk around a circle of radius 1. Its height is the sine of the angle. Its distance across is the cosine. | move {k:"trig"}
+- The wave | Unroll that height over time and you get a wave. One full trip is 360 degrees, or 2 pi. | graph {f:[["sin(x)","sin x"]],x:[0,6.3],y:[-1.5,1.5],go:"sin(x)"}
+- Change the wave | A number in front makes it taller. A number inside makes it faster. That is how sound, light and power are described. | graph {f:[["2*sin(x)","2 sin x"],["sin(2*x)","sin 2x"]],x:[0,6.3],y:[-2.5,2.5]}
+? In y = 3 sin x, what does the 3 do? | Makes the wave 3 times taller | Makes it 3 times faster | Moves it up 3 | A number in front sets the height.
+? What is sin 90°? | 1 | 0 | 90 | At a quarter turn the point is at the top, height 1.
+# Modeling | Turn a real question into an equation, then ask if the answer makes sense. | A model is a map, not the land.
+- The loop | Ask a question, choose a model, solve it, and test it against the real world. If it does not fit, change it and go around again. | ring {n:["Ask","Model","Solve","Test"],c:"Repeat"}
+- Pick the shape | Same change each step: a line. Up and then down: a parabola. Same percent: an exponential. Repeating: a sine wave. | words {e:"🔎",w:["Steady: line","Up then down: parabola","Percent: exponential","Repeats: sine"]}
+- Use it | Tickets cost 10 dollars and 100 people come. Each extra dollar loses 5 people. The income is a parabola, and its top is the best price. | graph {f:[["x*(150-5*x)","income"]],x:[0,30],y:[0,1300],pt:[[15,1125,"$15"]],xl:"price ($)"}
+- Ask if it is sensible | The line for a child's height would make them ten feet tall at thirty. A model only works in the range it was built for. | two {a:["Inside the data","ages 5 to 12","good guess"],b:["Far outside","age 30","nonsense"]}
+? Sales grow 8% every month. Which model fits? | Exponential | Line | Parabola | The same percent each step.
+? Your model gives a price of −4 dollars. What do you do? | Reject it: it is outside the sensible range | Use it anyway | Round it to 0 | Always check the answer against real life.

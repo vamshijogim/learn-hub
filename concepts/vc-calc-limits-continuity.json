@@ -1,0 +1,210 @@
+{
+ "id": "vc-calc-limits-continuity",
+ "track": "cls",
+ "subj": "Calculus",
+ "title": "Limits & Continuity",
+ "hook": "You can know where a road leads, even if the last meter is missing.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Heading somewhere",
+   "sub": "",
+   "detail": "A limit asks what value the curve gets close to. It does not care what happens exactly at the point."
+  },
+  {
+   "id": "s2",
+   "label": "Fill the hole",
+   "sub": "",
+   "detail": "At x equals 1 this gives zero over zero. Factor the top, cancel, and x plus 1 is left. So the limit is 2."
+  },
+  {
+   "id": "s3",
+   "label": "Both sides must agree",
+   "sub": "",
+   "detail": "Come from the left, then from the right. If the two values are different, there is no limit there."
+  },
+  {
+   "id": "s4",
+   "label": "Continuous",
+   "sub": "",
+   "detail": "A curve is continuous at a point if you can draw it through without lifting your pen. The limit exists, and it equals the value."
+  },
+  {
+   "id": "s5",
+   "label": "A famous limit",
+   "sub": "",
+   "detail": "Near zero, sine of x over x heads to 1. You cannot put in zero, but the curve shows you clearly."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "A limit asks what value the curve gets close to. It does not care what happens exactly at the point.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "x+1",
+       "(x² − 1)/(x − 1)"
+      ]
+     ],
+     "x": [
+      -1,
+      3
+     ],
+     "y": [
+      -0.5,
+      4
+     ],
+     "pt": [
+      [
+       1,
+       2,
+       "hole at 1, limit 2"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "At x equals 1 this gives zero over zero. Factor the top, cancel, and x plus 1 is left. So the limit is 2.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "(x² − 1) / (x − 1)",
+      "(x − 1)(x + 1) / (x − 1)",
+      "x + 1 → 2"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Come from the left, then from the right. If the two values are different, there is no limit there.",
+   "v": [
+    "graph",
+    {
+     "t": "A jump: no limit at 2",
+     "f": [
+      [
+       "1+2*step(x-2)",
+       ""
+      ]
+     ],
+     "x": [
+      0,
+      4
+     ],
+     "y": [
+      0,
+      4
+     ],
+     "v": [
+      2,
+      "jump"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "A curve is continuous at a point if you can draw it through without lifting your pen. The limit exists, and it equals the value.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Continuous",
+      "Value exists",
+      "Limit exists",
+      "They are equal"
+     ],
+     "b": [
+      "Broken",
+      "A hole",
+      "A jump",
+      "It shoots to infinity"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Near zero, sine of x over x heads to 1. You cannot put in zero, but the curve shows you clearly.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "sin(x)/x",
+       "sin x / x"
+      ]
+     ],
+     "x": [
+      -9.9,
+      10
+     ],
+     "y": [
+      -0.5,
+      1.3
+     ],
+     "pt": [
+      [
+       0,
+       1,
+       "limit 1"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "As x → 2, what is the limit of (x² − 4)/(x − 2)?",
+   [
+    "0",
+    "It does not exist",
+    "4"
+   ],
+   2,
+   "Factor: (x − 2)(x + 2)/(x − 2) = x + 2, which goes to 4."
+  ],
+  [
+   "The left side heads to 3 and the right side to 5. What is the limit?",
+   [
+    "It does not exist",
+    "4",
+    "5"
+   ],
+   0,
+   "Both sides must head to the same value."
+  ]
+ ],
+ "tip": "A limit is where the curve is heading, not where it is.",
+ "date": "2026-12-23"
+}

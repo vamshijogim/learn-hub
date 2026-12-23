@@ -1,0 +1,186 @@
+{
+ "id": "vc-physics-circular-motion",
+ "track": "cls",
+ "subj": "Physics",
+ "title": "Circular Motion",
+ "hook": "A car at a steady 30 on a bend is accelerating. How can that be?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Direction changes",
+   "sub": "",
+   "detail": "Acceleration means velocity changes. On a circle the speed can stay the same, but the direction keeps turning. So the velocity is changing all the time."
+  },
+  {
+   "id": "s2",
+   "label": "Toward the center",
+   "sub": "",
+   "detail": "Which way does it change? Always toward the center. Let go of the string, and the ball leaves in a straight line along its velocity."
+  },
+  {
+   "id": "s3",
+   "label": "How big",
+   "sub": "",
+   "detail": "The pull needed is speed squared divided by radius. Double the speed and you need four times the pull."
+  },
+  {
+   "id": "s4",
+   "label": "Who does the pulling?",
+   "sub": "",
+   "detail": "The pull always comes from something real. Friction for a car, the string for a ball, and gravity for the Moon."
+  },
+  {
+   "id": "s5",
+   "label": "On the road",
+   "sub": "",
+   "detail": "A car takes a 50 meter bend at 10 meters per second. Ten squared over 50 is 2 meters per second squared. At 20 it would need 8."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Acceleration means velocity changes. On a circle the speed can stay the same, but the direction keeps turning. So the velocity is changing all the time.",
+   "v": [
+    "move",
+    {
+     "k": "circle",
+     "t": "Velocity keeps turning"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Which way does it change? Always toward the center. Let go of the string, and the ball leaves in a straight line along its velocity.",
+   "v": [
+    "words",
+    {
+     "e": "🎡",
+     "w": [
+      "Velocity: along the circle",
+      "Acceleration: to the center",
+      "No pull means a straight line"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "The pull needed is speed squared divided by radius. Double the speed and you need four times the pull.",
+   "v": [
+    "graph",
+    {
+     "t": "a = v² / r",
+     "f": [
+      [
+       "x^2/10",
+       "r = 10 m"
+      ]
+     ],
+     "x": [
+      0,
+      10
+     ],
+     "y": [
+      0,
+      10
+     ],
+     "go": "x^2/10",
+     "xl": "speed (m/s)",
+     "yl": "a (m/s²)"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "The pull always comes from something real. Friction for a car, the string for a ball, and gravity for the Moon.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "The motion",
+      "Car on a bend",
+      "Ball on a string",
+      "The Moon"
+     ],
+     "b": [
+      "The pull",
+      "Friction",
+      "Tension",
+      "Gravity"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "A car takes a 50 meter bend at 10 meters per second. Ten squared over 50 is 2 meters per second squared. At 20 it would need 8.",
+   "v": [
+    "bars",
+    {
+     "t": "Pull needed on a 50 m bend",
+     "d": [
+      [
+       "at 10 m/s",
+       2
+      ],
+      [
+       "at 20 m/s",
+       8
+      ],
+      [
+       "at 30 m/s",
+       18
+      ]
+     ],
+     "u": "m/s²"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "You double your speed on the same bend. How much more pull do you need?",
+   [
+    "2 times",
+    "The same",
+    "4 times"
+   ],
+   2,
+   "The pull goes with v², and 2² is 4."
+  ],
+  [
+   "A ball on a string is let go. Which way does it go?",
+   [
+    "Straight along its velocity",
+    "Out from the center",
+    "It keeps circling"
+   ],
+   0,
+   "With no pull, it keeps the velocity it had: a straight line."
+  ]
+ ],
+ "tip": "Steady speed on a circle still needs a pull to the center: v² / r.",
+ "date": "2026-12-23"
+}

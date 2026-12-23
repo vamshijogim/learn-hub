@@ -1,0 +1,169 @@
+{
+ "id": "vc-calc-chain-rule",
+ "track": "cls",
+ "subj": "Calculus",
+ "title": "Chain Rule",
+ "hook": "A gear turns a gear that turns a gear. How fast is the last one?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "One inside another",
+   "sub": "",
+   "detail": "Some functions sit inside others. Here x goes into 3x plus 1, and that result is then squared."
+  },
+  {
+   "id": "s2",
+   "label": "Rates multiply",
+   "sub": "",
+   "detail": "If u changes 3 times as fast as x, and y changes 2 times as fast as u, then y changes 6 times as fast as x."
+  },
+  {
+   "id": "s3",
+   "label": "The rule in words",
+   "sub": "",
+   "detail": "Take the derivative of the outside and leave the inside alone. Then multiply by the derivative of the inside."
+  },
+  {
+   "id": "s4",
+   "label": "With sine",
+   "sub": "",
+   "detail": "For sine of x squared, the outside gives cosine of x squared. The inside gives 2x. Multiply them."
+  },
+  {
+   "id": "s5",
+   "label": "See why",
+   "sub": "",
+   "detail": "Squeeze a wave so it moves twice as fast, and every slope doubles. That extra 2 is the inside derivative."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Some functions sit inside others. Here x goes into 3x plus 1, and that result is then squared.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "x",
+      "inside: u = 3x + 1",
+      "outside: u²"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "If u changes 3 times as fast as x, and y changes 2 times as fast as u, then y changes 6 times as fast as x.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "dy/dx",
+      "= dy/du × du/dx",
+      "= 2 × 3 = 6"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Take the derivative of the outside and leave the inside alone. Then multiply by the derivative of the inside.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "y = (3x + 1)²",
+      "2(3x + 1) × 3",
+      "6(3x + 1)"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "For sine of x squared, the outside gives cosine of x squared. The inside gives 2x. Multiply them.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "y = sin(x²)",
+      "cos(x²) × 2x"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Squeeze a wave so it moves twice as fast, and every slope doubles. That extra 2 is the inside derivative.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "sin(x)",
+       "sin x"
+      ],
+      [
+       "sin(2*x)",
+       "sin 2x"
+      ]
+     ],
+     "x": [
+      0,
+      6.3
+     ],
+     "y": [
+      -1.4,
+      1.6
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What is the derivative of (2x + 5)³?",
+   [
+    "6(2x + 5)²",
+    "3(2x + 5)²",
+    "2(2x + 5)³"
+   ],
+   0,
+   "Outside: 3(2x + 5)². Inside: 2. Multiply to get 6(2x + 5)²."
+  ],
+  [
+   "What do people most often forget?",
+   [
+    "To add the two parts",
+    "To multiply by the inside derivative",
+    "To square the answer"
+   ],
+   1,
+   "The last step, times the inside derivative, is the whole chain rule."
+  ]
+ ],
+ "tip": "Outside derivative, inside left alone, times inside derivative.",
+ "date": "2026-12-23"
+}

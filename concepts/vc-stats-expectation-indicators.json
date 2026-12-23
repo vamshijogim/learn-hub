@@ -1,0 +1,144 @@
+{
+ "id": "vc-stats-expectation-indicators",
+ "track": "cls",
+ "subj": "Statistics",
+ "title": "Expectation, Indicators",
+ "hook": "What would you get on average if you could play forever?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The balance point",
+   "sub": "",
+   "detail": "Expectation is the long-run average. For one die it is 3.5: the point where the six numbers would balance."
+  },
+  {
+   "id": "s2",
+   "label": "How to compute it",
+   "sub": "",
+   "detail": "Multiply each value by its chance, then add. A game pays 10 dollars one time in five, and nothing otherwise. It is worth 2 dollars."
+  },
+  {
+   "id": "s3",
+   "label": "Averages just add",
+   "sub": "",
+   "detail": "Two dice? Do not list 36 cases. Add the averages: 3.5 plus 3.5 is 7. This works even when the parts depend on each other."
+  },
+  {
+   "id": "s4",
+   "label": "Yes or no counters",
+   "sub": "",
+   "detail": "To count how many, give each thing a 1 for yes and a 0 for no. The average of each counter is just its chance. Add them up."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Expectation is the long-run average. For one die it is 3.5: the point where the six numbers would balance.",
+   "v": [
+    "dist",
+    {
+     "k": "bars",
+     "d": [
+      0.1667,
+      0.1667,
+      0.1667,
+      0.1667,
+      0.1667,
+      0.1667
+     ],
+     "x": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "l": "Balance point 3.5"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Multiply each value by its chance, then add. A game pays 10 dollars one time in five, and nothing otherwise. It is worth 2 dollars.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "10 × 0.2 = 2",
+      "0 × 0.8 = 0",
+      "average = $2"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Two dice? Do not list 36 cases. Add the averages: 3.5 plus 3.5 is 7. This works even when the parts depend on each other.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "E(X + Y)",
+      "= E(X) + E(Y)",
+      "3.5 + 3.5 = 7"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "To count how many, give each thing a 1 for yes and a 0 for no. The average of each counter is just its chance. Add them up.",
+   "v": [
+    "dots",
+    {
+     "n": 10,
+     "on": 3,
+     "c": 5,
+     "l": "10 tries × 0.3 each = 3 on average"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "20 guesses, each right with chance 1/4. How many right on average?",
+   [
+    "5",
+    "4",
+    "10"
+   ],
+   0,
+   "20 × 1/4 = 5."
+  ],
+  [
+   "What does an average of 3.5 on a die mean?",
+   [
+    "3.5 is the most common roll",
+    "The long-run mean of many rolls",
+    "Half the rolls are 3"
+   ],
+   1,
+   "You never roll 3.5. It is where the results settle."
+  ]
+ ],
+ "tip": "The average of a sum is the sum of the averages. Always.",
+ "date": "2026-12-23"
+}

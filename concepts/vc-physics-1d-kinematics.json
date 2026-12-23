@@ -1,0 +1,179 @@
+{
+ "id": "vc-physics-1d-kinematics",
+ "track": "cls",
+ "subj": "Physics",
+ "title": "1D Kinematics",
+ "hook": "Three words describe every straight-line trip: where, how fast, and how the speed changes.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Position",
+   "sub": "",
+   "detail": "Draw where the car is at each moment. That line is its whole story. A steep part means it covers a lot of ground quickly."
+  },
+  {
+   "id": "s2",
+   "label": "Velocity is the slope",
+   "sub": "",
+   "detail": "How fast is it going at one instant? Take the slope of the position line at that instant. Watch the slope grow as the line gets steeper."
+  },
+  {
+   "id": "s3",
+   "label": "Constant acceleration",
+   "sub": "",
+   "detail": "Here the speed goes up by the same amount every second. The dots spread out, because each second the car covers more ground than the last."
+  },
+  {
+   "id": "s4",
+   "label": "Two formulas",
+   "sub": "",
+   "detail": "With steady acceleration, two lines are enough. The first gives the speed at any time. The second gives the place."
+  },
+  {
+   "id": "s5",
+   "label": "Try numbers",
+   "sub": "",
+   "detail": "Start from rest and speed up at 3 meters per second squared, for 4 seconds. The speed is 12 meters per second. The distance is half of 3, times 16, which is 24 meters."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Draw where the car is at each moment. That line is its whole story. A steep part means it covers a lot of ground quickly.",
+   "v": [
+    "graph",
+    {
+     "t": "Position over time",
+     "f": [
+      [
+       "0.5*x^2",
+       "position"
+      ]
+     ],
+     "x": [
+      0,
+      4
+     ],
+     "y": [
+      0,
+      8
+     ],
+     "go": "0.5*x^2",
+     "xl": "time (s)",
+     "yl": "m"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "How fast is it going at one instant? Take the slope of the position line at that instant. Watch the slope grow as the line gets steeper.",
+   "v": [
+    "graph",
+    {
+     "t": "Velocity is the slope",
+     "f": [
+      [
+       "0.5*x^2",
+       ""
+      ]
+     ],
+     "x": [
+      0,
+      4
+     ],
+     "y": [
+      0,
+      8
+     ],
+     "tan": "0.5*x^2"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Here the speed goes up by the same amount every second. The dots spread out, because each second the car covers more ground than the last.",
+   "v": [
+    "move",
+    {
+     "k": "line",
+     "acc": 1,
+     "t": "Speeding up"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "With steady acceleration, two lines are enough. The first gives the speed at any time. The second gives the place.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "v = v₀ + a t",
+      "x = x₀ + v₀ t + ½ a t²"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Start from rest and speed up at 3 meters per second squared, for 4 seconds. The speed is 12 meters per second. The distance is half of 3, times 16, which is 24 meters.",
+   "v": [
+    "eq",
+    {
+     "t": "a = 3 m/s², t = 4 s",
+     "l": [
+      "v = 3 × 4 = 12 m/s",
+      "x = ½ × 3 × 4²",
+      "x = 24 m"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "On a position graph, what is the slope?",
+   [
+    "Acceleration",
+    "Distance",
+    "Velocity"
+   ],
+   2,
+   "Slope is change in position over change in time. That is velocity."
+  ],
+  [
+   "A bike starts from rest with a = 2 m/s². How fast is it after 5 s?",
+   [
+    "10 m/s",
+    "25 m/s",
+    "7 m/s"
+   ],
+   0,
+   "v = a t = 2 × 5 = 10 m/s."
+  ]
+ ],
+ "tip": "Slope of position is velocity. Slope of velocity is acceleration.",
+ "date": "2026-12-23"
+}

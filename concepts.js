@@ -256,7 +256,7 @@
     el.querySelectorAll('[data-cx]').forEach(b => b.addEventListener('click', () => open(b.dataset.cx, () => card(el, track))));
   }
 
-  let PLP = null; const player = () => window.CXL && window.CXS ? Promise.resolve(true) : (PLP = PLP || Promise.all(['scenes.js', 'lesson.js'].map(f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + f + '?v=20261222a'; s.onload = ok; s.onerror = no; document.head.append(s); }))).then(() => !!(window.CXL && window.CXS)).catch(() => { PLP = null; return false; }));
+  let PLP = null; const player = () => window.CXL && window.CXS ? Promise.resolve(true) : (PLP = PLP || Promise.all(['kit.js', 'scenes.js', 'lesson.js'].map(f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + f + '?v=20261223a'; s.onload = ok; s.onerror = no; document.head.append(s); }))).then(() => !!(window.CXL && window.CXS)).catch(() => { PLP = null; return false; }));
   if (window.CX_V2) setTimeout(player, 1500);
 
   async function open(id, onClose) {
@@ -288,7 +288,7 @@
       const ex = (x, j) => (x[4] && x[4][j]) || '';
       const wr = (box, cls, head, txt) => { const d = document.createElement('div'); d.className = 'cx-ex ' + cls; d.innerHTML = `<b>${head}</b> ${esc(txt)}`; box.querySelector('.cx-why').append(d); return d; };
       const others = (box, x, skip) => { const L = x[1].map((o, j) => j === x[2] || j === skip || !ex(x, j) || box.querySelectorAll('button')[j].classList.contains('no') ? '' : `<li><b>${esc(o)}</b>: ${esc(ex(x, j))}</li>`).join(''); if (!L) return; const d = document.createElement('details'); d.className = 'cx-oth'; d.innerHTML = `<summary>Why the other answers are wrong</summary><ul>${L}</ul>`; box.querySelector('.cx-why').append(d); };
-      const fin = () => { if (answered === c.quiz.length) { const p = LS.get(); p[c.id] = { done: 1, score: right, at: Date.now() }; LS.set(p); const nq = c.quiz.length; say.innerHTML = `<b>${right === nq ? 'Perfect! 🏆' : right >= nq - 1 ? 'Great job! 🌟' : 'Nice try! Read the reasons once more 💪'}</b> You got ${right} of ${nq} on the first try.`; if (voice) speak(`You got ${right} out of ${nq}. ${right === nq ? 'Perfect!' : 'Great work!'}`); } };
+      const fin = () => { if (answered === c.quiz.length) { const p = LS.get(); p[c.id] = { done: 1, score: right, at: Date.now(), t: c.title }; LS.set(p); const nq = c.quiz.length; say.innerHTML = `<b>${right === nq ? 'Perfect! 🏆' : right >= nq - 1 ? 'Great job! 🌟' : 'Nice try! Read the reasons once more 💪'}</b> You got ${right} of ${nq} on the first try.`; if (voice) speak(`You got ${right} out of ${nq}. ${right === nq ? 'Perfect!' : 'Great work!'}`); } };
       q.querySelectorAll('.cx-q').forEach(box => box.addEventListener('click', e => {
         const b = e.target.closest('button[data-o]'); if (!b || box.dataset.done || b.disabled) return;
         const x = c.quiz[+box.dataset.q], j = +b.dataset.o, ok = j === x[2], tries = +(box.dataset.t || 0); box.dataset.t = tries + 1;

@@ -1,0 +1,127 @@
+@ calc | Calculus
+# Rate of Change | A speed camera needs two photos. Calculus needs only one instant. | Average rate: slope between two points. Instant rate: let the points meet.
+- Average rate | You drive 120 miles in 2 hours. Your average is 60 miles per hour. That is change in distance, divided by change in time. | eq {l:["Δy / Δx","120 miles / 2 hours","60 mph on average"]}
+- As a slope | On a graph, the average rate is the slope of a straight line between two points on the curve. | graph {f:[["0.25*x^2+0.5",""],["1.25*x-0.5","average"]],x:[0,6],y:[0,8],pt:[[1,0.75],[4,4.5]]}
+- But right now? | At one instant no time passes and no distance is covered. Zero over zero tells us nothing. So we take a smaller and smaller step instead. | bars {t:"Slope of x² at 3, step h",d:[["h = 1",7],["h = 0.1",6.1],["h = 0.01",6.01,"6.01"]]}
+- The tangent | The slopes settle down to one number. That number is the slope of the line that just touches the curve. | graph {t:"Rate at one instant",f:[["x^2/3",""]],x:[-3,4],y:[-1,5],tan:"x^2/3"}
+? What does the average rate of change measure? | Slope between two points | Height of the curve | Area under the curve | It is change in y divided by change in x between two points.
+? For x², the slopes near x = 3 go 7, 6.1, 6.01. What is the rate at 3? | 6 | 7 | 9 | As the step shrinks, the slopes settle on 6.
+# Limits & Continuity | You can know where a road leads, even if the last meter is missing. | A limit is where the curve is heading, not where it is.
+- Heading somewhere | A limit asks what value the curve gets close to. It does not care what happens exactly at the point. | graph {f:[["x+1","(x² − 1)/(x − 1)"]],x:[-1,3],y:[-0.5,4],pt:[[1,2,"hole at 1, limit 2"]]}
+- Fill the hole | At x equals 1 this gives zero over zero. Factor the top, cancel, and x plus 1 is left. So the limit is 2. | eq {l:["(x² − 1) / (x − 1)","(x − 1)(x + 1) / (x − 1)","x + 1 → 2"]}
+- Both sides must agree | Come from the left, then from the right. If the two values are different, there is no limit there. | graph {t:"A jump: no limit at 2",f:[["1+2*step(x-2)",""]],x:[0,4],y:[0,4],v:[2,"jump"]}
+- Continuous | A curve is continuous at a point if you can draw it through without lifting your pen. The limit exists, and it equals the value. | two {a:["Continuous","Value exists","Limit exists","They are equal"],b:["Broken","A hole","A jump","It shoots to infinity"]}
+- A famous limit | Near zero, sine of x over x heads to 1. You cannot put in zero, but the curve shows you clearly. | graph {f:[["sin(x)/x","sin x / x"]],x:[-9.9,10],y:[-0.5,1.3],pt:[[0,1,"limit 1"]]}
+? As x → 2, what is the limit of (x² − 4)/(x − 2)? | 4 | 0 | It does not exist | Factor: (x − 2)(x + 2)/(x − 2) = x + 2, which goes to 4.
+? The left side heads to 3 and the right side to 5. What is the limit? | It does not exist | 4 | 5 | Both sides must head to the same value.
+# Derivatives | One rule turns any curve into a map of its own slopes. | Power rule: bring the power down, then lower it by one.
+- A slope machine | Put in a function, and get out a new function that tells you the slope at every x. That is the derivative. | graph {t:"Watch the slope change",f:[["x^3/3-x",""]],x:[-2.4,2.4],y:[-2,2],tan:"x^3/3-x"}
+- The definition | Take two points, a distance h apart. Find the slope between them. Then let h shrink to zero. | eq {l:["f(x + h) − f(x)","divided by h","let h → 0"]}
+- Do x² once by hand | Expand x plus h, all squared. Subtract x squared and divide by h. You get 2x plus h. Let h vanish, and 2x is left. | eq {l:["(x² + 2xh + h² − x²) / h","2x + h","2x"]}
+- The power rule | It always works the same way. Bring the power down in front, then lower the power by one. | eq {l:["x² → 2x","x³ → 3x²","xⁿ → n xⁿ⁻¹"]}
+- Read the slope map | Where the curve goes up, the derivative is above zero. Where the curve is flat, the derivative is exactly zero. | graph {f:[["x^2/2-1","f"],["x","slope of f"]],x:[-3,3],y:[-3,4]}
+? What is the derivative of x⁵? | 5x⁴ | x⁴ | 5x⁵ | Bring the 5 down and lower the power by one.
+? The derivative is zero at a point. What does the curve do there? | It is flat | It crosses zero | It stops | The derivative is the slope, and slope zero means flat.
+# Chain Rule | A gear turns a gear that turns a gear. How fast is the last one? | Outside derivative, inside left alone, times inside derivative.
+- One inside another | Some functions sit inside others. Here x goes into 3x plus 1, and that result is then squared. | flow {n:["x","inside: u = 3x + 1","outside: u²"]}
+- Rates multiply | If u changes 3 times as fast as x, and y changes 2 times as fast as u, then y changes 6 times as fast as x. | eq {l:["dy/dx","= dy/du × du/dx","= 2 × 3 = 6"]}
+- The rule in words | Take the derivative of the outside and leave the inside alone. Then multiply by the derivative of the inside. | eq {l:["y = (3x + 1)²","2(3x + 1) × 3","6(3x + 1)"]}
+- With sine | For sine of x squared, the outside gives cosine of x squared. The inside gives 2x. Multiply them. | eq {l:["y = sin(x²)","cos(x²) × 2x"]}
+- See why | Squeeze a wave so it moves twice as fast, and every slope doubles. That extra 2 is the inside derivative. | graph {f:[["sin(x)","sin x"],["sin(2*x)","sin 2x"]],x:[0,6.3],y:[-1.4,1.6]}
+? What is the derivative of (2x + 5)³? | 6(2x + 5)² | 3(2x + 5)² | 2(2x + 5)³ | Outside: 3(2x + 5)². Inside: 2. Multiply to get 6(2x + 5)².
+? What do people most often forget? | To multiply by the inside derivative | To add the two parts | To square the answer | The last step, times the inside derivative, is the whole chain rule.
+# Implicit Differentiation | A circle is not a function, yet it has a slope at every point. | Every time you differentiate y, write dy/dx next to it.
+- Tangled x and y | On a circle, x and y are tied together in one equation. You do not have to solve for y first. | words {e:"⭕",w:["x² + y² = 25","y is not alone","We can still find the slope"]}
+- Differentiate both sides | Take the derivative of each term. For y squared use the chain rule, because y depends on x. | eq {l:["x² + y² = 25","2x + 2y (dy/dx) = 0"]}
+- Solve for the slope | Now move things around until dy over dx is alone. The slope is minus x over y. | eq {l:["2y (dy/dx) = −2x","dy/dx = −x / y"]}
+- Check a point | At the point 3, 4 the slope is minus three quarters. That makes sense. On the upper right of a circle you are going downhill. | graph {f:[["sqrt(25-x^2)","circle"],["-0.75*x+6.25","tangent"]],x:[-5,7],y:[-1,8],pt:[[3,4,"(3, 4)"]]}
+? For x² + y² = 25, what is the slope at (4, 3)? | −4/3 | −3/4 | 4/3 | dy/dx = −x/y = −4/3.
+? What is the derivative of y² with respect to x? | 2y dy/dx | 2y | 2x | y depends on x, so the chain rule adds dy/dx.
+# Exponential & Log | One function is its own slope. It runs money, medicine and populations. | eˣ is its own derivative. ln x turns multiplying into adding.
+- Growth on growth | When something grows in proportion to its size, it doubles again and again. Slow at first, and then very fast. | graph {f:[["2^x","2ˣ"],["e^x","eˣ"]],x:[-2,3],y:[0,10],go:"e^x"}
+- Why e? | Every exponential has a slope proportional to its own height. For one special base, about 2.718, the slope equals the height exactly. | graph {t:"Slope = height",f:[["e^x","eˣ"]],x:[-2,2.2],y:[-1,8],tan:"e^x"}
+- The log undoes it | The natural log asks one question: to what power must I raise e to get this number? It undoes e to the x. | graph {f:[["e^x","eˣ"],["ln(x)","ln x"]],x:[-3,5],y:[-3,5]}
+- Log rules | Logs turn multiplying into adding, and powers into multiplying. That is why they make hard problems easier. | eq {l:["ln(a b) = ln a + ln b","ln(aⁿ) = n ln a"]}
+- Two derivatives | Remember these two. E to the x stays the same. The natural log gives 1 over x. | eq {l:["eˣ → eˣ","ln x → 1 / x","e^(5x) → 5 e^(5x)"]}
+? What is the derivative of e^(3x)? | 3e^(3x) | e^(3x) | 3x e^(3x) | eˣ stays the same, and the chain rule multiplies by 3.
+? What is ln(e⁴)? | 4 | e⁴ | 1/4 | ln asks for the power of e, which is 4.
+# Hyperbolic Functions | A hanging chain is not a parabola. It is this curve. | cosh is the even half of eˣ, sinh the odd half.
+- Two halves of eˣ | Mix e to the x with e to the minus x. Add them and halve for cosh. Subtract and halve for sinh. | eq {l:["cosh x = (eˣ + e⁻ˣ) / 2","sinh x = (eˣ − e⁻ˣ) / 2"]}
+- What they look like | Cosh is a smooth bowl that never goes under 1. Sinh passes through zero and grows both ways. | graph {f:[["cosh(x)","cosh x"],["sinh(x)","sinh x"]],x:[-3,3],y:[-5,6]}
+- A hanging cable | Hold a chain at both ends. The shape it makes is a cosh curve, called a catenary. | graph {t:"A hanging chain",f:[["cosh(x)-1",""]],x:[-2.2,2.2],y:[-0.3,4],go:"cosh(x)-1"}
+- Easy derivatives | Sinh gives cosh, and cosh gives sinh. Unlike sine and cosine, there is no minus sign to remember. | eq {l:["sinh x → cosh x","cosh x → sinh x"]}
+- The key identity | Circles have cosine squared plus sine squared equals 1. These have a minus instead. That describes a hyperbola, and it explains the name. | two {a:["Circle","cos² + sin² = 1","x = cos t","y = sin t"],b:["Hyperbola","cosh² − sinh² = 1","x = cosh t","y = sinh t"]}
+? What is cosh 0? | 1 | 0 | 2 | (e⁰ + e⁰)/2 = (1 + 1)/2 = 1.
+? What is the derivative of cosh x? | sinh x | −sinh x | cosh x | No minus sign here, unlike cos x.
+# Linear & Quadratic Approx | How does a calculator know the square root of 4.1? It uses a line. | Zoom in far enough and every smooth curve looks straight.
+- Zoom in | Close to a point, a smooth curve looks almost like its tangent line. So near that point we can use the line instead. | graph {f:[["sqrt(x)","√x"],["2+(x-4)/4","tangent at 4"]],x:[0,9],y:[0,3.6],pt:[[4,2]]}
+- The formula | Start at a value you know. Add the slope there, times how far you move. | eq {l:["f(x) ≈ f(a) + f′(a)(x − a)"]}
+- Square root of 4.1 | At 4 the root is 2, and the slope is one quarter. Move 0.1 to the right. You get 2.025. The true value is 2.0248. | eq {l:["√4 = 2, slope = 1/4","2 + 0.25 × 0.1","√4.1 ≈ 2.025"]}
+- Bend it | A line cannot bend. Add a term that uses the second derivative, and the approximation curves with the function. | graph {f:[["cos(x)","cos x"],["1-x^2/2","1 − x²/2"]],x:[-3,3],y:[-2,1.6]}
+- Famous ones near 0 | Engineers use these every day for small x. Sine of x is about x. E to the x is about 1 plus x. | eq {t:"For small x",l:["sin x ≈ x","eˣ ≈ 1 + x","cos x ≈ 1 − x²/2"]}
+? Use a tangent line: √9.06 is about… | 3.01 | 3.06 | 3.03 | Slope of √x at 9 is 1/6. 3 + 0.06/6 = 3.01.
+? When does the tangent line work best? | Close to the point | Far from the point | Everywhere | The curve bends away from the line as you move off.
+# Curve Sketching | Two small questions let you draw almost any curve. | First derivative: up or down. Second: smile or frown.
+- Up or down? | The first derivative tells you the direction. Positive means the curve climbs. Negative means it falls. | graph {t:"Follow the slope",f:[["x^3/3-x",""]],x:[-2.5,2.5],y:[-2,2],tan:"x^3/3-x"}
+- Flat spots | Where the slope is zero, the curve may turn. Those points are possible peaks and valleys. | graph {f:[["x^3/3-x",""]],x:[-2.5,2.5],y:[-2,2],pt:[[-1,0.667,"peak"],[1,-0.667,"valley"]]}
+- Smile or frown | The second derivative tells you how it bends. Positive bends like a smile. Negative bends like a frown. | graph {f:[["0.4*x^2-1.5","smile"],["1.5-0.4*x^2","frown"]],x:[-3,3],y:[-2.5,2.5]}
+- Where the bend flips | The point where a frown becomes a smile is an inflection point. Here it is at zero. | graph {f:[["x^3/3-x",""]],x:[-2.5,2.5],y:[-2,2],pt:[[0,0,"bend flips"]]}
+- The recipe | Find where the slope is zero. Check the signs in between. Check the bend. Then draw it with confidence. | flow {n:["Solve f′ = 0","Sign of f′: up or down","Sign of f″: smile or frown","Draw it"]}
+? f′ = 0 and f″ is positive. What is this point? | A valley | A peak | An inflection point | Flat, and bending like a smile, means the bottom of a valley.
+? f′ is negative on an interval. What does f do? | It goes down | It is below zero | It bends down | f′ is the slope, and a negative slope means going down.
+# Related Rates | A balloon fills at a steady rate, yet it grows more and more slowly. Why? | Write the equation first. Differentiate with time. Numbers go in last.
+- Linked changes | When two quantities are linked, their rates are linked too. If the radius grows, the volume must grow. | flow {n:["Air goes in","Volume grows","Radius grows"]}
+- Write the link | Start with an equation that is always true. For a sphere, volume is four thirds pi r cubed. | eq {l:["V = (4/3) π r³"]}
+- Differentiate in time | Take the derivative of both sides with respect to time. The chain rule puts dr dt next to it. | eq {l:["V = (4/3) π r³","dV/dt = 4 π r² × dr/dt"]}
+- Now the numbers | Air enters at 100 cubic centimeters a second, and the radius is 5. Then dr dt is 100 over 100 pi, about 0.32 centimeters a second. | eq {l:["100 = 4 π (25) dr/dt","dr/dt = 1/π","≈ 0.32 cm/s"]}
+- Why it slows | The same air must cover a bigger surface as the balloon grows. So the radius grows more slowly. | graph {t:"How fast the radius grows",f:[["100/(4*pi*x^2)","dr/dt"]],x:[1,10],y:[0,8],go:"100/(4*pi*x^2)",xl:"radius (cm)"}
+? When do you put in the numbers? | After differentiating | Before differentiating | First of all | Numbers put in early turn into constants, and their rates vanish.
+? A square's side grows 2 cm/s. How fast does its area grow when the side is 5? | 20 cm²/s | 10 cm²/s | 4 cm²/s | A = s², so dA/dt = 2s ds/dt = 2 × 5 × 2 = 20.
+# Definite Integrals | How do you find the area of a shape with a curved edge? Cheat with rectangles. | An integral is a sum of very thin rectangles.
+- Cut it up | You know the area of a rectangle. So cover the curve with a few of them, and add. It is close, but not perfect. | graph {f:[["0.3*x^2+0.5",""]],x:[0,5],y:[0,8],area:[0,4],sum:4}
+- Thinner is better | Use more, thinner rectangles. The gaps shrink and the sum gets closer to the truth. | graph {f:[["0.3*x^2+0.5",""]],x:[0,5],y:[0,8],area:[0,4],sum:20}
+- The limit | Let the width go to zero. The sum becomes exact. That is the definite integral. | graph {f:[["0.3*x^2+0.5",""]],x:[0,5],y:[0,8],area:[0,4]}
+- The symbol | The long S means sum. The numbers on it say where to start and stop. The dx is the tiny width. | eq {l:["Σ height × width","∫ f(x) dx"]}
+- Below the axis | Area under the axis counts as negative. So a full sine wave adds up to zero. | graph {f:[["sin(x)","sin x"]],x:[0,6.3],y:[-1.4,1.4],area:[0,6.28]}
+? What does the integral of speed over time give? | Distance | Acceleration | Average speed | Speed times a bit of time is a bit of distance. Add them all.
+? What is the integral of sin x from 0 to 2π? | 0 | 2 | 4 | The part above and the part below cancel exactly.
+# Fundamental Theorem | Slopes and areas look unrelated. They are exact opposites. | Area equals the antiderivative at the end minus at the start.
+- An area that grows | Slide the right edge along and watch the area grow. That growing area is a new function. | graph {f:[["0.5*x+1","f"]],x:[0,6],y:[0,5],area:[0,5]}
+- How fast does it grow? | Each small step adds a thin strip. Its height is the curve itself. So the area grows at a rate of f of x. | eq {l:["new strip = f(x) × dx","rate of area = f(x)"]}
+- So they undo each other | The derivative of the area gives back the curve. Integrating and differentiating undo each other. | flow {n:["f(x)","integrate: area A(x)","differentiate: f(x) again"]}
+- The shortcut | To find an area, find a function whose derivative is f. Then subtract its value at the start from its value at the end. | eq {l:["∫ₐᵇ f(x) dx","= F(b) − F(a)"]}
+- Try it | Area under x squared from 0 to 3. The antiderivative is x cubed over 3. That is 9 minus 0. No rectangles needed. | graph {t:"Area = 3³/3 − 0 = 9",f:[["x^2","x²"]],x:[0,3.5],y:[0,10],area:[0,3]}
+? What is the integral of 2x from 1 to 4? | 15 | 8 | 6 | The antiderivative is x². 16 − 1 = 15.
+? What is the derivative of the area function? | The original curve | The slope of the curve | Zero | Each new strip has height f(x), so the area grows at rate f(x).
+# Apps of Integration | If you can cut it into thin slices, you can add it up. | Slice it, write one slice, then add all the slices.
+- Area between curves | For the space between two curves, each thin strip is as tall as the top minus the bottom. Add the strips. | graph {f:[["4-x^2","top"],["x+2","bottom"]],x:[-3,3],y:[-1,5],pt:[[-2,0],[1,3]]}
+- Average value | The average height of a curve is its area divided by its width. Like leveling sand in a box. | graph {t:"Average of sin x is 2/π ≈ 0.64",f:[["sin(x)","sin x"],["0.6366","average"]],x:[0,3.1416],y:[0,1.3],area:[0,3.14]}
+- Work | When a force changes along the way, add up force times each tiny step. For a spring that gives half k x squared. | graph {t:"Work to stretch a spring",f:[["1.5*x","F = k x"]],x:[0,4],y:[0,7],area:[0,3.5],xl:"stretch"}
+- Distance from speed | The area under a speed graph is the distance. That works even when the speed keeps changing. | graph {f:[["3*sin(x/2)+1","speed"]],x:[0,6],y:[0,5],area:[0,6],xl:"time"}
+- One method | It is always the same plan. Choose a thin slice, write its small amount, and integrate. | flow {n:["Choose a thin slice","Write its amount","Set start and end","Integrate"]}
+? Area between curves uses which strip height? | Top minus bottom | Top plus bottom | Top times bottom | The strip runs from the lower curve to the upper one.
+? Average value of f on [a, b] is the integral divided by… | b − a | f(b) | 2 | Area divided by width gives the average height.
+# Methods of Integration | Differentiating follows rules. Integrating is more like solving a puzzle. | Look for a function and its own derivative. Then use substitution.
+- Substitution | This is the chain rule backward. If you see a function and also its derivative, call the function u. | eq {l:["∫ 2x cos(x²) dx","u = x², du = 2x dx","∫ cos u du = sin(x²) + C"]}
+- By parts | This is the product rule backward. Use it for products like x times e to the x. | eq {l:["∫ u dv = u v − ∫ v du","∫ x eˣ dx","= x eˣ − eˣ + C"]}
+- Choose u well | Pick as u the part that gets simpler when you differentiate. Logs first, then powers of x, then exponentials. | flow {n:["Log","Powers of x","Trig","Exponential"],t:"Choose u from the top"}
+- Partial fractions | Break one hard fraction into two easy ones. Each easy one becomes a log. | eq {l:["1 / (x² − 1)","½/(x − 1) − ½/(x + 1)","½ ln|x − 1| − ½ ln|x + 1|"]}
+- Always check | You can always test your answer. Differentiate it, and you must get back what you started with. | ring {n:["Integrate","Get F(x)","Differentiate","Get f(x)"],c:"check"}
+? Best first move for ∫ 3x² (x³ + 1)⁵ dx? | u = x³ + 1 | By parts | Expand it all | 3x² is exactly the derivative of x³ + 1.
+? In ∫ x ln x dx, which part should be u? | ln x | x | dx | ln x turns into 1/x, which is simpler. Logs come first.
+# Volumes | Spin a curve around a line and it becomes a solid. Now slice it like bread. | Disk: π r² times thickness. Add the disks.
+- Spin it | Take the curve root x and spin it around the axis. It sweeps out a solid shape, like a bowl on its side. | graph {f:[["sqrt(x)","√x"],["-sqrt(x)",""]],x:[0,4.5],y:[-2.6,2.6],go:"sqrt(x)"}
+- Slice it | Cut across it and each slice is a thin disk. Its radius is the height of the curve. | eq {l:["radius = √x","area = π (√x)² = π x","slice = π x dx"]}
+- Add the disks | Integrate from 0 to 4. Pi times x squared over 2 gives 8 pi, which is about 25. | eq {l:["V = ∫₀⁴ π x dx","= π × 16 / 2","= 8π ≈ 25.1"]}
+- Washers | If the solid has a hole, each slice is a ring. Take the outer disk and subtract the inner one. | eq {l:["ring area = π R² − π r²","V = ∫ π (R² − r²) dx"]}
+- Shells | Sometimes it is easier to use thin tubes. Unroll a tube and it is a flat sheet: circumference, times height, times thickness. | eq {l:["2π r × height × dr","V = ∫ 2π r h dr"]}
+? Slices across the axis have a hole. Which method? | Washers | Disks | Substitution | Subtract the inner disk from the outer one.
+? A disk's radius is 3 and its thickness dx. What is its volume? | 9π dx | 6π dx | 3π dx | π r² dx = π × 9 dx.
+# Final Review | The whole course fits on one page. Here it is. | Derivative: how fast. Integral: how much. Each one undoes the other.
+- One idea, two directions | Derivatives ask how fast. Integrals ask how much. The fundamental theorem says that each undoes the other. | two {a:["Derivative","Slope","Rate","How fast?"],b:["Integral","Area","Total","How much?"]}
+- Rules for derivatives | Four rules cover almost everything: power, product, quotient, and chain. | eq {l:["xⁿ → n xⁿ⁻¹","u v → u′v + u v′","u/v → (u′v − u v′)/v²","f(g) → f′(g) g′"]}
+- Using them | Flat spots give maximum and minimum. Linked rates give motion. Tangent lines give quick estimates. | graph {f:[["x^3/3-x",""]],x:[-2.5,2.5],y:[-2,2],tan:"x^3/3-x"}
+- Integrals | First look for a direct antiderivative. Then try substitution. Then parts, and then partial fractions. | flow {n:["Direct?","Substitution","By parts","Partial fractions"]}
+- Before the test | For each topic, do two problems without notes. Missing one shows you exactly what to review. | words {e:"📝",w:["Two problems per topic","No notes","Review only what you missed"]}
+? What is the derivative of x² sin x? | 2x sin x + x² cos x | 2x cos x | x² cos x | Product rule: first derivative times second, plus first times second derivative.
+? Which question does an integral answer? | How much in total? | How fast right now? | Which way does it bend? | An integral adds up many tiny pieces into a total.

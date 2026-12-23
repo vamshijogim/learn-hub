@@ -1,0 +1,153 @@
+{
+ "id": "vc-stats-mgfs",
+ "track": "cls",
+ "subj": "Statistics",
+ "title": "MGFs",
+ "hook": "One function that stores every average of a random thing.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Moments",
+   "sub": "",
+   "detail": "The mean is the first moment. The average of the square is the second. Together they tell you the center and the spread."
+  },
+  {
+   "id": "s2",
+   "label": "One function holds them all",
+   "sub": "",
+   "detail": "Take the average of e to the t X. It looks strange, but every moment is packed inside it. That is the moment generating function."
+  },
+  {
+   "id": "s3",
+   "label": "Read the slope at zero",
+   "sub": "",
+   "detail": "Unpack it with derivatives. The slope at t equals zero is the mean. The second derivative there is the second moment."
+  },
+  {
+   "id": "s4",
+   "label": "Why bother",
+   "sub": "",
+   "detail": "Because adding independent things turns into multiplying their functions. And a function matches only one distribution, so it works like a fingerprint."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "The mean is the first moment. The average of the square is the second. Together they tell you the center and the spread.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "E(X): the center",
+      "E(X²): with it, the spread",
+      "Var = E(X²) − E(X)²"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Take the average of e to the t X. It looks strange, but every moment is packed inside it. That is the moment generating function.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "M(t) = E( e^(tX) )",
+      "M(0) = 1"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Unpack it with derivatives. The slope at t equals zero is the mean. The second derivative there is the second moment.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "0.5+0.5*exp(x)",
+       "M(t) of a coin"
+      ]
+     ],
+     "x": [
+      -2,
+      2
+     ],
+     "y": [
+      0,
+      4
+     ],
+     "pt": [
+      [
+       0,
+       1,
+       "slope ½ = mean"
+      ]
+     ],
+     "xl": "t"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Because adding independent things turns into multiplying their functions. And a function matches only one distribution, so it works like a fingerprint.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Random things",
+      "X + Y",
+      "hard to add"
+     ],
+     "b": [
+      "Their MGFs",
+      "M × N",
+      "easy to multiply"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "How do you get the mean from M(t)?",
+   [
+    "The value at t = 0",
+    "The highest point",
+    "The slope at t = 0"
+   ],
+   2,
+   "The first derivative at zero is E(X)."
+  ],
+  [
+   "X and Y are independent. The MGF of X + Y is:",
+   [
+    "The product of both MGFs",
+    "The sum of both MGFs",
+    "Always 1"
+   ],
+   0,
+   "Sums turn into products. That is the point of MGFs."
+  ]
+ ],
+ "tip": "Slope at zero gives the mean. Curvature at zero gives the second moment.",
+ "date": "2026-12-23"
+}

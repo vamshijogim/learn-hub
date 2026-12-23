@@ -1,0 +1,211 @@
+{
+ "id": "vc-stats-covariance",
+ "track": "cls",
+ "subj": "Statistics",
+ "title": "Covariance",
+ "hook": "When one goes up, does the other? Put a number on it.",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Moving together",
+   "sub": "",
+   "detail": "Take two quantities. When both are usually above their averages at the same time, they move together, and the covariance is positive."
+  },
+  {
+   "id": "s2",
+   "label": "Moving apart",
+   "sub": "",
+   "detail": "When one is high as the other is low, it is negative. More hours on the phone, fewer hours of sleep."
+  },
+  {
+   "id": "s3",
+   "label": "Correlation",
+   "sub": "",
+   "detail": "Covariance depends on the units. Divide by both standard deviations and you get correlation, always between minus one and one."
+  },
+  {
+   "id": "s4",
+   "label": "Not the same as cause",
+   "sub": "",
+   "detail": "Ice cream sales and sunburns rise together. Neither causes the other. A hot sun causes both."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Take two quantities. When both are usually above their averages at the same time, they move together, and the covariance is positive.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "0.8*x",
+       ""
+      ]
+     ],
+     "x": [
+      -3,
+      3
+     ],
+     "y": [
+      -3,
+      3
+     ],
+     "pt": [
+      [
+       -2,
+       -1.8,
+       ""
+      ],
+      [
+       -1,
+       -0.5,
+       ""
+      ],
+      [
+       0,
+       0.3,
+       ""
+      ],
+      [
+       1,
+       0.6,
+       ""
+      ],
+      [
+       2,
+       1.9,
+       ""
+      ]
+     ],
+     "t": "Up together"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "When one is high as the other is low, it is negative. More hours on the phone, fewer hours of sleep.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "-0.8*x",
+       ""
+      ]
+     ],
+     "x": [
+      -3,
+      3
+     ],
+     "y": [
+      -3,
+      3
+     ],
+     "pt": [
+      [
+       -2,
+       1.8,
+       ""
+      ],
+      [
+       -1,
+       0.5,
+       ""
+      ],
+      [
+       0,
+       0.2,
+       ""
+      ],
+      [
+       1,
+       -1,
+       ""
+      ],
+      [
+       2,
+       -1.5,
+       ""
+      ]
+     ],
+     "t": "One up, one down"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Covariance depends on the units. Divide by both standard deviations and you get correlation, always between minus one and one.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "ρ = Cov ÷ (σ₁ · σ₂)",
+      "−1 ≤ ρ ≤ 1"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Ice cream sales and sunburns rise together. Neither causes the other. A hot sun causes both.",
+   "v": [
+    "tree",
+    {
+     "r": "Hot sun",
+     "b": [
+      [
+       "",
+       "More ice cream"
+      ],
+      [
+       "",
+       "More sunburn"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "The correlation is −0.9. What does it mean?",
+   [
+    "One goes up when the other goes down",
+    "They have no link",
+    "One causes the other"
+   ],
+   0,
+   "A strong link in opposite directions."
+  ],
+  [
+   "Independent variables have a covariance of:",
+   [
+    "1",
+    "0",
+    "−1"
+   ],
+   1,
+   "No link means no shared movement. The reverse is not always true."
+  ]
+ ],
+ "tip": "Correlation is not cause. Ice cream does not make sunburn.",
+ "date": "2026-12-23"
+}
