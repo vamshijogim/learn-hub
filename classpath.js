@@ -71,7 +71,7 @@
         ['Medical device engineer', 'Builds pumps, implants and tools for hospitals.', 'https://www.bls.gov/ooh/architecture-and-engineering/biomedical-engineers.htm']]]]
   };
   D.fisdhealth = {
-    t: 'Frisco ISD to medicine', sub: 'What each high school year is for, the lessons that match, and what you can join now.',
+    t: '9th grade to medicine', sub: 'What each high school year is for, the lessons that match, and what you can join now.',
     note: 'Class names come from Frisco ISD pages. Which classes your school offers next year, and who can take them, is the counselor\u2019s call. Ask before course selection closes.', src: [['FISD programs of study', 'https://www.friscoisd.org/page/programs-of-study/'], ['FISD course offerings', 'https://www.friscoisd.org/page/secondary-course-offerings']],
     grades: true,
     terms: [
