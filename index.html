@@ -1360,7 +1360,7 @@ async function doRadar(){
 views.whatsnew=()=>{
   const R=S.radar,cats=R?[...new Set(R.items.map(x=>str(x.category)))]:[],f=U.m.wnCat||'all';
   let h=`<div class="card"><h2>📰 What's New in SAP</h2><p class="mut">Joule, new releases, roadmap: the ten SAP developments of the last six months an OTC architect must be able to discuss, checked on SAP News, SAP Help and the Road Map Explorer. Refreshes itself weekly.</p>
-  ${R?`<div class="mut">Checked ${esc(R.date)}.</div>`:''}<button class="btn" data-a="wnGo">${R?'Check again now':'Find what is new'}</button>
+  ${R?`<div class="mut">Checked ${esc(R.date)}.</div>`:''}<button class="btn" data-a="wnRadar">${R?'Check again now':'Find what is new'}</button>
   ${R?`<div style="margin-top:6px">${[['all','All']].concat(cats.map(c=>[c,c])).map(([k,l])=>`<button class="tag" style="${f===k?'outline:2px solid var(--pri)':''}" data-a="wnCat" data-k="${esc(k)}">${esc(l)}</button>`).join('')}</div>`:''}</div>`;
   if(!R)return h;
   return h+R.items.filter(x=>f==='all'||str(x.category)===f).map((x,i)=>`<div class="card"><div><span class="pill">${esc(str(x.category))}</span><span class="pill">${esc(str(x.status))}</span><span class="pill ${str(x.otc_relevance)==='High'?'okp':''}">OTC relevance: ${esc(str(x.otc_relevance))}</span> <span class="mut">${esc(str(x.date))}</span></div>
@@ -2486,7 +2486,7 @@ const A={
   ctSel:d=>{const Q=U.ctq,i=+d.i,multi=arr(Q.qs[Q.i].correct).length>1;if(multi){Q.sel=Q.sel.includes(i)?Q.sel.filter(x=>x!==i):Q.sel.concat([i]).slice(-2)}else Q.sel=[i];render()},
   ctCheck:()=>{const Q=U.ctq;if(!Q.sel.length)return toast('Pick an answer',true);const cor=arr(Q.qs[Q.i].correct).map(Number);Q.checked=true;const q=Q.qs[Q.i];if(cor.length===Q.sel.length&&cor.every(i=>Q.sel.includes(i)))Q.score++;else weakAdd(q.question,q.options,cor,q.why,'Certification');render()},
   ctNext:()=>{const Q=U.ctq;Q.i++;Q.sel=[];Q.checked=false;render()},
-  wnGo:()=>run("Checking what's new in SAP…",doRadar),wnCat:d=>{U.m.wnCat=d.k;render()},
+  wnRadar:()=>run("Checking what's new in SAP…",doRadar),wnCat:d=>{U.m.wnCat=d.k;render()},
   noteSave:d=>{
     if(d.k==='chat'){const m=S.chat[+d.i],q=S.chat[+d.i-1];if(m)addNote('Mentor: '+(q?q.t.slice(0,90):'answer'),m.t,m.src,'mentor')}
     else if(d.k==='company'){const it=S.lib.find(x=>x.id===d.id);if(it){const x=it.data;addNote('Company: '+it.title,str(x.operating_model)+'\n\nWhat they will probe:\n- '+arr(x.interview_angles).map(str).join('\n- ')+'\n\nDo not claim:\n- '+arr(x.watch_outs).map(str).join('\n- '),it.src,'company')}}
