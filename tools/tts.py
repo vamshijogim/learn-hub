@@ -145,7 +145,7 @@ def render_lines(lines, out_mp3, engine):
     with wave.open(wav, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(b''.join(frames))
     secs = sum(len(f) for f in frames) / 2 / rate
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', 'loudnorm=I=-16:TP=-1.5', '-ac', '1', '-b:a', '64k', out_mp3], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', 'loudnorm=I=-16:TP=-1.5', '-ac', '1', '-ar', '24000', '-b:a', '40k', out_mp3], check=True)
     os.remove(wav)
     return round(secs)
 
@@ -269,7 +269,7 @@ def export(frames, rate, out_mp3):
     with wave.open(wav, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(b''.join(frames))
     secs = sum(len(f) for f in frames) / 2 / rate
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', 'loudnorm=I=-16:TP=-1.5', '-ac', '1', '-b:a', '64k', out_mp3], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', 'loudnorm=I=-16:TP=-1.5', '-ac', '1', '-ar', '24000', '-b:a', '40k', out_mp3], check=True)
     os.remove(wav)
     return round(secs)
 
@@ -424,7 +424,7 @@ def main():
             src = f'audio/{fn}'
             if not os.path.exists(src): continue
             tmp = src[:-4] + '.trim.mp3'
-            r = subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', 'silenceremove=stop_periods=-1:stop_duration=1.2:stop_threshold=-45dB', '-ac', '1', '-b:a', '64k', tmp])
+            r = subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', 'silenceremove=stop_periods=-1:stop_duration=1.2:stop_threshold=-45dB', '-ac', '1', '-ar', '24000', '-b:a', '40k', tmp])
             if r.returncode == 0 and os.path.getsize(tmp) > 1000:
                 os.replace(tmp, src)
                 secs = round(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout or 0))
