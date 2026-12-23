@@ -11,7 +11,7 @@
     [/chain rule/i, 'eng-the-chain-rule'], [/integral|area under/i, 'eng-integral-adding-up-tiny-pieces'], [/derivative|calc|limit/i, 'eng-derivative-slope-at-a-point'],
     [/newton|force|physics|motion/i, 'eng-newton-s-three-laws']];
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const ext = a => { const u = a.getAttribute('href') || ''; return /^https?:\/\//i.test(u) && !/^https:\/\/vamshijogim\.github\.io\//i.test(u) && !official(u); };
+  const ext = a => { const u = a.getAttribute('href') || ''; return /^https?:\/\//i.test(u) && !/^https:\/\/vamshijogim\.github\.io\//i.test(u) && !official(u) && !(a.closest('.fl-see,.fl-dlg,.ck-d') && /^https:\/\/(www\.youtube\.com|youtu\.be)\//i.test(u)); }; // workout and cooking videos do open
   const STUDY = /(^|\.)(ocw\.mit\.edu|khanacademy\.org|cs50\.harvard\.edu|pll\.harvard\.edu|stat110\.hsites\.harvard\.edu|oyc\.yale\.edu)$/i;
   const OFF = ['applytexas.org', 'commonapp.org', 'parchment.com', 'tacobellfoundation.org', 'takecareoftexas.org', 'friscoisd.org', 'friscolibrary.com', 'swe.org', 'ashrae.org', 'friscorotary.org', 'ntfb.org', 'apcentral.collegeboard.org', 'myap.collegeboard.org', 'bigfuture.collegeboard.org', 'hosa.org', 'texashosa.org', 'mykaleidoscope.com', 'collegeboard.org', 'fisd.instructure.com'];
   const official = u => { let x; try { x = new URL(u, location.href); } catch (e) { return false; } if (x.protocol !== 'https:') return false; const h = x.hostname.replace(/^www\./, '');
