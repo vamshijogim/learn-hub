@@ -18,6 +18,9 @@ try { const V = JSON.parse(fs.readFileSync(PV, 'utf8')), have = new Set(db.ideas
 // supervision-only or medicine-changing tips, whatever the video says.
 export const UNSAFE = /\bdry fast|\b(extended|prolonged)\s+(water[- ]only\s+|water\s+)?fast|\b([2-9]|\d{2,}|two|three|four|five|six|seven|eight|nine|ten|several|multi)[- ]?day\s+(water[- ]only\s+|water\s+)?fasts?|\bfast(ing)?\s+(for|of|up to)\s+([2-9]|\d{2,}|two|three|four|five|six|seven|several)\s+(days|weeks)|only water for (up to )?([2-9]|\d{2,}|two|three|four|five|six|seven|several)\s+days|\b(3[7-9]|[4-9]\d|\d{3,})[- ]?(h|hrs?|hours?)\b[^.]{0,40}\bfast|\bfast[^.]{0,40}\b(3[7-9]|[4-9]\d|\d{3,})[- ]?(h|hrs?|hours?)\b|\b\d+\s*(or|to|-)\s*\d+[- ]day fasts?|stepping up fasting|\bdetox|\bcleanse\b|\bflush (out )?(toxins|the body|your system)|under (proper |medical |a doctor'?s )?supervision|medically supervised|stop (taking )?(your )?(medicine|medication|insulin)|skip (your )?(medicine|medication)|instead of (medicine|medication)|\bcure[sd]?\b|reverse[sd]? (diabetes|blood pressure|hypertension)|enema|urine therapy|fasting (while|during) pregnan/i;
 export const unsafe = x => UNSAFE.test([x.title, x.what, x.why, ...(x.steps || [])].join(' '));
+// Free only, and Mana Shield: ideas built on paid or outside accounts, or on feeding family messages, mail or recordings to an AI, never reach the list.
+const NOTOURS = /\b(astra|firecrawl|apify|exa|jev|composio|openrouter|kie\.ai|higgsfield|zapier|dribbble)\b|(past|family)\s+(messages|meeting audio)|chat logs|screen recordings?|computer history|unpaid invoices/i;
+export const notOurs = x => (x.added || '') >= '2026-12-24' && NOTOURS.test([x.title, x.what, ...(x.steps || [])].join(' '));
 const CP = 'ideas/channels.json', CF = JSON.parse(fs.readFileSync(CP, 'utf8')), channels = CF.channels || [];
 // Extra channels/videos kept in their own file (so the nightly save never clashes with a chat's edit); merged once.
 try { const X = JSON.parse(fs.readFileSync('ideas/health.json', 'utf8')); CF.videos = CF.videos || [];
@@ -100,7 +103,7 @@ async function feed(ch) {
 
 const prompt = v => `${APPS}
 
-Watch this video ("${v.title}"). List EVERY concrete idea, tool, feature or technique shown or mentioned that could make one of these apps better for the family, and that works FREE (free tier, open source, or built-in). Skip anything paid-only, anything that needs a new paid account, and generic news with nothing to build. Be specific to the apps above, not general advice.
+Watch this video ("${v.title}"). List EVERY concrete idea, tool, feature or technique shown or mentioned that could make one of these apps better for the family, and that works FREE (free tier, open source, or built-in). The only AI these apps may use is Google Gemini's free API. Never suggest sending family messages, mail, recordings or health and money data to an AI. Skip ideas about how to use Claude or ChatGPT themselves. Skip anything paid-only, anything that needs a new paid account, and generic news with nothing to build. Be specific to the apps above, not general advice.
 For each: {"title":"at most 60 characters","app":"Mana Illu|Study Notes|VamFit|Teen apps|All apps","what":"what to build, one or two plain sentences","why":"what gets better for the family, one sentence","steps":["3 to 5 short build steps"],"effort":"S|M|L","at":"mm:ss in the video where it is shown, or empty"}
 Return ONLY JSON {"summary":"one sentence about the video","ideas":[...]} (ideas may be empty).${v.desc ? '\nVideo description:\n' + v.desc : ''}`;
 
@@ -157,7 +160,7 @@ let full = 0; const isLimit = m => /HTTP 429/.test(m);
 }
 if (CF.changed) { delete CF.changed; fs.writeFileSync(CP, JSON.stringify(CF)); }
 db.updated = new Date().toISOString();
-const safe = db.ideas.filter(x => !unsafe(x)), dropped = db.ideas.length - safe.length;
+const safe = db.ideas.filter(x => !unsafe(x) && !notOurs(x)), dropped = db.ideas.length - safe.length;
 const fit = safe.filter(x => x.kind === 'health'), rest = safe.filter(x => x.kind !== 'health');
 fs.writeFileSync(P, JSON.stringify({ ...db, ideas: rest }, null, 1));
 fs.writeFileSync(PV, JSON.stringify({ updated: db.updated, ideas: fit.slice(0, 200) }, null, 1));
