@@ -1,0 +1,183 @@
+{
+ "id": "sap-material-master-the-fields-that-stop-an-orde",
+ "track": "sap",
+ "subj": "Data and integration",
+ "title": "Material master: the fields that stop an order",
+ "hook": "Why does a simple material master change cause a sales order to fail in production?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business Impact",
+   "sub": "",
+   "detail": "When a material is not extended to the correct sales organization, the order cannot be saved. This stops revenue flow, delays shipping, and creates friction between sales teams and supply chain planners who manage the master data."
+  },
+  {
+   "id": "s2",
+   "label": "S/4HANA Logic",
+   "sub": "",
+   "detail": "S/4HANA uses the MARA table for general data and MVKE for sales data. If the material does not exist in MVKE for the specific sales area, the system cannot determine pricing or shipping conditions during order entry."
+  },
+  {
+   "id": "s3",
+   "label": "Common Failure",
+   "sub": "",
+   "detail": "Projects often fail because data migration teams focus on production plants but forget the sales views. You end up with a material that can be manufactured but cannot be sold to the customer in the system."
+  },
+  {
+   "id": "s4",
+   "label": "The Solution",
+   "sub": "",
+   "detail": "Use transaction MM01 to extend the material. Ensure the sales organization and distribution channel match the order requirements. Always validate the sales view in the material master before launching a new product line."
+  },
+  {
+   "id": "s5",
+   "label": "Language Lesson",
+   "sub": "",
+   "detail": "In German, we say Stammdaten for master data. Stam is root or trunk, and Daten is data. Say it like this: Shtam-dah-ten. It reminds us that master data is the root of all system processes."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "When a material is not extended to the correct sales organization, the order cannot be saved. This stops revenue flow, delays shipping, and creates friction between sales teams and supply chain planners who manage the master data.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Data Missing",
+      "Order Blocked",
+      "Revenue Lost"
+     ],
+     "t": "The Cost of Inaction"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "S/4HANA uses the MARA table for general data and MVKE for sales data. If the material does not exist in MVKE for the specific sales area, the system cannot determine pricing or shipping conditions during order entry.",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       "MARA",
+       "General"
+      ],
+      [
+       "MVKE",
+       "Sales"
+      ]
+     ],
+     "l": "Core Tables"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Projects often fail because data migration teams focus on production plants but forget the sales views. You end up with a material that can be manufactured but cannot be sold to the customer in the system.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Plant Data",
+       90
+      ],
+      [
+       "Sales Data",
+       40
+      ]
+     ],
+     "u": "%",
+     "t": "Data Readiness"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Use transaction MM01 to extend the material. Ensure the sales organization and distribution channel match the order requirements. Always validate the sales view in the material master before launching a new product line.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "MM01",
+      "Extend",
+      "Save"
+     ],
+     "t": "Correction Path"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "In German, we say Stammdaten for master data. Stam is root or trunk, and Daten is data. Say it like this: Shtam-dah-ten. It reminds us that master data is the root of all system processes.",
+   "v": [
+    "words",
+    {
+     "e": "🌳",
+     "w": [
+      "Stamm: Root",
+      "Daten: Data",
+      "Shtam-dah-ten"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Which table stores sales-specific material data?",
+   [
+    "MVKE",
+    "MARA",
+    "KNA1"
+   ],
+   0,
+   "MVKE is the specific table for sales organization and distribution channel data."
+  ],
+  [
+   "Why does an order fail if the material is not extended?",
+   [
+    "Incorrect password",
+    "Missing sales area data",
+    "Wrong currency"
+   ],
+   1,
+   "The system cannot determine pricing without sales view data."
+  ],
+  [
+   "What does Stammdaten mean in English?",
+   [
+    "Sales order",
+    "Plant code",
+    "Master data"
+   ],
+   2,
+   "Stamm translates to root or trunk, referring to the foundation of data."
+  ]
+ ],
+ "tip": "If the order fails, check the MVKE table for the sales area.",
+ "date": "2026-12-24"
+}
