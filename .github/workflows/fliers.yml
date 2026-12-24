@@ -1,0 +1,27 @@
+name: fliers
+# Reads the weekly grocery fliers with the free Google AI. A flier that was read already is skipped, so most days end in a minute or two.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '19 8 * * *'
+    - cron: '41 14 * * *'
+  push:
+    branches: [main]
+    paths: ["tools/fliers.py", ".github/workflows/fliers.yml"]
+permissions:
+  contents: write
+concurrency: fliers
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          git clone -q --depth 1 "https://github.com/${GITHUB_REPOSITORY_OWNER}/mana-illu.git" /tmp/mana
+          python3 tools/fliers.py /tmp/mana
+          git config user.name "lesson-bot"; git config user.email "lesson-bot@users.noreply.github.com"
+          git add fliers.json; git diff --cached --quiet && exit 0; git commit -qm "Grocery fliers read"
+          for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin main && exit 0; sleep 6; done; exit 1

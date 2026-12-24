@@ -59,6 +59,10 @@ def lines():
                 t = (ex[j] if j < len(ex) else '') or ''
                 if j == q[2]: t = t or q[3]; add(t); add(re.sub(r'^Right\.\s*', '', t))
                 else: add(t + ' Try again.')
+    f = os.path.join(ROOT, 'concepts', 'lead.json')
+    if os.path.exists(f):  # the work mentor: its remember lines and ready sentences
+        for c in json.load(open(f, encoding='utf8'))['L']: add(c['tip']); [add(x) for x in c['say']]
+        add('Say it like this.'); add('Remember this.')
     try:  # lines of the class and career paths (classpath.js), read by the audio player
         js = "const w={};globalThis.window=w;globalThis.document={currentScript:null,addEventListener(){}};require(process.argv[1]);console.log(JSON.stringify(w.CLASSPATH.lines()))"
         for t in json.loads(subprocess.run(['node', '-e', js, os.path.join(ROOT, 'classpath.js')], capture_output=True, text=True, check=True).stdout): add(t)
@@ -66,6 +70,8 @@ def lines():
     return seen
 
 def main():
+    if '--index' in sys.argv:   # only list the clips that exist (after two jobs were joined)
+        have = [key(t) for t in lines() if os.path.exists(os.path.join(OUT, key(t) + '.mp3'))]; json.dump({'v': 1, 'voice': VOICE, 'k': have}, open(os.path.join(OUT, 'index.json'), 'w'), separators=(',', ':')); print('listed', len(have)); return
     import numpy as np, soundfile as sf
     from kokoro_onnx import Kokoro
     limit = float(sys.argv[3]) if len(sys.argv) > 3 else 1e9

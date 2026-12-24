@@ -145,7 +145,7 @@ addEventListener('message',function(e){if(e.source===parent&&parent!==window&&e.
 <div id="app"></div>
 <div id="bar"></div>
 <div id="toast"></div>
-<script>window.CX_V2=true;Object.defineProperty(window,'CX_SKIN',{get(){const t=document.documentElement.style.colorScheme;return (t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)?'studio':'manga'}})</script><script src="flow.js"></script><script src="concepts.js?v=20261223i"></script><script src="classpath.js?v=20261223k"></script>
+<script>window.CX_V2=true;Object.defineProperty(window,'CX_SKIN',{get(){const t=document.documentElement.style.colorScheme;return (t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)?'studio':'manga'}})</script><script src="flow.js"></script><script src="concepts.js?v=20261224a"></script><script src="classpath.js?v=20261223k"></script><script src="lead.js?v=1"></script>
 <script>
 'use strict';
 /* ============ helpers ============ */
@@ -2403,7 +2403,8 @@ function bgLine(){
 const TABS=[['prep','🧭','Prep Plan','Start from zero → panel ready, any industry'],['qbank','✏️','Practice','Get asked a hard question'],['interview','🎙️','Panel Session','A tough live panel, start to finish'],['mentor','🧑‍🏫','Mentor','Be taught the topic'],['sop','📋','SOP Builder','Scenario → config, errors, fixes'],['cert','🏅','Certification','Exam-style practice + learning path'],['whatsnew','📰',"What's New in SAP",'Joule, new releases, roadmap'],['company','🏢','Company Prep','Tailor everything to a client'],['pm','🤝','Program Manager','Ulta guide: business, team, deadlines'],['notes','🗒️','My Notes','Review what you saved'],['roadmap','🗺️','Learning path','Know what to study, step by step'],['drive','🚗','Drive mode','Listen and talk: car, walk, gym']];
 const MAINT=['roadmap','qbank','mentor','sop','pm'];
 const MORE=[['knowledge','📚','Knowledge base'],['research','🔎','Research'],['course','🎓','Course'],['joule','✨','Joule'],['library','📚','Library'],['settings','⚙️','Settings']];
-views.pm=()=>window.CLASSPATH?CLASSPATH.html('ulta'):'<div class="card">The guide did not load. Reload the page.</div>';
+views.pm=()=>(window.LEAD?LEAD.html():'')+(window.CLASSPATH?CLASSPATH.html('ulta'):'<div class="card">The guide did not load. Reload the page.</div>');
+{const _rm=views.roadmap;views.roadmap=()=>_rm()+(window.LEAD?LEAD.sap():'')}
 {const _st=views.settings;views.settings=()=>memoryCard()+_st();
  const _qb2=views.qbank;views.qbank=()=>pqHtml()+_qb2();
  const _mn=views.mentor;views.mentor=()=>(memContext()?'':'<div class="card fb info"><b>Your mentor doesn\'t know you yet.</b> Tell it about your background and goals once, and every lesson, mock interview and episode will be built around you. <button class="btn sm" data-a="tab" data-t="settings">Tell my mentor</button></div>')+_mn();}

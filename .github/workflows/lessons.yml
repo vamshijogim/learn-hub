@@ -52,4 +52,7 @@ jobs:
           if [ -f kidnews.json ]; then git add kidnews.json; fi
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git commit -m "New lessons with moving pictures and voice"
-          for i in 1 2 3; do git pull --rebase --autostash origin main && git push origin main && break; sleep 5; done
+          for i in 1 2 3; do
+            git pull --rebase -X theirs --autostash origin main && python tools/cx_voice.py --index && git add audio/cx/index.json && { git diff --cached --quiet || git commit -qm "List the voice clips"; }
+            git push origin main && exit 0; sleep 5
+          done; exit 1

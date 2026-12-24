@@ -50,7 +50,7 @@
     const lite = n => wp.querySelectorAll('span').forEach((w, j) => { w.classList.toggle('on', j === n); w.classList.toggle('pa', j < n); });
     function mount() { sc.innerHTML = ''; scene = window.CXS.mount(sc, c, skin, pause); }
     function go(k) {
-      if (dead) return; if (k >= N) return quiz(); stop(); const me = run, s = c.steps[i = Math.max(0, k)], W = String(s.say).split(/\s+/), at = []; W.reduce((p, w) => { at.push(p); return p + w.length + 1; }, 0);
+      if (dead) return; if (k >= N) return typeof c._next === 'function' && !quizOn ? chain() : quiz(); stop(); const me = run, s = c.steps[i = Math.max(0, k)], W = String(s.say).split(/\s+/), at = []; W.reduce((p, w) => { at.push(p); return p + w.length + 1; }, 0);
       const cd = sc.querySelector('.cl-c'); if (cd) { cd.classList.add('out'); setTimeout(() => cd.remove(), 500); }
       scene.step(i); wb.textContent = node(i).label || 'Step ' + (i + 1); wp.innerHTML = W.map(w => `<span>${esc(w)}</span>`).join(' ');
       ov.querySelectorAll('.cl-p button').forEach((b, j) => { b.className = j === i ? 'on' : j < i ? 'dn' : ''; b.setAttribute('aria-current', j === i ? 'step' : 'false'); });
@@ -88,12 +88,16 @@
       a.onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'x') { H.hush(); a.remove(); pb.focus({ preventScroll: true }); } else if (b.dataset.a === 'go') send(); else { try { H.hush(); const rec = new SR(); rec.lang = 'en-US'; b.classList.add('on'); rec.onresult = ev => { inp.value = ev.results[0][0].transcript; send(); }; rec.onend = rec.onerror = () => b.classList.remove('on'); rec.start(); } catch (x) { b.classList.remove('on'); } } };
       inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') send(); if (e.key === 'Escape') { H.hush(); a.remove(); } }; inp.focus(); }
 
-    function close() { if (dead) return; stop(); dead = true; if (scene) scene.destroy(); removeEventListener('keydown', key); document.removeEventListener('visibilitychange', vis); ov.remove(); document.body.style.overflow = bodyO; try { was && was.focus({ preventScroll: true }); } catch (e) {} onClose && onClose(); }
+    /* watch all: no quiz stop, the next lesson starts by itself (c._next is given by the page) */
+    function chain() { const p = H.get(), nx = c._next; p[c.id] = Object.assign({ score: 0 }, p[c.id], { done: 1, at: Date.now(), t: c.title }); H.set(p); close(); nx(); }
+    function close() { if (dead) return; stop(); dead = true; if (scene) scene.destroy(); removeEventListener('keydown', key); awake(0); document.removeEventListener('visibilitychange', vis); ov.remove(); document.body.style.overflow = bodyO; try { was && was.focus({ preventScroll: true }); } catch (e) {} onClose && onClose(); }
+    /* the screen stays on while a lesson plays */
+    let wl = null; async function awake(on) { try { if (on && !wl && navigator.wakeLock) { wl = await navigator.wakeLock.request('screen'); if (dead) awake(0); else wl.addEventListener('release', () => { wl = null; }); } else if (!on && wl) { wl.release(); wl = null; } } catch (e) {} }
     const play = () => { if (auto) return pause(); auto = true; go(i < 0 ? 0 : i); };
     const act = k => { if (k === 'close') close(); else if (k === 'again') again(); else if (k === 'voice') { voice = !voice; try { localStorage.setItem('cx.voice', voice ? '1' : '0'); } catch (e) {} paint(); if (quizOn) { if (!voice) H.hush(); } else if (auto) { if (i < 0) go(0); else go(i); } else H.hush(); } else if (quizOn) return; else if (k === 'play') play(); else if (k === 'next') go(i + 1); else if (k === 'back') go(Math.max(0, i - 1)); else if (k === 'ask') askBox(); };
     ov.addEventListener('click', e => { const s = e.target.closest('.cl-p [data-s]'); if (s) { if (quizOn) { again(); } return go(+s.dataset.s); } const b = e.target.closest('[data-k]'); if (b) act(b.dataset.k); });
     const key = e => { if (ov.querySelector('.cl-a')) return; if (e.key === 'Escape') close(); else if (quizOn || /INPUT/.test(e.target.tagName)) return; else if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(Math.max(0, i - 1)); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); play(); } };
-    const vis = () => { if (document.hidden) pause(); }; addEventListener('keydown', key); document.addEventListener('visibilitychange', vis);
+    const vis = () => { if (document.hidden) pause(); else awake(1); }; awake(1); addEventListener('keydown', key); document.addEventListener('visibilitychange', vis);
     if (c._at != null && c.steps[c._at]) { mount(); auto = true; go(c._at); } else intro(); ov.tabIndex = -1; ov.focus({ preventScroll: true });
   }
   window.CXL = { open };
