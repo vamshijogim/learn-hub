@@ -1,0 +1,26 @@
+name: radar
+# What the leading AI builders publish about HOW to work with AI. Free Google AI, no Claude. A run does nothing when the last good one is under 3 days old.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 9 * * *'
+    - cron: '44 15 * * *'
+  push:
+    branches: [main]
+    paths: ["radar/sources.json", "tools/ai_radar.py", ".github/workflows/radar.yml"]
+permissions:
+  contents: write
+concurrency: radar
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 tools/ai_radar.py ${{ github.event_name == 'push' && '--force' || '' }}
+          git config user.name "lesson-bot"; git config user.email "lesson-bot@users.noreply.github.com"
+          git add radar; git diff --cached --quiet && exit 0; git commit -qm "AI radar"
+          for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin main && exit 0; sleep 6; done; exit 1

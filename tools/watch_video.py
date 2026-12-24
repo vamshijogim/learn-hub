@@ -38,4 +38,11 @@ def main():
         if old.get('about') or old.get('tries', 0) >= 6: continue
         n += 1; log = []; o = watch(v, log); d = {'id': v, **meta(v), 'day': time.strftime('%Y-%m-%d'), **(o or {'tries': old.get('tries', 0) + 1, 'why': log[-6:]})}
         json.dump(d, open(p, 'w', encoding='utf8'), ensure_ascii=False, indent=1); print(v, 'done' if o else 'not read')
-if __name__ == '__main__': test() if '--test' in sys.argv else main() if KEY else print('No Gemini key')
+def index():
+    L = []
+    for f in sorted(os.listdir('videos')):
+        if f.endswith('.json') and f != 'index.json':
+            d = json.load(open('videos/' + f, encoding='utf8'))
+            if d.get('about'): L.append({k: d.get(k, '') for k in ('id', 'title', 'by', 'day')})
+    json.dump(sorted(L, key=lambda x: x['day'], reverse=True), open('videos/index.json', 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+if __name__ == '__main__': test() if '--test' in sys.argv else (main(), index()) if KEY else print('No Gemini key')

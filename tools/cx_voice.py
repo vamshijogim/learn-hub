@@ -63,6 +63,10 @@ def lines():
     if os.path.exists(f):  # the work mentor: its remember lines and ready sentences
         for c in json.load(open(f, encoding='utf8'))['L']: add(c['tip']); [add(x) for x in c['say']]
         add('Say it like this.'); add('Remember this.')
+    try:  # what each lab explains (labs.js)
+        js = "globalThis.window=globalThis;globalThis.document={addEventListener(){}};require(process.argv[1]);console.log(JSON.stringify(LABS.lines()))"
+        for t in json.loads(subprocess.run(['node', '-e', js, os.path.join(ROOT, 'labs.js')], capture_output=True, text=True, check=True).stdout): add(t)
+    except Exception as e: print('lab lines skipped:', e)
     try:  # lines of the class and career paths (classpath.js), read by the audio player
         js = "const w={};globalThis.window=w;globalThis.document={currentScript:null,addEventListener(){}};require(process.argv[1]);console.log(JSON.stringify(w.CLASSPATH.lines()))"
         for t in json.loads(subprocess.run(['node', '-e', js, os.path.join(ROOT, 'classpath.js')], capture_output=True, text=True, check=True).stdout): add(t)

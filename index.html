@@ -145,7 +145,7 @@ addEventListener('message',function(e){if(e.source===parent&&parent!==window&&e.
 <div id="app"></div>
 <div id="bar"></div>
 <div id="toast"></div>
-<script>window.CX_V2=true;Object.defineProperty(window,'CX_SKIN',{get(){const t=document.documentElement.style.colorScheme;return (t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)?'studio':'manga'}})</script><script src="flow.js"></script><script src="concepts.js?v=20261224b"></script><script src="classpath.js?v=20261223k"></script><script src="lead.js?v=2"></script>
+<script>window.CX_V2=true;Object.defineProperty(window,'CX_SKIN',{get(){const t=document.documentElement.style.colorScheme;return (t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)?'studio':'manga'}})</script><script src="flow.js"></script><script src="concepts.js?v=20261224b"></script><script src="classpath.js?v=20261223k"></script><script src="lead.js?v=2"></script><script src="labs.js?v=1"></script><script src="vidnotes.js?v=1"></script>
 <script>
 'use strict';
 /* ============ helpers ============ */
@@ -2404,7 +2404,7 @@ const TABS=[['prep','🧭','Prep Plan','Start from zero → panel ready, any ind
 const MAINT=['roadmap','qbank','mentor','sop','pm'];
 const MORE=[['knowledge','📚','Knowledge base'],['research','🔎','Research'],['course','🎓','Course'],['joule','✨','Joule'],['library','📚','Library'],['settings','⚙️','Settings']];
 views.pm=()=>(window.LEAD?LEAD.html():'')+(window.CLASSPATH?CLASSPATH.html('ulta'):'<div class="card">The guide did not load. Reload the page.</div>');
-{const _rm=views.roadmap;views.roadmap=()=>_rm()+(window.LEAD?LEAD.sap():'')}
+{const _rm=views.roadmap;views.roadmap=()=>(window.VN?VN.html():'')+(window.LABS?'<div class="card"><h2>Labs you can play with</h2><p class="mut">Real rules, live on your screen. Move a slider and watch what changes.</p>'+LABS.card()+'</div>':'')+_rm()+(window.LEAD?LEAD.sap():'')}
 {const _st=views.settings;views.settings=()=>memoryCard()+_st();
  const _qb2=views.qbank;views.qbank=()=>pqHtml()+_qb2();
  const _mn=views.mentor;views.mentor=()=>(memContext()?'':'<div class="card fb info"><b>Your mentor doesn\'t know you yet.</b> Tell it about your background and goals once, and every lesson, mock interview and episode will be built around you. <button class="btn sm" data-a="tab" data-t="settings">Tell my mentor</button></div>')+_mn();}
