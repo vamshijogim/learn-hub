@@ -1,6 +1,7 @@
 // Weekly internship and program hunt (Mondays). Finds open or upcoming programs with Google Search grounding,
 // keeps only safe, reachable official pages, and drafts a short outreach note. It never applies to anything.
 // Writes internships/index.json. Public repo: nothing personal here.
+import '../model_auto.js';
 import fs from 'node:fs';
 
 const KEY = process.env.GEMINI_API_KEY;

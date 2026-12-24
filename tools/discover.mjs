@@ -4,6 +4,7 @@
 //   library/sop2/added.json  new SOP families for the hourly library builder + SOPs SAP has changed
 //   audio/topics.json        new tough-panel episode topics for the nightly recorder
 // Works with the free Gemini key (no Google Search tool needed): the sources are the feeds themselves.
+import '../model_auto.js';
 import fs from 'node:fs';
 
 const KEY = process.env.GEMINI_API_KEY;

@@ -1,6 +1,7 @@
 // Weekly manga lesson: "Hana's Engineering Files", one new episode each Sunday night.
 // Writes manga/episodes.json; a family learning app on the same site reads it and checks it again.
 // This repo is public: nothing personal goes here. Teen-safe content only (checked below).
+import '../model_auto.js';
 import fs from 'node:fs';
 
 const KEY = process.env.GEMINI_API_KEY;

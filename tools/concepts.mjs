@@ -1,5 +1,6 @@
 // "See it move": animated, tappable concept maps for the family learning apps (two tracks: grade 9 and first-year engineering).
 // Writes concepts/index.json + concepts/<id>.json. A few new topics per run until the list is done. Public repo: nothing personal here.
+import '../model_auto.js';
 import fs from 'node:fs';
 
 const KEY = process.env.GEMINI_API_KEY;

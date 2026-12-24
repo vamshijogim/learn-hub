@@ -1,6 +1,7 @@
 // Writes podcast scripts (two people talking naturally) for career topics and for each SOP family's
 // interview questions. tools/tts.py then renders them with Piper neural voices into audio/*.mp3.
 // Generic content only: this repo is public, so nothing personal goes here.
+import '../model_auto.js';
 import fs from 'node:fs';
 
 const KEY = process.env.GEMINI_API_KEY;

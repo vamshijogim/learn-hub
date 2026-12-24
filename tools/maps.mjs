@@ -1,6 +1,7 @@
 // Flow maps for recorded episodes: for each script in audio/scripts, Gemini draws a 4-9 box flow map and tags
 // every spoken line with the box it is about. The app lights up the boxes in time with the recording.
 // Writes audio/maps/<id>.json = {title, nodes, edges, n:[box per line]} or, for multi-part episodes, parts:[[...],[...]].
+import '../model_auto.js';
 import fs from 'node:fs';
 
 const KEY = process.env.GEMINI_API_KEY;

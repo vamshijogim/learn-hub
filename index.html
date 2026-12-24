@@ -145,7 +145,7 @@ addEventListener('message',function(e){if(e.source===parent&&parent!==window&&e.
 <div id="app"></div>
 <div id="bar"></div>
 <div id="toast"></div>
-<script>window.CX_V2=true;Object.defineProperty(window,'CX_SKIN',{get(){const t=document.documentElement.style.colorScheme;return (t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)?'studio':'manga'}})</script><script src="flow.js"></script><script src="concepts.js?v=20261224b"></script><script src="classpath.js?v=20261223k"></script><script src="lead.js?v=2"></script><script src="labs.js?v=1"></script><script src="vidnotes.js?v=1"></script>
+<script>window.CX_V2=true;Object.defineProperty(window,'CX_SKIN',{get(){const t=document.documentElement.style.colorScheme;return (t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)?'studio':'manga'}})</script><script src="model_auto.js?v=1"></script><script src="role.js?v=1"></script><script src="flow.js"></script><script src="concepts.js?v=20261224b"></script><script src="classpath.js?v=20261223k"></script><script src="lead.js?v=2"></script><script src="labs.js?v=1"></script><script src="vidnotes.js?v=1"></script>
 <script>
 'use strict';
 /* ============ helpers ============ */
@@ -319,10 +319,10 @@ function loStrip(){if(LO_OWN.has(U.tab))return '';
 function loDecorate(){if(U.tab==='settings')return;document.querySelectorAll('main input[data-m], main textarea[data-m]').forEach(el=>{if(/^(checkbox|number|date|time|file|radio)$/i.test(el.type)||el.dataset.lo)return;el.dataset.lo='1';
   const b=document.createElement('button');b.className='btn sm alt lo-mic';b.type='button';b.textContent='🎙';b.title='Say it instead of typing';b.dataset.a='loMic';b.dataset.k=el.dataset.m;if(el.dataset.en)b.dataset.en=el.dataset.en;if(el.tagName==='TEXTAREA')b.dataset.add='1';el.insertAdjacentElement('afterend',b)})}
 function loAfter(){loDecorate();const just=LO.wasLoad&&!U.load;LO.wasLoad=!!U.load;clearTimeout(LO.tm);if(!loOn()||!LO.user||LO_OWN.has(U.tab))return;
-  const act=LO.lastA||'',fresh=Date.now()-(LO.click||0)<20000&&act&&!/^(lo|pod|drv|pn|talk|mb|say|pl|fab|away|client|mem|set|key)/i.test(act);
+  const act=LO.lastA||'',fresh=Date.now()-(LO.click||0)<20000&&act&&!/^(role|meListen|meFresh|lo|pod|drv|pn|talk|mb|say|pl|fab|away|client|mem|set|key)/i.test(act);
   if(!just&&!fresh)return;
   try{const pa=typeof podAudio==='function'&&podAudio();if(pa&&!pa.paused)return}catch(e){}
-  LO.tm=setTimeout(()=>{if(U.load||PL.on||(U.pn&&U.pn.auto)||(typeof DRV!=='undefined'&&DRV.on))return;loPlay(false)},900)}
+  LO.tm=setTimeout(()=>{if(U.load||PL.on||(U.pn&&U.pn.auto)||(typeof DRV!=='undefined'&&DRV.on)||(LO.on&&LO.own))return;loPlay(false)},900)}
 async function loRecording(t){try{if(!LO_REC)LO_REC=(await (await fetch('audio/index.json?'+Date.now(),{cache:'no-store'})).json()).items||[]}catch(e){LO_REC=[]}
   const n=norm(t.slice(0,600));return LO_REC.find(r=>r&&r.file&&norm(r.title).length>14&&n.includes(norm(r.title)))||null}
 function loParts(t){const out=[];let cur='';t.split('\n').forEach(p=>{if(cur.length+p.length>(out.length?5500:2500)&&cur){out.push(cur);cur=''}cur+=p+'\n'});if(cur.trim())out.push(cur);return out.slice(0,6)}
@@ -1948,22 +1948,30 @@ let MENTOR=null;
 async function mentorLoad(){if(!POD.idx)podLoad();try{const r=await fetch('mentor/plan.json?'+Date.now(),{cache:'no-store'});MENTOR=r.ok?await r.json():false;softRender()}catch(e){MENTOR=false}}
 const mUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
 function mentorReady(id){return arr(POD.idx&&POD.idx.items).some(x=>x.id===id)?1:-1}
+/* My role (role.js): what he is now and what he wants next. The level, every AI answer, the weekly plan and the questions follow it. Works with no AI. */
+const ROLE_ON=()=>window.MANA_ME&&MANA_ME.typed();
+function roleApply(){try{const m=window.MANA_ME&&MANA_ME.get();if(!m||!m.at||!ROLE_ON()||S.set.meAt===m.at)return;S.set.meAt=m.at;const s=MANA_ME.step();S.set.role=(m.next||s.n)+(m.now?' (now: '+m.now+')':'');S.set.level=s.lv;S.set.stage='prep';save()}catch(e){}}
+roleApply();document.addEventListener('mana-me',()=>{roleApply();softRender()});
+function roleCard(){if(!window.MANA_ME)return '';const m=MANA_ME.get();return `<div class="card" id="rolec"><h2 style="margin:0 0 4px">My role</h2><p class="mut" style="margin:0 0 8px">Type it in your own words. The plan below, the lessons and the questions change with it.</p>
+  <div class="row" style="align-items:flex-end;gap:10px"><label style="flex:1;min-width:200px">I am now<input id="meNow" list="meL" maxlength="60" value="${esc(m.now||'')}" placeholder="e.g. Director"></label><label style="flex:1;min-width:200px">I want next<input id="meNext" list="meL" maxlength="60" value="${esc(m.next||'')}" placeholder="e.g. Vice president"></label><button class="btn" data-a="roleSave">Save</button></div><datalist id="meL">${MANA_ME.names.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>`}
 function mentorHtml(){
-  if(MENTOR===null){MENTOR=undefined;mentorLoad();return ''}
-  if(!MENTOR||!arr(MENTOR.this_week).length)return '';
+  if(ROLE_ON()){const P=MANA_ME.plan(),k=mentorBox(P);if(MENTOR===null){MENTOR=undefined;mentorLoad()}return roleCard()+k}
+  if(MENTOR===null){MENTOR=undefined;mentorLoad();return roleCard()}
+  return roleCard()+(MENTOR&&arr(MENTOR.this_week).length?mentorBox(MENTOR):'')}
+function mentorBox(MENTOR){
   const M=MENTOR,dn=(S.mentorDone&&typeof S.mentorDone==='object'&&!Array.isArray(S.mentorDone))?S.mentorDone:{};
   const tw=arr(M.this_week),done=tw.filter(x=>dn[x.id]).length;
-  return `<div class="card"><div class="mut">Your mentor · week ${esc(str(M.week))} · ${done} of ${tw.length} done</div><h2 style="margin:4px 0">Path to VP, the SME route</h2><p style="margin:4px 0">${esc(str(M.north_star))}</p>
+  return `<div class="card"><div class="mut">Your mentor · ${M.me?'this week':'week '+esc(str(M.week))} · ${done} of ${tw.length} done</div><h2 style="margin:4px 0">${M.me?'Your path to '+esc(MANA_ME.get().next||MANA_ME.step().n):'Path to VP, the SME route'}</h2><p style="margin:4px 0">${esc(str(M.north_star))}</p>
   ${M.nudge?`<div class="fb info" style="margin:8px 0"><b>This week:</b> ${esc(str(M.nudge))}</div>`:''}
   ${tw.map(x=>{const k=mentorReady(x.id),u=mUrl(x.source&&x.source.url);return `<div class="turn a" style="max-width:100%;margin:10px 0"><b>${dn[x.id]?'✅ ':''}${esc(str(x.t))}</b> <span class="pill">${esc(str(x.track))}</span>
-    <details class="how"><summary>Why now, and a VP-level answer</summary><p style="margin:6px 0"><b>Why now:</b> ${esc(str(x.why_now))}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">source${x.source.date?' · '+esc(str(x.source.date)):''}</a>`:''}</p>
-    <p style="margin:6px 0"><b>A VP-level answer:</b> ${esc(str(x.vp_answer))}</p>
+    <details class="how"><summary>Why now, and ${M.me?'a strong':'a VP-level'} answer</summary><p style="margin:6px 0"><b>Why now:</b> ${esc(str(x.why_now))}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">source${x.source.date?' · '+esc(str(x.source.date)):''}</a>`:''}</p>
+    <p style="margin:6px 0"><b>${M.me?'A strong':'A VP-level'} answer:</b> ${esc(str(x.vp_answer))}</p>
     <p style="margin:6px 0"><b>Prove it this week:</b> ${esc(str(x.prove_it))}</p></details>
-    <button class="btn sm" data-a="mentorPlay" data-id="${esc(str(x.id))}">${k>=0?'▶ Listen':'▶ Listen now'}</button> <button class="btn sm alt" data-a="mentorDone" data-id="${esc(str(x.id))}">${dn[x.id]?'Done ✓':'Mark done'}</button></div>`}).join('')}
+    <button class="btn sm" data-a="${M.me?'meListen':'mentorPlay'}" data-id="${esc(str(x.id))}">${k>=0?'▶ Listen':'▶ Listen now'}</button> <button class="btn sm alt" data-a="mentorDone" data-id="${esc(str(x.id))}">${dn[x.id]?'Done ✓':'Mark done'}</button></div>`}).join('')}
   <details><summary>The path: ${esc(arr(M.phases).map(p=>str(p.name)).join(' → '))}</summary>${arr(M.phases).map(p=>`<div style="margin:8px 0"><b>${esc(str(p.name))}</b> <span class="mut">${esc(str(p.window))}</span><p style="margin:2px 0">${esc(str(p.goal))}</p><ul>${arr(p.proof).map(q=>`<li>${esc(str(q))}</li>`).join('')}</ul></div>`).join('')}</details>
-  <details><summary>Every topic, by track (basics to VP)</summary>${arr(M.tracks).map(t=>`<div style="margin:8px 0"><b>${esc(str(t.name))}</b><p class="mut" style="margin:2px 0">${esc(str(t.why))}</p><ul>${arr(t.topics).map(q=>`<li>${esc(str(q.t))} <span class="mut">level ${esc(str(q.level))}</span></li>`).join('')}</ul></div>`).join('')}</details>
-  <details><summary>What panels are asking SAP leaders now</summary><ul>${arr(M.asked_now).map(q=>`<li>${esc(str(q))}</li>`).join('')}</ul></details>
-  <details><summary>What changed in SAP that matters to you</summary>${arr(M.news).map(n=>{const u=mUrl(n.url);return `<p style="margin:8px 0">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(str(n.title))}</a>`:esc(str(n.title))} <span class="mut">${esc(str(n.date))}</span><br>${esc(str(n.so_what))}</p>`}).join('')}</details></div>`;
+  <details><summary>Every topic${M.me?'':', by track (basics to VP)'}</summary>${arr(M.tracks).map(t=>`<div style="margin:8px 0"><b>${esc(str(t.name))}</b><p class="mut" style="margin:2px 0">${esc(str(t.why))}</p><ul>${arr(t.topics).map(q=>`<li>${esc(str(q.t))}${M.me?'':` <span class="mut">level ${esc(str(q.level))}</span>`}</li>`).join('')}</ul></div>`).join('')}</details>
+  <details><summary>${M.me?'Questions you will get':'What panels are asking SAP leaders now'}</summary><ul>${arr(M.asked_now).map(q=>`<li>${esc(str(q))}</li>`).join('')}</ul></details>
+  ${M.me?'<button class="btn sm alt" data-a="meFresh" style="margin:6px 0">Write new topics for me</button>':''}${arr(M.news).length?'<details><summary>What changed in SAP that matters to you</summary>':'<details hidden>'}${arr(M.news).map(n=>{const u=mUrl(n.url);return `<p style="margin:8px 0">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(str(n.title))}</a>`:esc(str(n.title))} <span class="mut">${esc(str(n.date))}</span><br>${esc(str(n.so_what))}</p>`}).join('')}</details></div>`;
 }
 {const _rm=views.roadmap;views.roadmap=()=>mentorHtml()+_rm();}
 
@@ -2846,6 +2854,10 @@ async function lsTopic(){const q=str((document.getElementById('lsq')||{}).value)
     txt=str(j&&j.brief);if(txt.length<200)throw new Error('Could not prepare that topic. Try wording it differently.');U.m.lsTitle=str(j.title)||q});
   if(txt)loPlay(true,txt,U.m.lsTitle)}
 Object.assign(A,{lsPlay:d=>lsPlayId(d.id),lsTopic:()=>lsTopic()});
+Object.assign(A,{roleSave:()=>{const v=i=>MANA_ME.clean((document.getElementById(i)||{}).value),a=v('meNow'),b=v('meNext');if(!a&&!b)return toast('Type your role first',true);const o={now:a,next:b};if(b!==MANA_ME.get().next)o.ai=null;MANA_ME.set(o);toast('Saved. The plan now fits: '+(b||MANA_ME.step().n))},
+  meListen:d=>{const t=MANA_ME.talk(d.id);if(t)loPlay(true,t,'This week')},
+  meFresh:async()=>{if(!hasKey())return toast('Add your free Gemini key in Settings first. The plan works without it.',true);await run('Writing new topics for you…',async()=>{const s=MANA_ME.step(),m=MANA_ME.get(),j=await aj('The learner is '+(m.now||'a senior professional')+' and wants to become '+(m.next||s.n)+'. Focus: '+S.set.focus+'. Write 6 topics to practise, from what is changing in 2 areas: leadership at that level, and SAP with AI. Plain, short words a non-native speaker knows. No numbers you cannot prove, no company names. JSON {"T":[{"t":"3 to 7 words","why":"max 12 words","answer":"what a strong leader would say, max 45 words, first person","prove":"one small thing to do this week, max 15 words"}]}. Do not repeat: '+s.T.map(x=>x[0]).join('; '),{search:true,nocache:true,temp:0.5});
+    const T=arr(j&&j.T).map(x=>[str(x&&x.t),str(x&&x.why),str(x&&x.answer),str(x&&x.prove)].map(v=>v.replace(/[<>]/g,'').trim())).filter(x=>x.every(v=>v.length>5&&v.length<420)).slice(0,6);if(T.length<3)throw new Error('No good answer came back. Your plan still works. Try again later.');MANA_ME.set({ai:{next:m.next||s.n,T}})})}});
 {const _rh=views.roadmap;views.roadmap=()=>lsHtml()+_rh();}
 if(location.hash==='#listen'){U.tab='roadmap';try{history.replaceState(null,'',location.pathname)}catch(e){}render()}
 
@@ -3206,7 +3218,7 @@ Object.assign(A,{
 {const _mv=views.mentor;views.mentor=()=>rtHtml()+_mv().replace('<h3>Ask a follow-up</h3>','<h3>Ask a follow-up</h3><button class="btn sm" data-a="tlGo">🗣 Talk live instead</button>').replace(/(<button class="btn sm alt" data-a="noteSave" data-k="chat" data-i="(\d+)">Save<\/button>)/g,(all,b,i)=>{const m=S.chat[+i];return b+` <button class="btn sm alt" data-a="fcGo" data-i="${i}">🔎 Check facts</button>`+(m?fcHtml(m):'')})}
 
 </script>
-<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script src="keep.js?v=1"></script>
 
 </body>
 </html>

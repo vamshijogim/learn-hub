@@ -327,11 +327,12 @@
     b.innerHTML = `<div class="kk-lv"><h3>You don't have to love chatbots.</h3><p>Here is the secret: AI is just math you already know. Data, a guess, and a derivative that fixes the guess. Engineers who understand that, and can catch AI's mistakes, are the ones who lead the projects.</p></div>`;
     [['🕵️', 'Catch the AI', `The AI solved 10 engineering problems, and each one has a mistake. Find it before the bridge breaks.${best ? ' Best: ' + best + '/10' : ''}`, catchAI],
      ['🧪', 'Train your own AI', "Teach a mini-AI Hooke's law from spring data. Watch calculus do the learning, then break it on purpose.", train],
-     ['📰', 'This week: AI × Mechanical Eng', '5 real stories, new every Sunday, tied to your classes. Each one plays with voice.', aiFeed]].forEach(([i, t, d, f]) => { const x = document.createElement('button'); x.className = 'kk-tile'; x.innerHTML = `<i>${i}</i><span><b>${esc(t)}</b><span class="kk-mu">${d}</span></span>`; x.onclick = f; b.append(x); });
+     ['📰', 'This week: AI at work in engineering', '5 real stories, new every Sunday, tied to your classes. Each one plays with voice.', aiFeed]].forEach(([i, t, d, f]) => { const x = document.createElement('button'); x.className = 'kk-tile'; x.innerHTML = `<i>${i}</i><span><b>${esc(t)}</b><span class="kk-mu">${d}</span></span>`; x.onclick = f; b.append(x); });
   }
+  const eng = !window.MYPATH || MYPATH.news() === 'eng';
   KK.addTile(['🎯', 'Practice', 'Endless questions from algebra to calculus and physics. A wrong pick shows exactly what went wrong.', () => practice()])
     .addTile(['✍️', 'Essay & video check', 'Paste a scholarship essay or video script. Get feedback against the prompt; never rewritten.', essay])
-    .addTile(['🤖', 'AI Lab', 'Catch the AI\'s mistakes, train your own mini-AI with calculus, and this week\'s AI × Mechanical Eng stories.', aiLab])
-    .addTile(['🚀', 'Engineering head start', 'A new weekly theme: 7 two-minute quests in calculus and physics for your first year.', head]);
+    .addTile(['🤖', 'AI Lab', 'Catch the AI\'s mistakes, train your own mini-AI with calculus, and read this week\'s AI stories.', aiLab]);
+  if (eng) KK.addTile(['🚀', 'Engineering head start', 'A new weekly theme: 7 two-minute quests in calculus and physics for your first year.', head]);
   KK.plus = { SK, CATCH, practice, essay, aiFeed, head, aiLab, catchAI, train };
 })();

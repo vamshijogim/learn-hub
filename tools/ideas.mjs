@@ -1,6 +1,7 @@
 // Ideas for the family apps, from the AI videos he follows. Free: Gemini watches each video (YouTube link) and lists
 // every idea, tool or technique that could improve one of the apps at no cost, with steps. Newest videos first, then
 // older ones (the channel page), a few per night, until every video has been read. Writes ideas/ideas.json.
+import '../model_auto.js';
 import fs from 'node:fs';
 const KEY = process.env.GEMINI_API_KEY;
 if (!KEY) { console.log('GEMINI_API_KEY secret is not set. Nothing to do.'); process.exit(0); }

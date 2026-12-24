@@ -1,5 +1,6 @@
 // Writes the lessons still missing for the class lists (lessons-src/todo.json), a few each night, with the free Gemini key.
 // A lesson is saved only when every picture draws and moves, a second pass agrees with the facts, and no blocked word appears. Public repo: nothing personal.
+import '../model_auto.js';
 import fs from 'node:fs'; import vm from 'node:vm'; import { K, checkPicture } from './kit_check.mjs';
 const KEY = process.env.GEMINI_API_KEY; if (!KEY) { console.log('No Gemini key. Nothing to do.'); process.exit(0); }
 const MAX = +process.env.LESSONS_MAX || 24, STOP = Date.now() + 60000 * (+process.env.LESSONS_MIN || 40), BASE = process.env.GEMINI_BASE || 'https://generativelanguage.googleapis.com/v1beta/models';

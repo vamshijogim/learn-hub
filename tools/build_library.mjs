@@ -1,6 +1,7 @@
 // Scheduled SOP library builder. It runs the SAME engine as the page (the block between ENGINE-START and
 // ENGINE-END in index.html): one family at a time in OTC order, each finished completely before the next.
 // Output: library/sop2/<family>.json (every part of that family) and library/sop2/index.json.
+import '../model_auto.js';
 import fs from 'node:fs';
 
 const KEY = process.env.GEMINI_API_KEY;

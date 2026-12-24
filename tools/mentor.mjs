@@ -2,13 +2,14 @@
 // latest SAP news (library/news.json, written by tools/discover.mjs) and what panels are asking now.
 // Writes mentor/plan.json; the nightly recorder (tools/podcast.mjs) turns "this_week" into mentor episodes
 // and the app shows the plan at the top of Study Notes. This repo is public: nothing personal goes here.
+import '../model_auto.js';
 import fs from 'node:fs';
 
 const KEY = process.env.GEMINI_API_KEY;
 if (!KEY) { console.log('GEMINI_API_KEY secret is not set. Nothing to do.'); process.exit(0); }
 const MODEL = process.env.MODEL || 'gemini-3.8-flash', FALLBACK = process.env.FALLBACK_MODEL || 'gemini-3.5-flash-lite';
 const BASE = process.env.GEMINI_BASE || 'https://generativelanguage.googleapis.com/v1beta/models';
-let model = MODEL;
+let model = MODEL; const LAST = 'gemini-3.1-flash-lite';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const today = new Date().toISOString().slice(0, 10);
 const isoWeek = d => { const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() + '-W' + String(Math.ceil(((t - y) / 864e5 + 1) / 7)).padStart(2, '0'); };
@@ -23,14 +24,14 @@ const history = (prev.history || []).slice(-40);
 async function aj(prompt) {
   const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.5, maxOutputTokens: 16000, responseMimeType: 'application/json' } };
   let last;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 6; i++) {
     try {
       const r = await fetch(`${BASE}/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(180000) });
       if (r.ok) { const j = await r.json(); const t = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join(''); return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); }
       last = new Error(`HTTP ${r.status} [${model}]`);
-      if ((r.status === 429 || r.status >= 500) && model !== FALLBACK) { console.log(`${model}: ${r.status}, switching to ${FALLBACK}`); model = FALLBACK; continue; }
+      if ((r.status === 429 || r.status >= 500) && model !== FALLBACK && model !== LAST) { console.log(`${model}: ${r.status}, switching to ${FALLBACK}`); model = FALLBACK; continue; }
     } catch (e) { last = e; }
-    await sleep(5000 * (i + 1));
+    if (i === 2) model = LAST; await sleep(8000 * (i + 1));
   }
   throw last;
 }

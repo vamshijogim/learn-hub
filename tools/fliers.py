@@ -2,6 +2,7 @@
 The pages come from mana-illu/tools/get_ads.py. Every page is read twice by the AI; a price is kept only when both readings agree and it is believable.
 mana-illu/tools/merge_fliers.py puts the result into the Deals and shopping lists. Usage: python3 tools/fliers.py MANA_FOLDER [--force]   Test: --test"""
 import base64, datetime as dt, json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.error
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import model_auto
 from zoneinfo import ZoneInfo
 KEY, BASE = os.environ.get('GEMINI_API_KEY', ''), os.environ.get('GEMINI_BASE', 'https://generativelanguage.googleapis.com/v1beta/models')
 MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']; GAP = float(os.environ.get('GAP_S', '8')); free = {}
@@ -17,7 +18,11 @@ def ask(parts, first):
         try:
             j = json.load(urllib.request.urlopen(q, timeout=120)); t = ''.join(p.get('text', '') for p in j['candidates'][0]['content']['parts'] if not p.get('thought')); return json.loads(t[t.index('{'):t.rindex('}') + 1])
         except urllib.error.HTTPError as e:
-            b = e.read().decode('utf8', 'ignore'); print(m, e.code); free[m] = float('inf') if e.code == 429 and re.search('PerDay', b) or e.code in (400, 403, 404) else time.time() + 5 * GAP
+            b = e.read().decode('utf8', 'ignore'); print(m, e.code)
+            if e.code == 404: # the model was retired: use the newest one
+                n = model_auto.newest(BASE, KEY, m)
+                if n and n not in MODELS: order.append(n); MODELS.append(n)
+            free[m] = float('inf') if e.code == 429 and re.search('PerDay', b) or e.code in (400, 403, 404) else time.time() + 5 * GAP
         except Exception as e: print(m, type(e).__name__); free[m] = time.time() + 3 * GAP
     return None
 def prompt(names): return ('These are pages of one grocery flier. Find ONLY these items: ' + '; '.join(names) + '.\nFirst look for the validity dates printed on the pages. Return JSON {"to":"last valid date printed on the pages as YYYY-MM-DD, or empty when no date is printed","items":[{"g":"name exactly as in my list","p":price for ONE unit as a number,"u":"size, like 3 lb bag, per lb, each, dozen, 5 lb","w":"digital coupon, member price or buy 3 when that is needed, else empty"}]}. '

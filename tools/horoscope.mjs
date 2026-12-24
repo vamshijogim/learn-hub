@@ -2,6 +2,7 @@
 // weekly, monthly and yearly videos and writes short notes, in our own words, for all 12 raashis. Mana Illu > Horoscope
 // shows them beside the panchangam, which the app works out by itself. Public video content only: nothing about the family is sent.
 // Runs as one step of the nightly podcast job. Writes horoscope/horoscope.json.
+import '../model_auto.js';
 import fs from 'node:fs';
 import path from 'node:path';
 const KEY = process.env.GEMINI_API_KEY, MODEL = process.env.MODEL || 'gemini-3.5-flash-lite', FALLBACK = 'gemini-3.1-flash-lite', MAX = Number(process.env.HORO_MAX || 8);
