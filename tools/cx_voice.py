@@ -47,7 +47,7 @@ def lines():
         if t and t not in seen: seen.append(t)
     names = ['', 'one quick question', 'two quick questions', 'three quick questions']
     for f in sorted(glob.glob(os.path.join(ROOT, 'concepts', '*.json'))):
-        if f.endswith(('index.json', 'map.json')): continue
+        if f.endswith(('index.json', 'map.json', 'lead.json', 'sap.json')): continue
         c = json.load(open(f, encoding='utf8'))
         add(c['title'] + '. ' + (c.get('hook') or ''))
         for s in c['steps']: add(s['say'])

@@ -1,10 +1,15 @@
 name: lessons
-# Started by the nightly podcast job when it ends (so there is no extra schedule), or by hand, or when its own tools change.
+# Started by the nightly podcast job when it ends, by hand, or when its own tools change. Three clock times too: the free AI starts a new day at midnight
+# Pacific, and GitHub sometimes skips a clock time. A run that finds nothing missing ends in a minute.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '37 8 * * *'
+    - cron: '7 11 * * *'
+    - cron: '52 20 * * *'
   push:
     branches: [main]
-    paths: ["tools/autolessons.mjs", "tools/kidnews.mjs", ".github/workflows/lessons.yml"]
+    paths: ["tools/autolessons.mjs", "lessons-src/sap.json", "lessons-src/todo.json", "tools/kidnews.mjs", ".github/workflows/lessons.yml"]
 permissions:
   contents: write
 concurrency:
@@ -29,7 +34,7 @@ jobs:
       - name: Write the next missing lessons and check every picture
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          LESSONS_MAX: '30'
+          LESSONS_MAX: '18'
         run: node tools/autolessons.mjs || echo 'lessons skipped'
       - name: Record them in the natural voice (Kokoro, free, no key)
         run: |
@@ -43,7 +48,7 @@ jobs:
         run: |
           git config user.name "lesson-bot"
           git config user.email "lesson-bot@users.noreply.github.com"
-          git add concepts audio/cx
+          git add concepts audio/cx lessons-src/status.json
           if [ -f kidnews.json ]; then git add kidnews.json; fi
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git commit -m "New lessons with moving pictures and voice"
