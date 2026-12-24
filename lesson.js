@@ -55,7 +55,7 @@
       scene.step(i); wb.textContent = node(i).label || 'Step ' + (i + 1); wp.innerHTML = W.map(w => `<span>${esc(w)}</span>`).join(' ');
       ov.querySelectorAll('.cl-p button').forEach((b, j) => { b.className = j === i ? 'on' : j < i ? 'dn' : ''; b.setAttribute('aria-current', j === i ? 'step' : 'false'); });
       const t0 = Date.now(), least = 4500, silent = Math.max(least, W.length * 330 + 900), then = ms => { if (auto && me === run) tm = setTimeout(() => me === run && auto && go(i + 1), ms); };
-      if (voice) H.speak(s.say, () => { if (me !== run) return; lite(1e9); then(Math.max(700, least - (Date.now() - t0))); }, ci => { if (me !== run) return; let n = 0; while (n + 1 < at.length && at[n + 1] <= ci) n++; lite(n); }); else { lite(1e9); then(silent); }
+      if (voice) H.speak(s.say, () => { if (me !== run) return; lite(1e9); const el = Date.now() - t0; then(el < silent * .45 ? silent - el : Math.max(700, least - el)); }, ci => { if (me !== run) return; let n = 0; while (n + 1 < at.length && at[n + 1] <= ci) n++; lite(n); }); else { lite(1e9); then(silent); }
       paint();
     }
     function intro() { mount(); scene.step(0); const cd = document.createElement('div'); cd.className = 'cl-c'; cd.innerHTML = `<small>${esc(c.subj || 'Lesson')}</small><b>${esc(c.title)}</b><p>${esc(c.hook || '')}</p>`; sc.append(cd); wb.textContent = ''; wp.innerHTML = ''; paint();
