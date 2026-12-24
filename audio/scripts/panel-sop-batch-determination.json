@@ -1,0 +1,108 @@
+{
+ "id": "panel-sop-batch-determination",
+ "fmt": 2,
+ "title": "Consumer Goods OTC and Batch Determination Lead Interview",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-24",
+ "review": [
+  "Replaced invalid transaction V.23 with VL06O for incomplete delivery logs."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, thanks for making the time. We are talking to several firms about our upcoming order-to-cash transformation, and as you know, batch determination in our high-velocity consumer goods lines has been a constant operational bottleneck for us. We need a lead who doesn't just talk high-level strategy, but knows how to configure the system without breaking our daily deliveries. Walk us through how you would approach our batch determination pain points from the ground up.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you, Maya. The core business problem you are facing with batch determination usually stems from a mismatch between order creation velocity and warehouse inventory volatility, which leads to stalled deliveries and manual rework. To solve this, we start by evaluating whether batch determination should be executed upfront in the sales order or postponed to outbound delivery processing. Executing it in the sales order locks in specific batch numbers early, which is essential for customer-specific lot allocation, but it risks stock lock if fulfillment timing changes. Alternatively, postponing it to transaction VL01N keeps inventory flexible until picking, allowing the warehouse management system to optimize stock selection dynamically. The key configuration involves assigning batch search procedures via the IMG path under Logistics Execution, Shipping, Deliveries, Batch Determination, and then Define Inventory Management Batch Search Procedure. In daily use, this ensures our warehouse pickers get exact batch splits without manual intervention. The main implementation challenge is aligning material master settings with these search strategies across multiple plants without disrupting ongoing operations, which we resolve by running parallel simulation runs using SAP Signavio to map out our current process bottlenecks before cutover.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Arjun, you mentioned postponing batch determination to VL01N to keep inventory flexible, but what happens when perishable goods with insufficient Shelf Life Expiration Date fail that late stage and stop the delivery right before post goods issue?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That is a critical point, Elena. When perishable stock fails shelf life checks at delivery creation, we enforce SLED-based batch determination using the condition technique and shelf life rules. The system evaluates the remaining shelf life of available batches against the minimum remaining shelf life defined in the customer-material info record or material master during outbound delivery creation in transaction VL01N. The key configuration includes setting up sort rules in transaction VCH2 using characteristic LOBM_VFDAT for the expiration date and activating minimum remaining shelf life checks in Customizing under Logistics General, Batch Management, and Shelf Life Expiration Date. In daily operations, this prevents expired stock from ever reaching the delivery split. The challenge arises when legacy master data lacks these expiration percentages, which we catch early through automated data quality audits. The business result is absolute compliance with regulatory and customer SLAs, eliminating chargebacks and write-offs.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Compliance is fine, but when automated batch determination fails in background processing and orders stall in the queue, my teams lose hours of billing time and cash flow takes a direct hit—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "—Tom's point is fair, and those background processing failures create unbilled revenue backlogs that directly impact your cash flow KPIs. To prevent this, we implement robust error handling and monitoring using transaction SM37 for background batch jobs and transaction VL06O for reviewing incomplete delivery logs. The key configuration here involves setting the batch search strategy to allow manual intervention or fallback strategies when primary criteria find zero stock, using transaction OLVF for delivery batch determination access sequences. For daily use, this means your customer service reps get immediate alerts instead of silent failures. When an automated job fails, our support teams use transaction BD87 to reprocess blocked interfaces or handle exception queues. The result is uninterrupted cash flow and flawless order-to-cash operational execution.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Since you brought up exception queues and interfaces, how does that batch determination logic hold up when we integrate with our decentralized Extended Warehouse Management system during outbound delivery execution?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That integration boundary is where many implementations fail if master data isn't synchronized. Batch determination can either be executed in SAP S/4HANA Sales and Distribution prior to replication or delegated to EWM during warehouse task creation. For your OTC integrity, if the batch is determined in SD, the batch numbers are passed via outbound delivery to EWM, but if delegated, EWM determines the batch based on warehouse slotting and communicates it back via queued RFC. The key configuration requires aligning batch management activation in the material master under the Plant Data Storage 1 view with EWM warehouse process types in transaction SCWM_WPT. In daily operations, this prevents inventory discrepancies between your financial ledgers and physical stock. The main support challenge is handling failed RFC calls in transaction SM58 when warehouse staging updates lag behind SD deliveries. We resolve this by establishing automated alert notifications for any batch allocation failures in the staging queue, which guarantees seamless system-to-system synchronization.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That synchronization matters, but what happens when a critical customer order fails completely during batch determination right before month end closing?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When a high-priority order hits a dead end due to missing sorting rules or zero stock matching the criteria, the delivery remains unprinted and cannot post goods issue in transaction VL02N. Basically, we trace that instantly using transaction VL06O to review the delivery log, which typically throws message V1345 indicating no batch could be found. The underlying problem is usually a gap in our batch search strategy or expired inventory blocking the pick path. To resolve it, we quickly adjust the sort rule in transaction VCH2 or enable a fallback search procedure to include alternative batches that meet secondary customer tolerances. The business result is that we rescue critical revenue before the financial books lock, protecting our monthly billing targets without manual spreadsheets.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Your technical recovery is solid, but how do we prevent users from bypassing those batch rules manually when they face pressure to ship?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We lock down that risk by enforcing strict authorization objects on transaction VL02N and ensuring that manual batch overrides trigger an automated workflow log in transaction SWI1 for supervisory review. See, if a user tries to force an expired batch, the system blocks the post goods issue movement type entirely because the shelf life check is hardcoded into the delivery schema. Our support challenge there is managing user pushback when warehouses want to move fast, so we pair the technical restriction with refresher training on compliance. The result is zero regulatory write-offs and complete audit readiness across all distribution centers.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this account and your firm sent us two profiles. Why should we give it to you?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "You should choose us because I do not just configure SAP tables; I own the business outcome from the sales order entry all the way to cash collection. For example, at a very large beverage company, when stock transport order execution was failing across multiple time zones, I restructured our batch determination and EWM integration paths to cut touchless order friction by half. In the first ninety days here, I will audit your batch determination sequences, clean up your background processing exception queues in transaction SM37, and stabilize your month-end billing flow. I bring both the deep technical grit in SD and FI integration and the calmness to lead fifty people through high-pressure delivery cycles.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That sounds promising on paper, but every vendor promises ninety-day miracles—how do we know your team will not drop the ball on warehouse integration once you hand over the project?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We do not hand over and walk away; we embed sustainment governance from day one by setting up automated monitoring in transaction SLG1 and establishing clear handoff protocols between SD and EWM leads. Actually, see, my entire career has been built on staying through hypercare and long-term support to ensure the system actually performs under real daily transaction volume. When issues happen in production, my team is trained to trace failed RFC calls in transaction SM58 and fix the root cause rather than putting a temporary patch on the symptom. The result is lasting operational stability that protects your margins long after the go-live celebration ends.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Before we wrap up, what is your single biggest concern about our current order-to-cash setup based on what we have discussed today?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Based on how your batch determination and EWM integration are currently structured, my main question is whether your warehouse slotting rules are fully aligned with your seasonal customer demand shifts, or if those interface queues are absorbing unnecessary latency during peak volume periods?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is an astute observation, and it happens to be our biggest bottleneck right now. Well, Arjun, you have answered every curveball we threw at you with genuine depth, and we are very happy to have you lead our order-to-cash account. What convinced me was that you never hid behind generic consultant jargon, but instead walked us through the exact transactions and business impacts every single time.",
+   "interrupts": false
+  }
+ ]
+}

@@ -1,0 +1,135 @@
+{
+ "id": "panel-sop-returnable-packaging",
+ "fmt": 2,
+ "title": "Returnable Packaging and OTC Leadership Interview",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-24",
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, I am Maya, and with me are Tom, our CFO and business owner for order to cash, and Elena, our SAP solution architect. We have seen many vendor leads promise the world during an R F P and disappear when production breaks. We are a high volume distributor, and our biggest bleeding wound right now is returnable packaging, pallets and containers going out with our trucks, never coming back, messing up our inventory, and causing endless disputes with our customers. As our order to cash lead, how would you fix our returnable packaging chaos end to end?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks Maya, basically see, returnable packaging management in order to cash is about tracking customer owned or company owned pallets and containers across deliveries and customer sites without hitting financial revenue until they are actually lost or consumed. For the configuration, we assign item category group L E E R to the material master, which maps to special delivery item categories like D L N and return item categories like R E N, using schedule line categories that trigger valuation free goods movements. Daily use cases involve creating an outbound delivery with special stock indicator V, generating a six zero one V movement type that reduces company owned special stock at the customer location without posting revenue. The implementation challenge is always that warehouse operators pick pallets as normal sales stock instead of special stock, which breaks inventory visibility. To resolve this, we enforce strict storage location determination rules and warehouse management putaway logic, and the business result is complete asset traceability, fewer customer disputes, and accurate working capital visibility.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned special stock indicator V and movement type six zero one V, but how exactly does the system handle the valuation segment at the customer site, and which table holds that customer specific special stock balance?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Right, so the special stock segment for returnable packaging with indicator V is stored in table M S K A, and because the valuation type and special stock indicator separate it from unrestricted stock, the accounting view ensures no revenue is posted when you execute delivery processing, even though physical inventory leaves the building.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "M S K A is fine, but when a customer refuses to return those pallets after six months, how do you handle the financial write off, because our current team just adjustments manual credit memos and it is a complete mess—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "See, when pallets stay past the threshold, we do not use manual credit adjustments, instead we run a periodic background job that identifies unreturned quantities in M S K A and automatically generates a subsequent debit memo or sales order for the lost material value using item category T A N. The leadership value is automated asset recovery billing, protecting working capital tied up in transport equipment.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That background job sounds simple, but what transaction or report do you rely on to reconcile M S K A with physical customer site balances before you trigger that debit memo, and what happens when the batch job encounters a locked record?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We use transaction M B five B and S D report R F O W R E zero zero to match physical pallet balances with table M S K A entries. When the batch job hits a locked record due to concurrent billing or delivery processing, the application log in transaction S L G one captures the exception, and we route it to an exception monitor so the user can reprocess it without losing the audit trail.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Hold on, your automated debit memo sounds great for finance, but what happens when the customer gets that unexpected charge for unreturned pallets and refuses to pay our invoice, how does order to cash handle the dispute workflow without locking up our entire accounts receivable ledger—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "To prevent blocked invoices from freezing A R, we route the unreturned pallet charge into an SAP dispute case using transaction U D M_D I S P U T E, linking the billing document directly to a case management workflow. This keeps the core open item active while the customer service team investigates, so cash collection on regular product shipments continues uninterrupted.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Since you mentioned dispute management and FI integration, let us cross that boundary right now: when that dispute case is finally resolved with a credit write off, how does revenue account determination in transaction V K O A behave for that returnable packaging line, and which condition tables are involved in posting to the correct general ledger account?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "The account determination relies on condition table zero three for general modification and account key G B L, checking table V K O A to route the offsetting entry to a balance sheet asset account rather than a P and L revenue account.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That works for standard setups, but what happens when the customer billing document splits because of different profit centers on the packaging items, causing the Idoc to fail with status fifty during transfer to the legacy billing feeder—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "—we resolve that IDoc status fifty error by checking transaction W E zero two to inspect the segment data, identifying the profit center mismatch in the customer master or material master, and using transaction B D eight seven to reprocess after updating the partner profiles in transaction W E twenty.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Alright, we have heard enough configuration detail for today, let us talk about the real world: what happens when a major distributor drops off five thousand damaged pallets at our regional warehouse without any advance shipping notification, and our yard management system refuses the receipt because the material doesn't match the open return order quantities?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We handle that operational curveball by creating an immediate unscheduled returns order using transaction V A zero one with a custom return reason, generating a flexible returns delivery that allows special stock indicator V to accept the physical drop without halting yard traffic.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "And what did that quick fix actually do for our warehouse team in terms of bottom-line results—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "—it eliminated truck queue times at the dock, kept our warehouse labor productive, and protected our customer relationship by preventing freight carrier disputes over delayed truck turnarounds.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this account and your firm sent us two profiles, so why should we give this order to cash lead role to you specifically?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "You should choose me because I do not just configure SAP tables, I connect order to cash directly to your working capital goals, as I proved when I automated pallet recovery at a major beverage company to protect millions in unbilled assets. In my first ninety days here, I will stabilize your returnable packaging discrepancies, streamline your dispute workflows, and establish a touchless order process that gives your finance team real-time visibility.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That sounds impressive on paper, but every vendor promises a ninety-day turnaround before their team gets bogged down in our legacy custom code—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "—we avoid getting bogged down by running an automated code impact analysis during the first two weeks, isolating legacy customizations that touch our core order to cash flows before we touch a single production transport.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Before we wrap up, do you have any questions for us about how our distribution model operates?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Given your aggressive push into direct store delivery expansion across new regional markets, how are you currently balancing automated credit management checks with the need for rapid same-day truck loading?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "We are happy to have you lead our account, and what convinced me was your ability to connect technical configuration straight back to our cash flow and customer relationships without missing a beat.",
+   "interrupts": false
+  }
+ ]
+}
