@@ -24,9 +24,15 @@ def prompt(names): return ('These are pages of one grocery flier. Find ONLY thes
     'Rules: the price must be printed next to the item. For "2 for $5" give 2.5. Leave out an item when the size or price is not clear, when it needs buying a certain amount of money, and when it is a different product (a sauce, a snack, a flavor). Leave out anything you are not sure of. An empty list is a good answer.')
 def norm(u): return re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9./% -]', ' ', str(u or '').lower()).replace('pound', 'lb').replace('ounce', 'oz')).strip()
 def size(u): m = re.search(r'(\d+(?:\.\d+)?)?\s*-?\s*(lb|oz|ct|count|dozen|gal|each|ea|bunch|bag|pk|pack|kg|g|l)\b', norm(u)); return (m[1] or '1', {'ea': 'each', 'count': 'ct', 'pack': 'pk'}.get(m[2], m[2])) if m else None
-def expired(x, today, listed_end):
-    """The date printed on the page wins over the website: a store may leave an old flier online (seen 12/24 with a Diwali flier)."""
-    to = str((x or {}).get('to') or ''); return bool(re.fullmatch(r'\d{4}-\d\d-\d\d', to)) and to < today
+def expired(a, b, today):
+    """The date printed on the page wins over the website: a store may leave an old flier online (seen 12/24 with a Diwali flier).
+    Fliers rarely print the year and the AI guesses it, so only month and day count, in the year nearest to today, and both readings must agree."""
+    t = dt.date.fromisoformat(today); D = []
+    for x in (a, b):
+        m = re.fullmatch(r'\d{4}-(\d\d)-(\d\d)', str((x or {}).get('to') or ''))
+        try: D.append(min((dt.date(y, int(m[1]), int(m[2])) for y in (t.year - 1, t.year, t.year + 1)), key=lambda d: abs((d - t).days)))
+        except (TypeError, ValueError): return False
+    return D[0] == D[1] and D[0] < t
 WAY = [('digital', 'digital coupon'), ('member', 'member price'), ('buy', 'when you buy more than one'), ('mix', 'when you buy more than one'), ('for $', 'when you buy more than one')]
 def way(*W): t = ' '.join(str(w or '').lower() for w in W); return next((v for k, v in WAY if k in t), '')
 def agree(a, b, names, usual):
@@ -41,11 +47,12 @@ def test():
     N = ['Onions', 'Eggs']; a = {'items': [{'g': 'Onions', 'p': 1.47, 'u': '3 lb bag'}, {'g': 'Eggs', 'p': 2.0, 'u': 'dozen'}, {'g': 'Beer', 'p': 9, 'u': 'each'}]}
     assert agree(a, {'items': [{'g': 'Onions', 'p': 1.47, 'u': '3-lb'}, {'g': 'Eggs', 'p': 2.5, 'u': 'dozen'}]}, N, {}) == [{'g': 'Onions', 'p': 1.47, 'u': '3 lb bag'}]
     assert agree(a, a, N, {'Onions': [('3 lb bag', 9.0)]}) == [{'g': 'Eggs', 'p': 2.0, 'u': 'dozen'}]; assert agree(a, None, N, {}) == []
-    assert expired({'to': '2026-11-08'}, '2026-12-24', '') and not expired({'to': '2026-12-24'}, '2026-12-24', '') and not expired({}, '2026-12-24', ''); assert way('Digital only', '') == 'digital coupon' and way('', None) == ''; print('rules right')
+    E = lambda a, b=None: expired({'to': a}, {'to': b or a}, '2026-12-24')
+    assert E('2026-11-08') and not E('2024-12-24') and not E('2026-01-05') and not E('') and not E('2026-11-08', '2026-12-29') and not E('2026-13-45'); assert way('Digital only', '') == 'digital coupon' and way('', None) == ''; print('rules right')
 def main():
     mana, T = sys.argv[1], dt.datetime.now(ZoneInfo('America/Chicago')).date().isoformat(); deals = json.load(open(os.path.join(mana, 'deals.json'), encoding='utf8'))
     old = json.load(open('fliers.json', encoding='utf8')) if os.path.exists('fliers.json') else {}
-    if old.get('v') != 2: old = {'S': {}}
+    if old.get('v') != 3: old = {'S': {}}
     names = [g['g'] for g in deals['groceries']]; usual = {g['g']: [(o['u'], o['p']) for o in g['o'] if o.get('u') and not o.get('e')] for g in deals['groceries']}
     out = tempfile.mkdtemp(); txt = subprocess.run([sys.executable, '-I', os.path.join(mana, 'tools/get_ads.py'), out, os.path.join(mana, 'deals.json'), T, '--force'], capture_output=True, text=True, timeout=420).stdout
     S, cur = dict(old['S']), None; pages = {}
@@ -62,10 +69,10 @@ def main():
             parts = [{'text': prompt(names)}] + [{'inline_data': {'mime_type': 'image/webp', 'data': base64.b64encode(open(p, 'rb').read()).decode()}} for p in P[i:i + PER_CALL]]
             a = ask(parts, 0); c = ask(parts, 1) if a and (a.get('items') or a.get('to')) else a
             if a is None or c is None: okay = False; break
-            if expired(a, T, e) and expired(c, T, e): gone = True; got = {}; break
+            if expired(a, c, T): gone = True; got = {}; break
             for x in agree(a, c, names, usual): got.setdefault(x['g'], x)
         if okay: S[k] = {'st': st, 'b': b, 'e': e, 'c': T, 'L': list(got.values()), **({'old': 1} if gone else {})}; read += 1; print(k, 'an old flier, left out' if gone else str(len(got)) + ' prices')
         else: print(k, 'not read, the free AI is used up; next run tries again')
     S = {k: v for k, v in S.items() if v['e'] >= T}
-    json.dump({'v': 2, 'day': T, 'S': S}, open('fliers.json', 'w', encoding='utf8'), ensure_ascii=False, indent=1); print('fliers read', read, 'kept', len(S))
+    json.dump({'v': 3, 'day': T, 'S': S}, open('fliers.json', 'w', encoding='utf8'), ensure_ascii=False, indent=1); print('fliers read', read, 'kept', len(S))
 if __name__ == '__main__': test() if '--test' in sys.argv else main() if KEY else print('No Gemini key')
