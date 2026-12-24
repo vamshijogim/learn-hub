@@ -124,7 +124,9 @@ for (const g of got) if (g.ch.one) for (const v of g.vids) Q.push([g.ch, v]);
 // Catch-up of 12/24/2026 (follow/catchup.json): older videos picked by title. From `since` on, only new videos of the hosts are read.
 let CU = { L: [] }; try { CU = JSON.parse(fs.readFileSync('follow/catchup.json', 'utf8')); } catch (e) {}
 const only = !!process.env.CATCHUP, left = CU.L.filter(v => /^[\w-]{11}$/.test(v.id) && !db.videos[v.id]).map(v => [{ name: v.channel, kind: v.kind }, { ...v, date: '', desc: '' }]), T0 = Date.now(), MIN = Number(process.env.MINUTES || 0);
-if (CU.since) for (const g of got) if (!g.ch.one) g.vids = g.vids.filter(v => v.date >= CU.since);
+let FL = []; try { FL = JSON.parse(fs.readFileSync('follow/list.json', 'utf8')).L; } catch (e) {}
+const from = c => { const f = FL.find(x => x.id === c.id); return f && f.on > CU.since ? new Date(Date.parse(f.on) - 30 * 864e5).toISOString().slice(0, 10) : CU.since; }; // a host added later: its last 30 days too
+if (CU.since) for (const g of got) if (!g.ch.one) g.vids = g.vids.filter(v => v.date >= from(g.ch));
 if (only) { Q.length = 0; Q.push(...left); }
 const hosts = only ? [] : got.filter(g => !g.ch.one), ring = hosts.slice(turn).concat(hosts.slice(0, turn));
 for (const want of [fresh, v => !fresh(v)]) for (let k = 0; k < PER; k++) for (const g of ring) { const v = g.vids.filter(want)[k]; if (v) Q.push([g.ch, v]); }

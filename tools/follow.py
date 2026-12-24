@@ -20,6 +20,19 @@ def link(t):
     if c: return 'channel', c[1]
     h = re.match(r'(@[\w.\-%]{2,90})', rest)
     return ('handle', urllib.parse.unquote(h[1])) if h else None
+def links(t):
+    """every different YouTube link in a text, at most 20"""
+    out = []
+    for u in re.findall(r'https?://[^\s"\'<>)\]]+', str(t or '')[:6000]):
+        u = u.rstrip('.,;'); w = link(u)
+        if w and w not in [x[1] for x in out]: out.append((u, w))
+    return [u for u, _ in out][:20]
+def add_all(t, k):
+    r = []
+    for u in links(t):
+        try: r.append('- ' + add(u, k))
+        except Exception as e: r.append('- Not added, YouTube did not answer for ' + u)
+    return '\n'.join(r) or 'No YouTube link was found in the text.'
 def kind(t): m = re.search(r'\bkind:\s*(ai|health|food|horoscope)\b', str(t or '').lower()); return m[1] if m else 'ai'
 def host(w, i):
     """(channel id, name, title) from YouTube itself"""
@@ -53,8 +66,9 @@ def test():
     I = 'abcdefghijk'; U = 'UC' + 'a' * 22
     for t, r in [(f'https://www.youtube.com/watch?v={I}&t=486s', ('video', I)), (f'x https://youtu.be/{I}?si=1 y', ('video', I)), (f'https://m.youtube.com/watch?app=x&v={I}', ('video', I)), ('https://www.youtube.com/@PaulJLipsky', ('handle', '@PaulJLipsky')), ('https://www.youtube.com/@claude , next', ('handle', '@claude')),
                  (f'https://www.youtube.com/channel/{U}/videos', ('channel', U)), ('https://www.youtube.com/playlist?list=PLabcdefghijklm', ('list', 'PLabcdefghijklm')), ('https://evil.com/watch?v=' + I, None), ('https://youtube.com.evil.com/@a', None), ('$(rm -rf /)', None), ('', None)]: assert link(t) == r, (t, link(t))
-    assert kind('Kind: Food') == 'food' and kind('kind: rm') == 'ai' == kind(''); print('rules right')
+    assert kind('Kind: Food') == 'food' and kind('kind: rm') == 'ai' == kind('')
+    assert links(f'a https://youtu.be/{I} , https://www.youtube.com/@claude, https://evil.com/@x https://youtu.be/{I}?t=3') == [f'https://youtu.be/{I}', 'https://www.youtube.com/@claude'] and links('') == []; print('rules right')
 if __name__ == '__main__':
     if '--test' in sys.argv: test()
     elif sys.argv[1:2] == ['add']: print(add(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] in KINDS else 'ai'))
-    else: t = os.environ.get('TEXT', ''); print(add(t, kind(t)))
+    else: t = os.environ.get('TEXT', ''); print(add_all(t, kind(t)))
