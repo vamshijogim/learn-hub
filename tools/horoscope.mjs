@@ -83,6 +83,7 @@ async function main() {
   if (!KEY) { console.log('GEMINI_API_KEY is not set. Nothing to do.'); return; }
   const db = fs.existsSync(P) ? JSON.parse(fs.readFileSync(P, 'utf8')) : {}; for (const k of ['daily', 'weekly', 'monthly', 'yearly']) db[k] = Array.isArray(db[k]) ? db[k] : []; db.seen = db.seen || {};
   const CF = JSON.parse(fs.readFileSync(C, 'utf8')), today = new Date(), iso = d => d.toISOString().slice(0, 10), ago = n => iso(new Date(today - n * 864e5));
+  try { for (const c of JSON.parse(fs.readFileSync('follow/list.json', 'utf8')).L) if (c.kind === 'horoscope' && !CF.channels.some(o => o.id === c.id)) CF.channels.push({ id: c.id, name: c.name, find: ['రాశి', 'రాశి ఫలాలు {Y}'] }); } catch (e) { console.log('follow list not read'); }
   const KEEP = { daily: 2, weekly: 8, monthly: 25, yearly: 200 }, pool = [];
   // an old forecast must never look current: the date comes from the feed, the page ("3 days ago"), the title or the video's own page
   const old = v => { const e = v.c.per === 'daily' ? titleDay(v.title) : ''; return (e && e < ago(1)) || (v.date && v.date < ago(KEEP[v.c.per])); };

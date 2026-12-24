@@ -48,7 +48,7 @@ def test():
     I = parse(x, 'X', False); assert len(I) == 1 and I[0]['t'] == 'A & B' and I[0]['x'].startswith('word word') and '<' not in I[0]['x']
     a = {'n': 0, 't': 'T', 'what': 'w' * 50, 'how': ['a', 'b'], 'use': 'zzz'}; K = keep({'items': [a, a, {**a, 'n': 9}]}, I, set()); assert len(K) == 1 and K[0]['use'] == 'work' and K[0]['u'] == 'https://a.b/c'; assert keep({'items': [{**a, 'sure': 'low'}]}, I, set()) == [] and keep(None, I, set()) == []; print('rules right')
 def main():
-    S = json.load(open('radar/sources.json', encoding='utf8'))['L']; p = 'radar/radar.json'; old = json.load(open(p, encoding='utf8')) if os.path.exists(p) else {'items': []}
+    S = json.load(open('radar/sources.json', encoding='utf8'))['L']; S += [{'who': c['name'], 'kind': 'yt', 'id': c['id']} for c in json.load(open('follow/list.json', encoding='utf8'))['L'] if c['kind'] == 'ai' and c['id'] not in [x.get('id') for x in S]]; p = 'radar/radar.json'; old = json.load(open(p, encoding='utf8')) if os.path.exists(p) else {'items': []}
     if old.get('ok') and (TODAY - dt.date.fromisoformat(old['ok'])).days < 3 and '--force' not in sys.argv: return print('read', old['ok'], 'nothing to do')
     I, st = read(S); print(json.dumps(st, ensure_ascii=False)); seen = {x['u'] for x in old['items']}; F = [x for x in I if x['u'] not in seen]
     o = fliers.ask([{'text': prompt(F, [x['t'] for x in old['items']])}], 0) if F else {'items': []}; new = keep(o, F, seen); print('new', len(new))
