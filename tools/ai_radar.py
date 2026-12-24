@@ -1,6 +1,6 @@
 """AI radar: reads what the leading AI builders publish (radar/sources.json) and writes the few techniques worth testing to radar/radar.json. The assistant reads them before a larger task (mana-illu/RULES.md, point 18).
 Free Gemini key, no Claude. Uses only the text of the feeds; an item is kept only when its link is one that was really read. Test: --test"""
-import datetime as dt, email.utils, html, json, os, re, sys, urllib.parse, urllib.request
+import datetime as dt, email.utils, html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fliers
 USES = ('work', 'apps', 'study', 'paperwork'); TODAY = dt.datetime.now(dt.timezone.utc).date()
@@ -20,9 +20,14 @@ def parse(x, who, news):
     return sorted(out, key=lambda i: i['d'], reverse=True)[:5 if not news else 4]
 def read(L):
     items, st = [], {}
+    def page(u, k=0):
+        try: return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (feed reader)'}), timeout=25).read().decode('utf8', 'ignore')
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or k > 1: raise
+            time.sleep(30 * (k + 1)); return page(u, k + 1)
     for s in L:
         try:
-            x = urllib.request.urlopen(urllib.request.Request(url(s), headers={'User-Agent': 'Mozilla/5.0 (feed reader)'}), timeout=25).read().decode('utf8', 'ignore'); got = parse(x, s['who'], s['kind'] == 'news'); st[s['who']] = len(got); items += got
+            x = page(url(s)); got = parse(x, s['who'], s['kind'] == 'news'); st[s['who']] = len(got); items += got
         except Exception as e: st[s['who']] = 'not read: ' + str(getattr(e, 'code', type(e).__name__))
     return items, st
 def prompt(I, old): return ('You keep the working methods of an AI assistant up to date. The assistant builds and maintains small web apps, does web research, sorts documents and prepares paperwork for a family. Below are the newest posts of the leading AI builders. Pick at most 4 that would make the assistant work better: a technique, a habit, a tool or feature worth using, a safety lesson. '
