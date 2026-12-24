@@ -11,24 +11,24 @@ h1{font-size:18px;margin:0 0 4px}.m{color:var(--mut);font-size:13px}
 .t b{font-size:52px;font-variant-numeric:tabular-nums;letter-spacing:1px}.t span{color:var(--mut);font-size:14px}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 button{font:inherit;border:0;border-radius:12px;padding:12px 18px;background:var(--pri);color:#04121f;font-weight:600;cursor:pointer;min-width:96px}
-button.alt{background:transparent;color:var(--ink);border:1px solid #33506f}button.on{background:var(--ok)}
-.dots{margin-top:8px;font-size:20px;letter-spacing:4px}a{color:var(--pri)}
+button.alt{background:transparent;color:var(--ink);border:1px solid #33506f}button.on,button.alt.on{background:var(--ok);color:#04121f}
+.bk[hidden]{display:none!important}.bk{display:inline-flex;align-items:center;min-height:44px;padding:0 14px 0 4px;text-decoration:none;font-weight:600}.dots{margin-top:8px;font-size:20px;letter-spacing:4px}a{color:var(--pri)}
 .pond{position:relative;margin:14px auto 0;width:100%;height:130px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#1d4f73,#0c2a44 70%)}.pond canvas{display:block;width:100%;height:100%}.pond i{position:absolute;left:0;right:0;bottom:8px;font-style:normal;font-size:12px;color:#cfe3f5;opacity:.85}
 </style></head><body>
 <div class="w">
+<div style="text-align:left;margin:-6px 0 6px"><a class="bk" id="bkm" href="../mana-illu/" hidden>‹ Mana Illu</a><a class="bk" href="./">‹ Study Notes</a></div>
 <h1>⏱ Study Timer</h1><div class="m">Focus, then a short break. Every 4th break is long. Works offline once opened; install it from the browser menu.</div>
 <div class="row" id="modes"><button class="alt" data-m="25,5,15">25 / 5</button><button class="alt" data-m="50,10,20">50 / 10</button><button class="alt" data-m="15,3,10">15 / 3</button></div>
 <div class="ring"><svg width="240" height="240"><circle cx="120" cy="120" r="108" stroke="#2a4260" stroke-width="12" fill="none"/><circle id="arc" cx="120" cy="120" r="108" stroke="#5aa3ff" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="678.6" stroke-dashoffset="0"/></svg>
 <div class="t"><b id="tm">25:00</b><span id="ph">Focus</span></div></div>
 <div class="row"><button id="go">▶ Start</button><button class="alt" id="skip">⏭ Skip</button><button class="alt" id="rs">↺ Reset</button></div>
 <div class="dots" id="dots"></div><div class="pond" aria-label="Koi pond: one fish for each focus block you finish today"><canvas id="pond"></canvas><i id="pondm"></i></div><div class="m" id="today"></div>
-<div class="m" style="margin-top:12px"><a href="./">← Study Notes</a></div>
 </div>
 <script>
 const K='st_timer',$=id=>document.getElementById(id);let S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
 S.m=S.m||[25,5,15];S.ph=S.ph||'f';S.n=S.n||0;S.day=S.day||'';S.done=S.done||0;const td=new Date().toISOString().slice(0,10);if(S.day!==td){S.day=td;S.done=0;S.koi=0}
 let left=S.left||S.m[0]*60,end=0,tick=null;const len=()=>(S.ph==='f'?S.m[0]:S.ph==='s'?S.m[1]:S.m[2])*60;
-function save(){S.left=left;localStorage.setItem(K,JSON.stringify(S))}
+function save(){S.left=left;S.end=tick?end:0;localStorage.setItem(K,JSON.stringify(S))}
 function draw(){const m=Math.floor(left/60),s=left%60;$('tm').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('ph').textContent=S.ph==='f'?'Focus':S.ph==='s'?'Short break':'Long break';
   $('arc').style.stroke=S.ph==='f'?'#5aa3ff':'#3ccf91';$('arc').setAttribute('stroke-dashoffset',(678.6*(1-left/len())).toFixed(1));$('go').textContent=tick?'⏸ Pause':'▶ Start';
   $('dots').textContent='●'.repeat(S.n%4)+'○'.repeat(4-S.n%4);$('today').textContent=S.done+' focus block'+(S.done===1?'':'s')+' today';document.title=(tick?$('tm').textContent+' · ':'')+'Study Timer';
@@ -36,9 +36,9 @@ function draw(){const m=Math.floor(left/60),s=left%60;$('tm').textContent=String
 function beep(){try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.frequency.value=660;g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+1.2);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+1.2)}catch(e){}
   try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}if('Notification'in window&&Notification.permission==='granted'){try{new Notification(S.ph==='f'?'Focus time':'Break time',{body:$('ph').textContent+' · '+Math.round(len()/60)+' min',icon:'icon-192.png'})}catch(e){}}}
 function next(){if(S.ph==='f'){S.n++;S.done++;S.ph=S.n%4===0?'l':'s'}else S.ph='f';left=len();save();draw()}
-function stop(){clearInterval(tick);tick=null;save();draw()}
-function start(){if(tick)return stop();if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();end=Date.now()+left*1000;
-  tick=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){if(S.ph==='f'){S.koi=(S.koi||0)+1}next();beep();end=Date.now()+left*1000}draw();if(left%10===0)save()},250);draw()}
+function stop(){S.end=0;clearInterval(tick);tick=null;save();draw()}
+function start(e,keep){keep=keep===true;if(tick)return stop();if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();if(!keep)end=Date.now()+left*1000;
+  tick=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){if(S.ph==='f'){S.koi=(S.koi||0)+1}next();beep();end=Date.now()+left*1000}draw();if(left%10===0)save()},250);save();draw()}
 $('go').onclick=start;$('skip').onclick=()=>{const r=!!tick;stop();next();if(r)start()};$('rs').onclick=()=>{stop();S.ph='f';S.n=0;left=len();save();draw()};
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{stop();S.m=b.dataset.m.split(',').map(Number);S.ph='f';left=len();save();draw()});
 if(left>len())left=len();draw();
@@ -57,6 +57,9 @@ if(left>len())left=len();draw();
    if(f.x<-25)f.x=W+20;if(f.x>W+25)f.x=-20;if(f.y<14||f.y>H-34){f.a=-f.a;f.y=Math.min(Math.max(f.y,14),H-34)}}fish(f,k)}
   if(!calm)requestAnimationFrame(frame)}
  size();sync();addEventListener('resize',()=>{size();if(calm)frame(0)});const d0=draw;draw=function(){d0();sync()};frame(0);if(calm)setInterval(()=>frame(0),1000)})();
+// a timer that was running keeps running when he goes to Study Notes and comes back; time that passed counts, a finished block waits at the next one
+try{if(window.top===window.self&&(sessionStorage.getItem('fromMana')||localStorage.getItem('mana.k')))$('bkm').hidden=false}catch(e){} // only on a device where Mana Illu is set up
+if(S.end){end=S.end;left=Math.round((end-Date.now())/1000);if(left>0){start(null,true)}else{if(S.ph==='f')S.koi=(S.koi||0)+1;S.end=0;next()}}
 
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
