@@ -1,0 +1,29 @@
+name: catchup
+# One-time catch-up on older videos of the followed hosts (follow/catchup.json). Free Gemini key, no Claude. What does not fit today is read by the nightly job.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["follow/catchup.json", ".github/workflows/catchup.yml"]
+permissions:
+  contents: write
+concurrency: catchup
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CATCHUP: '1'
+          MINUTES: '55'
+          IDEAS_MAX: '90'
+        run: |
+          node tools/ideas.mjs
+          git config user.name "lesson-bot"; git config user.email "lesson-bot@users.noreply.github.com"
+          git add ideas; git diff --cached --quiet && exit 0; git commit -qm "Catch-up on older videos"
+          for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin main && exit 0; sleep 6; done; exit 1
