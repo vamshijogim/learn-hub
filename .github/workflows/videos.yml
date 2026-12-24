@@ -1,0 +1,25 @@
+name: videos
+# Google's Gemini watches the public YouTube links in videos/links.txt and writes notes. Free key, no Claude.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '33 11 * * *'
+  push:
+    branches: [main]
+    paths: ["videos/links.txt", "tools/watch_video.py", ".github/workflows/videos.yml"]
+permissions:
+  contents: write
+concurrency: videos
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 tools/watch_video.py
+          git config user.name "lesson-bot"; git config user.email "lesson-bot@users.noreply.github.com"
+          git add videos; git diff --cached --quiet && exit 0; git commit -qm "Video notes"
+          for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin main && exit 0; sleep 6; done; exit 1
