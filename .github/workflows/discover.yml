@@ -7,7 +7,12 @@ on:
         default: ''
   schedule:
     - cron: '41 2 * * 1,4'
-    - cron: '23 16 * * *'   # second chance: does nothing unless the news is older than 4 days
+    - cron: '23 16 * * *'   # second chances: they do nothing unless the news is older than 4 days (GitHub often skips a clock time)
+    - cron: '52 9 * * *'
+    - cron: '14 22 * * *'
+  push:
+    branches: [main]
+    paths: [".github/workflows/discover.yml"]
 permissions:
   contents: write
   actions: write
@@ -27,7 +32,7 @@ jobs:
         id: due
         run: |
           D=$(node -e "const n=JSON.parse(require('fs').readFileSync('library/news.json','utf8'));console.log(Math.round((Date.now()-new Date(n.updated))/864e5))")
-          if [ "${{ github.event.schedule }}" = "23 16 * * *" ] && [ "$D" -le 4 ]; then echo "News is $D days old, nothing to do"; echo "go=no" >> "$GITHUB_OUTPUT"; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ "${{ github.event.schedule }}" != "41 2 * * 1,4" ] && [ "$D" -le 4 ]; then echo "News is $D days old, nothing to do"; echo "go=no" >> "$GITHUB_OUTPUT"; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
       - name: Read SAP and tech news, pick what matters, plan new SOPs and episodes
         if: ${{ !cancelled() && steps.due.outputs.go == 'yes' && (github.event.inputs.only != 'manga' && github.event.inputs.only != 'concepts' && github.event.inputs.only != 'internships') }}
         env:
