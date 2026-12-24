@@ -15,12 +15,27 @@
 
   /* ---------- smart mode ---------- */
   let smartOff = 0;
+  /* The free AI behind the server is sometimes busy and then never answers, while a second question sent
+     moments later comes back in seconds. So: ask, and if nothing came in 8 seconds ask again (twice at most),
+     then use whichever answer arrives first. */
+  function race(fn, a, ms) {
+    return new Promise(done => {
+      const acs = [], timers = []; let open = 0, left = 3, best = null, over = false;
+      const end = r => { if (over) return; over = true; timers.forEach(clearTimeout); acs.forEach(c => { try { c.abort(); } catch (e) {} }); done(r || {}); };
+      const go = () => {
+        if (over || !left) return; left--; open++;
+        const ac = new AbortController(); acs.push(ac);
+        fetch(EXEC, { method: 'POST', body: JSON.stringify({ fn, k: 'kid-coach-1', a: Object.assign({ app: O.app }, a) }), signal: ac.signal }).then(x => x.json())
+          .then(r => { if (r && r.ok) end(r); else best = r || best; }).catch(() => { best = best || { err: 'net' }; })
+          .then(() => { open--; if (over || open) return; if (left) timers.push(setTimeout(go, 1200)); else end(best); });   /* failed at once: ask again now */
+      };
+      go(); timers.push(setTimeout(go, 8000), setTimeout(go, 18000), setTimeout(() => end(best || { err: 'slow' }), ms));
+    });
+  }
   async function ask(a) {
     if (Date.now() < smartOff) return null;
     try {
-      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 60000);
-      const r = await fetch(EXEC, { method: 'POST', body: JSON.stringify({ fn: 'coach', k: 'kid-coach-1', a: Object.assign({ app: O.app }, a) }), signal: ac.signal }).then(x => x.json());
-      clearTimeout(tm);
+      const r = await race('coach', a, 60000);
       if (r && r.ok && r.ok.say) return r.ok;
       smartOff = Date.now() + 10 * 60e3; return null;            /* off (no key yet) or daily cap: use the phone coach for a while */
     } catch (e) { smartOff = Date.now() + 2 * 60e3; return null; }
@@ -69,7 +84,7 @@
     catch (e) { return { err: 'net' }; }
   }
   const MORE = [];
-  window.CX_ASK = async a => { bump(t => { t.ask++; }); track('Ask mentor'); const C = LS.get('kk.classes.' + O.app, null), r = await call('mentor', Object.assign({ grade: C ? C.grade : O.grade }, a), 70000), x = r && r.ok;
+  window.CX_ASK = async a => { bump(t => { t.ask++; }); track('Ask mentor'); const C = LS.get('kk.classes.' + O.app, null), r = await race('mentor', Object.assign({ grade: C ? C.grade : O.grade }, a), 60000), x = r && r.ok;
     return x ? (x.cap ? 'I have answered a lot of questions today! Ask your teacher, or try me again tomorrow.' : x.say) : null; };
   /* ---------- UI shell ---------- */
   let ov = null;

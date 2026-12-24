@@ -11,6 +11,7 @@ if (!KEY) { console.log('GEMINI_API_KEY secret is not set. Nothing to do.'); pro
 const MODEL = process.env.MODEL || 'gemini-3.8-flash', FALLBACK = process.env.FALLBACK_MODEL || 'gemini-3.5-flash-lite';
 const BASE = process.env.GEMINI_BASE || 'https://generativelanguage.googleapis.com/v1beta/models';
 let model = MODEL;
+const NEXT = { [MODEL]: FALLBACK, [FALLBACK]: 'gemini-3.1-flash-lite', 'gemini-3.1-flash-lite': MODEL };   // a busy model hands over to the next one
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const today = () => new Date().toISOString().slice(0, 10);
 const lc = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -39,14 +40,15 @@ async function readFeed(u) {
 async function aj(prompt) {
   const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 12000, responseMimeType: 'application/json' } };
   let last;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 7; i++) {
     try {
-      const r = await fetch(`${BASE}/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(180000) });
+      const r = await fetch(`${BASE}/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) });
       if (r.ok) { const j = await r.json(); const t = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join(''); return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); }
       last = new Error(`HTTP ${r.status} [${model}]`);
-      if ((r.status === 429 || r.status >= 500) && model !== FALLBACK) { model = FALLBACK; continue; }
-    } catch (e) { last = e; if (i >= 1) model = FALLBACK; }
-    await sleep(5000 * (i + 1));
+      console.log(`  ${last.message}, trying again`);
+    } catch (e) { last = e; console.log(`  ${e.message}, trying again`); }
+    model = NEXT[model] || FALLBACK;
+    if (i < 6) await sleep(i % 3 === 2 ? 60000 : 5000);
   }
   throw last;
 }
