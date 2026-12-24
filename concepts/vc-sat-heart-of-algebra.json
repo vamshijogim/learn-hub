@@ -3,37 +3,37 @@
  "track": "cls",
  "subj": "SAT practice",
  "title": "Heart of Algebra",
- "hook": "If a taxi charges a flat fee plus a rate per mile, how can you predict the cost of any trip without guessing?",
+ "hook": "If a taxi charges a flat fee plus a rate per mile, how can you predict the total cost without calculating every single possibility?",
  "nodes": [
   {
    "id": "s1",
-   "label": "Identify Parts",
+   "label": "Linear Model",
    "sub": "",
-   "detail": "Think of the cost as y equals mx plus b. Here, m is the rate per mile, x is the number of miles, and b is the flat fee. We define these to build a model for any distance."
+   "detail": "We model costs as y = mx + b. Here, m is the rate per mile and b is the flat fee. This structure matters because it separates the fixed startup cost from the variable cost that grows with distance."
   },
   {
    "id": "s2",
-   "label": "Build Equation",
+   "label": "Identify Parts",
    "sub": "",
-   "detail": "If the fee is 5 dollars and the rate is 2 dollars per mile, our equation is y equals 2x plus 5. This shows how total cost grows steadily as the distance x increases."
+   "detail": "Look at the problem: a ride is 5 dollars flat plus 2 dollars per mile. The 5 is your intercept, or starting point. The 2 is your slope, representing the change in cost for every additional mile traveled."
   },
   {
    "id": "s3",
-   "label": "Visualizing Growth",
+   "label": "Build the Graph",
    "sub": "",
-   "detail": "A graph represents this relationship as a line. The starting point on the vertical axis is 5, the fee. The slope of 2 shows that for every 1 mile right, we go 2 units up."
+   "detail": "Plot this on a coordinate plane. The y axis is total cost and the x axis is miles. The line starts at 5 on the y axis and rises by 2 units for every 1 unit moved rightward."
   },
   {
    "id": "s4",
-   "label": "Calculating Values",
+   "label": "Solve for X",
    "sub": "",
-   "detail": "To find the cost for 10 miles, substitute 10 for x. Multiply 2 by 10 to get 20, then add the 5 dollar fee. The total cost is 25 dollars. This logic applies to any x value."
+   "detail": "To find how far you can go with 15 dollars, set y to 15. The equation becomes 15 equals 2x plus 5. Subtract 5 from both sides, then divide by 2 to isolate x, which gives you 5 miles."
   },
   {
    "id": "s5",
-   "label": "Comparing Totals",
+   "label": "Verify Logic",
    "sub": "",
-   "detail": "Compare different trips using the same model. A 5 mile trip costs 15 dollars, while a 10 mile trip costs 25 dollars. The rate of change remains constant regardless of the total distance traveled."
+   "detail": "Always check your answer against the context. If 5 miles costs 15 dollars, does that fit the rule? Yes, 2 times 5 plus 5 equals 15. This confirms that our algebraic model accurately reflects the real world situation."
   }
  ],
  "edges": [
@@ -61,42 +61,51 @@
  "steps": [
   {
    "n": "s1",
-   "say": "Think of the cost as y equals mx plus b. Here, m is the rate per mile, x is the number of miles, and b is the flat fee. We define these to build a model for any distance.",
+   "say": "We model costs as y = mx + b. Here, m is the rate per mile and b is the flat fee. This structure matters because it separates the fixed startup cost from the variable cost that grows with distance.",
    "v": [
     "eq",
     {
      "l": [
-      "Cost = y",
-      "Rate = m",
-      "Miles = x",
-      "Fee = b"
+      "y = mx + b",
+      "y = 2x + 5",
+      "Total = Rate * Miles + Fee"
      ],
+     "t": "The Equation",
      "plain": 1
     }
    ]
   },
   {
    "n": "s2",
-   "say": "If the fee is 5 dollars and the rate is 2 dollars per mile, our equation is y equals 2x plus 5. This shows how total cost grows steadily as the distance x increases.",
+   "say": "Look at the problem: a ride is 5 dollars flat plus 2 dollars per mile. The 5 is your intercept, or starting point. The 2 is your slope, representing the change in cost for every additional mile traveled.",
    "v": [
-    "eq",
+    "bars",
     {
-     "l": [
-      "y = 2x + 5"
-     ]
+     "d": [
+      [
+       "Flat Fee",
+       5
+      ],
+      [
+       "Rate",
+       2
+      ]
+     ],
+     "u": "USD",
+     "t": "Cost Components"
     }
    ]
   },
   {
    "n": "s3",
-   "say": "A graph represents this relationship as a line. The starting point on the vertical axis is 5, the fee. The slope of 2 shows that for every 1 mile right, we go 2 units up.",
+   "say": "Plot this on a coordinate plane. The y axis is total cost and the x axis is miles. The line starts at 5 on the y axis and rises by 2 units for every 1 unit moved rightward.",
    "v": [
     "graph",
     {
      "f": [
       [
        "2*x+5",
-       "y = 2x + 5"
+       "y=2x+5"
       ]
      ],
      "x": [
@@ -107,78 +116,77 @@
       0,
       15
      ],
-     "t": "Cost over Distance"
+     "go": "2*x+5",
+     "xl": "Miles",
+     "yl": "Cost",
+     "t": "Ride Cost"
     }
    ]
   },
   {
    "n": "s4",
-   "say": "To find the cost for 10 miles, substitute 10 for x. Multiply 2 by 10 to get 20, then add the 5 dollar fee. The total cost is 25 dollars. This logic applies to any x value.",
+   "say": "To find how far you can go with 15 dollars, set y to 15. The equation becomes 15 equals 2x plus 5. Subtract 5 from both sides, then divide by 2 to isolate x, which gives you 5 miles.",
    "v": [
     "eq",
     {
      "l": [
-      "y = 2(10) + 5",
-      "y = 20 + 5",
-      "y = 25"
-     ]
+      "15 = 2x + 5",
+      "10 = 2x",
+      "x = 5"
+     ],
+     "t": "Solving",
+     "plain": 0
     }
    ]
   },
   {
    "n": "s5",
-   "say": "Compare different trips using the same model. A 5 mile trip costs 15 dollars, while a 10 mile trip costs 25 dollars. The rate of change remains constant regardless of the total distance traveled.",
+   "say": "Always check your answer against the context. If 5 miles costs 15 dollars, does that fit the rule? Yes, 2 times 5 plus 5 equals 15. This confirms that our algebraic model accurately reflects the real world situation.",
    "v": [
-    "bars",
+    "flow",
     {
-     "d": [
-      [
-       "5 Miles",
-       15
-      ],
-      [
-       "10 Miles",
-       25
-      ]
+     "n": [
+      "Model",
+      "Solve",
+      "Verify"
      ],
-     "u": "Dollars",
-     "t": "Trip Costs"
+     "t": "The Process"
     }
    ]
   }
  ],
  "quiz": [
   [
-   "If y = 3x + 4, what is the cost for 6 miles?",
+   "What does the y intercept represent in this model?",
    [
-    "22",
-    "18",
-    "25"
+    "The flat fee",
+    "The total distance",
+    "The cost per mile"
    ],
    0,
-   "Multiply 3 by 6 to get 18, then add the 4 dollar fee."
+   "The intercept is the value when x is zero."
   ],
   [
-   "What does the constant b represent in y = mx + b?",
+   "If y = 3x + 10, what is the cost for 4 miles?",
    [
-    "The rate per mile",
-    "The starting fee",
-    "The total distance"
+    "17",
+    "22",
+    "13"
    ],
    1,
-   "The constant b is the y-intercept, or the cost at zero miles."
+   "Calculate 3 times 4 plus 10 to get 22."
   ],
   [
-   "If the rate m increases, what happens to the graph?",
+   "Why do we isolate the variable x?",
    [
-    "The line shifts down",
-    "The line becomes flat",
-    "The line gets steeper"
+    "To change the slope",
+    "To lower the fee",
+    "To find the unknown input"
    ],
    2,
-   "A higher slope means a faster increase in cost per mile."
+   "Algebraic isolation reveals the missing input value."
   ]
  ],
- "tip": "Always identify your slope as the rate of change and your intercept as the starting value.",
+ "tip": "Always define your variables as either the fixed starting point or the changing rate.",
  "date": "2026-12-24"
 }
