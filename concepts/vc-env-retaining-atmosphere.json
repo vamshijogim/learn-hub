@@ -1,0 +1,187 @@
+{
+ "id": "vc-env-retaining-atmosphere",
+ "track": "cls",
+ "subj": "Earth science",
+ "title": "Retaining Atmosphere",
+ "hook": "Why does Earth hold onto its air while Mars lost most of its sky?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Thermal Speed",
+   "sub": "",
+   "detail": "Gas molecules bounce around constantly because of heat. Lighter atoms move faster at the same temperature than heavy ones. We study this kinetic energy to see if a gas can escape a planet."
+  },
+  {
+   "id": "s2",
+   "label": "Escape Velocity",
+   "sub": "",
+   "detail": "Every world has a speed limit called escape velocity. If a gas molecule moves faster than this threshold, gravity cannot pull it back down. Earth requires about eleven kilometers per second to escape."
+  },
+  {
+   "id": "s3",
+   "label": "Mass Matters",
+   "sub": "",
+   "detail": "Gravity depends directly on mass. Earth has enough mass to create a strong gravitational pull. This heavy pull drags the escape velocity threshold much higher than the average speed of most gas molecules."
+  },
+  {
+   "id": "s4",
+   "label": "Hydrogen Loss",
+   "sub": "",
+   "detail": "Hydrogen is very light, so its average speed often exceeds Earth limit. That is why our atmosphere lacks free hydrogen gas today. It drifted into space long ago because gravity could not stop it."
+  },
+  {
+   "id": "s5",
+   "label": "Nitrogen Stays",
+   "sub": "",
+   "detail": "Nitrogen and oxygen are much heavier than hydrogen. Their thermal speeds stay well below the escape threshold. Gravity easily traps them, creating the stable blanket of air we breathe right now."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Gas molecules bounce around constantly because of heat. Lighter atoms move faster at the same temperature than heavy ones. We study this kinetic energy to see if a gas can escape a planet.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "exp(-x^2)",
+       "speed curve"
+      ]
+     ],
+     "x": [
+      0,
+      4
+     ],
+     "y": [
+      0,
+      1
+     ],
+     "go": "exp(-x^2)",
+     "xl": "speed",
+     "yl": "share",
+     "t": "Molecule Speeds"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Every world has a speed limit called escape velocity. If a gas molecule moves faster than this threshold, gravity cannot pull it back down. Earth requires about eleven kilometers per second to escape.",
+   "v": [
+    "move",
+    {
+     "k": "proj",
+     "t": "Escape Velocity"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Gravity depends directly on mass. Earth has enough mass to create a strong gravitational pull. This heavy pull drags the escape velocity threshold much higher than the average speed of most gas molecules.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Mars",
+       5
+      ],
+      [
+       "Earth",
+       11
+      ]
+     ],
+     "u": "km/s",
+     "t": "Escape Speed"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Hydrogen is very light, so its average speed often exceeds Earth limit. That is why our atmosphere lacks free hydrogen gas today. It drifted into space long ago because gravity could not stop it.",
+   "v": [
+    "dots",
+    {
+     "n": 20,
+     "on": 2,
+     "l": "hydrogen loss"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Nitrogen and oxygen are much heavier than hydrogen. Their thermal speeds stay well below the escape threshold. Gravity easily traps them, creating the stable blanket of air we breathe right now.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Hydrogen",
+      "Too fast",
+      "Escapes space"
+     ],
+     "b": [
+      "Nitrogen",
+      "Slow speed",
+      "Stays trapped"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What determines how fast gas molecules move?",
+   [
+    "Temperature and molecular weight",
+    "Only the planet color",
+    "The amount of sunlight"
+   ],
+   0,
+   "Higher heat increases speed, and lighter atoms move faster."
+  ],
+  [
+   "Why did Earth lose most of its primordial hydrogen?",
+   [
+    "Plants consumed all of it",
+    "Thermal speed exceeded escape velocity",
+    "It turned into solid rock"
+   ],
+   1,
+   "Hydrogen is so light that thermal motion easily beats Earth gravity."
+  ],
+  [
+   "What keeps nitrogen and oxygen in our atmosphere?",
+   [
+    "Magnetic fields pushing them down",
+    "Strong winds holding them close",
+    "Their low speeds compared to escape velocity"
+   ],
+   2,
+   "Heavy molecules move slowly enough for gravity to retain them."
+  ]
+ ],
+ "tip": "Atmospheric retention is a permanent balance between planetary gravity and molecular thermal speed.",
+ "date": "2026-12-25"
+}

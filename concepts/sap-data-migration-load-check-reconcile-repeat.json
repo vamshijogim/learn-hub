@@ -1,0 +1,179 @@
+{
+ "id": "sap-data-migration-load-check-reconcile-repeat",
+ "track": "sap",
+ "subj": "Data and integration",
+ "title": "Data migration: load, check, reconcile, repeat",
+ "hook": "Why do cutovers fail when every migration spreadsheet uploaded without an error?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The business cost",
+   "sub": "",
+   "detail": "A clean data upload does not mean correct data. If an open supplier invoice loads with the wrong recon account, the subledger splits from the general ledger. Your finance team cannot close their books on day one."
+  },
+  {
+   "id": "s2",
+   "label": "The migration cockpit",
+   "sub": "",
+   "detail": "SAP S/4HANA handles this through the Migrate Your Data app. You stage records in dedicated staging tables. It maps legacy codes to new target values before post commands commit lines to the database."
+  },
+  {
+   "id": "s3",
+   "label": "Technical versus business",
+   "sub": "",
+   "detail": "Teams confuse technical loads with reconciliation. A green check in the cockpit only proves the record met field formats. It does not prove the total supplier balance matches your legacy trial balance."
+  },
+  {
+   "id": "s4",
+   "label": "The reconciliation check",
+   "sub": "",
+   "detail": "To verify, extract totals from table ACDOCA and compare them directly to the legacy source extracts. Local currency balances must match, while group currency balances may show minor rounding differences due to translation logic."
+  },
+  {
+   "id": "s5",
+   "label": "The rehearsal cycle",
+   "sub": "",
+   "detail": "Never treat migration as a single cutover event. Run the full cycle across mock cutovers. Load, check totals, reconcile variances, fix root causes in mapping, and repeat until the run is silent."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "A clean data upload does not mean correct data. If an open supplier invoice loads with the wrong recon account, the subledger splits from the general ledger. Your finance team cannot close their books on day one.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Bad account rule",
+      "Upload succeeds",
+      "Ledgers drift"
+     ],
+     "t": "Breakage"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP S/4HANA handles this through the Migrate Your Data app. You stage records in dedicated staging tables. It maps legacy codes to new target values before post commands commit lines to the database.",
+   "v": [
+    "move",
+    {
+     "k": "fall",
+     "t": "Data flow"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Teams confuse technical loads with reconciliation. A green check in the cockpit only proves the record met field formats. It does not prove the total supplier balance matches your legacy trial balance.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Technical check",
+      "Field lengths pass",
+      "No syntax fault"
+     ],
+     "b": [
+      "Business check",
+      "Balances tie out",
+      "Currencies match"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "To verify, extract totals from table ACDOCA and compare them directly to the legacy source extracts. Local currency balances must match, while group currency balances may show minor rounding differences due to translation logic.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Source AP",
+       500000
+      ],
+      [
+       "ACDOCA AP",
+       500000
+      ]
+     ],
+     "u": "$",
+     "t": "Balance check"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Never treat migration as a single cutover event. Run the full cycle across mock cutovers. Load, check totals, reconcile variances, fix root causes in mapping, and repeat until the run is silent.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Stage data",
+      "Run cockpit",
+      "Reconcile",
+      "Fix rules"
+     ],
+     "t": "Mock cycle"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why does a successful load status still require reconciliation?",
+   [
+    "Syntax checks do not verify that dollar balances match",
+    "The cockpit deletes records after loading them",
+    "Target tables clear values during post processing"
+   ],
+   0,
+   "Field checks only test formatting, not financial accuracy."
+  ],
+  [
+   "Which table holds the final journal entries in S/4HANA?",
+   [
+    "Table KNA1",
+    "Table ACDOCA",
+    "Table MARA"
+   ],
+   1,
+   "ACDOCA stores all unified financial journal entries."
+  ],
+  [
+   "What is the goal of repeating loads in mock cycles?",
+   [
+    "To let end users enter missing records manually",
+    "To bypass data cleansing rules before cutover",
+    "To uncover data defects and refine mapping rules early"
+   ],
+   2,
+   "Rehearsals surface discrepancies while you still have time to fix them."
+  ]
+ ],
+ "tip": "A load is only complete when the subledger and general ledger balance to the penny.",
+ "date": "2026-12-25"
+}

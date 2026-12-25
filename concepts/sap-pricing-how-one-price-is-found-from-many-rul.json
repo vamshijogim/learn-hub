@@ -1,0 +1,200 @@
+{
+ "id": "sap-pricing-how-one-price-is-found-from-many-rul",
+ "track": "sap",
+ "subj": "Order to cash",
+ "title": "Pricing: how one price is found from many rules",
+ "hook": "Why does a customer see a different price for the same product depending on the day or their location?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business Logic",
+   "sub": "",
+   "detail": "Companies need to manage complex discounts based on customer tiers and regions. You must ensure the right price applies automatically to protect margins and keep sales teams focused on closing deals rather than manual math."
+  },
+  {
+   "id": "s2",
+   "label": "SAP Mechanism",
+   "sub": "",
+   "detail": "SAP S/4HANA uses the condition technique. It searches through condition tables to find matches. The system prioritizes specific records over general ones based on the access sequence you define in your configuration settings."
+  },
+  {
+   "id": "s3",
+   "label": "The Example",
+   "sub": "",
+   "detail": "Imagine a base price of 100 dollars. A customer gets a 10 percent discount for bulk orders. The system calculates 100 minus 10 to reach 90. It stores the base price in PR00 and the discount amount in K007."
+  },
+  {
+   "id": "s4",
+   "label": "Common Pitfalls",
+   "sub": "",
+   "detail": "Projects fail when consultants create too many overlapping rules. If two conditions apply at once, the system might pick the wrong one. Always test your access sequence to ensure the most specific rule takes priority over others."
+  },
+  {
+   "id": "s5",
+   "label": "Language Lesson",
+   "sub": "",
+   "detail": "In German, we call this Konditionstechnik. Kon-di-tsions-tech-nik. It means condition technique. It is a compound word. Remember to pronounce the ch sound like a soft hiss at the back of your throat."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Companies need to manage complex discounts based on customer tiers and regions. You must ensure the right price applies automatically to protect margins and keep sales teams focused on closing deals rather than manual math.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Customer",
+      "Rules",
+      "Price"
+     ],
+     "t": "Pricing Logic"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP S/4HANA uses the condition technique. It searches through condition tables to find matches. The system prioritizes specific records over general ones based on the access sequence you define in your configuration settings.",
+   "v": [
+    "tree",
+    {
+     "r": "Search",
+     "b": [
+      [
+       "Specific",
+       "Access",
+       [
+        [
+         "Match",
+         "Price"
+        ],
+        [
+         "None",
+         "Next"
+        ]
+       ]
+      ],
+      [
+       "General",
+       "Access",
+       [
+        [
+         "Match",
+         "Price"
+        ]
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Imagine a base price of 100 dollars. A customer gets a 10 percent discount for bulk orders. The system calculates 100 minus 10 to reach 90. It stores the base price in PR00 and the discount amount in K007.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Base 100",
+      "Discount 10",
+      "Final 90"
+     ],
+     "t": "Calculation",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Projects fail when consultants create too many overlapping rules. If two conditions apply at once, the system might pick the wrong one. Always test your access sequence to ensure the most specific rule takes priority over others.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Correct",
+       80
+      ],
+      [
+       "Conflict",
+       20
+      ]
+     ],
+     "u": "%",
+     "t": "Rule Success"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "In German, we call this Konditionstechnik. Kon-di-tsions-tech-nik. It means condition technique. It is a compound word. Remember to pronounce the ch sound like a soft hiss at the back of your throat.",
+   "v": [
+    "words",
+    {
+     "e": "🗣️",
+     "w": [
+      "Kondition",
+      "Technik",
+      "System logic"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What determines which price rule SAP picks first?",
+   [
+    "The access sequence priority",
+    "The material number",
+    "The creation date"
+   ],
+   0,
+   "The access sequence dictates the search order from specific to general."
+  ],
+  [
+   "What is the main risk of having too many pricing rules?",
+   [
+    "System performance lag",
+    "Conflicting results and incorrect pricing",
+    "Database table overflow"
+   ],
+   1,
+   "Overlapping rules often lead to the system selecting an unintended price."
+  ],
+  [
+   "What does the German term Konditionstechnik mean?",
+   [
+    "Customer discount",
+    "Pricing table",
+    "Condition technique"
+   ],
+   2,
+   "It is the standard term for the logic used to determine prices."
+  ]
+ ],
+ "tip": "Always configure your access sequence from the most specific criteria to the most general.",
+ "date": "2026-12-25"
+}

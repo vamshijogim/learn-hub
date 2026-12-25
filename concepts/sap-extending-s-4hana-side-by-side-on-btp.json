@@ -1,0 +1,178 @@
+{
+ "id": "sap-extending-s-4hana-side-by-side-on-btp",
+ "track": "sap",
+ "subj": "Program and platform",
+ "title": "Extending S/4HANA side by side on BTP",
+ "hook": "Why do our core financial upgrades grind to a halt every time we touch the custom code inside the ERP?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business Need",
+   "sub": "",
+   "detail": "We build custom reports inside the core database because it feels fast. Then every upgrade breaks them. We separate the custom logic so core upgrades happen without hitting custom code."
+  },
+  {
+   "id": "s2",
+   "label": "Platform Role",
+   "sub": "",
+   "detail": "We use the Business Technology Platform for custom extensions. This acts as a workbench outside the main database. SAP calls this a side by side approach because it lives on BTP."
+  },
+  {
+   "id": "s3",
+   "label": "Data Access",
+   "sub": "",
+   "detail": "The external app needs data from the ERP. We publish OData services from the backend. The app reads this data safely using standard REST APIs without locking tables or writing ABAP inside."
+  },
+  {
+   "id": "s4",
+   "label": "Common Pitfall",
+   "sub": "",
+   "detail": "Teams often rebuild too much business logic in the cloud app. Keep the app thin. Put validations back in the core logic where master data rules live, otherwise your data gets out of sync."
+  },
+  {
+   "id": "s5",
+   "label": "Governance",
+   "sub": "",
+   "detail": "As program lead, you must enforce this boundary. Stop developers from adding custom tables into the core namespace. Keep your enterprise architecture clean so future platform patches run smoothly."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "We build custom reports inside the core database because it feels fast. Then every upgrade breaks them. We separate the custom logic so core upgrades happen without hitting custom code.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Custom Code",
+      "Core ERP",
+      "Upgrades Fail"
+     ],
+     "t": "Current Risk"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "We use the Business Technology Platform for custom extensions. This acts as a workbench outside the main database. SAP calls this a side by side approach because it lives on BTP.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "ERP Core",
+      "Finance",
+      "Logistics"
+     ],
+     "b": [
+      "BTP",
+      "Custom apps",
+      "Integration"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "The external app needs data from the ERP. We publish OData services from the backend. The app reads this data safely using standard REST APIs without locking tables or writing ABAP inside.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "BTP App",
+      "OData API",
+      "S/4HANA"
+     ],
+     "t": "Data Flow"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Teams often rebuild too much business logic in the cloud app. Keep the app thin. Put validations back in the core logic where master data rules live, otherwise your data gets out of sync.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Thin App",
+       20
+      ],
+      [
+       "Fat App",
+       80
+      ]
+     ],
+     "u": "%",
+     "t": "Logic Split"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "As program lead, you must enforce this boundary. Stop developers from adding custom tables into the core namespace. Keep your enterprise architecture clean so future platform patches run smoothly.",
+   "v": [
+    "move",
+    {
+     "k": "line",
+     "t": "Safe Path"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Where should custom business logic live in this model?",
+   [
+    "On BTP for extensions, core for standard rules",
+    "Everything inside the ERP database",
+    "All logic inside the cloud app UI"
+   ],
+   0,
+   "Separating custom apps protects core upgrades."
+  ],
+  [
+   "How does BTP securely read data from S/4HANA?",
+   [
+    "Direct database table queries",
+    "Using published OData services and APIs",
+    "Manual file exports every night"
+   ],
+   1,
+   "APIs provide a stable contract for data access."
+  ],
+  [
+   "What is the main advantage of side by side extensions?",
+   [
+    "It makes database storage cheaper",
+    "It removes the need for testing",
+    "ERP upgrades do not break custom code"
+   ],
+   2,
+   "Decoupling stops custom code from blocking patches."
+  ]
+ ],
+ "tip": "Keep extensions on BTP and leave the S/4HANA core clean for smooth upgrades.",
+ "date": "2026-12-25"
+}

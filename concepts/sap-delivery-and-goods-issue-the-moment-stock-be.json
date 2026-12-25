@@ -1,0 +1,183 @@
+{
+ "id": "sap-delivery-and-goods-issue-the-moment-stock-be",
+ "track": "sap",
+ "subj": "Order to cash",
+ "title": "Delivery and goods issue: the moment stock becomes a cost",
+ "hook": "Why does a shipped box of widgets suddenly change how the balance sheet feels to the board?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The business reason",
+   "sub": "",
+   "detail": "You must remove inventory value and post cost of goods sold the exact second ownership transfers. If this timing slips, monthly profit numbers become completely wrong for finance."
+  },
+  {
+   "id": "s2",
+   "label": "How S/4HANA handles it",
+   "sub": "",
+   "detail": "When the warehouse team creates the outbound delivery using transaction code VL01N, the system prepares the shipment. The actual goods issue, which moves stock to costs, is then posted via VL02N."
+  },
+  {
+   "id": "s3",
+   "label": "What goes wrong",
+   "sub": "",
+   "detail": "Programs fail when teams post the goods issue before trucks actually leave the loading bay. Finance then reports expenses for goods still sitting physically inside your warehouse."
+  },
+  {
+   "id": "s4",
+   "label": "The program fix",
+   "sub": "",
+   "detail": "You enforce strict yard management gates in your logistics design so users cannot save the transaction until the carrier scans the pallet at the final checkpoint."
+  },
+  {
+   "id": "s5",
+   "label": "Review the outcome",
+   "sub": "",
+   "detail": "Clean delivery processing protects gross margins because every single dollar of revenue matches the exact day the physical product leaves your legal control."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "You must remove inventory value and post cost of goods sold the exact second ownership transfers. If this timing slips, monthly profit numbers become completely wrong for finance.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Ship",
+      "Cost",
+      "Profit"
+     ],
+     "t": "Timing"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "When the warehouse team creates the outbound delivery using transaction code VL01N, the system prepares the shipment. The actual goods issue, which moves stock to costs, is then posted via VL02N.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Stock",
+       100
+      ],
+      [
+       "Cost",
+       100
+      ]
+     ],
+     "u": "units",
+     "t": "Balance"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Programs fail when teams post the goods issue before trucks actually leave the loading bay. Finance then reports expenses for goods still sitting physically inside your warehouse.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "System",
+      "Posted",
+      "Closed"
+     ],
+     "b": [
+      "Reality",
+      "Dock",
+      "Waiting"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "You enforce strict yard management gates in your logistics design so users cannot save the transaction until the carrier scans the pallet at the final checkpoint.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Pick",
+      "Pack",
+      "Scan"
+     ],
+     "t": "Process"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Clean delivery processing protects gross margins because every single dollar of revenue matches the exact day the physical product leaves your legal control.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Revenue",
+      "Matches Cost",
+      "Clean Profit"
+     ],
+     "t": "Result",
+     "plain": 1
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Which transaction code creates an outbound delivery in SAP?",
+   [
+    "VL01N",
+    "VA01",
+    "VF01"
+   ],
+   0,
+   "VL01N is the standard transaction to create outbound deliveries."
+  ],
+  [
+   "What happens financially when goods issue is posted?",
+   [
+    "Revenue is collected",
+    "Inventory becomes a cost",
+    "Taxes are paid"
+   ],
+   1,
+   "Goods issue moves value from inventory to cost of goods sold."
+  ],
+  [
+   "What is a common program failure during delivery processing?",
+   [
+    "Forgetting customer names",
+    "Printing too many labels",
+    "Posting goods issue too early"
+   ],
+   2,
+   "Early posting records costs before physical shipment occurs."
+  ]
+ ],
+ "tip": "Never post goods issue until the truck actually leaves the dock.",
+ "date": "2026-12-25"
+}
