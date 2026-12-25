@@ -1,0 +1,187 @@
+{
+ "id": "sap-credit-check-when-an-order-should-stop",
+ "track": "sap",
+ "subj": "Order to cash",
+ "title": "Credit check: when an order should stop",
+ "hook": "Why do we stop a sales order for bad credit instead of waiting until the customer tries to pay the invoice?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Risk control",
+   "sub": "",
+   "detail": "We stop orders early to protect cash flow. If a buyer cannot pay, we must catch it before we ship goods and spend money on freight."
+  },
+  {
+   "id": "s2",
+   "label": "System check",
+   "sub": "",
+   "detail": "SAP S/4HANA automates this. With a limit of 10000 USD, open items at 6500 USD, and an order of 3000 USD, total exposure is 9500 USD. No block occurs."
+  },
+  {
+   "id": "s3",
+   "label": "Common failure",
+   "sub": "",
+   "detail": "Projects fail when teams set credit limits too low. Good programs test limits with real order data so valid sales do not get stuck waiting for manual approval."
+  },
+  {
+   "id": "s4",
+   "label": "German term",
+   "sub": "",
+   "detail": "The German word is Kreditlimit, meaning credit limit. Pronounced kreh dit lee meet. It sets the maximum money a customer owes us at one time."
+  },
+  {
+   "id": "s5",
+   "label": "Team alignment",
+   "sub": "",
+   "detail": "Program leads must bring sales and finance together. Sales wants revenue now, while finance wants safety. Both teams must agree on how strict the rules should be."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "We stop orders early to protect cash flow. If a buyer cannot pay, we must catch it before we ship goods and spend money on freight.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "sales order",
+      "credit check",
+      "block delivery"
+     ],
+     "t": "Business Goal"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP S/4HANA automates this. With a limit of 10000 USD, open items at 6500 USD, and an order of 3000 USD, total exposure is 9500 USD. No block occurs.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Limit",
+       10000
+      ],
+      [
+       "Open",
+       6500
+      ],
+      [
+       "Order",
+       3000
+      ]
+     ],
+     "u": "USD",
+     "t": "Credit Status"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Projects fail when teams set credit limits too low. Good programs test limits with real order data so valid sales do not get stuck waiting for manual approval.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "set limit",
+      "run order",
+      "block occurs",
+      "manual fix"
+     ],
+     "t": "Process Trap"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "The German word is Kreditlimit, meaning credit limit. Pronounced kreh dit lee meet. It sets the maximum money a customer owes us at one time.",
+   "v": [
+    "words",
+    {
+     "e": "💶",
+     "w": [
+      "Kreditlimit",
+      "credit limit",
+      "Kreh dit lee meet"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Program leads must bring sales and finance together. Sales wants revenue now, while finance wants safety. Both teams must agree on how strict the rules should be.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Sales Team",
+      "Revenue speed",
+      "Customer trust"
+     ],
+     "b": [
+      "Finance Team",
+      "Risk safety",
+      "Cash protection"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Which transaction configures credit check rules in SAP?",
+   [
+    "OVA8",
+    "VA01",
+    "FBL5N"
+   ],
+   0,
+   "OVA8 is the customizing transaction for credit management rules."
+  ],
+  [
+   "What is the main business reason for a credit check?",
+   [
+    "Print invoices faster",
+    "Protect cash flow",
+    "Speed up delivery"
+   ],
+   1,
+   "Stopping bad orders early prevents unpaid shipments and losses."
+  ],
+  [
+   "What does Kreditlimit mean in English?",
+   [
+    "Cash discount",
+    "Payment term",
+    "Credit limit"
+   ],
+   2,
+   "Kreditlimit translates directly to credit limit in English."
+  ]
+ ],
+ "tip": "Configure credit limits with finance and sales together before building the system.",
+ "date": "2026-12-25"
+}

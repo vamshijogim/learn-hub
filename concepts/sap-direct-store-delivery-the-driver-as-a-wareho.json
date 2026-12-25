@@ -1,0 +1,176 @@
+{
+ "id": "sap-direct-store-delivery-the-driver-as-a-wareho",
+ "track": "sap",
+ "subj": "Store delivery and retail",
+ "title": "Direct store delivery: the driver as a warehouse",
+ "hook": "Why do delivery trucks sometimes act like moving warehouses when supplying small corner shops?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business Reason",
+   "sub": "",
+   "detail": "Small stores buy in small amounts so sending full truckloads wastes money. Drivers sell stock right off the truck to save time and reduce transport costs."
+  },
+  {
+   "id": "s2",
+   "label": "SAP S/4HANA",
+   "sub": "",
+   "detail": "The system treats the truck as a mobile storage location using standard inventory management. When the driver hands over goods, the system records the sale instantly."
+  },
+  {
+   "id": "s3",
+   "label": "Real Projects",
+   "sub": "",
+   "detail": "Teams often forget that mobile devices lose connection on the road. If the driver cannot sync data, the central system shows wrong inventory levels back at the main warehouse."
+  },
+  {
+   "id": "s4",
+   "label": "Key Transaction",
+   "sub": "",
+   "detail": "You manage direct store delivery processes using specific transactions configured for mobile van sales. This links the truck inventory directly to customer billing documents."
+  },
+  {
+   "id": "s5",
+   "label": "Final Check",
+   "sub": "",
+   "detail": "Always test offline data capture before going live. A driver must record every cash sale correctly so financial books match physical goods on the truck."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Small stores buy in small amounts so sending full truckloads wastes money. Drivers sell stock right off the truck to save time and reduce transport costs.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "small orders",
+      "high cost",
+      "truck sales"
+     ],
+     "t": "Delivery Cost"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "The system treats the truck as a mobile storage location using standard inventory management. When the driver hands over goods, the system records the sale instantly.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Depot",
+       100
+      ],
+      [
+       "Truck",
+       40
+      ]
+     ],
+     "u": "%",
+     "t": "Truck Stock"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Teams often forget that mobile devices lose connection on the road. If the driver cannot sync data, the central system shows wrong inventory levels back at the main warehouse.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "offline",
+      "delay",
+      "mismatch"
+     ],
+     "t": "Sync Risk"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "You manage direct store delivery processes using specific transactions configured for mobile van sales. This links the truck inventory directly to customer billing documents.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "DSD App",
+      "Delivery",
+      "Billing"
+     ],
+     "t": "Process Flow",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Always test offline data capture before going live. A driver must record every cash sale correctly so financial books match physical goods on the truck.",
+   "v": [
+    "dots",
+    {
+     "n": 10,
+     "on": 10,
+     "l": "Balanced Stock"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why use direct store delivery for small shops?",
+   [
+    "To save transport costs on small orders",
+    "To make trucks heavier",
+    "To avoid using computers"
+   ],
+   0,
+   "Small orders do not justify full truck transport costs."
+  ],
+  [
+   "How does SAP S/4HANA view the delivery truck?",
+   [
+    "As fixed warehouse shelf",
+    "As a mobile storage location",
+    "As a financial bank"
+   ],
+   1,
+   "The system tracks stock moving on the vehicle."
+  ],
+  [
+   "What is a major risk in real projects?",
+   [
+    "Trucks running out of fuel",
+    "Drivers speaking different languages",
+    "Lost mobile connection on the road"
+   ],
+   2,
+   "Offline drops cause inventory mismatch in the system."
+  ]
+ ],
+ "tip": "Treat the delivery truck as a movable inventory location with strict sync rules.",
+ "date": "2026-12-25"
+}

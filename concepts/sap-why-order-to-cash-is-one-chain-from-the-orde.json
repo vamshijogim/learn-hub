@@ -1,0 +1,188 @@
+{
+ "id": "sap-why-order-to-cash-is-one-chain-from-the-orde",
+ "track": "sap",
+ "subj": "Order to cash",
+ "title": "Why order to cash is one chain, from the order to the cash",
+ "hook": "Why do teams treat order entry and billing as separate worlds when the customer sees only one journey?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The business reason",
+   "sub": "",
+   "detail": "We need cash flow, not just booked sales. If your shipping department delays an order, finance cannot collect payment. Every step depends entirely on the previous one."
+  },
+  {
+   "id": "s2",
+   "label": "The SAP design",
+   "sub": "",
+   "detail": "SAP S/4HANA links these documents in the document flow table VBFA. A single sales order can result in multiple deliveries and billing documents based on business needs."
+  },
+  {
+   "id": "s3",
+   "label": "The project failure",
+   "sub": "",
+   "detail": "Consultants often customize pricing in sales but forget to map those conditions to billing. The invoice fails because pricing elements do not match the original sales order."
+  },
+  {
+   "id": "s4",
+   "label": "The concrete example",
+   "sub": "",
+   "detail": "Take customer Acme Corp buying ten laptops. The sales order creates outbound delivery 80001234. If packing is missed, the system blocks the final invoice creation."
+  },
+  {
+   "id": "s5",
+   "label": "The program view",
+   "sub": "",
+   "detail": "As a program lead, you must own the whole chain. Stop letting teams test sales and billing in isolation. Test the entire path from order creation to final cash receipt."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "We need cash flow, not just booked sales. If your shipping department delays an order, finance cannot collect payment. Every step depends entirely on the previous one.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "sales order",
+      "delivery",
+      "billing"
+     ],
+     "t": "Order Flow"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP S/4HANA links these documents in the document flow table VBFA. A single sales order can result in multiple deliveries and billing documents based on business needs.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "order",
+       100
+      ],
+      [
+       "delivery",
+       100
+      ],
+      [
+       "billing",
+       100
+      ]
+     ],
+     "u": "%",
+     "t": "Doc Flow"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Consultants often customize pricing in sales but forget to map those conditions to billing. The invoice fails because pricing elements do not match the original sales order.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Sales",
+      "Correct price",
+      "Custom table"
+     ],
+     "b": [
+      "Billing",
+      "Missing price",
+      "Default value"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Take customer Acme Corp buying ten laptops. The sales order creates outbound delivery 80001234. If packing is missed, the system blocks the final invoice creation.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Sales order 100",
+      "Delivery 80001234",
+      "Blocked invoice"
+     ],
+     "t": "Acme Case",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "As a program lead, you must own the whole chain. Stop letting teams test sales and billing in isolation. Test the entire path from order creation to final cash receipt.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "order",
+      "delivery",
+      "billing",
+      "cash"
+     ],
+     "t": "Full Chain"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Which table tracks document flow in SAP?",
+   [
+    "VBFA",
+    "BKPF",
+    "MARA"
+   ],
+   0,
+   "VBFA stores the predecessor and successor links between documents."
+  ],
+  [
+   "Why do invoices fail after delivery?",
+   [
+    "Customer has no name",
+    "Pricing conditions do not match",
+    "Material number is too long"
+   ],
+   1,
+   "Billing copies pricing from the order or delivery conditions."
+  ],
+  [
+   "What is the main risk of siloed testing?",
+   [
+    "Server runs out of memory",
+    "Too many users log in",
+    "Broken end to end processes"
+   ],
+   2,
+   "Testing parts alone hides integration gaps between departments."
+  ]
+ ],
+ "tip": "Treat order to cash as one continuous chain of responsibility.",
+ "date": "2026-12-25"
+}

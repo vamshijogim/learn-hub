@@ -1,0 +1,199 @@
+{
+ "id": "sap-site-article-and-listing-how-retail-sees-mas",
+ "track": "sap",
+ "subj": "Store delivery and retail",
+ "title": "Site, article and listing: how retail sees master data",
+ "hook": "Why do store managers complain when our central team creates a new product in the system?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The business reason",
+   "sub": "",
+   "detail": "Retail profit depends on selling the right goods in the right stores. If a shop cannot order an item, customers walk away and sales drop. Master data must connect specific products to specific local stores so shelves stay full."
+  },
+  {
+   "id": "s2",
+   "label": "How S/4HANA handles it",
+   "sub": "",
+   "detail": "The system uses three main pieces. First is the site master for the physical store. Second is the article master for the product details. Third is the listing function, which links them together using table WOTI so buying is allowed."
+  },
+  {
+   "id": "s3",
+   "label": "What goes wrong",
+   "sub": "",
+   "detail": "Programs fail when teams forget the time factor. A product exists centrally, but if the listing dates have not started, the store cannot buy it. The transaction code WSM1 helps check and fix these missing store assignments quickly."
+  },
+  {
+   "id": "s4",
+   "label": "The program impact",
+   "sub": "",
+   "detail": "When leading large retail programs, you must test the whole chain. A missing store assignment stops replenishment, ruins forecasts, and creates angry store managers who cannot understand why their shelves are empty today."
+  },
+  {
+   "id": "s5",
+   "label": "Summary check",
+   "sub": "",
+   "detail": "Always check sites, articles, and listings together as one unit. Master data is not just about having a record in the database. It is about making sure the local store can actually buy and sell the item."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Retail profit depends on selling the right goods in the right stores. If a shop cannot order an item, customers walk away and sales drop. Master data must connect specific products to specific local stores so shelves stay full.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Orders",
+       85
+      ],
+      [
+       "Sales",
+       60
+      ],
+      [
+       "Loss",
+       40
+      ]
+     ],
+     "u": "%",
+     "t": "Store Demand"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "The system uses three main pieces. First is the site master for the physical store. Second is the article master for the product details. Third is the listing function, which links them together using table WOTI so buying is allowed.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Site Master",
+      "Article Master",
+      "Listing WOTI"
+     ],
+     "t": "Data Link"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Programs fail when teams forget the time factor. A product exists centrally, but if the listing dates have not started, the store cannot buy it. The transaction code WSM1 helps check and fix these missing store assignments quickly.",
+   "v": [
+    "time",
+    {
+     "e": [
+      [
+       "Central",
+       "Created"
+      ],
+      [
+       "Listing",
+       "Not Yet"
+      ],
+      [
+       "Store",
+       "Blocked"
+      ]
+     ],
+     "t": "Time Gap"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "When leading large retail programs, you must test the whole chain. A missing store assignment stops replenishment, ruins forecasts, and creates angry store managers who cannot understand why their shelves are empty today.",
+   "v": [
+    "vec",
+    {
+     "a": [
+      [
+       3,
+       0,
+       "Missing Data"
+      ],
+      [
+       0,
+       4,
+       "Empty Shelves"
+      ]
+     ],
+     "sum": "store fail"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Always check sites, articles, and listings together as one unit. Master data is not just about having a record in the database. It is about making sure the local store can actually buy and sell the item.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Site plus Article",
+      "Plus Active Listing",
+      "Equals Store Sales"
+     ],
+     "t": "Rule",
+     "plain": 1
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why do retail programs fail with new products?",
+   [
+    "Listing dates prevent stores from ordering",
+    "Database runs out of memory",
+    "Wrong currency code assigned"
+   ],
+   0,
+   "Without listing data, stores cannot buy items."
+  ],
+  [
+   "Which table holds listing data in the system?",
+   [
+    "MARA",
+    "WOTI",
+    "KNA1"
+   ],
+   1,
+   "WOTI connects articles to specific sites."
+  ],
+  [
+   "What does transaction WSM1 do?",
+   [
+    "Creates new customer accounts",
+    "Runs month end closing",
+    "Checks and fixes store article listings"
+   ],
+   2,
+   "WSM1 manages store assortments and listings."
+  ]
+ ],
+ "tip": "A product only exists for a store when the listing makes it orderable.",
+ "date": "2026-12-25"
+}
