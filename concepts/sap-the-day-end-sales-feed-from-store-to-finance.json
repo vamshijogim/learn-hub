@@ -1,0 +1,149 @@
+{
+ "id": "sap-the-day-end-sales-feed-from-store-to-finance",
+ "track": "sap",
+ "subj": "Store delivery and retail",
+ "title": "The day-end sales feed from store to finance",
+ "hook": "How do you ensure the cash drawer total at the register matches the money hitting the bank account?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business Need",
+   "sub": "",
+   "detail": "Retailers must reconcile daily store sales against cash deposits. If the numbers do not match, you lose visibility into theft or errors. Accuracy here protects the company cash flow and keeps the general ledger clean."
+  },
+  {
+   "id": "s2",
+   "label": "SAP Mechanism",
+   "sub": "",
+   "detail": "SAP S/4HANA uses the POS Inbound Processor to handle these files. It converts raw sales data into accounting documents. Status tracking for inbound messages is handled by tables like /POSDW/TLOGUS or the POS Workbench."
+  },
+  {
+   "id": "s3",
+   "label": "Common Failure",
+   "sub": "",
+   "detail": "Projects often fail when the store team does not close the business day in the system. If the store status remains open, the finance team cannot post the entries. This creates a backlog of unposted sales data."
+  },
+  {
+   "id": "s4",
+   "label": "Language Lesson",
+   "sub": "",
+   "detail": "In German, we say Kassenabschluss for the daily closing. Kasse means cash register and Abschluss means completion. Say it like kah-sen-ahp-shluss. It is the formal term for the end of day store financial report."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Retailers must reconcile daily store sales against cash deposits. If the numbers do not match, you lose visibility into theft or errors. Accuracy here protects the company cash flow and keeps the general ledger clean.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "POS Sale",
+      "Daily Total",
+      "Finance Sync"
+     ],
+     "t": "Cash Flow"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP S/4HANA uses the POS Inbound Processor to handle these files. It converts raw sales data into accounting documents. Status tracking for inbound messages is handled by tables like /POSDW/TLOGUS or the POS Workbench.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Sales",
+       45
+      ],
+      [
+       "Bank",
+       42
+      ]
+     ],
+     "u": "Amount",
+     "t": "Reconciliation"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Projects often fail when the store team does not close the business day in the system. If the store status remains open, the finance team cannot post the entries. This creates a backlog of unposted sales data.",
+   "v": [
+    "dots",
+    {
+     "n": 10,
+     "on": 3,
+     "l": "Backlog items"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "In German, we say Kassenabschluss for the daily closing. Kasse means cash register and Abschluss means completion. Say it like kah-sen-ahp-shluss. It is the formal term for the end of day store financial report.",
+   "v": [
+    "words",
+    {
+     "e": "💰",
+     "w": [
+      "Kasse: Cash",
+      "Abschluss: End",
+      "Kassenabschluss"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Which table tracks POS Inbound Processor status?",
+   [
+    "/POSDW/TLOGUS",
+    "BKPF",
+    "MARA"
+   ],
+   0,
+   "/POSDW/TLOGUS is used for tracking inbound message status in POS data management."
+  ],
+  [
+   "What is the main risk of failing to close the store day?",
+   [
+    "The store inventory disappears",
+    "Finance cannot post the sales entries",
+    "The POS machine breaks"
+   ],
+   1,
+   "Unclosed days prevent the system from generating final accounting documents."
+  ],
+  [
+   "What does Kassenabschluss mean?",
+   [
+    "Bank deposit slip",
+    "Inventory count",
+    "Daily cash register closing"
+   ],
+   2,
+   "It refers to the formal completion of the register sales process."
+  ]
+ ],
+ "tip": "Always prioritize the daily store closing process to ensure finance data integrity.",
+ "date": "2026-12-25"
+}

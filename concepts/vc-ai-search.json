@@ -1,0 +1,206 @@
+{
+ "id": "vc-ai-search",
+ "track": "cls",
+ "subj": "Intro to AI",
+ "title": "Search",
+ "hook": "How does a machine choose its next move when it cannot see the whole future?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "State Space",
+   "sub": "",
+   "detail": "Think of a chess game as a giant map of every possible board state. We call this a state space. We chart it because computers navigate by looking ahead at options."
+  },
+  {
+   "id": "s2",
+   "label": "Graph Search",
+   "sub": "",
+   "detail": "A map is just nodes connected by edges. To find a winning path, the computer must systematically visit these nodes. We use search algorithms to avoid getting lost."
+  },
+  {
+   "id": "s3",
+   "label": "Heuristics",
+   "sub": "",
+   "detail": "Checking every single path takes too much time. So we use a heuristic, which is an educated guess about how close we are to the goal, saving precious compute power."
+  },
+  {
+   "id": "s4",
+   "label": "Cost Function",
+   "sub": "",
+   "detail": "Not all steps cost the same. Moving a knight might take more effort than a pawn. We add a cost function to measure the exact distance or penalty of each specific action."
+  },
+  {
+   "id": "s5",
+   "label": "Optimal Path",
+   "sub": "",
+   "detail": "By combining the cost so far and our heuristic guess, the algorithm finds the single best route. That is how artificial intelligence solves complex puzzles efficiently."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Think of a chess game as a giant map of every possible board state. We call this a state space. We chart it because computers navigate by looking ahead at options.",
+   "v": [
+    "tree",
+    {
+     "r": "Start",
+     "b": [
+      [
+       "",
+       "Move A",
+       [
+        [
+         "",
+         "Result"
+        ],
+        [
+         "",
+         "Result"
+        ]
+       ]
+      ],
+      [
+       "",
+       "Move B"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "A map is just nodes connected by edges. To find a winning path, the computer must systematically visit these nodes. We use search algorithms to avoid getting lost.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Current State",
+      "Check Options",
+      "Pick Next"
+     ],
+     "t": "Search Loop"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Checking every single path takes too much time. So we use a heuristic, which is an educated guess about how close we are to the goal, saving precious compute power.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Bad Move",
+       20
+      ],
+      [
+       "Good Move",
+       85
+      ]
+     ],
+     "u": "score",
+     "t": "Heuristic Value"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Not all steps cost the same. Moving a knight might take more effort than a pawn. We add a cost function to measure the exact distance or penalty of each specific action.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "x",
+       "cost"
+      ]
+     ],
+     "x": [
+      0,
+      5
+     ],
+     "y": [
+      0,
+      10
+     ],
+     "go": "x",
+     "xl": "step",
+     "yl": "cost",
+     "t": "Path Cost"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "By combining the cost so far and our heuristic guess, the algorithm finds the single best route. That is how artificial intelligence solves complex puzzles efficiently.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Cost + Guess",
+      "Total Score",
+      "Best Route"
+     ],
+     "t": "A Star Search",
+     "plain": 1
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What is a state space in AI search?",
+   [
+    "The set of all possible configurations or board positions",
+    "The physical memory size of the computer",
+    "The empty space between two data centers"
+   ],
+   0,
+   "It represents every reachable situation in the problem domain."
+  ],
+  [
+   "Why do we use heuristics in search algorithms?",
+   [
+    "To guarantee the computer never makes a mistake",
+    "To estimate distance to the goal and save time",
+    "To encrypt the data before processing it"
+   ],
+   1,
+   "Heuristics guide the search so we avoid checking every useless branch."
+  ],
+  [
+   "What does a cost function measure?",
+   [
+    "The financial cost of running the server",
+    "The total number of nodes in the graph",
+    "The actual effort or penalty of taking a specific path"
+   ],
+   2,
+   "It tracks the exact expense incurred by actions taken so far."
+  ]
+ ],
+ "tip": "Smart search balances the cost so far with a smart guess about what remains.",
+ "date": "2026-12-25"
+}

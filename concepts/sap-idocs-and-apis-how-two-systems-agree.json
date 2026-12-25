@@ -1,0 +1,193 @@
+{
+ "id": "sap-idocs-and-apis-how-two-systems-agree",
+ "track": "sap",
+ "subj": "Data and integration",
+ "title": "IDocs and APIs: how two systems agree",
+ "hook": "Why do two systems often disagree on the status of a single customer order?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The Business Goal",
+   "sub": "",
+   "detail": "You need one version of truth across your landscape. If your sales system says an order is shipped but your finance system shows it as open, your cash flow reporting will be inaccurate and unreliable for stakeholders."
+  },
+  {
+   "id": "s2",
+   "label": "SAP S/4HANA Logic",
+   "sub": "",
+   "detail": "SAP uses IDocs for asynchronous messaging and OData APIs for real time requests. The IDoc acts like a digital envelope containing specific segments, while APIs allow systems to talk directly to business objects."
+  },
+  {
+   "id": "s3",
+   "label": "The Mapping Gap",
+   "sub": "",
+   "detail": "Problems occur when field definitions do not match. You might map a customer ID to a partner field in one system, but the other system expects that ID in a different segment, causing the record to fail."
+  },
+  {
+   "id": "s4",
+   "label": "Monitoring Tools",
+   "sub": "",
+   "detail": "Always check transaction WE02 for IDoc status codes. A status of 51 means the message reached the system but failed during processing. This is your first stop to identify why the data was rejected."
+  },
+  {
+   "id": "s5",
+   "label": "Integration Design",
+   "sub": "",
+   "detail": "Avoid hard coding values in your middleware. Use lookup tables or value mapping tools instead. When business rules change, you should update a table entry rather than rewriting the entire integration logic for every interface."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "You need one version of truth across your landscape. If your sales system says an order is shipped but your finance system shows it as open, your cash flow reporting will be inaccurate and unreliable for stakeholders.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Sales Order",
+      "Data Sync",
+      "Financial View"
+     ],
+     "t": "Order Consistency"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP uses IDocs for asynchronous messaging and OData APIs for real time requests. The IDoc acts like a digital envelope containing specific segments, while APIs allow systems to talk directly to business objects.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "IDoc",
+      "Asynchronous",
+      "Batch storage"
+     ],
+     "b": [
+      "OData API",
+      "Synchronous",
+      "Direct access"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Problems occur when field definitions do not match. You might map a customer ID to a partner field in one system, but the other system expects that ID in a different segment, causing the record to fail.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "System A",
+       80
+      ],
+      [
+       "System B",
+       40
+      ]
+     ],
+     "u": "Match",
+     "t": "Field Alignment"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Always check transaction WE02 for IDoc status codes. A status of 51 means the message reached the system but failed during processing. This is your first stop to identify why the data was rejected.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "WE02",
+      "Check Status",
+      "Fix Mapping"
+     ],
+     "t": "Troubleshooting"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Avoid hard coding values in your middleware. Use lookup tables or value mapping tools instead. When business rules change, you should update a table entry rather than rewriting the entire integration logic for every interface.",
+   "v": [
+    "tree",
+    {
+     "r": "Central Rule",
+     "b": [
+      [
+       "",
+       "Mapping",
+       [
+        [
+         "",
+         "Table A"
+        ],
+        [
+         "",
+         "Table B"
+        ]
+       ]
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What does an IDoc status 51 indicate?",
+   [
+    "The message arrived but failed processing.",
+    "The message was successfully posted.",
+    "The connection to the server was lost."
+   ],
+   0,
+   "Status 51 specifically means the IDoc reached the target but encountered an error during application posting."
+  ],
+  [
+   "Why is hard coding values in interfaces risky?",
+   [
+    "It makes data transfer faster.",
+    "It makes future maintenance difficult.",
+    "It prevents unauthorized access."
+   ],
+   1,
+   "Hard coding prevents flexibility and requires code changes whenever business requirements shift."
+  ],
+  [
+   "What is the main difference between IDocs and APIs?",
+   [
+    "IDocs are only for internal use.",
+    "APIs cannot send data to SAP.",
+    "IDocs are asynchronous while APIs are synchronous."
+   ],
+   2,
+   "IDocs typically queue data for later processing, whereas APIs usually provide an immediate response."
+  ]
+ ],
+ "tip": "Align your field definitions before you build the integration to avoid data rejection.",
+ "date": "2026-12-25"
+}

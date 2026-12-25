@@ -1,0 +1,185 @@
+{
+ "id": "sap-allocation-and-replenishment-who-gets-the-sc",
+ "track": "sap",
+ "subj": "Store delivery and retail",
+ "title": "Allocation and replenishment: who gets the scarce stock",
+ "hook": "Why do our biggest stores run out of winter coats while small branches sit on unsold stock?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The business reason",
+   "sub": "",
+   "detail": "Scarce inventory must go where sales potential is highest to protect revenue. If we ship equally, we lose money."
+  },
+  {
+   "id": "s2",
+   "label": "The system logic",
+   "sub": "",
+   "detail": "SAP S/4HANA uses retail allocation rules to match available stock against recent sales history and forecasts."
+  },
+  {
+   "id": "s3",
+   "label": "Customizing step",
+   "sub": "",
+   "detail": "You set this up in transaction WRC1 where you define rules for how stock gets distributed between locations."
+  },
+  {
+   "id": "s4",
+   "label": "Common project failure",
+   "sub": "",
+   "detail": "Teams often fail because store master data lacks correct opening dates and sales profiles, causing wrong splits."
+  },
+  {
+   "id": "s5",
+   "label": "Better results",
+   "sub": "",
+   "detail": "Clean up your master data first so the system can calculate true demand and protect your program margins."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Scarce inventory must go where sales potential is highest to protect revenue. If we ship equally, we lose money.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "small shop",
+       10
+      ],
+      [
+       "flagship",
+       90
+      ]
+     ],
+     "u": "%",
+     "t": "sales share"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP S/4HANA uses retail allocation rules to match available stock against recent sales history and forecasts.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "stock",
+      "allocation",
+      "stores"
+     ],
+     "t": "system flow"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "You set this up in transaction WRC1 where you define rules for how stock gets distributed between locations.",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       "WRC1",
+       "Rules"
+      ],
+      [
+       "Store",
+       "Quota"
+      ]
+     ],
+     "l": "config"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Teams often fail because store master data lacks correct opening dates and sales profiles, causing wrong splits.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Plan",
+      "Correct data"
+     ],
+     "b": [
+      "Actual",
+      "Missing dates"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Clean up your master data first so the system can calculate true demand and protect your program margins.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Clean data",
+      "Run rule",
+      "Ship stock"
+     ],
+     "t": "process"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What causes retail allocation to fail most often?",
+   [
+    "Inaccurate store master data and missing sales profiles",
+    "Database speed limits",
+    "Too many store locations"
+   ],
+   0,
+   "Bad input data breaks the automated calculation logic."
+  ],
+  [
+   "Which transaction is used for allocation rules?",
+   [
+    "MM01",
+    "WRC1",
+    "VA01"
+   ],
+   1,
+   "WRC1 handles retail allocation customizing."
+  ],
+  [
+   "Why do we use targeted stock allocation?",
+   [
+    "To fill every warehouse equally",
+    "To reduce truck sizes",
+    "To send scarce items where sales potential is highest"
+   ],
+   2,
+   "Targeted distribution protects revenue and margins."
+  ]
+ ],
+ "tip": "Good allocation starts with clean store data, not complex math.",
+ "date": "2026-12-25"
+}

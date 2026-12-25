@@ -1,0 +1,190 @@
+{
+ "id": "sap-free-goods-rebates-and-settlement-in-s-4hana",
+ "track": "sap",
+ "subj": "Order to cash",
+ "title": "Free goods, rebates and settlement in S/4HANA",
+ "hook": "Why do big programs fail when sales give away free items and promise money back?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business need",
+   "sub": "",
+   "detail": "We need free goods and rebates to protect market share while keeping margins safe. Sales teams use discounts to close big deals with key buyers every quarter."
+  },
+  {
+   "id": "s2",
+   "label": "System design",
+   "sub": "",
+   "detail": "S/4HANA uses Condition Techniques in pricing. It checks order data against customer agreements automatically so the system adds free items or builds future rebates correctly."
+  },
+  {
+   "id": "s3",
+   "label": "Concrete example",
+   "sub": "",
+   "detail": "Take a customer buying ten units of software. The system adds one free training manual and records a five percent rebate for total volume reached at year end."
+  },
+  {
+   "id": "s4",
+   "label": "What goes wrong",
+   "sub": "",
+   "detail": "Projects fail because teams ignore the accrual posting logic. If you do not settle rebates on time, finance finds huge surprises in month end profit statements."
+  },
+  {
+   "id": "s5",
+   "label": "Key table",
+   "sub": "",
+   "detail": "Always check table PRCDELEMENTS for condition results and VBOX for rebate index data. Knowing where pricing stores its values saves hours during tricky user testing."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "We need free goods and rebates to protect market share while keeping margins safe. Sales teams use discounts to close big deals with key buyers every quarter.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "market",
+      "discount",
+      "margin"
+     ],
+     "t": "Business need"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "S/4HANA uses Condition Techniques in pricing. It checks order data against customer agreements automatically so the system adds free items or builds future rebates correctly.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "order",
+       20
+      ],
+      [
+       "check",
+       50
+      ],
+      [
+       "price",
+       90
+      ]
+     ],
+     "u": "%",
+     "t": "Condition logic"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Take a customer buying ten units of software. The system adds one free training manual and records a five percent rebate for total volume reached at year end.",
+   "v": [
+    "eq",
+    {
+     "plain": 1,
+     "l": [
+      "10 software units",
+      "1 free manual",
+      "5 pct year end rebate"
+     ],
+     "t": "Example flow"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Projects fail because teams ignore the accrual posting logic. If you do not settle rebates on time, finance finds huge surprises in month end profit statements.",
+   "v": [
+    "dist",
+    {
+     "k": "normal",
+     "m": 100,
+     "s": 15,
+     "shade": [
+      85,
+      115
+     ],
+     "l": "Accrual risk"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Always check table PRCDELEMENTS for condition results and VBOX for rebate index data. Knowing where pricing stores its values saves hours during tricky user testing.",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       "PRCD",
+       "pricing"
+      ],
+      [
+       "VBOX",
+       "rebate"
+      ]
+     ],
+     "l": "Key tables"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why do free goods and rebates cause major project issues?",
+   [
+    "Late settlement creates unexpected financial surprises",
+    "The system cannot store customer pricing",
+    "Orders take too long to save in the database"
+   ],
+   0,
+   "Finance misses unposted accruals until period close"
+  ],
+  [
+   "Which table holds pricing condition results in S/4HANA?",
+   [
+    "MARA",
+    "PRCDELEMENTS",
+    "KNA1"
+   ],
+   1,
+   "PRCDELEMENTS stores the condition values for sales documents"
+  ],
+  [
+   "What is the main business reason for offering rebates?",
+   [
+    "To make database entry harder for clerks",
+    "To eliminate all shipping costs permanently",
+    "To protect market share and reward high volume"
+   ],
+   2,
+   "Rebates incentivize buyers to reach higher volume targets"
+  ]
+ ],
+ "tip": "Always connect pricing condition types to correct accounting accrual keys before testing.",
+ "date": "2026-12-25"
+}
