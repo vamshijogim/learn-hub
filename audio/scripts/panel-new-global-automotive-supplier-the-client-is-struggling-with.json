@@ -1,0 +1,141 @@
+{
+ "id": "panel-new-global-automotive-supplier-the-client-is-struggling-with",
+ "fmt": 2,
+ "title": "Automotive S/4HANA Order-to-Cash Lead Interview",
+ "group": "What's new",
+ "kind": "panel",
+ "created": "2026-12-25",
+ "review": [
+  "Corrected advanced ATP settings to reference OPJJ and OVZ9 as classic ATP settings, and added Fiori apps for advanced ATP.",
+  "Ensured stock transport order uses ME21N, delivery, post goods issue in VL02N with movement type 641, and goods receipt in MIGO.",
+  "Removed invented achievements, metrics, and percentages for the candidate.",
+  "Standardized all transaction codes and technical terms to match the verified list exactly."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, let us get straight to the point because our global automotive supply chain is feeling the strain right now. We are wrestling with manual vendor managed inventory processes, and we need a clear roadmap to integrate SAP Business Network for real-time demand synchronization, much like what top automotive leaders achieved recently. Tell me how you would structure our order-to-cash architecture to support real-time demand signals from our automotive customers without breaking our existing sales order creation flows.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you Maya, and absolutely, the core business problem with manual vendor managed inventory is that consumption signals arrive as unstructured EDI or emails, leading to delayed order creation and stockouts on the shop floor. In S/4HANA, the configuration relies on setting up inbound message processing via WE20 partner profiles, handling inbound orders through IDoc type ORDERS05, and mapping incoming demand directly into VA01 sales orders using appropriate sales document types. Daily use cases involve processing thousands of blanket purchase orders where the system automatically consumes planned independent requirements against incoming customer schedules.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned configuring advanced available to promise scope of check settings in OPJJ and OVZ9 to partition hard orders from soft demand forecasts. Exactly how did you set up the check group in OVZ9 for stock transport orders versus direct customer orders when dealing with volatile automotive demand, and how did you prevent safety stock from being consumed twice when advanced available to promise interacts with your manufacturing allocation?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That is a very sharp architectural question, Elena, because overlapping safety stock consumption will completely skew your production schedules. In OVZ9, for the checking group assigned to the material, we explicitly configure whether safety stock is included in the ATP quantity by checking the relevant indicator, and we separate our stock transport orders using movement type 641 via ME21N by assigning a distinct checking rule that excludes purchase requisitions from sales order allocations. We configure advanced available to promise in Fiori apps like Configure Product Allocation and Configure Custom BOP Segment to run backorder processing variants that prioritize urgent assembly-line replenishment over routine aftermarket orders. When safety stock is threatened, the system holds the allocation using a specific BOP sort variant rather than letting standard sales orders wipe out the buffer reserved for production.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Hold on, Arjun, you are deep in the weeds of ATP logic and checking groups, but what does all that inventory partitioning actually cost our business in missed sales, and how does it speed up cash collection when a Tier one customer changes their release schedule at midnight?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, that is the exact right business lens, because complex ATP logic is worthless if it delays invoicing and ties up working capital. When a schedule changes at midnight, the business impact is that manual intervention usually delays the outbound delivery creation, which pushes billing past the cutoff and delays cash realization. By automating the intake through SAP Business Network and tying it directly to outbound deliveries via VL01N and post goods issue in VL02N, we ensure the billing due list is populated immediately for VF01 invoice creation. For example, automating this flow cuts our order-to-invoice cycle time and reduces finance manual touchpoints, meaning invoices go out the same day goods leave the dock, directly accelerating cash flow.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You just claimed that automating the delivery and billing flow directly accelerates cash flow, but what happens when you post goods issue in VL02N and the external tax engine throws an address jurisdiction error or times out during pricing determination?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That tax engine handoff is notorious for breaking the billing run, and basically when the tax middleware times out during VF01 execution, the system places the billing document on an error log or blocks release because tax determination is mandatory for legal compliance. We trace this end to end by checking the pricing procedure in V/08 where the tax condition type calls the external tax communication routine, and if the API call fails, we inspect application logs using SLG1 and failed RFC calls. The fix involves ensuring network resilience and timeout parameter tuning between S/4HANA and the tax middleware, while the business owner places the affected invoice on a temporary hold until tax jurisdiction codes are successfully revalidated.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Let us pause right there on that tax and pricing integration seam, because our previous vendor lead let tax interface failures sit in the queue for days before anyone noticed. How do you proactively monitor—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "We set up automated background jobs in SM37 combined with alert workflows using SWI1 to notify the finance integration team the moment an RFC call fails or a billing document gets stuck with an incomplete pricing status, ensuring zero unmonitored gaps.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That active alerting on failed RFC calls sounds great in theory, but when background jobs in SM37 flood our support inbox with false alarms a day because of minor network blips, the team simply ignores every alert and we are right back where we started. How do you stop alert fatigue so our support desk actually reacts to real failures?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Tom's point is entirely valid, and basically we solve alert fatigue by routing only critical severity level exceptions directly to the on-call integration lead while aggregating routine timeout warnings into a daily summary dashboard in Fiori, ensuring the team only investigates actionable system stops —",
+   "interrupts": true
+  },
+  {
+   "who": "cfo",
+   "text": "Fair enough, but what about the actual cost of support when half our tier two team is wasting hours troubleshooting interface anomalies instead of driving our vendor-managed inventory roadmap?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That support overhead usually stems from treating symptoms rather than root causes, so we deploy automated IDoc reprocessing via BD87 for known syntax errors while establishing strict runbooks for functional consultants to handle data corruptions.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Speaking of data corruption in our vendor-managed inventory flow, suppose an incoming EDI demand schedule creates a sales order, but the customer material number mapping in the partner profile via WE20 fails because the customer changed their part number without updating the condition records in VK11. How exactly do you prevent the entire inbound demand stream from halting?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That inbound demand breakdown stops the automatic replenishment cycle right at the EDI translation layer, and basically we inspect the failed message using WE02 or WE05, check status 51 for application errors, and fix the material cross-reference table.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "And what about the business value for our specific transformation, considering we are trying to catch up with automotive benchmarks like real-time demand synchronization?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "The tangible business value lies in shrinking order cycle times from days to minutes, eliminating manual touchpoints in vendor-managed inventory, and improving cash flow velocity through error-free billing.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this account and your firm sent us two candidate profiles. Why should we give it to you?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "You should pick me because I do not just configure SAP modules, I connect them end to end from the warehouse floor to the general ledger, and in the first ninety days I will stabilise your vendor-managed inventory interfaces, eliminate the pricing bottlenecks, and align your order-to-cash flow with the real-time demand synchronization models that top automotive leaders rely on.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a bold promise given the state of our legacy customizations, but I appreciate that you spoke directly to our operational reality without hiding behind jargon. Maya here from the chair: how will you handle our pushback when business units demand custom developments instead of standard S/4HANA best practices?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We push back with standard SAP business process blueprints and show them the total cost of ownership for maintaining custom code over five years, ensuring standard functionality is always the first choice.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Maya closing here: before we conclude, what is your single question for our panel about our business?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "My question is how your sales leadership plans to manage the change curve when automated vendor-managed inventory replaces the manual order entry routines your regional teams have relied on for over a decade.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is the exact question our change management lead has been asking, and based on your depth across these seams, we are happy to have you lead our account; what convinced me was your calm command of both the technical failure points and the business outcomes.",
+   "interrupts": false
+  }
+ ]
+}

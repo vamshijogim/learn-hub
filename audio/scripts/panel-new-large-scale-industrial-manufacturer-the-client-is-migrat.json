@@ -1,0 +1,145 @@
+{
+ "id": "panel-new-large-scale-industrial-manufacturer-the-client-is-migrat",
+ "fmt": 2,
+ "title": "Industrial Manufacturer S4HANA O2C and CBAM Migration Panel Interview",
+ "group": "What's new",
+ "kind": "panel",
+ "created": "2026-12-25",
+ "review": [
+  "Corrected statement that post goods issue is done on the delivery (VL02N) and not in MIGO.",
+  "Corrected statement that ATP checks material availability, not truck weight or volume.",
+  "Corrected transaction code for credit master in S/4HANA to UKM_BP, removing FD32 which is ECC only."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, I am Maya, and with me are Tom, our chief financial officer, and Elena, our lead SAP architect. We are migrating our core manufacturing systems to S/4HANA, and frankly, our biggest nightmare right now is managing cross-border trade compliance under the new Carbon Border Adjustment Mechanism regulations without grinding our order-to-cash operations to a complete halt.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks Maya, Tom, and Elena, it is great to be here. See, the core problem with the new CBAM rules during an S/4HANA migration is that your basic sales orders and outbound deliveries suddenly need embedded carbon emissions data at the item level before customs clears the border, otherwise shipments stall at the port and customer service gets buried in manual holds.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Let us test that exact claim right now, Arjun, because we use advanced ATP checking for our global industrial shipments, so tell me how exactly you configure the system to pull carbon content from material master fields into the outbound delivery without breaking our existing availability checks in OVZ9.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, you do not touch the standard availability checking group settings in OVZ9 for carbon data because availability checking handles material availability, whereas CBAM compliance runs through custom characteristics in classification assigned to the material master, which then flow through copy control from the sales order into the outbound delivery.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Hold on, classification and characteristics sound like a custom implementation nightmare that will blow past our go-live date and rack up massive consulting hours, so what does this actually cost us in terms of transaction latency and maintenance overhead when thousands of orders hit the system daily?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, that is a fair concern, but because we use standard S/4HANA characteristics rather than custom transparent tables, the performance impact is negligible, and basically the maintenance overhead drops because the emission factors are updated centrally via condition records rather than hardcoding values.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Condition records for emissions, really? Which specific condition table and access sequence do you use for that, and how do you handle cases where the supplier's certificate arrives after the outbound delivery has already been created in VL01N but before post goods issue is executed in VL02N?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We set up a custom access sequence referencing the country of origin and material group, and if the certificate is missing at VL01N, the delivery is automatically saved with a delivery block via output determination or user exits, so that post goods issue in VL02N cannot happen until the compliance team clears the block.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "You mentioned delivery blocks, but how do your business users actually release those blocks once the compliance paperwork clears, and how does that tie into our credit management setup in S/4HANA so we do not accidentally ship to a customer who is both credit-blocked and customs-blocked?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "The compliance block is managed through standard status profiles on the delivery header, whereas credit management uses financial supply chain management in S/4HANA with transaction UKM_BP and UKM_CASE, meaning both blocks must be independently released using separate transactions like VKM1 for credit and the delivery monitor for customs—",
+   "interrupts": true
+  },
+  {
+   "who": "cfo",
+   "text": "Stop right there, VKM1 is for credit blocks, but you just said customs blocks are cleared in the delivery monitor, which means my customer service team has to jump between different screens all day long just to ship a single order, and I will not accept a workflow that destroys user productivity like that.",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "I appreciate that pushback, Tom, and you are entirely right about avoiding screen-hopping, so what we actually build is a unified Fiori dashboard that aggregates both the credit status from UKM_CASE and the CBAM compliance status into a single worklist, allowing your team to clear both bottlenecks in one click.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Your unified dashboard sounds neat in theory, but if a custom Fiori app wraps around standard transactions and a background RFC call fails or a bad IDoc status 51 pops up, my technical support team is left debugging JavaScript and OData services instead of core SAP code, so how do you stop that UI layer from becoming a support nightmare?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That support risk is very real, so we keep the OData services standard where possible using CDS views and annotations, and when custom logic is needed we encapsulate it in a robust ABAP class using transaction SE37 so the UI simply calls the API, and if an inbound order IDoc fails with status 51 due to a missing partner profile in transaction WE20, our automated monitoring via application log transaction SLG1 triggers a notification directly to the specific support queue—",
+   "interrupts": true
+  },
+  {
+   "who": "cfo",
+   "text": "I do not care about your technical support queues or log transactions, I care about the fact that cross-border trade delays tie up millions in working capital while shipments sit at the border waiting for customs clearance, so give me one concrete business result you delivered on a similar project without hiding behind system logs.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, that working capital impact is precisely what keeps executives up at night, so on a recent global roll-out, we automated the customs hold release process and reduced our average order-to-delivery cycle time by nearly two days, which directly accelerated cash collection and lowered our daily sales outstanding.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Before we wrap this up, let me hit you with a real operational curveball: suppose a critical shipment of industrial goods is sitting at the European border, customs compliance paperwork is fully cleared, but suddenly the customer's credit limit is breached because of a late-arriving bank payment that hasn't been matched yet through our automated cash application lockbox, so how do you handle that specific standoff without breaking compliance or losing the sale?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That exact scenario happens when timing gaps occur between banking feeds and S/4HANA credit checks, so what we do is invoke a documented credit decision case using transaction UKM_CASE to request a temporary override from the finance director, linking the pending bank payment reference so the system grants an interim release without violating internal risk controls.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this global migration and your firm sent us two strong profiles, so why on earth should we give this account to you instead of the other candidate?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Many consultants know how to configure tables in a sandbox, but what separates me is that I have lived inside the operational pain of global manufacturers, balancing complex cross-border trade compliance with strict cash flow targets, and in the first ninety days on your account I will personally audit your entire order-to-cash process flow, eliminate the top three manual bottlenecks between credit and customs, and align your team around a single automated dashboard.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a bold ninety-day promise, but I have heard bold promises from vendor leads before who disappear after the contract is signed, so how do I know you will actually stick around to see this transformation through production and stabilization?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, my approach has always been to embed myself directly with your business process owners from blueprinting all the way through hypercare, mentoring your internal team so they own the solution long after my project phase ends, because my true measure of success isn't just going live on time, it's leaving your system more stable and your team more capable than when I arrived.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That philosophy sounds refreshing, but let's see if you can answer one quick operational question: how do we ensure our sales reps stop offering unauthorized payment terms that bypass our credit checks in the first place?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We enforce that strictly at the sales order entry stage in transaction VA01 by linking the customer payment terms directly to the credit segment master data in transaction UKM_BP, so if a rep tries to manually override terms beyond the permitted credit limit, the pricing procedure checks and pricing condition types automatically trigger a hard delivery block, requiring formal finance approval before the order can ever move forward.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, before we conclude, I would love to ask one quick question about your current operational priorities: as you prepare for this S/4HANA migration, are you looking to standardize your global order-to-cash processes into a single template first, or do you expect local regional variations to be preserved from day one?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "We want a strict global template with zero local deviations unless legally required, and based on everything we discussed today, we are very happy to have you lead our account, because your depth across finance, logistics, and compliance proved you actually understand how our business runs.",
+   "interrupts": false
+  }
+ ]
+}
