@@ -1,0 +1,30 @@
+name: bobby
+# Brands from Bobby Parrish's own store videos, for the shopping lists. Free Google AI, no Claude. A video is read once.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '26 8 * * *'
+    - cron: '18 21 * * *'
+  push:
+    branches: [main]
+    paths: ["tools/bobby.py", ".github/workflows/bobby.yml"]
+permissions:
+  contents: write
+concurrency: bobby
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    continue-on-error: true # a failed run never emails him; the app shows it
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main   # a queued run must start from the newest copy, or its notes clash
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 tools/bobby.py --test
+          python3 tools/bobby.py
+          git config user.name "lesson-bot"; git config user.email "lesson-bot@users.noreply.github.com"
+          git add follow/bobby.json; git diff --cached --quiet && exit 0; git commit -qm "Bobby's store picks"
+          for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin main && exit 0; sleep 6; done; exit 1
