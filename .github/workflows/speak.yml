@@ -1,0 +1,36 @@
+name: speak voices
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['speak/lines.json', 'tools/speak_voice.py', '.github/workflows/speak.yml']
+  schedule:
+    - cron: '41 9 * * 0' # weekly: records anything that is still missing
+permissions:
+  contents: write
+concurrency:
+  group: speak
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    continue-on-error: true # a failed run never emails him; without a recording the device voice speaks
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Record
+        run: |
+          pip install -q edge-tts
+          python tools/speak_voice.py || true
+      - name: Save
+        run: |
+          git config user.name podcast-bot
+          git config user.email podcast-bot@users.noreply.github.com
+          git add -A speak/voice
+          git diff --cached --quiet && exit 0
+          git commit -q -m "speak: voice recordings"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep 7; done
+          exit 1
