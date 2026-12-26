@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Record every sentence of speak/lines.json once, in each language, with a natural voice (free, no key).
+"""Record every sentence of speak/lines.json (or books/lines.json: python tools/speak_voice.py books) once, in each language, with a natural voice (free, no key).
 Files: speak/voice/<key>.mp3, list: speak/voice/index.json. The key is made from language + sentence, the same way as vkey() in speak/speak.js,
 so a changed sentence gets a new recording by itself and an unused one is removed. Runs in .github/workflows/speak.yml when lines.json changes."""
 import asyncio, json, os, re, sys, glob
-HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'speak'); OUT = os.path.join(HERE, 'voice')
+HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'books' if sys.argv[1:] == ['books'] else 'speak'); OUT = os.path.join(HERE, 'voice')
 VOICE = {'en': ['en-US-AvaMultilingualNeural', 'en-US-AriaNeural', 'en-US-JennyNeural'], 'te': ['te-IN-ShrutiNeural', 'te-IN-MohanNeural'], 'kn': ['kn-IN-SapnaNeural', 'kn-IN-GaganNeural'], 'hi': ['hi-IN-SwaraNeural', 'hi-IN-MadhurNeural']}
 plain = lambda s: re.sub(r'\s+([,.?!])', r'\1', re.sub(r'\s+', ' ', re.sub(r'[*|]', ' ', s))).strip()
 
@@ -15,11 +15,14 @@ def key(t):
 
 def wanted():
     W = {}
-    for p in json.load(open(os.path.join(HERE, 'lines.json'), encoding='utf-8')):
-        for x in p['l']:
+    def walk(x):
+        if isinstance(x, dict):
             for l in VOICE:
-                if x.get(l): t = plain(x[l]); W[key(l + ':' + t)] = (l, t)
-    return W
+                if isinstance(x.get(l), str) and x[l]: t = plain(x[l]); W[key(l + ':' + t)] = (l, t)
+            x = list(x.values())
+        if isinstance(x, list):
+            for y in x: walk(y)
+    walk(json.load(open(os.path.join(HERE, 'lines.json'), encoding='utf-8'))); return W
 
 async def one(k, l, t, sem):
     import edge_tts

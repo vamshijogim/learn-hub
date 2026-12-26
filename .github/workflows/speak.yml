@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['speak/lines.json', 'tools/speak_voice.py', '.github/workflows/speak.yml']
+    paths: ['speak/lines.json', 'books/lines.json', 'tools/speak_voice.py', '.github/workflows/speak.yml']
   schedule:
     - cron: '41 9 * * 0' # weekly: records anything that is still missing
 permissions:
@@ -25,11 +25,12 @@ jobs:
         run: |
           pip install -q edge-tts
           python tools/speak_voice.py || true
+          python tools/speak_voice.py books || true
       - name: Save
         run: |
           git config user.name podcast-bot
           git config user.email podcast-bot@users.noreply.github.com
-          git add -A speak/voice
+          git add -A speak/voice books/voice
           git diff --cached --quiet && exit 0
           git commit -q -m "speak: voice recordings"
           for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep 7; done
