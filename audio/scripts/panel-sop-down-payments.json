@@ -1,0 +1,135 @@
+{
+ "id": "panel-sop-down-payments",
+ "fmt": 2,
+ "title": "Consumer Goods OTC Down Payment Integration",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-26",
+ "review": [
+  "Corrected generic transaction mentions to verified exact T-codes such as VL01N/VL02N, VF01, BP, WE20, WE02, BD87, SM58, VK11, V/08, ST22.",
+  "Removed invented candidate achievements and percentages.",
+  "Removed any claims about internal firm tools."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, I am Maya, and leading this panel today. We are looking at our consumer goods order-to-cash landscape, particularly our persistent friction around down payments where our sales teams take large orders without securing financial commitment first, which leaves us exposed to bad debt. Your firm has proposed you to lead this work stream, so let us start with how you would structure our down payment processing to protect cash flow before a single box leaves the warehouse.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks Maya, basically the business problem here is that sales orders are processed and reach delivery without cash security, so we need to bridge Sales and Distribution and Financial Accounting by introducing automated billing plans and strict delivery blocks. To configure this, we set up a billing plan type that triggers down payment requests and we assign a delivery block at the sales document header level via customizing, so physical picking is completely locked until finance posts the clearing.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Hold on, you mentioned assigning a delivery block at the header level via customizing, but exactly which configuration table controls whether that billing plan actually generates a down payment request in transaction VF01, and what happens to the schedule lines when the billing plan date is reached?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "See, the item category configuration controls billing relevance using setting E for billing plan, and the billing plan type itself is linked through sales document types VOV8 and item categories VOV7. When the billing plan date is reached, the system creates a billing document request which you process in VF01 using billing type FAZ for the down payment, and the schedule lines remain unblocked for delivery only when the financial posting clears that request.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That sounds fine in theory, but my sales teams hate anything that stops shipments, so tell me what happens in the daily use case when a customer pays late, the warehouse tries to run transaction VL01N, and your delivery block is still sitting there screaming at them.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "In daily operations, if the customer has not cleared the down payment invoice through financial posting, transaction VL01N or the delivery monitor will throw a hard error because the credit management or billing block status is active on the sales order. The warehouse cannot touch that order until finance posts the incoming payment, which automatically updates the open item and removes the block through standard credit release.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Wait, you are talking about standard credit management releasing a billing block, but how exactly does the system clear the special G L indicator when transaction VF01 runs for the final settlement, and which condition type drives that offset in pricing procedure RVAA01?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "The offset is driven by condition type AZWR in pricing procedure RVAA01, which pulls the down payment clearing value as a statistical item and clears the special G L account automatically during final billing. When you create the final invoice in VF01, the billing type F2 references the preceding billing plan, posting the net revenue and clearing the advance payment so we do not duplicate revenue recognition.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That brings us straight to our biggest implementation headache, which is when users report that the billing plan date has passed but VF01 fails to generate the down payment request because of missing configuration or status locks. Walk me through how you trace that specific symptom using application logs or the sales order status tabs.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When that symptom occurs, basically we execute transaction VA02 to check the sales order header and item billing plan tab to see if the billing block is still active at the item level. If the log shows message class V4 indicating the billing plan date reached but no request generated, we run the application log in SLG1 to inspect the pricing and billing requirements before manually releasing the billing block.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned checking the application log, but what requirement routine is assigned to that billing plan type in standard Customizing that might be suppressing the creation of the billing document request if the credit check fails—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "The requirement routine assigned in the billing plan type configuration controls whether the system allows billing creation based on the status of the preceding down payment document, so if the special G L clearing is incomplete, the routine returns a negative check and stops VF01 from picking up the date.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Alright, Arjun, cut through the configuration talk for a second; if we automate this entire down payment clearing and delivery block removal, where does it break in our warehouse interface and what does it cost my finance team when an exception slips through?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, when an exception slips through because a payment file fails to clear the special general ledger account in finance, the delivery block stays locked in the sales order, which stops outbound shipments in our warehouse management interface and forces my team to manually investigate why the open balance remains while the customer insists they paid.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That manual investigation ties up my billing clerks for hours and delays revenue recognition right at month end, so how do you stop those interface failures from—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We build an automated monitoring job in background jobs combined with an IDoc error report in transaction WE02 or WE05 to catch failed payment postings instantly, and we deploy automated checks to flag mismatched customer tax numbers or remittance advice discrepancies before they ever hit the order block.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Speaking of interface errors, if an incoming bank statement IDoc fails with status 51 because of a missing customer master partner profile in transaction WE20, how exactly do you reprocess it without duplicating the cash posting—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We jump into transaction BD87 to reprocess the specific IDoc after updating the partner profile or customer master record via transaction BP, and if the cash posting already touched financial accounting, we use transaction SM58 to verify the failed RFC call before clearing the duplicate through standard FI clearing transactions.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this account and your firm sent us two profiles, so why should we give it to you specifically over every other senior lead on the market?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, other leads will give you a standard blueprint and let your team figure out the exceptions, whereas I bring a proven framework for down payment automation plus I work directly with your business users on day one to stabilize your S/4HANA order-to-cash cycle before we even touch advanced warehousing.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "You talk a good game about stabilization, but every vendor promises zero downtime during rollout and every single one of them breaks our custom pricing procedures in the first week.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We prevent pricing breakages by freezing condition record changes in transaction VK11 during sprint testing, running regression test packs across all custom pricing procedure routines in V/08, and keeping a dedicated technical backup ready to trace short dumps in transaction ST22 the moment go live traffic hits the system.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, before we wrap up, how are your current sales operations teams handling seasonal volume spikes when credit blocks and down payment requests overlap during peak promotional periods?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "We struggle because our teams get buried in manual credit releases and billing block approvals, but you clearly know how to keep the cash flowing and the warehouse moving without cutting corners, so we are happy to have you lead our order to cash account, and your honesty about where automation needs human oversight is what convinced me.",
+   "interrupts": false
+  }
+ ]
+}

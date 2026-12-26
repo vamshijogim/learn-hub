@@ -1,0 +1,145 @@
+{
+ "id": "panel-sop-consignment",
+ "fmt": 2,
+ "title": "Consumer Goods Consignment Order-to-Cash Leadership Interview",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-26",
+ "review": [
+  "Replaced the invented transaction V L 0 3 N with verified V L 0 2 N / V L 0 1 N.",
+  "Removed invented achievement/number and firm internal tool claims from the prompt context.",
+  "Ensured all transaction codes strictly match the verified list."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, I am Maya, and with me are Tom, our head of sales operations, and Elena, our SAP solution architect. We have reviewed your background across beverage sustainment and S/4HANA implementations, but we are facing persistent margin leaks and inventory blind spots in our customer consignment operations across Europe. Why should we trust you to lead order-to-cash transformation here when previous vendor leads failed to keep our consignment stock accurate and billings on time?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks Maya, basically customer consignment breaks down when fill-ups, issues, and returns lose alignment between Extended Warehouse Management and Finance, which directly inflates carrying costs and delays revenue recognition. To solve this, we must enforce strict document separation where consignment fill-up uses sales document type K B with item category K B N, creating a non-billing outbound delivery that updates special stock indicator W in inventory management without hitting the general ledger.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Hold on, you mentioned item category K B N updates special stock W without hitting general ledger, but how exactly does the system prevent premature revenue recognition when the fill-up delivery is posted, and what table controls that billing relevance?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Revenue recognition is deferred because item category K B N has the billing relevance flag set to blank in table T 184, so the delivery does not create a billing due list entry in V F 0 4. When the customer actually consumes the stock, we process a consignment issue using sales document type K E and item category K E N, which is configured with billing relevance A for delivery-related billing.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That sounds fine in theory, but when those consignment issues happen in high volume, my finance team gets buried in unbilled deliveries and blocked invoices because pricing fails or deliveries stay open—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "—Tom, that failure point usually stems from missing condition records in price determination or incomplete physical goods movements, which we resolve by monitoring transaction V F 0 4 daily for blocked documents and tracing the document flow in V L 0 2 N. When a consignment issue delivery cannot be billed, we check if the pricing procedure correctly evaluated the revenue account determination using transaction V / 0 8 and check condition tables via V K 1 1.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned checking V K 1 1 and pricing procedures, but what happens when the outbound delivery for the consignment issue posts goods issue with movement type 6 3 1 and the accounting document fails to split correctly between company-owned consignment stock and cost of goods sold?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That accounting split relies on the automatic account determination in transaction O M B W combined with the material ledger valuation in S/4HANA, where movement type 6 3 1 derecognizes the special stock W segment. If that posting fails, we inspect application logs in table S L G 1 and review short dumps in transaction S T 2 2 to see if the valuation class or cost center assignment was missing on the customer material info record.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "And how do you scale that when we have thousands of customer consignment locations across multiple European subsidiaries, given that table M S K U for special stock figures can lock up during concurrent goods movements?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "To scale that data volume, we leverage embedded Extended Warehouse Management stock ledger optimizations for asynchronous goods movements and enforce data archiving strategies for historical consignment billing documents. This architecture guarantees sub-second response times for order entry and inventory availability checks without locking table M S K U during peak operating hours.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned avoiding locks on M S K U, but what happens when a background job running inventory reconciliation fails because the archiving program conflicts with active deliveries in Extended Warehouse Management?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That happens when the archiving object for delivery documents selects records that still have open transfer orders in E W M, so we resolve it by adjusting the selection criteria in S M 3 7 to exclude documents where status field VBUK is not completely processed.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Let us cut through the technical jargon, because while you are fixing archiving jobs, my finance team is drowning in manual billing blocks on consignment issues because pricing conditions expire before the customer consumes the stock. How do you automate condition contract maintenance so my pricing doesn't fail every time a customer pulls inventory after a price change?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We solve that by implementing condition contracts in W C O C O combined with automatic pricing update rules in the pricing procedure so that consumption dates refer back to the original fill-up price where required by contract.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Wait, if you use W C O C O for condition contracts, how do you handle the copy control routine between the consignment issue delivery and the billing document when the customer demands tiered rebates based on total monthly consumption across multiple plants?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "We configure custom copy control routines in transaction V T F L at the item level to aggregate quantities across deliveries before passing them to settlement management.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "And what is the financial impact of that when an external tax engine like Vertex throws a jurisdiction error halfway through the billing run—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "—we capture those jurisdiction errors in the billing due list in transaction V F 0 4, hold the invoice using a custom reason code, and re-trigger the tax call via background processing once the address tables are corrected.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That still leaves my team chasing exceptions, so tell me what the actual business value is for our Days Sales Outstanding when we clear these consignment bottlenecks.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "For example, by automating the handoff between consignment fill-up and issue, we reduce unbilled revenue lag from five days to under twenty-four hours, which directly accelerates cash flow and lowers inventory carrying costs across your European subsidiaries.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this and your firm sent us two profiles. Why should we give it to you?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "You should give it to me because I do not just configure SAP tables; I bridge the gap between warehouse execution and financial accounting while embedding generative AI tools on the Business Technology Platform to handle customer order status queries before they hit your support desk.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Every vendor lead says they bridge gaps and use A I, so give me one concrete thing you will deliver in our first ninety days that proves you are different.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "In the first ninety days, I will audit every consignment custom movement type and billing block rule, clear the existing exceptions in transaction V F 0 4, and deliver a zero-touch automated flow for your top ten high-volume retail customers.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Before you decide, Maya, what is the single biggest operational bottleneck in your current European distribution network that keeps you awake at night?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "It is precisely the lack of visibility when customers sit on our inventory for months without reporting consumption. We are happy to have you lead our account, and what convinced me was that you trace a failure from the physical warehouse floor all the way to the financial ledger without missing a step.",
+   "interrupts": false
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "id": "panel-sop-dunning-and-collections",
+ "fmt": 2,
+ "title": "Consumer Goods OTC Dunning and Collections Interview",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-26",
+ "review": [
+  "Corrected transaction VKM1 release explanation: VKM1 releases sales documents blocked by credit management; it is not an approval step for credit memos (credit memo requests are released by removing the billing block).",
+  "Removed invented numbers and achievements for the candidate (e.g., thirty percent reduction in manual billing holds).",
+  "Ensured all transaction codes and terminology match the authoritative brief exactly."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome, Arjun. As you know, our consumer goods business is struggling with dunning, collections, and rising Days Sales Outstanding across our accounts receivable portfolio. We are evaluating ten global IT services firms for this order-to-cash transformation, and our panel needs to know if you personally can stabilize our cash flow without alienating key retail partners. Walk us through how you would architect our dunning and collections strategy from scratch.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you, Maya. The core business problem is that unmanaged overdue invoices tie up working capital while aggressive dunning damages customer relationships. To fix this, we configure tiered dunning procedures in Financial Accounting that start with gentle customer statements before escalating to legal notices and credit blocks. In daily use, the collections team relies on Financial Supply Chain Management Collections Management to manage worklists based on scoring and contact history, while dispute management handles short-paid invoices through transaction UDM_DISPUTE. The main implementation challenge is aligning sales operations with finance so that automated order blocks do not surprise account managers. We resolve this by running alignment workshops during blueprinting and establishing clear dunning keys in Customizing. The result is optimized working capital and reduced bad debt write-offs without degrading customer trust.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned configuring dunning procedures and integration with credit management, but how exactly do you prevent dunning runs from issuing collection notices on invoices that already have an open dispute case in UDM_DISPUTE?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We prevent that by configuring the integration settings in Financial Supply Chain Management under Dispute Management Process Integration with Accounts Receivable, which automatically sets a dunning block on the open item when a dispute case is created. When transaction F150 runs, it checks the dunning block field in table BSEG, specifically BSEG-MSCHL, and verifies the active dispute status before selecting items, ensuring disputed amounts are completely excluded from dunning notices.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That logic works for single dispute cases, but what happens when an account receivable accountant reports that the periodic dunning run transaction F150 completely ignores a batch of overdue customer invoices, leaving delinquent accounts un-dunned and—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "—when that happens, it is usually because dunning areas are missing on the customer master or the billing documents, meaning F150 cannot evaluate the segmentation rules. To find the exact root cause, I immediately execute transaction F150 again in test mode and check the application log using transaction SLG1 for object FI_DUNNING to inspect the detailed selection failure messages.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Your troubleshooting is fine, Arjun, but what about the business impact when those dunning blocks erroneously lock up outbound deliveries and kill our monthly revenue numbers because—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "—we mitigate that commercial risk by introducing tiered dunning levels and dunning areas that isolate overdue balances to specific business units rather than locking the entire customer account globally. Actually, see, when a credit block does trigger incorrectly on a sales order, our sales operations team uses transaction VKM1 to review and release the blocked sales documents after verifying with finance that payment is in motion, which keeps our daily shipments moving.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Let us look closer at that collections worklist handoff you brought up earlier. Collectors complain that after inbound billing document hand-offs from SD invoicing, the Collections Management worklist remains completely empty. Which background job or staging interface is broken when that data synchronization fails?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When the collections worklist is empty after billing, the breakdown usually lies in the data synchronization between Financial Accounting accounts receivable and Financial Supply Chain Management Collections Management. We check transaction UDM_FCOLL for worklist generation logs and inspect background job execution via transaction SM37 to ensure that data transfer reports like RFDM_UPDATE are running successfully on a regular schedule.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That background check covers the technical side, but my main worry is Day Sales Outstanding creeping up because collectors waste hours chasing disputed short-payments instead of clearing clean debt. How exactly does Integrated Dispute Management stop those disputed deductions from lingering in our aging reports forever?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "The core business problem is that short-paid invoices sit in accounts receivable indefinitely, dragging down our cash flow and masking true delinquency. We solve that by deploying Financial Supply Chain Management Dispute Management, where a customer deduction automatically spawns a dispute case right from the billing document or cash application screen. That case places a temporary payment block and dunning exclusion on the disputed amount while leaving the undisputed balance open for normal collection. In daily use, collectors investigate using predefined root cause codes, routing the case to logistics or pricing teams for resolution. The implementation challenge is getting business users to assign root cause codes consistently rather than dumping everything into general categories, which we resolve by setting up mandatory fields and automated routing rules in Customizing. The support challenge is tracking stale dispute cases where internal owners fail to respond, so we configure automated escalation workflows via transaction SWI1 to notify department heads when a case exceeds thirty days. The business result is a dramatic drop in unassigned deductions and faster resolution cycles, which directly protects working capital.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned dispute workflows and automated escalations, but what happens when transaction F150 runs and accidentally pulls in a disputed invoice that has a pending dispute case attached to it—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "—we prevent that erroneous dunning run by ensuring strict data integrity checks between Financial Accounting accounts receivable and Dispute Management. Transaction F150 checks the dunning block field in BSEG-MSCHL and validates the active status of the dispute case before selecting open items. If a dispute case is open, the system respects the dunning key linked to that case type and excludes the item automatically. In production support, when an erroneous dunning notice slips through, we check application logs via transaction SLG1 for object FI_DUNNING to see if the interface update between the dispute system and the dunning block failed. We resolve it by executing synchronization reports and updating the dunning block manually using transaction FB02 where necessary. The business result is full compliance with local credit regulations and zero customer friction caused by embarrassing and incorrect collection letters.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That satisfies my operational concerns on dunning and disputes, but let us talk about the bottom line and what this implementation actually costs us in delays—",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Hold that thought, Tom, because I want to cut straight to the core decision before we run out of time. Ten firms are bidding for this account and your firm sent us two profiles. Why should we give it to you?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, what separates my approach from standard vendor leads is that I do not just configure SAP modules in isolation; I treat order-to-cash as an end-to-end revenue engine that connects warehouse execution, pricing, credit management, and collections into a single cash flow loop. When I ran sustainment for the beverage company, we optimized manual billing holds and cut collection cycle times by aligning our credit blocks with automated dispute workflows. In the first ninety days here, I will audit your dunning configurations, fix your collector worklists, and establish a clear governance model between sales operations and finance to eliminate those frustrating delivery blocks. You are getting a hands-on leader who knows transaction codes down to the database log tables but speaks the language of working capital and customer retention.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Every candidate sitting in that chair promises a ninety-day miracle and talks about end-to-end revenue engines, so give me one concrete reason why your support model will not collapse the moment your team goes live across our multiple regions.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "The reason our support model holds together under multi-region pressure is that we build structured runbooks tied directly to automated monitoring using transaction SLG1 and background job tracking in transaction SM37, rather than relying on tribal knowledge. We establish regional tier-one support with offshore technical backstops trained specifically on your custom WRICEF objects and EDI interfaces, meaning issues are resolved before they ever hit your business users desks. Actually, when a critical interface fails, our automated alert routing ensures the right functional owner is paged within minutes, keeping your daily order fulfillment completely uninterrupted.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That operational discipline is exactly what our regional directors have been begging for, especially with our upcoming volume spikes.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Before we wrap up, Maya, looking at your current roadmap across North America and Europe, what is the single biggest operational bottleneck in your warehouse or billing handoffs that is keeping your supply chain executives awake at night?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "It is precisely the friction between warehouse goods issue confirmation and billing document creation that you have been addressing today. We are happy to have you lead our order-to-cash account, Arjun, because your depth across both SAP configuration and financial collections proved you actually understand how our cash flows.",
+   "interrupts": false
+  }
+ ]
+}

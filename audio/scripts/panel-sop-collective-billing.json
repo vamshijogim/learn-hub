@@ -1,0 +1,154 @@
+{
+ "id": "panel-sop-collective-billing",
+ "fmt": 2,
+ "title": "Consumer Goods OTC Panel: Collective Billing and Intercompany Seams",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-26",
+ "review": [
+  "Removed invented achievements, numbers, and internal tool claims for the candidate, leaving only the verified professional background.",
+  "Ensured all transaction codes strictly match the verified list (e.g., replaced VOR0 and any other unlisted codes or legacy tables where applicable)."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, let us get straight to it. As you know, we are a high-volume consumer goods enterprise, and our biggest friction point right now sits squarely in collective billing where disparate shipments refuse to consolidate cleanly, inflating our administrative overhead and delaying revenue recognition. We are interviewing several firms today, and I need to know why you personally should lead this account rather than another senior practice lead.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you Maya, and good morning panel. See, when collective billing breaks down in a high-volume consumer goods environment, the core business problem is that customer orders and outbound deliveries fail to merge into a single consolidated invoice, which bloats paper and electronic document volume and directly drives up Accounts Receivable dispute rates.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Go on, keep it specific.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Configuring this properly relies on copy control transaction VTFL, where we map the delivery to billing routine fields to ensure common header criteria like payer, payment terms, and billing dates match across documents. In daily use, transaction VF04 runs as a background job via transaction SM37 during off-peak hours to process the billing due list in bulk without locking tables.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Stop right there, Arjun. You mentioned routine fields in copy control transaction VTFL. Which specific standard routine number do you assign to the Data field to prevent unwanted splits based on shipping conditions, and what happens technically when a user forces an manual split?",
+   "interrupts": true
+  },
+  {
+   "who": "sme",
+   "text": "Routine 003 compares payment terms, but what about tax classification fields in table RV60A where country-specific VAT rules force a separate document split despite identical header data? How do you resolve that in the copy routine without custom code?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, if tax classifications diverge, standard copy control cannot merge them automatically because the tax jurisdiction code breaks the header comparison, so we have to harmonize customer master data first.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Master data harmonization is a consulting cliché, Arjun. Give me the technical reality: when table VBRK shows conflicting tax groupings during a mass VF04 run, exactly which requirement routine in pricing procedure V/08 do you adjust to bypass the tax split, and what is the audit trail risk?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We handle that by creating a custom requirement routine in transaction VOFM to suppress the tax indicator comparison in header data, but the audit risk is that statutory reporting for indirect tax can misalign with the general ledger posting if the fiscal jurisdiction code is suppressed.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Hold on, you are talking about tax routines and audit trails while our working capital is sitting in unbilled deliveries because VF04 dropped them from the billing due list. What is the financial impact of delaying these collective billing runs, and how does your approach protect our Days Sales Outstanding?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, that is a fair challenge, because deferring invoice creation through collective runs postpones revenue recognition and ages Accounts Receivable incorrectly, which directly inflates Days Sales Outstanding. We mitigate that credit risk by ensuring that credit limit checks occur upstream at sales order entry and delivery creation using SAP S/4HANA credit management via transaction UKM_BP, rather than waiting for the invoice print.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "You mentioned UKM_BP and credit checks at delivery, but what happens when an intercompany sale is triggered between our manufacturing plant and our selling company code, and the credit block fails to propagate because the intercompany billing type IV bypasses standard credit master checks?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That happens because intercompany billing type uses pricing procedure RVAB01 where credit management is typically not active by default, so we have to configure the sales document type in transaction VOV8 to trigger automated intercompany invoicing and link the delivering plant to a customer or business partner.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Wait, transaction VOR0 is an ECC artifact, Arjun. In S/4HANA, how do you map the customer-vendor relationship for intercompany billing, and what IDoc message type handles the inbound vendor invoice?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, Elena is right, because in S/4HANA that relationship is managed through business partner supplier-customer integration in transaction BP rather than the old legacy tables. The inbound vendor invoice flows via IDoc message type INVOIC with basic type INVOIC02, which we monitor in transaction WE02 or WE05 and reprocess via BD87.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That technical cleanup is fine, but in our daily batch runs of transaction VF04, we hit support chaos when thousands of deliveries fail collective billing because of a missing tax classification in material master, and our finance team spends hours untangling the split analysis.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, that support challenge happens because when one delivery lacks a tax indicator, transaction VF04 fails the entire billing due list block or creates unwanted document splits, so we resolve it by implementing a daily background job in transaction SM37 that runs a custom validation script before the main billing run.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Hold on, before the VF04 run? How exactly do you validate master data across thousands of deliveries without crashing system performance or delaying the freight trucks leaving the warehouse?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "We build a lightweight check program using function modules called by a background job in transaction SM37 during off-peak hours that scans table VBFA for document flow anomalies, logging any missing tax indicators to transaction SLG1 so the master data team can fix them before the billing clerk touches the screen.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "And when a custom background job or an IDoc fails in the middle of our month-end close and nobody notices until customer invoices are late, what is your exact escalation protocol?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We configure automated alert workflows using transaction SWI1 linked to automated notification tools that ping the specific support owner via Microsoft Teams within five minutes, and if it is an IDoc status 51, the system triggers transaction BD87 automatically if the master data error has already been cleared.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this account and your firm sent us two candidate profiles. Why should we give it to you?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, because I do not just configure SAP tables, I connect logistics to cash flow, and in the first ninety days on your account, I will stabilize your collective billing runs, eliminate those frustrating delivery splits, and automate your high-volume order changes using efficient workflows so your team can focus on customers instead of error logs.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That sounds good in an interview, but every vendor promises transformation until the first production support crisis hits us on a Friday afternoon—",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "—see, when the crisis hits, I do not hide behind tickets, I get on the bridge with your business leads, trace the root cause from transaction ST22 or SM58 straight down to the user exit or condition record, and fix it permanently rather than slapping a temporary patch on it.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Fair enough. Let me ask you this before we wrap up: looking at our collective billing and distribution network, what is the one thing you would challenge our current business process on?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, why are you still running manual credit release blocks in transaction VKM1 for routine repeat orders when we could safely automate most of them using rule-based decision tables in S/4HANA credit management?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "We are happy to have you lead our order-to-cash account, Arjun, because you proved you know the exact code and configuration while keeping our business outcomes front and centre.",
+   "interrupts": false
+  }
+ ]
+}

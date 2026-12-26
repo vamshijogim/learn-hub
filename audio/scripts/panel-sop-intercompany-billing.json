@@ -1,0 +1,149 @@
+{
+ "id": "panel-sop-intercompany-billing",
+ "fmt": 2,
+ "title": "Navigating Intercompany Billing Seams",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-26",
+ "review": [
+  "Removed invented metrics ('measurable percentage') for the candidate.",
+  "Ensured all transaction codes and technical statements strictly adhere to the prompt's authoritative facts and transaction list (e.g., BRF+ output management, status codes 51/64/03, etc.)."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, thank you for making the time. We are replacing our current IT services vendor for order-to-cash across our manufacturing entities because intercompany billing keeps breaking down every month-end, leaving our financial reconciliations in chaos. As our proposed OTC lead, you need to show us you can fix these structural flaws without stalling our daily shipments. Walk us through how you would diagnose and stabilize our cross-company billing workflows from day one.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks Maya, basically the core business problem in intercompany manufacturing networks is that a sales order in one selling company code fails to cleanly trigger the corresponding intercompany billing document from the supplying plant, which halts month-end reconciliation. To stabilize this, we need to ensure the SD pricing procedure assigned to the intercompany billing type correctly evaluates the transfer price using condition records in transaction VK11 with condition types like PI01. Daily use cases involve the sales clerk creating a standard customer order, logistics executing the outbound delivery, and the finance team running transaction VF04 to clear the billing due list between the two entities. Implementation challenges usually stem from missing customer-vendor links and partner function mapping errors between the company codes, which we resolve by aligning the internal customer master records and configuring output determination correctly so internal documents never leak to external parties.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned configuring output determination so internal invoices do not go out to customers. Which framework are you using for that output determination, and exactly how do you restrict the output types so they post internally without triggering an external EDI transmission?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Right, so in S/4HANA we use BRF+ output management instead of the old ECC NACE transaction, and basically we assign specific output types to internal billing types like IV rather than standard customer invoices like F2, ensuring the system generates internal accounting postings rather than sending an EDI message to the client.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That sounds fine in theory, but when those IDocs fail with a status 51 error during high-volume month-end runs, my team wastes hours trying to trace whether the root cause is a missing vendor master record or an FI posting block. Where exactly do you go to fix that queue, and who owns the resolution when the posting fails?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, when an IDoc hits status 51, which means an application error occurred during the financial posting, we immediately jump into transaction WE02 or BD87 to inspect the detailed segment logs and error messages such as F5702, and we coordinate directly with the FI team to clear any missing tax jurisdiction codes or vendor reconciliation accounts before reprocessing the payload through the test tool.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Wait, if the IDoc fails because of a missing partner function mapping in the customer-vendor link, re-running transaction BD87 won't fix the underlying configuration gap, will it? How do you prevent that exact partner profile mismatch from recurring across fifty different intercompany plants?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "That is a fair point, because re-running the queue only masks a master data defect, so basically we enforce strict validation rules in transaction WE20 for the partner profiles and set up automated data migration checks during the creation of new organizational units.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "I don't care about migration checks six months from now, my billing clerks are staring at blocked billing documents right now because the transfer price condition record was missing in VK11 when the sales order was created last Tuesday. How do you handle the pricing flow when the material has already shipped and the intercompany billing type IV rejects the document due to a pricing error?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When that happens, the billing document stays blocked in the billing due list, and basically we have to go back to transaction VA02 to update the pricing type in the document header or re-read condition records before we can successfully—",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Stop right there, you cannot just re-read condition records in VA02 for an already delivered order if the pricing procedure itself lacks the correct requirement routine for intercompany subtotal exclusion. Which specific requirement routine do you assign in transaction V/08 to prevent external customer conditions from bleeding into the intercompany pricing procedure?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "To prevent external pricing bleed, we assign standard requirement routines like requirement zero two or custom routines in the pricing procedure via transaction V/08 so that only specific internal condition types are evaluated during the intercompany billing generation.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That requirement routine stops external conditions from bleeding over, but what happens when the intercompany invoice creates successfully in SD, yet the corresponding vendor invoice in the receiving company code fails to post via EDI and sits in IDoc status 51?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When an IDoc hits status fifty-one with an error like missing partner profile configuration, basically we first check transaction WE02 to see the exact segment failure, then use transaction BD87 to reprocess it after correcting the vendor master or partner profile in transaction WE20.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That fixes the tech side, but while you are messing around with IDoc segments, my finance team cannot reconcile the intercompany clearing account for month-end close. What preventive guardrails do you put in place so status fifty-one errors do not happen during peak billing cycles?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "To prevent those support bottlenecks, we set up automated background jobs in transaction SM37 to monitor interface health, combined with custom application log tracking via transaction SLG1 to catch master data gaps before the billing run occurs.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Speaking of master data gaps, imagine a scenario where a manufacturing plant undergoes a sudden company code split, and existing open stock transport orders still point to the old delivering plant—how do you handle the open pipeline without messing up goods movements in MIGO?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "For an open stock transport order pipeline during a company code split, we have to close out existing transit stock using movement type 351 or reverse the delivery, update the purchasing info record and source determination, and then recreate the procurement cycle so everything aligns with the new organizational units.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That sounds like a three-week consulting project just to fix a plant split, which costs me thousands in delayed revenue and audit flags. Why should I care about your technical heroics when what I need is zero friction in my monthly order-to-cash close?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "The real business value is not just fixing errors after they happen, but removing the manual touches that cause intercompany discrepancies in the first place, which for a beverage company typically cuts disputed invoices and accelerates cash collection.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this account and your firm sent us two different profiles, so why should we give this order-to-cash leadership role to you specifically?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "You should choose me because I combine deep hands-on SAP configuration expertise with practical experience running global teams through complex supply chain transformations, meaning I will not just manage status reports but actually solve your hardest intercompany billing failures in the first ninety days.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That sounds good on paper, but every vendor lead promises a smooth ninety days until the first major go-live defect hits their team.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When a defect hits, I do not hide behind status decks; I sit with your business users, trace the issue from the sales order to the IDoc and the financial posting, and fix the root cause so it never repeats.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Before we wrap up, do you have any question for us about how we run our operations here?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Given your recent expansion across new manufacturing sites, how are you currently handling the master data synchronization between your front-end sales clouds and your core S/4HANA intercompany pricing structures?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a very sharp question because master data drift is exactly what keeps our finance team awake at night. We are happy to have you lead our account, and what convinced me is that you know both the finance side and the system configuration down to the transaction code.",
+   "interrupts": false
+  }
+ ]
+}
