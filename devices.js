@@ -1,0 +1,17 @@
+/* devices.js: the family's device list, the device's side (12/26). Pairs with mana-illu/addons/devices.js (the parent's list) and the dev* functions in the family script.
+   A parent makes a link that works once. The device keeps a random token; a removed device learns it the next time it is online.
+   DEV.join(code, app) -> {t, p, a} or {no} ; DEV.ping(app) -> 'ok' | 'gone' | '' ; DEV.self(app, proof) puts a device that was already open on the list ; DEV.menu() -> food choices.
+   Before the family script knows these calls, every answer is '' or null and nothing changes. */
+window.DEV = window.DEV || (function () {
+  'use strict';
+  var EXEC = 'https://script.google.com/macros/s/AKfycbwR8BylWQUPSCn4SeTaqmNos7EBIyGoUhjiutBlzo7NGHrFgv0JeztKf9m_AgAXDrdi/exec';
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } } function set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function kind() { var u = navigator.userAgent, d = /iPad|Macintosh.*Mobile/.test(u) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? (/Mobile/.test(u) ? 'Android phone' : 'Android tablet') : /Windows/.test(u) ? 'Windows laptop' : /Mac/.test(u) ? 'Mac' : /CrOS/.test(u) ? 'Chromebook' : 'Computer', b = /Edg/.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung browser' : /CriOS|Chrome/.test(u) ? 'Chrome' : /Firefox|FxiOS/.test(u) ? 'Firefox' : 'Safari'; return d + ', ' + (navigator.standalone || matchMedia('(display-mode:standalone)').matches ? 'app icon' : b); }
+  async function call(fn, a) { var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 20000); try { var r = await (await fetch(EXEC, { method: 'POST', body: JSON.stringify({ fn: fn, k: 'kid-coach-1', a: a }), signal: c.signal })).json(); return r && r.ok || null; } catch (e) { return null; } finally { clearTimeout(t); } }
+  var K = function (app) { return 'dev.t.' + app; };
+  return { kind: kind, token: function (app) { return get(K(app)); }, forget: function (app) { set(K(app), null); },
+    join: async function (code, app) { if (!/^[0-9a-f]{64}$/.test(code || '')) return { no: 1 }; var r = await call('devJoin', { c: code, a: app, u: kind() }); if (r && r.t) set(K(app), r.t); return r; },
+    self: async function (app, proof) { if (get(K(app))) return true; var r = await call('devSelf', { a: app, pr: proof, u: kind() }); if (r && r.t) set(K(app), r.t); return !!(r && r.t); },
+    ping: async function (app) { var t = get(K(app)); if (!t) return ''; var r = await call('devPing', { t: t, u: kind() }); if (r && r.gone) { set(K(app), null); return 'gone'; } if (r && r.no) { set(K(app), null); return ''; } return r && r.ok ? 'ok' : ''; },
+    menu: async function () { var t = get(K('G')); if (!t) return null; var r = await call('menu', { t: t }); if (r && r.gone) { set(K('G'), null); return { gone: 1 }; } return r && r.f ? r : null; } };
+})();

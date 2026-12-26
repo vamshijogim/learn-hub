@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Speak and Cook</title><meta name="robots" content="noindex"><meta name="description" content="Learn to say it, and see what to cook today.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0a66d6"><meta name="apple-mobile-web-app-title" content="Speak and Cook"><meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light;--bg:#f5f5f7;--ink:#1d1d1f;--mu:#5c5c61;--card:#fff;--ln:#dcdce1;--ac:#0a66d6}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#000;--ink:#f5f5f7;--mu:#aeaeb4;--card:#1c1c1e;--ln:#323235;--ac:#6cabff}}
+*{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,"Noto Sans Telugu","Noto Sans Kannada","Noto Sans Devanagari",sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom))}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:0 0 2px}.day{color:var(--mu);margin:0 0 18px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--ln)}
+nav button{flex:1;max-width:260px;min-height:58px;border:0;border-radius:16px;background:none;color:var(--mu);font-family:inherit;font-size:17px;line-height:1.25;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}nav small{display:block;font-size:14px;font-weight:500}nav button[aria-current=page]{background:var(--ac);color:#fff}@media(prefers-color-scheme:dark){nav button[aria-current=page]{color:#00183a}}
+@media(min-width:900px){nav{position:static;justify-content:flex-start;background:none;border:0;padding:0;margin:0 0 22px}nav button{flex:none;width:210px;background:var(--card);border:1px solid var(--ln)}main{padding-bottom:48px}}
+iframe{border:0;width:100%;height:1500px;display:block;background:transparent}.note{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;margin:0 0 16px}.note p{margin:0}.note button{font-family:inherit;font-size:16px;font-weight:600;min-height:46px;border:0;border-radius:99px;background:var(--ac);color:var(--card);padding:0 20px;margin-top:10px;cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+</style></head><body><main>
+<h1 id="hi">Hello</h1><p class="day" id="day"></p>
+<nav aria-label="Sections"><button type="button" data-t="speak"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Speak<small lang="te">మాట్లాడటం</small></span></button><button type="button" data-t="food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5"/></svg><span>Cook<small lang="te">వంట</small></span></button></nav>
+<div class="note" id="note" role="status" hidden></div>
+<section id="speak" aria-label="Speak"></section><section id="food" aria-label="Cook" hidden></section>
+</main>
+<script src="../devices.js?v=1"></script><script src="speak.js?v=1"></script>
+<script>
+(function () {
+  const $ = i => document.getElementById(i), get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const dark = matchMedia('(prefers-color-scheme:dark)'), theme = () => { document.documentElement.dataset.theme = dark.matches ? 'dark' : 'light'; }; theme(); dark.addEventListener('change', theme);
+  function hello() { const n = new Date(), h = n.getHours(); $('hi').textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; $('day').textContent = n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } hello();
+  let F = null, SP = null;
+  function show(t) { if (t !== 'food') t = 'speak'; document.querySelectorAll('nav button').forEach(b => b.dataset.t === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); $('speak').hidden = t !== 'speak'; $('food').hidden = t !== 'food'; set('sc.tab', t);
+    if (t === 'speak' && !SP) SP = window.SPEAK ? SPEAK.mount($('speak'), { app: 'home', mic: 1 }) : ($('speak').textContent = 'Could not load. Check the internet and open it again.');
+    if (t === 'food') { if (!F) { F = document.createElement('iframe'); F.title = 'What to cook'; F.scrolling = 'no'; F.src = '/mana-illu/food/?view=1&t=' + Date.now(); $('food').append(F); } menu(); } }
+  document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { show(b.dataset.t); scrollTo(0, 0); } });
+  const note = (x, b, f) => { const n = $('note'); n.replaceChildren(); n.hidden = !x; if (!x) return; const p = document.createElement('p'); p.textContent = x; n.append(p); if (b) { const k = document.createElement('button'); k.type = 'button'; k.textContent = b; k.onclick = f; n.append(k); } };
+  let at = 0; async function menu(now) { if (!now && Date.now() - at < 60e3) return; at = Date.now(); const r = await DEV.menu(); if (r && r.gone) { set('gm.menu', '{}'); return; } if (r) { const v = JSON.stringify({ f: r.f, me: r.me }); if (v !== get('gm.menu')) set('gm.menu', v); } }
+  async function link() { const m = /[#&]j=([0-9a-f]{64})/.exec(location.hash); if (!m) return false; history.replaceState(null, '', location.pathname); // one tap, so a preview or a wrong device does not use the link up
+    note('This device will show the family menu, always up to date.', 'Use on this device', async function () { this.disabled = true; this.textContent = 'One moment…'; const r = await DEV.join(m[1], 'G'); if (r && r.t) { note('Done. The family menu is on this device.'); await menu(true); show('food'); setTimeout(() => note(''), 6000); } else if (r && r.no) note('This link was already used, or it is older than two days. Ask for a new one.'); else note('Could not connect. Check the internet.', 'Try again', () => { location.hash = 'j=' + m[1]; }); }); return true; }
+  addEventListener('hashchange', link); link(); show(get('sc.tab') || 'speak'); menu(true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { hello(); menu(); } });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script></body></html>
