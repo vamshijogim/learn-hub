@@ -1,0 +1,187 @@
+{
+ "id": "sap-roles-and-segregation-of-duties-for-a-progra",
+ "track": "sap",
+ "subj": "Program and platform",
+ "title": "Roles and segregation of duties for a program lead",
+ "hook": "How do you prove you did not approve your own purchase order when auditors ask?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business reason",
+   "sub": "",
+   "detail": "Programs fail audit when leads hold conflicting powers. We split duties so one person cannot create and approve payments. This protects company funds and stops internal fraud."
+  },
+  {
+   "id": "s2",
+   "label": "System design",
+   "sub": "",
+   "detail": "SAP S/4HANA uses business roles to block overlapping access. It checks user assignments before letting anyone save a transaction. This stops risky combinations right at the start."
+  },
+  {
+   "id": "s3",
+   "label": "Real risk",
+   "sub": "",
+   "detail": "Consultants often request broad access to fix urgent bugs quickly. If temporary access remains active, auditors flag it as a major violation. Keep support windows short and strictly monitored."
+  },
+  {
+   "id": "s4",
+   "label": "The standard fix",
+   "sub": "",
+   "detail": "Use table AGRUSERS to check who holds specific roles. Clean up assignments before every go live phase to pass compliance checks cleanly and avoid costly project delays."
+  },
+  {
+   "id": "s5",
+   "label": "Your next move",
+   "sub": "",
+   "detail": "Review your program team access list today. Remove any conflicting rights so your platform runs safely under standard audit rules."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Programs fail audit when leads hold conflicting powers. We split duties so one person cannot create and approve payments. This protects company funds and stops internal fraud.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Plan",
+      "Create",
+      "Approve"
+     ],
+     "t": "Process"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP S/4HANA uses business roles to block overlapping access. It checks user assignments before letting anyone save a transaction. This stops risky combinations right at the start.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Buyer",
+       40
+      ],
+      [
+       "Approver",
+       40
+      ]
+     ],
+     "u": "users",
+     "t": "Role Split"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Consultants often request broad access to fix urgent bugs quickly. If temporary access remains active, auditors flag it as a major violation. Keep support windows short and strictly monitored.",
+   "v": [
+    "dots",
+    {
+     "n": 20,
+     "on": 5,
+     "l": "Risky Access"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Use table AGRUSERS to check who holds specific roles. Clean up assignments before every go live phase to pass compliance checks cleanly and avoid costly project delays.",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "l": "Access Matrix"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Review your program team access list today. Remove any conflicting rights so your platform runs safely under standard audit rules.",
+   "v": [
+    "vec",
+    {
+     "a": [
+      [
+       3,
+       0,
+       "Grant"
+      ],
+      [
+       0,
+       4,
+       "Audit"
+      ]
+     ],
+     "sum": "Secure"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why do programs split user roles?",
+   [
+    "To stop one person creating and approving payments",
+    "To make the system run faster",
+    "To reduce license costs"
+   ],
+   0,
+   "Segregation of duties prevents internal fraud"
+  ],
+  [
+   "What happens when temporary access is left active?",
+   [
+    "The system automatically deletes it",
+    "Auditors flag it as a major violation",
+    "Users get a discount"
+   ],
+   1,
+   "Unmonitored access breaks compliance"
+  ],
+  [
+   "Which table helps check user roles?",
+   [
+    "BKPFTAB",
+    "MARADATA",
+    "AGRUSERS"
+   ],
+   2,
+   "AGRUSERS stores user role assignments"
+  ]
+ ],
+ "tip": "Never combine creation and approval rights in one user profile.",
+ "date": "2026-12-26"
+}
