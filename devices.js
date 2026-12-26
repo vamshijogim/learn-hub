@@ -1,6 +1,6 @@
 /* devices.js: the family's device list, the device's side (12/26). Pairs with mana-illu/addons/devices.js (the parent's list) and the dev* functions in the family script.
    A parent makes a link that works once. The device keeps a random token; a removed device learns it the next time it is online.
-   DEV.join(code, app) -> {t, p, a} or {no} ; DEV.ping(app) -> 'ok' | 'gone' | '' ; DEV.self(app, proof) puts a device that was already open on the list ; DEV.menu() -> food choices.
+   DEV.join(code, app) -> {t, p, a} or {no} ; DEV.ping(app) -> 'ok' | 'gone' | '' ; DEV.self(app, proof) puts a device that was already open on the list ; DEV.live() -> true once the family script knows devices ; DEV.menu() -> food choices.
    Before the family script knows these calls, every answer is '' or null and nothing changes. */
 window.DEV = window.DEV || (function () {
   'use strict';
@@ -10,8 +10,9 @@ window.DEV = window.DEV || (function () {
   async function call(fn, a) { var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 20000); try { var r = await (await fetch(EXEC, { method: 'POST', body: JSON.stringify({ fn: fn, k: 'kid-coach-1', a: a }), signal: c.signal })).json(); return r && r.ok || null; } catch (e) { return null; } finally { clearTimeout(t); } }
   var K = function (app) { return 'dev.t.' + app; };
   return { kind: kind, token: function (app) { return get(K(app)); }, forget: function (app) { set(K(app), null); },
-    join: async function (code, app) { if (!/^[0-9a-f]{64}$/.test(code || '')) return { no: 1 }; var r = await call('devJoin', { c: code, a: app, u: kind() }); if (r && r.t) set(K(app), r.t); return r; },
-    self: async function (app, proof) { if (get(K(app))) return true; var r = await call('devSelf', { a: app, pr: proof, u: kind() }); if (r && r.t) set(K(app), r.t); return !!(r && r.t); },
+    join: async function (code, app) { if (!/^[0-9a-f]{64}$/.test(code || '')) return { no: 1 }; var r = await call('devJoin', { c: code, a: app, u: kind(), o: get(K(app)) || '' }); if (r && r.t) set(K(app), r.t); return r; },
+    live: async function () { return !!(await call('devPing', { t: '0' })); },
+    self: async function (app, proof) { var old = get(K(app)), mark = old && old.slice(0, 8) + (proof ? 'p' : 'w'); if (old && get(K(app) + '.p') === mark) return true; var r = await call('devSelf', { a: app, pr: proof || '', u: kind(), o: old || '' }); if (r && r.t) set(K(app) + '.p', r.t.slice(0, 8) + (proof ? 'p' : 'w')); if (r && r.t) set(K(app), r.t); return !!(r && r.t); },
     ping: async function (app) { var t = get(K(app)); if (!t) return ''; var r = await call('devPing', { t: t, u: kind() }); if (r && r.gone) { set(K(app), null); return 'gone'; } if (r && r.no) { set(K(app), null); return ''; } return r && r.ok ? 'ok' : ''; },
     menu: async function () { var t = get(K('G')); if (!t) return null; var r = await call('menu', { t: t }); if (r && r.gone) { set(K('G'), null); return { gone: 1 }; } return r && r.f ? r : null; } };
 })();

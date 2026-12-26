@@ -4,10 +4,12 @@
    3. A parent approves in the family hub: the app key is sealed to that one device (ECDH P-256, HKDF, AES-GCM).
    4. The reply works on that device only. Forwarded to anyone else it is useless.
    A parent's own device opens by itself with approve.enc.json, which only the parent's key can read.
-   Works without any server and without Claude. Guide: mana-illu/AGENTS.md, "Device approval". */
+   5. One-time link (12/26): Dad makes it in Family devices. It works once; the key inside the link never reaches the server (learn-hub/devices.js).
+   6. A device Dad removes locks itself the next time it is online.
+   Steps 1 to 4 work without any server and without Claude. Guide: mana-illu/AGENTS.md, "Device approval". */
 window.GATE = (function () {
   'use strict';
-  var C = null, L = null, D = document.documentElement, SEC = null, KP = null, NOTE = '', isOpen = false, onSecret = null, TE = new TextEncoder();
+  var LINK = '', C = null, L = null, D = document.documentElement, SEC = null, KP = null, NOTE = '', isOpen = false, onSecret = null, TE = new TextEncoder();
   try { L = window.localStorage; L.getItem('x'); } catch (e) { L = null; }
   var get = function (k) { try { return L.getItem(k); } catch (e) { return null; } }, set = function (k, v) { try { if (v == null) L.removeItem(k); else L.setItem(k, v); } catch (e) {} };
   function b64u(u) { var s = ''; u.forEach(function (c) { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
@@ -59,6 +61,23 @@ window.GATE = (function () {
     if (!(await good(s))) return false;
     set('gate.' + C.id, a); SEC = Promise.resolve(s); return s;
   }
+  /* ----- one-time link and the family's device list ----- */
+  var DJ = null; function dev() { return DJ || (DJ = new Promise(function (ok) { if (window.DEV) return ok(window.DEV); var s = document.createElement('script'); s.src = '/learn-hub/devices.js?v=1'; s.onload = function () { ok(window.DEV || null); }; s.onerror = function () { DJ = null; ok(null); }; document.head.append(s); })); }
+  var DX = /[#&]d=([0-9a-f]{64})\.([\w-]{43})(?![\w-])/;
+  async function box(keyTxt, txt, openIt) { var k = await crypto.subtle.importKey('raw', un(keyTxt), 'AES-GCM', false, [openIt ? 'decrypt' : 'encrypt']); if (openIt) { var b = un(txt); return b64u(new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)))); } var iv = crypto.getRandomValues(new Uint8Array(12)); return b64u(cat(iv, new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, un(txt))))); }
+  async function useLink(t) { // returns the app key, or a sentence that says why not
+    var m = DX.exec(t), D = m && await dev(); if (!m) return 'That is not a link from Dad. Copy his whole message.'; if (!D) return 'No internet. Try again.';
+    var kp; try { kp = await pair(true); } catch (e) { return 'This browser cannot keep a key. Turn off private browsing and open the link again.'; }
+    var r = await D.join(m[1], C.id); if (!r) return 'Could not connect. Try again in a minute.'; if (!r.t) return 'This link was already used, or it is older than two days. Ask Dad for a new one.';
+    var s = null; try { s = await box(m[2], r.p, true); } catch (e) {} if (!(await good(s))) { D.forget(C.id); return 'This link is damaged. Ask Dad for a new one.'; }
+    set('gate.' + C.id, await seal(C.id, s, new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey)))); SEC = Promise.resolve(s); return { s: s };
+  }
+  var pinged = 0; async function onList() { // tell the list this device is here; lock when Dad removed it
+    if (!isOpen || Date.now() - pinged < 9e5) return; pinged = Date.now(); if (get('mana.k')) return; // a parent's own device is not on the list
+    var D = await dev(); if (!D) return; var s = await secret(), h = ''; if (s) (await sha(TE.encode('dev|' + s))).forEach(function (c) { h += ('0' + c.toString(16)).slice(-2); });
+    await D.self(C.id, h); if (await D.ping(C.id) !== 'gone') return;
+    set('gate.' + C.id, null); set(C.dev, 'new'); try { await idb('readwrite', function (st) { return st.delete('dev'); }); } catch (e) {} location.reload();
+  }
   function secret() {
     if (!SEC) SEC = (async function () {
       var s = null, a = get('gate.' + C.id);
@@ -84,20 +103,24 @@ window.GATE = (function () {
       try { await navigator.clipboard.writeText(t); } catch (e) { var a = el('textarea', { style: 'position:fixed;top:0;opacity:0' }); a.value = t; document.body.append(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (x) {} a.remove(); if (!ok) { say('Could not copy. Try again.'); return; } }
       ask.textContent = 'Copied. Paste it in a message to Dad';
     }] }, 'Ask Dad');
-    var form = el('form', { on: ['submit', async function (e) { e.preventDefault(); var v = inp.value; if (!v.trim()) { say('Paste the reply first.'); inp.focus(); return; } say('Checking\u2026'); var s = await accept(v); if (s) open(s); else say(why(v)); }] }, [inp, el('button', {}, 'Open')]);
-    var box = el('main', { id: 'gate' }, el('div', {}, [ic, el('h1', {}, 'This app is private'), el('p', {}, 'It opens only on devices Dad has approved. Do it together, with this device in his hand.'),
-      kp ? el('section', {}, [el('h2', {}, '1. Ask'), ask, el('small', { style: 'text-align:center' }, 'Dad checks this code:'), el('span', { class: 'cd', id: 'gateCode' }, cd)]) : null,
-      kp ? el('section', {}, [el('h2', {}, '2. Open his reply on this device'), form, el('small', {}, 'Tap the link in his reply, or copy the whole reply and paste it here.')]) : null,
+    var form = el('form', { on: ['submit', async function (e) { e.preventDefault(); var v = inp.value; if (!v.trim()) { say('Paste the reply first.'); inp.focus(); return; } say('Checking\u2026'); if (DX.test(v)) { var u = await useLink(v); return u.s ? open(u.s) : say(u); } var s = await accept(v); if (s) open(s); else say(why(v)); }] }, [inp, el('button', {}, 'Open')]);
+    if (LINK) { var go = el('button', { type: 'button', id: 'gateGo', on: ['click', async function () { go.disabled = true; go.textContent = 'One moment\u2026'; var u = await useLink(LINK); if (u.s) { LINK = ''; return open(u.s); } go.disabled = false; go.textContent = 'Try again'; say(u); }] }, 'Use on this device');
+      document.body.append(el('main', { id: 'gate' }, el('div', {}, [ic, el('h1', {}, 'Open ' + C.title + ' here?'), el('p', {}, 'Dad\u2019s link works once. Use it only on your own phone or laptop.'), go, el('p', { class: 'm', id: 'gateMsg', role: 'status' }, '')]))); D.classList.add('gated', 'gateup'); scrollTo(0, 0); return; }
+    var box = el('main', { id: 'gate' }, el('div', {}, [ic, el('h1', {}, 'This app is private'), el('p', {}, 'It opens only on devices Dad has approved. '),
+      kp ? el('section', { id: 'gateOld' }, [el('h2', {}, '1. Ask'), ask, el('small', { style: 'text-align:center' }, 'Dad checks this code:'), el('span', { class: 'cd', id: 'gateCode' }, cd)]) : null,
+      kp ? el('section', {}, [el('h2', { id: 'gateH2' }, '2. Open his reply on this device'), form, el('small', { id: 'gateS2' }, 'Tap the link in his reply, or copy the whole reply and paste it here.')]) : null,
       el('p', { class: 'm', id: 'gateMsg', role: 'status' }, kp ? NOTE : 'This browser cannot keep a key. Turn off private browsing and open the page again.'),
       isOpen ? el('button', { type: 'button', class: 'q', id: 'gateBack', on: ['click', function () { hide(); }] }, 'Not now') : null]));
     document.body.append(box); D.classList.add('gated', 'gateup'); scrollTo(0, 0);
+    var Q = await dev(); if (Q && box.isConnected && await Q.live()) { var g = function (i) { return document.getElementById(i); }; if (g('gateOld')) g('gateOld').remove(); if (g('gateH2')) g('gateH2').textContent = 'Have a link from Dad?'; if (g('gateIn')) { g('gateIn').placeholder = 'Paste the link here'; g('gateIn').setAttribute('aria-label', 'Link from Dad'); } if (g('gateS2')) g('gateS2').textContent = 'Tap it on this device, or copy his whole message and paste it here. Each link works once.'; } // with the device list there is nothing to ask
   }
   function why(t) { if (RX(t)) return 'This reply is for a different device or browser. On an iPhone, the Home Screen icon and Safari count as two: ask from the one you want to use.'; if (/[#&]k(=|%3D)/i.test(t)) return 'That old link no longer works. Tap Ask Dad.'; return 'That is not a reply from Dad. Copy his whole message.'; }
   function hide() { D.classList.remove('gated', 'gateup'); var g = document.getElementById('gate'); if (g) g.remove(); }
-  function shell() { isOpen = true; set(C.dev, 'ok'); document.title = C.title; hide(); }
+  function shell() { isOpen = true; setTimeout(onList, 4000); set(C.dev, 'ok'); document.title = C.title; hide(); }
   function open(s) { NOTE = ''; shell(); if (s && onSecret) onSecret(s); }
   async function fromLink() { // returns true when the address held something for us
     var h = ''; try { h = decodeURIComponent(location.hash || ''); } catch (e) { h = location.hash || ''; }
+    if (DX.test(h)) { LINK = h; try { history.replaceState(null, '', location.pathname); } catch (e) {} if (isOpen && await secret()) { LINK = ''; return true; } page(); return true; } // waits for one tap, so a preview or the wrong browser does not use it up
     if (!/[#&][ak]=/.test(h)) return false;
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     var s = /[#&]a=/.test(h) ? await accept(h) : null; if (s) { open(s); return true; }
@@ -105,13 +128,13 @@ window.GATE = (function () {
   }
   function init(c) {
     C = c; var st = el('style'); st.textContent = CSS; document.head.append(st);
-    addEventListener('hashchange', async function () { if (/[#&][ak]=/.test(location.hash) && !(await fromLink()) && NOTE && !(await secret())) page(); });
+    addEventListener('hashchange', async function () { if (/[#&][akd]=/.test(location.hash) && !(await fromLink()) && NOTE && !(await secret())) page(); });
     if (!get(c.dev)) set(c.dev, c.inUse && c.inUse(get) ? 'ok' : 'new'); // decided once, before the app saves anything
     if (get(c.dev) === 'ok') shell(); else D.classList.add('gated');
     READY = (async function () { if (await fromLink()) return; var s = await secret(); if (s) { if (!isOpen) open(null); } else if (!isOpen || NOTE) page(); })();
   }
   var READY = null;
-  return { init: init, seal: seal, code: code, un: un, parent: parent,
+  return { init: init, box: box, sha: sha, b64u: b64u, seal: seal, code: code, un: un, parent: parent,
     secret: async function () { await READY; return secret(); }, onSecret: function (f) { onSecret = f; }, show: function () { NOTE = ''; page(); },
     forget: function () { set('gate.' + C.id, null); SEC = null; } };
 })();
