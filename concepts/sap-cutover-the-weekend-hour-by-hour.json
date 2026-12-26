@@ -1,0 +1,180 @@
+{
+ "id": "sap-cutover-the-weekend-hour-by-hour",
+ "track": "sap",
+ "subj": "Program and platform",
+ "title": "Cutover: the weekend, hour by hour",
+ "hook": "Why does a forty hour cutover window fail when every technical script runs clean during testing?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business impact",
+   "sub": "",
+   "detail": "You manage programs because stakeholders care about zero stockouts on Monday morning. If data lags, trucks stay parked and revenue stops immediately."
+  },
+  {
+   "id": "s2",
+   "label": "System design",
+   "sub": "",
+   "detail": "SAP S/4HANA handles this through Universal Journal tables like ACDOCA, merging finance and controlling into one fast line to cut posting time in half."
+  },
+  {
+   "id": "s3",
+   "label": "Common failure",
+   "sub": "",
+   "detail": "Projects fail because teams test with tiny data slices. On the real weekend, master data locks and custom batch jobs time out under full load."
+  },
+  {
+   "id": "s4",
+   "label": "Tooling check",
+   "sub": "",
+   "detail": "Always verify your migration objects using the SAP S/4HANA Migration Cockpit to check dependencies before the actual weekend clock starts ticking down."
+  },
+  {
+   "id": "s5",
+   "label": "Final control",
+   "sub": "",
+   "detail": "Measure success by business readiness, not technical completion. Keep your core leads in the room until the final sign off is signed."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "You manage programs because stakeholders care about zero stockouts on Monday morning. If data lags, trucks stay parked and revenue stops immediately.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Orders",
+       10
+      ],
+      [
+       "Revenue",
+       100
+      ]
+     ],
+     "u": "USD",
+     "t": "Monday risk"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP S/4HANA handles this through Universal Journal tables like ACDOCA, merging finance and controlling into one fast line to cut posting time in half.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Legacy DB",
+      "ACDOCA",
+      "Fast Post"
+     ],
+     "t": "S/4HANA speed"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Projects fail because teams test with tiny data slices. On the real weekend, master data locks and custom batch jobs time out under full load.",
+   "v": [
+    "move",
+    {
+     "k": "fall",
+     "t": "Batch timeout"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Always verify your migration objects using the SAP S/4HANA Migration Cockpit to check dependencies before the actual weekend clock starts ticking down.",
+   "v": [
+    "time",
+    {
+     "e": [
+      [
+       "Friday",
+       "Lock"
+      ],
+      [
+       "Saturday",
+       "Load"
+      ],
+      [
+       "Sunday",
+       "Check"
+      ]
+     ],
+     "t": "Weekend hours"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Measure success by business readiness, not technical completion. Keep your core leads in the room until the final sign off is signed.",
+   "v": [
+    "dots",
+    {
+     "n": 10,
+     "on": 10,
+     "l": "Ready teams"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why do cutovers usually fail in large programs?",
+   [
+    "Data volumes are too large for test assumptions",
+    "SAP code has built in bugs",
+    "Consultants forget their passwords"
+   ],
+   0,
+   "Testing with small samples hides real performance limits."
+  ],
+  [
+   "What is the main business goal of a clean cutover?",
+   [
+    "Finishing work before midnight",
+    "Preventing stockouts on Monday morning",
+    "Impressing the steering committee"
+   ],
+   1,
+   "Operations must resume without stopping customer shipments."
+  ],
+  [
+   "Which table unifies finance and controlling in S/4HANA?",
+   [
+    "BKPF",
+    "MARA",
+    "ACDOCA"
+   ],
+   2,
+   "ACDOCA is the central Universal Journal table."
+  ]
+ ],
+ "tip": "Test your migration jobs with full volume before the weekend arrives.",
+ "date": "2026-12-26"
+}

@@ -1,0 +1,190 @@
+{
+ "id": "sap-promotions-one-plan-many-systems",
+ "track": "sap",
+ "subj": "Store delivery and retail",
+ "title": "Promotions: one plan, many systems",
+ "hook": "Why do store cash registers sometimes charge full price when headquarters runs a sale?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The business reason",
+   "sub": "",
+   "detail": "Programs fail when headquarters plans a discount but local stores do not know it. We must send the exact same sale price to every cash register at once."
+  },
+  {
+   "id": "s2",
+   "label": "How SAP handles it",
+   "sub": "",
+   "detail": "SAP S/4HANA keeps one central pricing record. When you run transaction WAK1 to create a promotion, the system shares those dates and prices with all connected stores."
+  },
+  {
+   "id": "s3",
+   "label": "What goes wrong",
+   "sub": "",
+   "detail": "Teams often skip testing store receiving. The price arrives late because network batches stop halfway. The register reads old data and customers pay too much."
+  },
+  {
+   "id": "s4",
+   "label": "The fix",
+   "sub": "",
+   "detail": "Always check the condition records in table KONH. Make sure your promotion validity periods match local store opening hours before you activate the program."
+  },
+  {
+   "id": "s5",
+   "label": "Program result",
+   "sub": "",
+   "detail": "When your master data flows without breaks, every shopper gets the right discount. Your retail program runs smooth and builds strong trust with buyers every single day."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Programs fail when headquarters plans a discount but local stores do not know it. We must send the exact same sale price to every cash register at once.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Plan sale",
+      "Send data",
+      "Charge right"
+     ],
+     "t": "Goal"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP S/4HANA keeps one central pricing record. When you run transaction WAK1 to create a promotion, the system shares those dates and prices with all connected stores.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "HQ Plan",
+       100
+      ],
+      [
+       "Stores",
+       100
+      ]
+     ],
+     "u": "%",
+     "t": "Sync"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Teams often skip testing store receiving. The price arrives late because network batches stop halfway. The register reads old data and customers pay too much.",
+   "v": [
+    "vec",
+    {
+     "a": [
+      [
+       3,
+       0,
+       "HQ send"
+      ],
+      [
+       0,
+       -3,
+       "Delay"
+      ]
+     ],
+     "sum": "Error"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Always check the condition records in table KONH. Make sure your promotion validity periods match local store opening hours before you activate the program.",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       "KONH",
+       "Table"
+      ],
+      [
+       "Valid",
+       "Check"
+      ]
+     ],
+     "l": "Data"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "When your master data flows without breaks, every shopper gets the right discount. Your retail program runs smooth and builds strong trust with buyers every single day.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Plan",
+      "Sync",
+      "Trust"
+     ],
+     "t": "Cycle"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Which transaction creates a promotion in SAP?",
+   [
+    "WAK1",
+    "MM01",
+    "VA01"
+   ],
+   0,
+   "WAK1 is the standard transaction for retail promotions."
+  ],
+  [
+   "Which table holds condition header data?",
+   [
+    "MARA",
+    "KONH",
+    "KNA1"
+   ],
+   1,
+   "KONH stores condition header records for pricing."
+  ],
+  [
+   "What causes the discount error in stores?",
+   [
+    "Fast printers",
+    "New cashiers",
+    "Late batch updates"
+   ],
+   2,
+   "Network delays stop prices from reaching registers on time."
+  ]
+ ],
+ "tip": "Keep central pricing and store systems synchronized so customers always pay the correct sale price.",
+ "date": "2026-12-26"
+}

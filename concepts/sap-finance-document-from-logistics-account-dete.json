@@ -1,0 +1,186 @@
+{
+ "id": "sap-finance-document-from-logistics-account-dete",
+ "track": "sap",
+ "subj": "Data and integration",
+ "title": "Finance document from logistics: account determination",
+ "hook": "Why do your finance colleagues often complain that the logistics team is posting costs to the wrong general ledger accounts?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business Need",
+   "sub": "",
+   "detail": "Every goods movement must record a financial value. We need a consistent way to translate physical inventory changes into accounting entries so that our balance sheets always reflect the true cost of our materials."
+  },
+  {
+   "id": "s2",
+   "label": "SAP Logic",
+   "sub": "",
+   "detail": "SAP uses transaction OBYC to map inventory events to accounts. It uses valuation classes from the material master and movement types to find the right GL account. This ensures that every movement hits the correct ledger."
+  },
+  {
+   "id": "s3",
+   "label": "Common Errors",
+   "sub": "",
+   "detail": "Problems occur when the valuation class in the material master does not match the expected configuration. When the system cannot find a valid account string, the posting fails, causing a bottleneck in the logistics process."
+  },
+  {
+   "id": "s4",
+   "label": "Language",
+   "sub": "",
+   "detail": "Learn the German term Kontenfindung, which means account determination. Pronounce it as KON ten fin dung. It is the core concept for how SAP bridges the gap between warehouse operations and financial reporting."
+  },
+  {
+   "id": "s5",
+   "label": "The Fix",
+   "sub": "",
+   "detail": "Always check your valuation grouping code and account modifiers. If a posting fails, use the simulation tool in OBYC to see which key the system is trying to use. This saves hours of manual reconciliation work."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Every goods movement must record a financial value. We need a consistent way to translate physical inventory changes into accounting entries so that our balance sheets always reflect the true cost of our materials.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Goods Issue",
+      "Cost Logic",
+      "GL Entry"
+     ],
+     "t": "Value Flow"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP uses transaction OBYC to map inventory events to accounts. It uses valuation classes from the material master and movement types to find the right GL account. This ensures that every movement hits the correct ledger.",
+   "v": [
+    "tree",
+    {
+     "r": "Event",
+     "b": [
+      [
+       "Material",
+       "Class",
+       [
+        [
+         "",
+         "Account"
+        ]
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Problems occur when the valuation class in the material master does not match the expected configuration. When the system cannot find a valid account string, the posting fails, causing a bottleneck in the logistics process.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Correct",
+       80
+      ],
+      [
+       "Missing",
+       20
+      ]
+     ],
+     "u": "%",
+     "t": "Mapping Success"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Learn the German term Kontenfindung, which means account determination. Pronounce it as KON ten fin dung. It is the core concept for how SAP bridges the gap between warehouse operations and financial reporting.",
+   "v": [
+    "words",
+    {
+     "e": "📖",
+     "w": [
+      "Konten",
+      "Findung",
+      "Account Finding"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Always check your valuation grouping code and account modifiers. If a posting fails, use the simulation tool in OBYC to see which key the system is trying to use. This saves hours of manual reconciliation work.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Event + Class",
+      "Resulting GL",
+      "Balanced Book"
+     ],
+     "t": "Mapping Logic",
+     "plain": 1
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Which transaction is used for account determination?",
+   [
+    "OBYC",
+    "MM01",
+    "FS00"
+   ],
+   0,
+   "OBYC is the standard configuration transaction for logistics account mapping."
+  ],
+  [
+   "What triggers the account determination process?",
+   [
+    "User login",
+    "Material movement",
+    "Vendor invoice"
+   ],
+   1,
+   "Account determination occurs when inventory values change during a movement."
+  ],
+  [
+   "What does Kontenfindung mean?",
+   [
+    "Material valuation",
+    "Warehouse layout",
+    "Account determination"
+   ],
+   2,
+   "Kontenfindung translates directly to the process of finding the right account."
+  ]
+ ],
+ "tip": "Configuration errors in OBYC are the most frequent cause of stuck logistics documents.",
+ "date": "2026-12-26"
+}
