@@ -1,0 +1,172 @@
+{
+ "id": "sap-peak-season-volume-tests-that-tell-the-truth",
+ "track": "sap",
+ "subj": "Store delivery and retail",
+ "title": "Peak season: volume tests that tell the truth",
+ "hook": "Why do your retail stores fail to process holiday stock when the system worked perfectly in the test environment?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The Business Need",
+   "sub": "",
+   "detail": "Retailers must ensure that store delivery processes handle massive volume spikes during peak season. If the system slows down, shelves stay empty, and customers leave. You need to prove the system can handle the peak load before it arrives."
+  },
+  {
+   "id": "s2",
+   "label": "SAP S/4HANA Logic",
+   "sub": "",
+   "detail": "SAP handles this through the delivery creation process. The system uses the table LIPS to store delivery item data. When you create a delivery, the system checks stock and updates these records. High volume means high contention on these specific database tables."
+  },
+  {
+   "id": "s3",
+   "label": "The Common Failure",
+   "sub": "",
+   "detail": "Projects often fail because tests use static data sets that do not reflect real concurrency. If you test with one user instead of one thousand, you miss lock contention issues. Your volume test must mimic the actual number of concurrent users."
+  },
+  {
+   "id": "s4",
+   "label": "The Technical Gap",
+   "sub": "",
+   "detail": "Look at the transaction VL01N. It triggers many background checks. System latency under load typically follows an exponential queuing model, where wait times increase sharply as concurrent user sessions saturate the available database resources."
+  },
+  {
+   "id": "s5",
+   "label": "Language Lesson",
+   "sub": "",
+   "detail": "In German, we call this Spitzenlast, meaning peak load. Say it like this: Shpit-zen-last. Spitzen means peak or top, and Last means load. Knowing this term helps when you talk to SAP support about performance bottlenecks in your system."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Retailers must ensure that store delivery processes handle massive volume spikes during peak season. If the system slows down, shelves stay empty, and customers leave. You need to prove the system can handle the peak load before it arrives.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Peak Demand",
+      "System Stress",
+      "Stock Availability"
+     ],
+     "t": "The Business Goal"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP handles this through the delivery creation process. The system uses the table LIPS to store delivery item data. When you create a delivery, the system checks stock and updates these records. High volume means high contention on these specific database tables.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Normal Load",
+       20
+      ],
+      [
+       "Peak Load",
+       90
+      ]
+     ],
+     "u": "%",
+     "t": "Table Contention"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Projects often fail because tests use static data sets that do not reflect real concurrency. If you test with one user instead of one thousand, you miss lock contention issues. Your volume test must mimic the actual number of concurrent users.",
+   "v": [
+    "dots",
+    {
+     "n": 100,
+     "on": 85,
+     "l": "Concurrent Users"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Look at the transaction VL01N. It triggers many background checks. System latency under load typically follows an exponential queuing model, where wait times increase sharply as concurrent user sessions saturate the available database resources.",
+   "v": [
+    "move",
+    {
+     "k": "line",
+     "t": "Latency Growth"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "In German, we call this Spitzenlast, meaning peak load. Say it like this: Shpit-zen-last. Spitzen means peak or top, and Last means load. Knowing this term helps when you talk to SAP support about performance bottlenecks in your system.",
+   "v": [
+    "words",
+    {
+     "e": "📈",
+     "w": [
+      "Spitzen",
+      "Peak",
+      "Last",
+      "Load"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why is testing with a single user insufficient?",
+   [
+    "It fails to simulate database lock contention.",
+    "It is too expensive to run.",
+    "The system does not support single users."
+   ],
+   0,
+   "Concurrency is the main cause of performance issues under load."
+  ],
+  [
+   "What does the German word Last mean?",
+   [
+    "Peak",
+    "Load",
+    "Speed"
+   ],
+   1,
+   "Last is the standard German word for load or burden."
+  ],
+  [
+   "Which table stores delivery item data in SAP?",
+   [
+    "MARA",
+    "EKKO",
+    "LIPS"
+   ],
+   2,
+   "LIPS is the standard table for delivery item data."
+  ]
+ ],
+ "tip": "Always test with the actual number of concurrent users to reveal hidden database bottlenecks.",
+ "date": "2026-12-26"
+}

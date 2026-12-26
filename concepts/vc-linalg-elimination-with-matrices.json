@@ -1,0 +1,177 @@
+{
+ "id": "vc-linalg-elimination-with-matrices",
+ "track": "cls",
+ "subj": "Linear Algebra",
+ "title": "Elimination with Matrices",
+ "hook": "How can we solve a system of equations without getting lost in the variables?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The System",
+   "sub": "",
+   "detail": "Imagine you have two equations, x plus y equals three and two x plus four y equals ten. We keep the variables to track the relationships, but they often clutter our view when we just need the final values."
+  },
+  {
+   "id": "s2",
+   "label": "The Matrix",
+   "sub": "",
+   "detail": "We strip away the x and y to create a matrix. This is simply a grid of numbers. It holds the same information but lets us focus purely on the arithmetic of the coefficients instead of the labels."
+  },
+  {
+   "id": "s3",
+   "label": "Elimination",
+   "sub": "",
+   "detail": "To solve this, we want a zero in the bottom left corner. We subtract twice the first row from the second row. This operation transforms the second row into zero, two, and four, simplifying our path to the answer."
+  },
+  {
+   "id": "s4",
+   "label": "Back Substitution",
+   "sub": "",
+   "detail": "Now we see that two y equals four, so y must be two. We call this back substitution. We use the result from the bottom row to find the value of the variable in the row above it."
+  },
+  {
+   "id": "s5",
+   "label": "Final Result",
+   "sub": "",
+   "detail": "With y equal to two, we see that x plus two equals three, meaning x is one. We have transformed the system into a simple state where the answers are clear. This is the power of organized elimination."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Imagine you have two equations, x plus y equals three and two x plus four y equals ten. We keep the variables to track the relationships, but they often clutter our view when we just need the final values.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "x + y = 3",
+      "2x + 4y = 10"
+     ],
+     "t": "System"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "We strip away the x and y to create a matrix. This is simply a grid of numbers. It holds the same information but lets us focus purely on the arithmetic of the coefficients instead of the labels.",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       1,
+       1,
+       3
+      ],
+      [
+       2,
+       4,
+       10
+      ]
+     ],
+     "l": "Augmented Matrix"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "To solve this, we want a zero in the bottom left corner. We subtract twice the first row from the second row. This operation transforms the second row into zero, two, and four, simplifying our path to the answer.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "1x + 1y = 3",
+      "0x + 2y = 4"
+     ],
+     "t": "Elimination"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Now we see that two y equals four, so y must be two. We call this back substitution. We use the result from the bottom row to find the value of the variable in the row above it.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "2y = 4",
+      "y = 2",
+      "x + 2 = 3"
+     ],
+     "t": "Solving"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "With y equal to two, we see that x plus two equals three, meaning x is one. We have transformed the system into a simple state where the answers are clear. This is the power of organized elimination.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "x = 1",
+      "y = 2"
+     ],
+     "t": "Solution",
+     "plain": 1
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why do we use a matrix for systems?",
+   [
+    "To focus on the numbers rather than the variables.",
+    "To make the math harder to calculate.",
+    "To change the result of the equations."
+   ],
+   0,
+   "Matrices isolate coefficients to simplify the arithmetic process."
+  ],
+  [
+   "What is the goal of elimination?",
+   [
+    "To add more variables.",
+    "To create zeros in the matrix.",
+    "To graph the lines."
+   ],
+   1,
+   "Zeros remove variables, allowing us to solve equations one by one."
+  ],
+  [
+   "What is back substitution?",
+   [
+    "Starting from the top row.",
+    "Adding all rows together.",
+    "Using a found value to solve for the previous variable."
+   ],
+   2,
+   "It works upward from the simplest equation to the most complex."
+  ]
+ ],
+ "tip": "Elimination turns a complex system into a simple sequence of steps.",
+ "date": "2026-12-26"
+}

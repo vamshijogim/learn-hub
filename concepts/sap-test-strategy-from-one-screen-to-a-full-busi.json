@@ -1,0 +1,176 @@
+{
+ "id": "sap-test-strategy-from-one-screen-to-a-full-busi",
+ "track": "sap",
+ "subj": "Program and platform",
+ "title": "Test strategy: from one screen to a full business day",
+ "hook": "Why does a perfect transaction fail when you run it for eight hours?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The Business Need",
+   "sub": "",
+   "detail": "Business processes rely on data volume over time. A single order works fine, but a full day of activity creates locking issues and memory pressure. You must test the endurance of the system to ensure stability."
+  },
+  {
+   "id": "s2",
+   "label": "SAP S/4HANA View",
+   "sub": "",
+   "detail": "SAP uses the HANA in memory engine to handle massive throughput. The system processes data in parallel threads. You need to verify that your custom code does not block these threads during high volume operations."
+  },
+  {
+   "id": "s3",
+   "label": "Common Failures",
+   "sub": "",
+   "detail": "Projects often fail because testers only use single records. They miss database locks or buffer overflows that only appear after thousands of entries. This causes the system to hang during actual production peak hours."
+  },
+  {
+   "id": "s4",
+   "label": "Technical Check",
+   "sub": "",
+   "detail": "Use transaction ST05 to trace your SQL statements. Look for long running selects that do not use primary keys. If your trace shows high execution times, your system may become unresponsive under a full day of heavy load."
+  },
+  {
+   "id": "s5",
+   "label": "Strategy Shift",
+   "sub": "",
+   "detail": "Move from testing single screens to simulating a full business day. Create scripts that run thousands of transactions in a loop. This reveals how the platform handles resource cleanup and memory management over time."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Business processes rely on data volume over time. A single order works fine, but a full day of activity creates locking issues and memory pressure. You must test the endurance of the system to ensure stability.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Single Task",
+      "Data Volume",
+      "System Load"
+     ],
+     "t": "Process Growth"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP uses the HANA in memory engine to handle massive throughput. The system processes data in parallel threads. You need to verify that your custom code does not block these threads during high volume operations.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Read",
+       40
+      ],
+      [
+       "Write",
+       60
+      ]
+     ],
+     "u": "%",
+     "t": "System Usage"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Projects often fail because testers only use single records. They miss database locks or buffer overflows that only appear after thousands of entries. This causes the system to hang during actual production peak hours.",
+   "v": [
+    "dots",
+    {
+     "n": 20,
+     "on": 18,
+     "l": "Hidden Errors"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Use transaction ST05 to trace your SQL statements. Look for long running selects that do not use primary keys. If your trace shows high execution times, your system may become unresponsive under a full day of heavy load.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Trace SQL",
+      "Check Keys",
+      "Find Bottleneck"
+     ],
+     "t": "ST05 Analysis",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Move from testing single screens to simulating a full business day. Create scripts that run thousands of transactions in a loop. This reveals how the platform handles resource cleanup and memory management over time.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Script",
+      "Execute",
+      "Analyze"
+     ],
+     "t": "Test Cycle"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why is volume testing necessary?",
+   [
+    "To find memory and lock issues.",
+    "To check user interface colors.",
+    "To verify database backup speed."
+   ],
+   0,
+   "Volume testing exposes resource constraints that appear only under load."
+  ],
+  [
+   "What does transaction ST05 show?",
+   [
+    "User password history.",
+    "SQL trace and execution time.",
+    "System hardware temperature."
+   ],
+   1,
+   "ST05 is the standard tool for tracing database performance."
+  ],
+  [
+   "What is a major testing mistake?",
+   [
+    "Using too much memory.",
+    "Running tests too often.",
+    "Only testing single records."
+   ],
+   2,
+   "Testing only one record ignores the impact of data accumulation."
+  ]
+ ],
+ "tip": "Test for volume and time, not just for function.",
+ "date": "2026-12-26"
+}
