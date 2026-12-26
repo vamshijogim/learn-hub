@@ -81,6 +81,15 @@ async function resolve(ch) {
   return ch;
 }
 
+// Videos of a channel page in YouTube's old and new page layout; '3 days ago' becomes a day.
+const agoDay = t => { const m = /(\d+) (minute|hour|day|week|month|year)s? ago/.exec(t || ''); return m ? new Date(Date.now() - m[1] * { minute: 0, hour: 0, day: 1, week: 7, month: 30, year: 365 }[m[2]] * 864e5).toISOString().slice(0, 10) : ''; };
+export function listed(h) {
+  const m = /var ytInitialData = (\{[\s\S]*?\});<\/script>/.exec(h || ''), out = new Map(); if (!m) return []; let j; try { j = JSON.parse(m[1]); } catch (e) { return []; }
+  const put = (id, title, date) => { if (/^[\w-]{11}$/.test(id || '') && title && !out.has(id)) out.set(id, { id, title: s(title, 140), date, desc: '' }); };
+  (function walk(o) { if (!o || typeof o !== 'object') return; if (o.contentId && o.metadata?.lockupMetadataViewModel) { const q = o.metadata.lockupMetadataViewModel; put(o.contentId, q.title?.content, agoDay(JSON.stringify(q.metadata || ''))); } if (o.videoId && o.title && o.thumbnail) put(o.videoId, o.title.simpleText || (o.title.runs || []).map(r => r.text).join(''), agoDay(o.publishedTimeText?.simpleText)); for (const k in o) walk(o[k]); })(j);
+  return [...out.values()];
+}
+
 async function feed(ch) {
   const out = [];
   if (!ch.id) return out;
@@ -96,7 +105,7 @@ async function feed(ch) {
   try {   // older videos: the channel's video page (no Shorts there)
     const h = await (await fetch(`https://www.youtube.com/channel/${ch.id}/videos`, { headers: UA })).text();
     const seen = new Set(out.map(v => v.id));
-    for (const m of h.matchAll(/"videoId":"([\w-]{11})"[\s\S]{0,400}?"title":\{"runs":\[\{"text":"([^"]{1,160})"/g)) if (!seen.has(m[1])) { seen.add(m[1]); out.push({ id: m[1], title: s(m[2], 140), date: '', desc: '' }); }
+    for (const v of listed(h)) if (!seen.has(v.id)) { seen.add(v.id); out.push(v); } // with a day, so new videos are found even when the feed is down (12/26)
   } catch (e) { console.log('channel page failed', ch.name, e.message); }
   return out;
 }

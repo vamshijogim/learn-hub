@@ -1,5 +1,5 @@
 """Brands Bobby Parrish (FlavCity, the Bobby Approved app) names in his own store videos, so the shopping lists stay fresh. Free Gemini key, no Claude.
-Gemini is given the public video link itself (as in watch_video.py). At most 3 store videos a run. Result: follow/bobby.json, read by mana-illu/addons/brands.js.
+Gemini is given the public video link itself (as in watch_video.py). At most 6 store videos a run. Result: follow/bobby.json, read by mana-illu/addons/brands.js.
 Only what the film says or shows: item from our own list, brand, size, price. Public repo: nothing personal. Test: --test"""
 import datetime as dt, html, json, os, re, sys, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import model_auto
@@ -93,7 +93,7 @@ def main():
     D['last'] = {'on': dt.date.today().isoformat(), 'feed': len(F), 'store': len(new), 'look': len(V), 'why': WHY, 'titles': [x[1] for x in F][:15]}   # so a chat can see why a day brought nothing
     n = 0; floor = (dt.date.today() - dt.timedelta(days=400)).isoformat()
     for v, t, day in V:
-        if n >= 3: break
+        if n >= 6: break
         old = D['done'].get(v, {})
         if day < floor or 'n' in old or old.get('tries', 0) >= 4: continue
         n += 1; o, why = watch(v)
