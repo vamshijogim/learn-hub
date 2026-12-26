@@ -1,5 +1,5 @@
 /* Gunateja's app without internet: newest file first, the last good copy when offline. Voices are kept once played. */
-const C = 'gunateja-3', CORE = ['./', '../speak/speak.js?v=2', '../devices.js?v=3', '../notes.js?v=1', '../books/books.js?v=2', '../books/lines.json', '../books/voice/index.json', '../speak/lines.json', '../speak/voice/index.json', 'manifest.webmanifest'];
+const C = 'gunateja-4', CORE = ['./', '../speak/speak.js?v=2', '../devices.js?v=3', '../notes.js?v=1', '../life.js?v=1', '../books/books.js?v=2', '../books/lines.json', '../books/voice/index.json', '../speak/lines.json', '../speak/voice/index.json', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => /^(gunateja|speak)-/.test(x) && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
