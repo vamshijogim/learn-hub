@@ -65,6 +65,7 @@ def main():
     try: F = feed()
     except Exception as e: print('feed not read', type(e).__name__); F = []
     new = [x for x in F if store(x[1])]; V = new + older({x[0] for x in F} | set(D['done'])); print(len(F), 'in the feed,', len(new), 'about one store,', len(V), 'to look at')
+    D['last'] = {'on': dt.date.today().isoformat(), 'feed': len(F), 'store': len(new), 'look': len(V), 'titles': [x[1] for x in F][:15]}   # so a chat can see why a day brought nothing
     n = 0; floor = (dt.date.today() - dt.timedelta(days=400)).isoformat()
     for v, t, day in V:
         if n >= 3: break
