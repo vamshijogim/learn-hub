@@ -1,5 +1,5 @@
 /* Speak and Cook without internet: newest file first, the last good copy when offline. Voices are kept once played. */
-const C = 'speak-1', CORE = ['./', 'speak.js?v=1', '../devices.js?v=1', 'lines.json', 'voice/index.json', 'manifest.webmanifest'];
+const C = 'speak-2', CORE = ['./', 'speak.js?v=2', '../devices.js?v=2', 'lines.json', 'voice/index.json', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => /^speak-/.test(x) && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;

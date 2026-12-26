@@ -62,7 +62,7 @@ window.GATE = (function () {
     set('gate.' + C.id, a); SEC = Promise.resolve(s); return s;
   }
   /* ----- one-time link and the family's device list ----- */
-  var DJ = null; function dev() { return DJ || (DJ = new Promise(function (ok) { if (window.DEV) return ok(window.DEV); var s = document.createElement('script'); s.src = '/learn-hub/devices.js?v=1'; s.onload = function () { ok(window.DEV || null); }; s.onerror = function () { DJ = null; ok(null); }; document.head.append(s); })); }
+  var DJ = null; function dev() { return DJ || (DJ = new Promise(function (ok) { if (window.DEV) return ok(window.DEV); var s = document.createElement('script'); s.src = '/learn-hub/devices.js?v=2'; s.onload = function () { ok(window.DEV || null); }; s.onerror = function () { DJ = null; ok(null); }; document.head.append(s); })); }
   var DX = /[#&]d=([0-9a-f]{64})\.([\w-]{43})(?![\w-])/;
   async function box(keyTxt, txt, openIt) { var k = await crypto.subtle.importKey('raw', un(keyTxt), 'AES-GCM', false, [openIt ? 'decrypt' : 'encrypt']); if (openIt) { var b = un(txt); return b64u(new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)))); } var iv = crypto.getRandomValues(new Uint8Array(12)); return b64u(cat(iv, new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, un(txt))))); }
   async function useLink(t) { // returns the app key, or a sentence that says why not
