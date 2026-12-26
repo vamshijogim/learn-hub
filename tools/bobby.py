@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import model_aut
 P, CH = 'follow/bobby.json', 'UCnq1w-56tAvMdDup-CL6Vtg'
 KEY, BASE = os.environ.get('GEMINI_API_KEY', ''), 'https://generativelanguage.googleapis.com/v1beta/models'
 MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-flash-lite']
-UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9'}
+UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9', 'Cookie': 'SOCS=CAI; CONSENT=YES+1'}; WHY = []   # the same reader headers as follow.py
 STORES = {'costco': r'costco', 'aldi': r'aldi', 'walmart': r'wal-?mart', 'tj': r'trader joe', 'whole': r'whole foods', 'target': r'\btarget\b', 'kroger': r'kroger', 'heb': r'\bh-?e-?b\b', 'sams': r"sam'?s club", 'sprouts': r'\bsprouts\b(?! off)'}
 ITEMS = ['Olive oil', 'Avocado oil', 'Ghee', 'Butter', 'Eggs', 'Greek yogurt', 'Buttermilk', 'Milk', 'Paneer', 'Cheese', 'Tofu', 'Oats', 'Rice', 'Bread', 'Tortillas', 'Pasta sauce', 'Beans', 'Lentils', 'Green peas', 'Mixed vegetables', 'Blueberries', 'Chicken breast', 'Fish', 'Peanut butter', 'Nuts', 'Honey', 'Vinegar', 'Whey', 'Salt', 'Spices', 'Coffee', 'Tea', 'Snacks', 'Dark chocolate']
 def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30).read().decode('utf8', 'ignore')
@@ -23,8 +23,9 @@ def older(have):
     """store videos from the channel's own page; the day comes from each video's page"""
     o = []
     try: h = get(f'https://www.youtube.com/channel/{CH}/videos')
-    except Exception as e: print('channel page not read', type(e).__name__); return o
-    for i, t in dict(re.findall(r'"videoId":"([\w-]{11})"[\s\S]{0,400}?"title":\{"runs":\[\{"text":"([^"]{1,160})"', h)).items():
+    except Exception as e: WHY.append(f'channel page {type(e).__name__} {getattr(e, "code", "")}'); return o
+    L = dict(re.findall(r'"videoId":"([\w-]{11})"[\s\S]{0,400}?"title":\{"runs":\[\{"text":"([^"]{1,160})"', h)); WHY.append(f'channel page: {len(h)} letters, {len(L)} videos')
+    for i, t in L.items():
         if i in have or not store(t) or len(o) >= 4: continue
         try: d = re.search(r'"publishDate":"([\d-]{10})', get('https://www.youtube.com/watch?v=' + i))
         except Exception: d = None
@@ -62,10 +63,13 @@ def watch(v):
 def main():
     try: D = json.load(open(P, encoding='utf8'))
     except Exception: D = {'about': 'Products Bobby Parrish recommends in his own store videos (tools/bobby.py). c = day of the video, v = the video.', 'done': {}, 'L': []}
-    try: F = feed()
-    except Exception as e: print('feed not read', type(e).__name__); F = []
+    for k in range(3):
+        try: F = feed()
+        except Exception as e: WHY.append(f'feed {type(e).__name__} {getattr(e, "code", "")}'); F = []
+        if F: break
+        time.sleep(5)
     new = [x for x in F if store(x[1])]; V = new + older({x[0] for x in F} | set(D['done'])); print(len(F), 'in the feed,', len(new), 'about one store,', len(V), 'to look at')
-    D['last'] = {'on': dt.date.today().isoformat(), 'feed': len(F), 'store': len(new), 'look': len(V), 'titles': [x[1] for x in F][:15]}   # so a chat can see why a day brought nothing
+    D['last'] = {'on': dt.date.today().isoformat(), 'feed': len(F), 'store': len(new), 'look': len(V), 'why': WHY, 'titles': [x[1] for x in F][:15]}   # so a chat can see why a day brought nothing
     n = 0; floor = (dt.date.today() - dt.timedelta(days=400)).isoformat()
     for v, t, day in V:
         if n >= 3: break
