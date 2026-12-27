@@ -1,0 +1,176 @@
+{
+ "id": "sap-returns-and-refunds-without-losing-stock",
+ "track": "sap",
+ "subj": "Order to cash",
+ "title": "Returns and refunds without losing stock",
+ "hook": "How do you ensure a customer gets their money back without creating a black hole in your inventory records?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The Business Need",
+   "sub": "",
+   "detail": "When a customer returns a damaged item, you must credit their account while tracking the physical item. If you lose track of the return, you lose both the cash and the asset value on your balance sheet."
+  },
+  {
+   "id": "s2",
+   "label": "S/4HANA Logic",
+   "sub": "",
+   "detail": "S/4HANA uses the Return Order type RE. This triggers a goods receipt into returns stock using movement type 651. This keeps the item off your sellable inventory while documenting that it is back in your warehouse."
+  },
+  {
+   "id": "s3",
+   "label": "Common Pitfalls",
+   "sub": "",
+   "detail": "Projects fail when consultants skip the inspection step. If you do not perform a quality check, you cannot decide if the item goes to scrap or back to stock. This leads to inaccurate valuation and messy financial reports."
+  },
+  {
+   "id": "s4",
+   "label": "Technical Setup",
+   "sub": "",
+   "detail": "Use the Manage Customer Returns app to track the lifecycle. In the background, this maps to table VBAP to ensure the return line item links correctly to the original sales document for proper financial reconciliation."
+  },
+  {
+   "id": "s5",
+   "label": "The Goal",
+   "sub": "",
+   "detail": "Your goal is to maintain a clear audit trail. Every return must reflect the physical reality of the item. If the item is broken, it must be scrapped so your system inventory matches your warehouse reality."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "When a customer returns a damaged item, you must credit their account while tracking the physical item. If you lose track of the return, you lose both the cash and the asset value on your balance sheet.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Customer Return",
+      "Credit Issued",
+      "Inventory Update"
+     ],
+     "t": "Return Process"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "S/4HANA uses the Return Order type RE. This triggers a goods receipt into returns stock using movement type 651. This keeps the item off your sellable inventory while documenting that it is back in your warehouse.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Sellable",
+       80
+      ],
+      [
+       "Blocked",
+       20
+      ]
+     ],
+     "u": "Units",
+     "t": "Stock Status"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Projects fail when consultants skip the inspection step. If you do not perform a quality check, you cannot decide if the item goes to scrap or back to stock. This leads to inaccurate valuation and messy financial reports.",
+   "v": [
+    "dots",
+    {
+     "n": 10,
+     "on": 3,
+     "l": "Items needing inspection"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Use the Manage Customer Returns app to track the lifecycle. In the background, this maps to table VBAP to ensure the return line item links correctly to the original sales document for proper financial reconciliation.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Sales Order",
+      "Return Order",
+      "Link via VBAP"
+     ],
+     "t": "Document Flow",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Your goal is to maintain a clear audit trail. Every return must reflect the physical reality of the item. If the item is broken, it must be scrapped so your system inventory matches your warehouse reality.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Return",
+      "Inspect",
+      "Finalize"
+     ],
+     "t": "Audit Trail"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Which movement type is standard for returns to inspection stock?",
+   [
+    "651",
+    "101",
+    "601"
+   ],
+   0,
+   "651 is specifically designed for returns into inspection or returns stock."
+  ],
+  [
+   "Why is the inspection step critical?",
+   [
+    "To speed up the shipping process.",
+    "To determine if the item is scrap or sellable.",
+    "To increase the sales price."
+   ],
+   1,
+   "Inspection dictates the correct financial and inventory path."
+  ],
+  [
+   "What is the primary risk of poor return management?",
+   [
+    "Slower internet speeds.",
+    "Increased customer loyalty.",
+    "Inventory and financial discrepancies."
+   ],
+   2,
+   "Unmanaged returns lead to ghost inventory and lost value."
+  ]
+ ],
+ "tip": "Always link the return to the original sales document to keep your financial records accurate.",
+ "date": "2026-12-27"
+}

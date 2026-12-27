@@ -1,0 +1,153 @@
+{
+ "id": "sap-output-and-messages-why-the-customer-never-g",
+ "track": "sap",
+ "subj": "Order to cash",
+ "title": "Output and messages: why the customer never got the paper",
+ "hook": "Why did the client call today to say the invoice never arrived in their mail?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business Reason",
+   "sub": "",
+   "detail": "You need to send documents automatically so clients pay on time and know what to expect. If a paper or email fails to go out, cash flow stops right away."
+  },
+  {
+   "id": "s2",
+   "label": "System Design",
+   "sub": "",
+   "detail": "SAP S/4HANA uses Output Management based on BRFplus to decide when and how to send documents, replacing older condition tables with flexible logic."
+  },
+  {
+   "id": "s3",
+   "label": "Common Failure",
+   "sub": "",
+   "detail": "Projects break because teams map the old condition technique into the new BRFplus framework without testing partner functions, so the system tries to send mail to empty addresses."
+  },
+  {
+   "id": "s4",
+   "label": "Where to Check",
+   "sub": "",
+   "detail": "Use transaction code VF03 to open the billing document, check the header output screen, and read the processing log to see why the transmission failed."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "You need to send documents automatically so clients pay on time and know what to expect. If a paper or email fails to go out, cash flow stops right away.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Order",
+      "Output",
+      "Cash"
+     ],
+     "t": "Process Flow"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP S/4HANA uses Output Management based on BRFplus to decide when and how to send documents, replacing older condition tables with flexible logic.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Trigger",
+      "Rules",
+      "Send"
+     ],
+     "t": "Output Cycle"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Projects break because teams map the old condition technique into the new BRFplus framework without testing partner functions, so the system tries to send mail to empty addresses.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Missing",
+       45
+      ],
+      [
+       "Wrong ID",
+       30
+      ]
+     ],
+     "u": "%",
+     "t": "Failure Causes"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Use transaction code VF03 to open the billing document, check the header output screen, and read the processing log to see why the transmission failed.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "T-Code: VF03",
+      "Header Output",
+      "Check Log"
+     ],
+     "t": "Check Steps",
+     "plain": 1
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Which tool does SAP S/4HANA use for modern output determination?",
+   [
+    "BRFplus",
+    "NACE transaction",
+    "VBAK table"
+   ],
+   0,
+   "BRFplus is the framework for modern output management in S/4HANA."
+  ],
+  [
+   "Where do you check why an output message failed to send on a billing document?",
+   [
+    "The customer master record",
+    "The processing log in transaction VF03",
+    "Financial accounting balance sheets"
+   ],
+   1,
+   "The output log specifically records transmission attempts and error notes."
+  ],
+  [
+   "What is the primary business reason for getting output configuration right?",
+   [
+    "To reduce database storage space",
+    "To speed up material planning",
+    "To ensure clients receive documents and pay on time"
+   ],
+   2,
+   "Accurate and timely document delivery protects cash flow."
+  ]
+ ],
+ "tip": "Always check the output processing log before blaming the interface.",
+ "date": "2026-12-27"
+}

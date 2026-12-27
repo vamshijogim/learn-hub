@@ -1,0 +1,187 @@
+{
+ "id": "sap-consignment-stock-at-the-customer-that-is-st",
+ "track": "sap",
+ "subj": "Order to cash",
+ "title": "Consignment: stock at the customer that is still yours",
+ "hook": "Why pay tax on goods sitting at a hospital before the patient actually uses them?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business reason",
+   "sub": "",
+   "detail": "Consignment keeps ownership with you while stock sits at the customer site. You only bill them when they take the items off the shelf to use. This saves customers holding costs and keeps cash flow predictable."
+  },
+  {
+   "id": "s2",
+   "label": "S/4HANA design",
+   "sub": "",
+   "detail": "The system separates physical location from ownership using special stock indicators. You ship inventory using movement type 631 to flag it as customer consignment. The material remains on your balance sheet until consumption occurs."
+  },
+  {
+   "id": "s3",
+   "label": "Project failure",
+   "sub": "",
+   "detail": "Teams often forget to adjust billing rules for the special order types. If the system tries to create an invoice right after delivery, you lose the whole benefit. Consumption must trigger billing instead of the initial outbound delivery."
+  },
+  {
+   "id": "s4",
+   "label": "Master data key",
+   "sub": "",
+   "detail": "You manage this through specific item categories in the sales document. Standard customizing links your sales order type to consignment request types. Getting these mapping rules wrong causes severe inventory mismatches across company codes."
+  },
+  {
+   "id": "s5",
+   "label": "Reporting risk",
+   "sub": "",
+   "detail": "Program leads must watch out for aging stock that stays too long at the site. Use table MSKU to check special stock types and prevent year end audits from finding missing inventory values. Clear ownership visibility protects financial compliance."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Consignment keeps ownership with you while stock sits at the customer site. You only bill them when they take the items off the shelf to use. This saves customers holding costs and keeps cash flow predictable.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Send stock",
+      "Customer holds",
+      "Bill on use"
+     ],
+     "t": "Consignment flow"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "The system separates physical location from ownership using special stock indicators. You ship inventory using movement type 631 to flag it as customer consignment. The material remains on your balance sheet until consumption occurs.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Own stock",
+       100
+      ],
+      [
+       "Consign",
+       50
+      ]
+     ],
+     "u": "units",
+     "t": "Stock split"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Teams often forget to adjust billing rules for the special order types. If the system tries to create an invoice right after delivery, you lose the whole benefit. Consumption must trigger billing instead of the initial outbound delivery.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Delivery does not equal sale",
+      "Billing waits for consumption",
+      "Revenue posts later"
+     ],
+     "t": "The Trap",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "You manage this through specific item categories in the sales document. Standard customizing links your sales order type to consignment request types. Getting these mapping rules wrong causes severe inventory mismatches across company codes.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Order",
+      "Delivery",
+      "Issue",
+      "Invoice"
+     ],
+     "t": "Consignment Cycle"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Program leads must watch out for aging stock that stays too long at the site. Use table MSKU to check special stock types and prevent year end audits from finding missing inventory values. Clear ownership visibility protects financial compliance.",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       "Plant",
+       "Stock",
+       "Valuation"
+      ],
+      [
+       "1000",
+       "Q",
+       "Unrestricted"
+      ]
+     ],
+     "l": "MSKU Table View"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "When does revenue officially post in a consignment process?",
+   [
+    "When the customer consumes the stock",
+    "When stock leaves your warehouse",
+    "When the delivery order is created"
+   ],
+   0,
+   "Ownership does not transfer until actual use occurs."
+  ],
+  [
+   "Which movement type sends stock into customer consignment?",
+   [
+    "601",
+    "631",
+    "541"
+   ],
+   1,
+   "Movement 631 specifically flags stock as customer consignment."
+  ],
+  [
+   "Where do you check the special stock quantity in tables?",
+   [
+    "BKPF",
+    "MARA",
+    "MSKU"
+   ],
+   2,
+   "MSKU holds customer special stock data."
+  ]
+ ],
+ "tip": "Consignment separates physical delivery from financial ownership until consumption happens.",
+ "date": "2026-12-27"
+}
