@@ -53,3 +53,5 @@
     document.addEventListener('toggle', soon, true); document.addEventListener('click', soon); addEventListener('resize', soon); soon(); }
   window.SEND = { scan: scan, toast: toast }; if (document.body) begin(); else document.addEventListener('DOMContentLoaded', begin);
 })();
+/* A scroll bar you can see on a laptop whenever there is more below (Vamshi 12/27: "where is the scroll bar?"). Browsers may hide theirs until you scroll; a page that fits has none. */
+(function () { try { var s = document.createElement('style'), P = '::-webkit-scrollbar'; s.id = 'sbar'; s.textContent = '@media (hover:hover) and (pointer:fine){html' + P + '{width:14px;height:14px}html' + P + '-track{background:rgba(120,120,128,.10)}html' + P + '-thumb{background:#8e8e93;background-clip:padding-box;border:3px solid transparent;border-radius:99px;min-height:48px}html' + P + '-thumb:hover{background:#636366;background-clip:padding-box;border:3px solid transparent}}'; (document.head || document.documentElement).append(s); } catch (e) {} })();
