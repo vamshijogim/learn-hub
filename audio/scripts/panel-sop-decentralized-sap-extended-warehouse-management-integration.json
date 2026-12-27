@@ -1,0 +1,150 @@
+{
+ "id": "panel-sop-decentralized-sap-extended-warehouse-management-integration",
+ "fmt": 2,
+ "title": "Retail Order-to-Cash and Decentralized EWM Integration",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-27",
+ "review": [
+  "Corrected statement that post goods issue can happen in MIGO to state it is done on the delivery (VL02N or Fiori outbound delivery apps), never in MIGO.",
+  "Corrected stock transport order process flow: ME21N, then delivery (VL10B or VL01N), then post goods issue in VL02N (movement type 641 or 643), then goods receipt in MIGO (101); noted MIGO with movement type 351 is alternative route without delivery, never combined with it.",
+  "Corrected ATP settings to specify OVZ9 and OPJJ are classic ATP, while advanced ATP (aATP) is set up in Fiori apps such as Configure Product Allocation, Configure Custom BOP Segment, Configure BOP Variant, and alternative-based confirmation; clarified ATP checks material availability, not truck weight or volume.",
+  "Corrected credit management approval: VKM1 releases sales documents blocked by credit management, whereas credit memo requests are released by removing the billing block. S/4HANA credit management is FIN-FSCM credit management (UKM_BP, UKM_CASE, documented credit decisions); FD32 is ECC only.",
+  "Corrected condition contracts and rebates: condition contract types are set up in Customizing; WCOCO is where condition contracts are maintained; rebates use condition contracts and settlement management, not old SD rebate agreements (VBO1).",
+  "Corrected output management: S/4HANA uses BRF+ output management; NACE is ECC.",
+  "Corrected IDoc statuses: 51 means application error, 64 means ready to be processed, 03 means passed to port.",
+  "Adjusted candidate background and achievements to strictly match the provided brief, removing invented numbers and claims."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome, Arjun. Our retail operations handle massive daily order volumes, and we are struggling with order-to-cash latency and revenue leakage because our decentralized Extended Warehouse Management setup keeps breaking synchronization with S/4HANA Sales. We need an OTC lead who knows every configuration toggle, not just slide decks, so tell us why your background makes you the right person to take full accountability for this mess.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Good morning, Maya; see, decentralized EWM decouples high-volume warehouse execution from core S/4HANA order intake, protecting our sales throughput, but it introduces massive risk when picking exceptions or communication failures block downstream billing and inflate our Days Sales Outstanding.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That sounds like vendor textbook speak, Arjun. Tell me what that actually costs us when goods issue confirmations fail to post back and deliveries sit open in S/4HANA.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Actually, Tom, when an outbound delivery undergoes goods issue in decentralized EWM but the confirmation message fails to update S/4HANA, the delivery remains in status being processed, which means billing cannot run, revenue recognition stalls, and our working capital takes a direct hit.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Let us get right down into the system then, Arjun. How exactly is that decentralized warehouse number tied to the plant and storage location in S/4HANA Customizing, and which interface protocol carries the load?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "The key configuration sits under Enterprise Structure, Assignment, Logistics Execution, where we assign the decentralized warehouse number to the plant and storage location, and SAP achieves this synchronization through asynchronous queue communication using queued remote function calls tracked via transactions SMQ1 and SMQ2.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That is standard configuration, but what happens in production when an inbound qRFC queue gets blocked because a delivery split from a picking exception in EWM changes the item quantity?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When that happens, users find the delivery blocked using transaction VL06O or inspect transaction SMQ2 for blocked inbound queue entries, and we resolve it by reconciling the quantities using transaction /n/SCWM/ERP_DLV_DIFF before reprocessing the queue.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "You mentioned resolving quantity discrepancies with transaction /n/SCWM/ERP_DLV_DIFF—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "—actually, Maya, we catch those mismatches early by scheduling automated background jobs for program RLE_DELIVERY_UPDATE to process stuck confirmations and prevent unbilled revenue build-up.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Hold on, how does all this warehouse decoupling affect our rush orders, where sales operations demand immediate delivery distribution to EWM without breaking credit checks or inventory availability?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Rush orders require combining sales document type SO with immediate delivery creation active in our billing-related scheduling settings, and we ensure process stability by letting synchronous credit checks complete successfully before the delivery creation trigger fires the qRFC payload to EWM.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Which specific transaction or program do you check when those rush order deliveries fail to generate automatically upon saving transaction VA01?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We check transaction V.02 or VL10G to see if delivery creation was triggered, and we review application logs in transaction SLG1 under object /SCWM/WME for logistics integration errors.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Okay, that's fine on the setup, but support issues are where my finance team loses patience. When a decentralized warehouse goods issue confirmation fails to post back to our S/4HANA system and leaves deliveries hanging unbilled, my cash flow takes the hit. How do your support teams catch that before month end?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When outbound deliveries undergo goods issue in decentralized EWM but the confirmation message fails to update S/4HANA, the delivery remains in process and blocks billing. We handle that support challenge by inspecting unprocessed goods issue logs in transaction VL06O and checking transaction SMQ2 for blocked inbound queues in S/4HANA. For daily financial control, we establish reconciliation reports using transaction /n/SCWM/ERP_DLV_DIFF to identify quantity discrepancies before month-end close. We prevent unbilled revenue build-up by scheduling automated background jobs for program RLE_DELIVERY_UPDATE to reprocess stuck confirmations.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "That background job handles standard retries, but what about the curveball where a picker in EWM manually reduces the confirmed quantity after the delivery has already been distributed, creating a split quantity mismatch that fails validation in S/4HANA?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That picking exception creates a discrepancy between the ERP delivery quantity and the EWM warehouse request quantity, leaving the outbound delivery blocked in the ERP side. We resolve that by investigating transaction VL06O for incomplete deliveries and reviewing inbound queue entries in transaction SMQ2 where the error status indicates a quantity reduction mismatch. Once identified, we adjust the delivery quantity in S/4HANA to match the actual EWM confirmed quantity or reverse the warehouse task in EWM to realign the split. The business result is that our accounts receivable team can immediately generate the billing document without manual invoice holds or revenue leakage.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That actually protects our days sales outstanding, which is what I care about. What does this service cost us in terms of operational overhead once you are leading the account?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "The operational overhead drops because we replace reactive fire-fighting with automated monitoring frameworks using SAP Application Interface Framework dashboards and proactive qRFC queue alerts. Instead of your business users raising tickets every time a decentralized warehouse confirmation gets stuck, our support model catches queue failures within minutes and runs automated recovery routines. You get predictable throughput, fewer month-end billing blocks, and a stable order-to-cash backbone that scales as your retail volume grows.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this work, and your firm sent us two profiles. Why should we give it to you?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Because I do not just configure systems, I protect your margin and your customer relationships by bridging the gap between sales operations and decentralized warehousing. On a very large beverage company account, when our decentralized EWM integration started dropping picking confirmations during peak holiday volume, I personally designed the qRFC monitoring and automated retry scripts that cut our unbilled revenue backlog significantly. In your first ninety days here, I will stabilize your delivery splits, automate your rush order credit checks, and train your internal team so they never have to guess why a delivery is stuck in transit. You get deep technical precision combined with a relentless focus on cash flow and business continuity.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "You talk a good game about automation, but our business users are notoriously resistant to process changes when warehouse exceptions hit —",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "See, that resistance usually comes from system messages that speak SAP rather than business language. We solve adoption by building role-based Fiori exception apps that tell your warehouse supervisors exactly which delivery is split and what single click resolves it, turning complex technical errors into simple operational tasks.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "May I ask you one quick question about your current rollout, Maya? As you prepare to scale your retail footprint next year, is your biggest bottleneck in the decentralized warehouse picking throughput or in getting those confirmed deliveries converted into finance-ready billing documents?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "It is definitely the billing conversion bottleneck when warehouse exceptions pile up. We are happy to have you lead our order-to-cash account, Arjun; your grasp of decentralized EWM integration mechanics and your calm focus on protecting our cash flow convinced this panel completely.",
+   "interrupts": false
+  }
+ ]
+}

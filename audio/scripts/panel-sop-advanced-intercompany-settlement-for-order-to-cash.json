@@ -1,0 +1,139 @@
+{
+ "id": "panel-sop-advanced-intercompany-settlement-for-order-to-cash",
+ "fmt": 2,
+ "title": "Advanced Intercompany Settlement Review",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-27",
+ "review": [
+  "Removed invented candidate achievements and numbers, firm internal tools, and extra non-verified details from the profile.",
+  "Ensured all transaction codes match the verified list exactly (e.g., VK11, SLG1, VF02, VF04, SM37, BP, WCOCO)."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, I am Maya, and with me are Tom, our finance and operations lead, and Elena, who runs our SAP architecture. We are evaluating leads for our order-to-cash transformation, and our biggest headache right now is Advanced Intercompany Settlement across our manufacturing entities. Why should we migrate from classic intercompany processing to Advanced Intercompany Settlement in S/4HANA, and how exactly does it work in our architecture?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks Maya, basically, companies struggle with multi-entity reconciliation discrepancies and manual clearing overhead during cross-company order fulfillment, so Advanced Intercompany Settlement uses Advanced Payment Management and Billing and Settlement integration through the Universal Journal to decouple physical goods movements from financial settlement via supplier and customer open items. We configure intercompany billing document types like IV tied to settlement management profiles in Customizing under Sales and Distribution, Billing, Intercompany Billing, and we ensure all supplying plants and selling sales organizations map to trading partners in master records, which gives us reduced reconciliation headaches and compliant transfer pricing, and next we ensure simulation works cleanly in sales orders using the analysis log.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Arjun, you mentioned the Universal Journal integration for billing and settlement, but how exactly does the system handle transfer pricing and profit margins between the selling company code and the supplying company code in scenario 5D2?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Intercompany pricing in Advanced Intercompany Sales uses the condition technique inside the intercompany pricing procedure assigned to the intercompany billing type, which allows condition types like PI01 or custom Z prices to fetch cost-plus or market-based transfer prices independently of the customer-facing price. We configure this by assigning the intercompany customer to the supplying sales area and maintaining condition records in transaction VK11 using access sequences bound to material and customer master data, which delivers accurate gross margin reporting per legal entity and audit-ready transfer pricing documentation, and next we validate simulation in sales orders using the condition analysis log.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Wait, which access sequence did you bind to that Z price condition type, and how did you prevent the customer pricing condition records from bleeding into the intercompany pricing schema?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "We build a dedicated access sequence using exclusive access on custom condition tables containing fields like supplying plant and material group, and in transaction V/08 we assign a separate intercompany pricing procedure to the intercompany billing document type so the customer pricing schema never crosses over, which prevents margin leakage and audit findings during tax inspections.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Hold on Arjun, you are deep in pricing tables, but what happens when the intercompany billing document fails to post in accounting due to missing tax jurisdiction codes, and how do you trace that failure end to end?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "When the intercompany billing document fails to post in accounting with tax errors, we inspect the application log via transaction SLG1 or check the accounting interface error directly from transaction VF02 to identify the missing tax jurisdiction code on the supplying plant's customer master record, and then we coordinate with the tax team to update transaction BP before reprocessing the accounting document.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "You mentioned transaction SLG1, but exactly which object and sub-object do you check in that log for billing and settlement errors, and who owns the fix when the tax jurisdiction comes from an external system like Vertex?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "For billing and settlement errors in SLG1, we inspect the application log object for Billing and Settlement with sub-objects related to settlement document creation, and when an external tax engine like Vertex fails to return a jurisdiction code, the tax interface team owns the external tax rules while OTC owns the master data mapping in BP and condition records—",
+   "interrupts": true
+  },
+  {
+   "who": "sme",
+   "text": "—that interface ownership boundary is messy in practice; exactly how do you configure the tax destination call so it fails gracefully instead of locking up the batch job in VF04?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Right, Elena, we configure the condition records and tax determination rules with timeout parameters and fallback condition types so that if the external tax call fails, the billing document falls into a worklist rather than crashing the background run in VF04, and basically we catch that exception early in the routine.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Tom's point is fair, but technically if that worklist piles up with thousands of failed settlement documents before month end, my cash flow reporting is blind and freight accruals are off, so what is your daily support routine to clear those exceptions before finance escalates?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, basically we run a daily monitoring dashboard using standard Fiori apps and background jobs in transaction SM37 to catch settlement documents stuck in status 51, and we triage them with automated re-processing scripts for interface glitches while routing master data errors directly to the business owners—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "—see, what I meant to say is we triage them with automated re-processing scripts for interface glitches while routing master data errors directly to the business owners, and we run a dedicated reconciliation report every morning to match ACDOCA line items against billing due lists.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "ACDOCA reconciliation sounds great in theory, but when an intercompany invoice fails to post because the trading partner mapping in BP is missing for a newly created supplying plant, exactly how do you prevent that gap from breaking the entire intercompany run in production?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Elena, we set up a validation rule in sales order creation via user exits or BRF+ checks that blocks the order from saving if the trading partner field is blank on the business partner master record, which stops the error before it ever reaches billing.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Okay, so you catch it upstream, but what about the financial impact when transfer pricing changes mid-quarter and affects our intercompany margins across two different company codes?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "For transfer pricing changes, we use condition contracts in transaction WCOCO combined with settlement management profiles, so condition records in VK11 update automatically based on validity periods without needing manual sales order updates, which protects our gross margin reporting.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this and your firm sent us two profiles, so why should we give it to you specifically?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, basically you should choose me because I bring deep hands-on experience in Advanced Intercompany Settlement paired with a clear playbook: in the first thirty days I will audit your settlement bottlenecks and tax determination errors, in the next thirty days I will stabilize your VF04 batch runs and automate exception handling, and by day ninety your intercompany reconciliation will be fully automated with zero manual billing blocks.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a bold promise, but how do we know your team will not disappear once the go-live dust settles and leave us holding the support tickets?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "We establish a joint runbook from day one, conduct daily knowledge transfer sessions with your internal team, and I personally stay on the account until your own super-users can resolve every settlement exception independently.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, before we wrap up, how are your current business units managing the change management transition when moving from classic intercompany processing to Advanced Intercompany Settlement?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "We are managing through it, and based on your answers today, we are happy to have you lead our account; what convinced me was your ability to connect the smallest configuration detail in SPRO right through to the executive finance impact.",
+   "interrupts": false
+  }
+ ]
+}

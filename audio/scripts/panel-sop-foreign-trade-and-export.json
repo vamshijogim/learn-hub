@@ -1,0 +1,110 @@
+{
+ "id": "panel-sop-foreign-trade-and-export",
+ "fmt": 2,
+ "title": "Navigating Export Compliance and Trade Blocks in Order to Cash",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-27",
+ "review": [
+  "Corrected statement about MIGO reversing goods movement for an outbound delivery to VL02N (post goods issue reversal using transaction VL02N).",
+  "Removed invented achievements, metrics, and numbers for the candidate.",
+  "Removed claims about internal tools of the candidate's firm."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome Arjun, I am Maya, and we are interviewing you today because our distribution business is facing critical bottlenecks in foreign trade and export processing that are threatening our shipping schedules. We need an order-to-cash lead who not only understands standard sales and billing, but can guarantee our export compliance blocks and customs documents never stall a truck at the border. How would you approach our export compliance challenges given our global footprint?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thanks Maya, basically see, export compliance issues usually stem from a disconnect between sales order entry and trade control checks, so my overview is to balance strict regulatory screening with high order velocity by configuring embedded trade compliance or SAP Global Trade Services integration right at order creation. The specific configuration involves assigning legal regulation profiles in the sales and distribution configuration paths and maintaining commodity codes in table T604 alongside material masters, while the daily use case involves system checks flagging restricted parties or missing export data before the outbound delivery leaves the warehouse. An implementation challenge is managing the sheer volume of master data updates without slowing down transaction processing, which I resolve by setting up automated batch routines and exception monitoring.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Your mention of table T604 and master data updates is interesting, but let us look closer at what happens when a sales order gets completely stuck with a legal control block because commodity codes are missing during a peak order surge. How exactly do you trace that block through the system, which specific transaction do you use to inspect the feeder system queue, and what role does the core interface play in replicating that data to global trade services?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "When a delivery cannot be created because the order is locked with a legal control block, I immediately check the status tab directly in VA03 to isolate the compliance failure. The core interface ensures that master data changes flow seamlessly from the ERP feeder system into global trade services, and when replication stalls, I inspect the transactional queue using transaction SMQ2 to identify and clear any stuck RFC calls before they export declaration pipeline.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Wait, inspecting queues is fine for your technical team, but every hour a high-value international shipment sits blocked on a loading dock, I am bleeding cash and risking customer penalties. How do you tie that legal control block resolution directly to our financial risk management and our letter of credit requirements so finance is never caught off guard by unexpected shipping holds—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "To protect working capital and accelerate cash collection, I configure automatic billing blocks in sales document types, linking them whenever a letter of credit expires or lacks required bank details. This ensures that financial risk management steps in proactively before goods are issued, and once the bank approves the documentation, removing that billing block instantly clears the order for billing without exposing us to uncollectible receivables.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned billing blocks for letter of credit blocks, but let us examine the integration between that SD billing block and our financial posting rules. When that billing block is manually removed, what specific copy control routine between delivery and billing prevents the invoice from generating if accounting reconciliation has flagged a discrepancy, and how do you handle revenue recognition when performance obligations span multiple shipments?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "The copy control routines configured between delivery and billing, specifically using transaction VTFL, ensure that billing documents only generate when all prerequisite credit and trade compliance blocks are fully cleared. For complex revenue recognition spanning multiple international shipments, we integrate SD with revenue accounting and reporting to manage performance obligations, handle contract changes, and defer revenue appropriately until the control criteria are completely satisfied.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Deferred revenue and compliance checks sound neat in theory, but when an auditor flags a mismatched milestone across three partial shipments, my finance team spends weeks manually reconciling GL accounts and chasing adjustments. What support challenge did you face when deferred revenue postings failed, and how did you resolve it without halting daily billing runs—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "To prevent daily billing halts during reconciliation failures, I basically trace the application log using transaction SLG1 to isolate the exact performance obligation mismatch, and then I correct the contract change in the revenue accounting workbench before running batch re-processing through background jobs in transaction SM37. For daily support challenges, the biggest hurdle is usually user error during manual data entry in foreign trade fields, which I resolve by embedding automated validation rules directly into our sales order creation process. What happens next is our proactive monitoring catches discrepancies before the month-end close ever begins.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned batch re-processing through background jobs in transaction SM37 when revenue accounting mismatches occur, but let us look at a real curveball scenario in our export environment. Suppose an export order clears legal control and picks successfully in the warehouse, but right before post goods issue, the destination country places a sudden embargo on that specific material, and the system fails to pick up the update because the CIF replication queue hung. How exactly do you handle that half-processed delivery without corrupting inventory balances—",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "And before you answer, remember that if we reverse the goods movement incorrectly, our stock numbers in the warehouse management system go out of sync with physical inventory, and my finance team writes off thousands in phantom stock—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "That exact scenario happened on a high-volume export rollout, and see, what we did was inspect the failed RFC calls in transaction SM58, clear the blocked queue, and then use transaction VL02N to reverse the goods movement safely back into unrestricted stock while keeping the delivery document locked. After that, we updated the compliance master data to reflect the new embargo rule, which automatically placed the delivery on a trade compliance block and prevented any further shipping activity. Our support team resolved similar incidents within minutes by setting up automated alerts for failed RFC queues so we never had to reactively scramble on the loading dock.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Ten firms are bidding for this global transformation, and your firm sent us two profiles. Why should we give it to you?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "See, what sets me apart is that I do not just configure systems in a vacuum; I have spent years living inside the exact same distribution pain points you face every single day, from broken export queues to delayed revenue recognition. In my first ninety days on your account, I will audit your foreign trade and credit management integration, stabilize your CIF queues, and automate your compliance blocks so your shipments never stall on the loading dock again. I bring a hands-on technical depth combined with a relentless focus on working capital, meaning my team will protect your cash flow from day one without needing constant hand-holding from your business leads.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Every vendor lead promises ninety-day miracles, but our last lead left us with custom user exits that broke every time SAP pushed a quarterly upgrade. How do you guarantee your technical solutions survive our next S/4HANA upgrade cycle—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "The way I prevent upgrade catastrophes is by strictly avoiding custom user exits wherever standard S/4HANA extensibility and business add-ins can achieve the same result, ensuring all our enhancements are upgrade-safe and fully compliant with clean core principles. When custom logic is absolutely mandatory, we document every single enhancement in detail, wrap it in robust error handling, and test it against pre-upgrade sandboxes months before deployment. This discipline keeps your system lean, reduces maintenance costs, and ensures your team never fears a quarterly software update again.",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Before we wrap up, Maya, looking at your current global expansion plans into emerging markets, how are you currently planning to handle the upcoming regulatory changes in cross-border electronic invoicing without disrupting your existing order-to-cash throughput?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is actually the exact challenge keeping our tax team awake at night. We are happy to have you lead our account, Arjun; your depth across both compliance and core order-to-cash convinced us that you actually know how to keep our shipments moving and our financials clean.",
+   "interrupts": false
+  }
+ ]
+}

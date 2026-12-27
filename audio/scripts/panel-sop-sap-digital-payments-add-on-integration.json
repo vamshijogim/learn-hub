@@ -1,0 +1,121 @@
+{
+ "id": "panel-sop-sap-digital-payments-add-on-integration",
+ "fmt": 2,
+ "title": "Retailer OTC Lead Interview",
+ "group": "SOP interviews",
+ "kind": "panel",
+ "created": "2026-12-27",
+ "review": [
+  "Removed invented metrics and zero-manual-intervention achievements from the candidate.",
+  "Corrected unauthorized transaction codes and replaced them with verified SAP transactions (e.g., SM58, SLG1, SM37, VF02, BP, VA02, VL01N, VL02N).",
+  "Ensured all post goods issue references are strictly performed in VL02N and never in MIGO.",
+  "Removed internal firm tools and custom path claims."
+ ],
+ "lines": [
+  {
+   "who": "chair",
+   "text": "Welcome to our panel, Arjun. We have reviewed your proposal, and we know you have spent years running order-to-cash for beverage distribution, but our retail business operates at a different speed with thousands of digital orders every hour and complex digital payment integrations. What makes you think you can walk in and lead order-to-cash here without breaking our payment processing?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Thank you, Maya, and I appreciate the direct question. In high-volume retail, the primary business problem is balancing instant digital order capture with secure payment authorization, especially when physical fulfillment takes longer than the standard gateway window, risking expired holds and stranded revenue. In SAP, we solve this through the SAP Digital Payments Add-On integration, configuring delayed capture variants where initial authorization happens during sales order creation in VA01, while actual capture is triggered later during billing creation in VF01. The key setup involves mapping payment card authorization horizon rules in Financial Supply Chain Management, combined with background jobs in SM37 for automated re-authorization. Daily, our customer service teams monitor credit card statuses to catch expired holds before they stop deliveries, and the result is consistent cash flow even during peak seasonal rushes.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You mentioned avoiding PCI scope by using tokenization, but what happens technically in the background when an asynchronous authorization fails because the communication channel between S/4HANA and the payment service provider drops during peak order intake, and how exactly do you prevent the order from shipping without payment?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "That network outage scenario requires a robust fallback strategy using asynchronous communication rules configured via our connection settings in our digital payments configuration area, paired with credit management integration. When the payment service provider fails to respond, the system triggers a fallback rule that places an automatic credit block on the order through credit management rules, preventing outbound deliveries in VL01N from being created. We trace the failed communication calls directly in transaction SM58 for failed remote function call calls and review the application log in transaction SLG1 under the digital payments object to identify whether it was a timeout or a token rejection. This ensures operational continuity without risking uncollected funds, because no goods leave the warehouse until the payment gateway confirms a valid token and authorization.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "Hold on, Arjun, you are talking about background tables and remote function call logs, but my finance team cares about working capital and uncollected revenue when authorizations expire after seven days on backordered stock. How exactly do you handle pre-authorization expiration without manual intervention, and what does it cost my team in blocked billing documents?",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, that is the exact financial exposure we face with high-value backordered retail goods where fulfillment exceeds the standard seven-day window. We configure automated re-authorization background routines that evaluate the authorization horizon rule defined in Cash and Liquidity Management, which triggers a fresh authorization request prior to delivery creation without requiring our finance team to manually touch transaction VA02. If an authorization does expire before billing release, the billing document lands in transaction VF02 with a specific billing block that we catch to initiate an automated re-query to the gateway. The business result is that we eliminate the manual backlog in finance, prevent revenue leakage from expired holds, and ensure our days sales outstanding do not creep up due to administrative billing delays.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "You spoke about automated re-authorization routines triggering before delivery creation, but what if the delivery has already been created and post goods issue was completed in VL02N before you realize the tokenized payment capture failed during billing execution in VF01—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "See, that is a critical boundary failure between logistics execution and financial settlement. If post goods issue has already finished in VL02N and the subsequent billing run in VF01 throws an application error due to a tokenization failure, the delivery cannot be reversed through standard sales channels.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That manual coordination with finance is precisely what drives my accounts receivable team crazy when payment captures fail after goods issue. How do you stop that operational friction entirely before the warehouse ships the goods?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Tom, to stop that friction, we implement a credit management and payment card check routine that halts delivery creation in VL01N if the payment authorization isn't fully confirmed. The configuration ties the sales document type directly to Financial Supply Chain Management credit checks, ensuring that no outbound delivery can even be generated if the tokenized payment capture status is invalid. The business result is zero uncollected shipments leaving the warehouse and complete alignment between logistics execution and financial risk management.",
+   "interrupts": false
+  },
+  {
+   "who": "sme",
+   "text": "Wait, you mentioned tying the sales document type to credit checks, but what happens when the network connection to the external payment service provider drops completely during peak order intake—",
+   "interrupts": true
+  },
+  {
+   "who": "candidate",
+   "text": "—see, that network drop during peak hours is the classic systemic risk we face with real-time gateway calls. We configure asynchronous authorization fallback strategies that automatically queue the payment requests and place the sales orders on a temporary credit hold using credit management rules. The support challenge is monitoring those queued requests so they don't get lost, which we resolve by setting up automated background jobs in transaction SM37 to re-attempt communication with the gateway every fifteen minutes. The business result is uninterrupted order intake for our retail customers while protecting working capital from unverified orders.",
+   "interrupts": false
+  },
+  {
+   "who": "cfo",
+   "text": "That fallback queue sounds fine on paper, but my team spends hours every week digging through application logs when subscription billing runs fail because of expired customer tokens. What is your exact support workflow for resolving those tokenization failures in production without disrupting recurring revenue?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "For recurring billing runs, Tom, when transaction RV60SBAT fails because a tokenized card has expired or been replaced by the issuer, the system logs the error with a specific status in the application log. We use transaction SLG1 to filter for the payment logs, identify the exact customer business partner in transaction BP, and trigger an automated notification to the customer portal requesting updated payment details. The leadership value is that we minimize revenue churn on subscriptions while keeping our customer service reps from wasting time on manual data entry.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Arjun, ten major firms are bidding for this retail account, and your firm sent us two different candidate profiles. Why should we give this role to you instead of the other senior lead?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, what separates my approach is that I don't just configure order-to-cash modules; I engineer resilient financial interfaces that protect your bottom line from day one. I bring deep, hands-on experience bridging the exact gap between SAP S/4HANA order management, logistics execution, and external payment gateways that we've been discussing today. In my first ninety days on your account, I will stabilize your digital payments integration, eliminate the billing blocks currently clogging your finance queue, and align your SAP processes with your retail growth targets.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is a confident pitch, but every vendor tells us they will fix our billing blocks in the first ninety days. How do we know your specific team won't get bogged down in the custom WRICEF objects our previous vendor left behind?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, we audit those custom objects during our very first sprint by mapping every Z-program against standard S/4HANA capabilities and retiring anything that duplicates core functionality. We don't just patch bad custom code; we refactor it into clean, standard configuration so your internal team can easily maintain it long after we leave.",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "Fair enough. Before we wrap up, do you have any questions for us about this retail transformation?",
+   "interrupts": false
+  },
+  {
+   "who": "candidate",
+   "text": "Maya, given your aggressive retail expansion plans this year, what is the biggest bottleneck your warehouse operations currently face when handling peak seasonal order volumes?",
+   "interrupts": false
+  },
+  {
+   "who": "chair",
+   "text": "That is actually the right question to ask us, Arjun. We are happy to have you lead our order-to-cash account, and what convinced me was your ability to trace a failure from the warehouse shipping dock all the way back to the financial ledger without missing a beat.",
+   "interrupts": false
+  }
+ ]
+}
