@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Record every sentence of speak/lines.json (or books/lines.json: python tools/speak_voice.py books) once, in each language, with a natural voice (free, no key).
+"""Record every sentence of speak/lines.json (or books/lines.json, lang/lines.json: python tools/speak_voice.py books, lang) once, in each language, with a natural voice (free, no key).
 Files: speak/voice/<key>.mp3, list: speak/voice/index.json. The key is made from language + sentence, the same way as vkey() in speak/speak.js,
 so a changed sentence gets a new recording by itself and an unused one is removed. Runs in .github/workflows/speak.yml when lines.json changes."""
 import asyncio, json, os, re, sys, glob
-HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'books' if sys.argv[1:] == ['books'] else 'speak'); OUT = os.path.join(HERE, 'voice')
-VOICE = {'en': ['en-US-AvaMultilingualNeural', 'en-US-AriaNeural', 'en-US-JennyNeural'], 'te': ['te-IN-ShrutiNeural', 'te-IN-MohanNeural'], 'kn': ['kn-IN-SapnaNeural', 'kn-IN-GaganNeural'], 'hi': ['hi-IN-SwaraNeural', 'hi-IN-MadhurNeural']}
+HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), sys.argv[1] if sys.argv[1:] in (['books'], ['lang']) else 'speak'); OUT = os.path.join(HERE, 'voice')
+VOICE = {'en': ['en-US-AvaMultilingualNeural', 'en-US-AriaNeural', 'en-US-JennyNeural'], 'te': ['te-IN-ShrutiNeural', 'te-IN-MohanNeural'], 'kn': ['kn-IN-SapnaNeural', 'kn-IN-GaganNeural'], 'hi': ['hi-IN-SwaraNeural', 'hi-IN-MadhurNeural'], 'es': ['es-US-PalomaNeural', 'es-MX-DaliaNeural'], 'ta': ['ta-IN-PallaviNeural', 'ta-IN-ValluvarNeural']}
 plain = lambda s: re.sub(r'\s+([,.?!])', r'\1', re.sub(r'\s+', ' ', re.sub(r'[*|]', ' ', s))).strip()
 
 def key(t):
