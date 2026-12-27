@@ -11,6 +11,10 @@
   function clock() { return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
   function toast(t, c, ms) { if (!box) { box = document.createElement('div'); box.id = 'sndT'; box.setAttribute('role', 'status'); } var h = document.querySelector('dialog[open]') || document.body; if (box.parentNode !== h) h.appendChild(box); box.textContent = t; box.className = c || ''; box.style.display = 'block'; clearTimeout(hide); hide = setTimeout(function () { box.style.display = 'none'; }, ms || 3500); }
   function saved() { toast('\u2705 Saved ' + clock(), 'y'); }
+  // our own pages stay in this window, in every app and also inside a framed page (Vamshi 12/27, said twice); only a file to keep may open apart
+  function ours(u) { try { u = new URL(u, location.href); return u.origin === location.origin && /^https?:$/.test(u.protocol) && !/\.(pdf|ics|docx?|xlsx?|zip)$/i.test(u.pathname) ? u.href : ''; } catch (e) { return ''; } }
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[target=_blank]'); if (a && ours(a.href)) a.target = '_top'; }, true);
+  var op = window.open; window.open = function (u) { var h = u && ours(u); if (h) { window.top.location.href = h; return null; } return op.apply(window, arguments); };
   // ---- what really happened ----
   try { var set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { var same = false; try { same = this.getItem(k) === String(v); } catch (e) {} set.call(this, k, v); if (!same && this === window.localStorage && !SKIP.test(k)) wrote = Date.now(); }; } catch (e) {}
   var f0 = window.fetch; if (f0) window.fetch = function (u, o) {
