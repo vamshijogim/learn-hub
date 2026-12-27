@@ -1,0 +1,178 @@
+{
+ "id": "vc-datasci-inference-modeling",
+ "track": "cls",
+ "subj": "Data Science",
+ "title": "Inference & Modeling",
+ "hook": "How do we know the average height of all adults when we only measure a hundred people?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The sample",
+   "sub": "",
+   "detail": "We start with a small group of data because we cannot measure every single person on earth. We want to guess the truth about the whole population using just this sample."
+  },
+  {
+   "id": "s2",
+   "label": "The model",
+   "sub": "",
+   "detail": "We guess that our data follows a bell curve shape. This helps us use math to describe how values spread out around the true average we want to find."
+  },
+  {
+   "id": "s3",
+   "label": "The error",
+   "sub": "",
+   "detail": "No sample is perfect. If we pick a different hundred people, our average will change a bit. We must measure this uncertainty so we know how much to trust our guess."
+  },
+  {
+   "id": "s4",
+   "label": "The test",
+   "sub": "",
+   "detail": "We state a null hypothesis, which means assuming there is no real effect. We calculate the chance of seeing our data if that boring assumption were actually true."
+  },
+  {
+   "id": "s5",
+   "label": "The answer",
+   "sub": "",
+   "detail": "If that chance is very small, we reject the null hypothesis. We conclude our finding is real and likely holds true for the entire population we care about."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "We start with a small group of data because we cannot measure every single person on earth. We want to guess the truth about the whole population using just this sample.",
+   "v": [
+    "dots",
+    {
+     "n": 20,
+     "on": 6,
+     "l": "sample"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "We guess that our data follows a bell curve shape. This helps us use math to describe how values spread out around the true average we want to find.",
+   "v": [
+    "dist",
+    {
+     "k": "normal",
+     "m": 100,
+     "s": 15,
+     "shade": [
+      85,
+      115
+     ],
+     "l": "model"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "No sample is perfect. If we pick a different hundred people, our average will change a bit. We must measure this uncertainty so we know how much to trust our guess.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "sample one",
+       165
+      ],
+      [
+       "sample two",
+       172
+      ]
+     ],
+     "u": "cm",
+     "t": "error"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "We state a null hypothesis, which means assuming there is no real effect. We calculate the chance of seeing our data if that boring assumption were actually true.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "null hypothesis",
+      "chance of data",
+      "p value"
+     ],
+     "plain": 1,
+     "t": "test"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "If that chance is very small, we reject the null hypothesis. We conclude our finding is real and likely holds true for the entire population we care about.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "data",
+      "test",
+      "truth"
+     ],
+     "t": "inference"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why do we use a sample instead of the whole population?",
+   [
+    "Measuring everyone is usually impossible.",
+    "Samples are always more accurate.",
+    "Computers cannot handle big data."
+   ],
+   0,
+   "Resources limit us to subsets."
+  ],
+  [
+   "What does a low p value tell us?",
+   [
+    "The math formula is broken.",
+    "Our result is unlikely by chance.",
+    "The sample size is too large."
+   ],
+   1,
+   "It tests the null hypothesis."
+  ],
+  [
+   "What is the main goal of statistical inference?",
+   [
+    "To collect every possible data point.",
+    "To draw pictures of numbers.",
+    "To guess population truth from a sample."
+   ],
+   2,
+   "We generalize from small to large."
+  ]
+ ],
+ "tip": "Use small samples to model big truths while measuring your own uncertainty.",
+ "date": "2026-12-27"
+}
