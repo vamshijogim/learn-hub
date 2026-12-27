@@ -1,0 +1,17 @@
+name: Upgrade
+# Every three days this app tests itself on phone, laptop and tablet and gets a new version, or goes back to the last good one. No Claude, no laptop.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/upgrade.yml']
+  schedule:
+    - cron: "19 9 */3 * *"
+permissions:
+  contents: write
+concurrency: upgrade
+jobs:
+  up:
+    uses: vamshijogim/mana-illu/.github/workflows/app-upgrade.yml@main
+    with:
+      app: learn-hub
