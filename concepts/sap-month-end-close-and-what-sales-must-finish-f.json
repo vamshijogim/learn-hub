@@ -1,0 +1,175 @@
+{
+ "id": "sap-month-end-close-and-what-sales-must-finish-f",
+ "track": "sap",
+ "subj": "Program and platform",
+ "title": "Month-end close and what sales must finish first",
+ "hook": "Why does a delay in shipping a single customer order often prevent the entire finance department from closing the books on time?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business Need",
+   "sub": "",
+   "detail": "Finance requires accurate revenue recognition to report results. If sales orders remain open or unbilled, the company cannot report the correct profit. This creates a gap between what we sold and what we have actually earned."
+  },
+  {
+   "id": "s2",
+   "label": "SAP Logic",
+   "sub": "",
+   "detail": "In SAP S/4HANA, the system links the goods issue process to the accounting document. When you post a goods issue, the system automatically triggers a journal entry in the Universal Journal table known as ACDOCA."
+  },
+  {
+   "id": "s3",
+   "label": "Common Failure",
+   "sub": "",
+   "detail": "Projects often fail because shipping teams ignore the status of their deliveries. If a delivery is not marked as fully shipped, the billing process cannot trigger, leaving the revenue trapped in a pending state during month end."
+  },
+  {
+   "id": "s4",
+   "label": "The Fix",
+   "sub": "",
+   "detail": "You should monitor the document flow using the Manage Billing Documents app. This allows you to see exactly which deliveries are stuck. Resolving these blocks early ensures that all revenue is captured before the period closes."
+  },
+  {
+   "id": "s5",
+   "label": "Language Tip",
+   "sub": "",
+   "detail": "Learn the German word Buchhaltung which means accounting. Say it as Book-hal-tung. It combines Buch for book and Haltung for keeping. It is the core of how we track our financial health during the month end process."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Finance requires accurate revenue recognition to report results. If sales orders remain open or unbilled, the company cannot report the correct profit. This creates a gap between what we sold and what we have actually earned.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Sales Order",
+      "Delivery",
+      "Revenue"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "In SAP S/4HANA, the system links the goods issue process to the accounting document. When you post a goods issue, the system automatically triggers a journal entry in the Universal Journal table known as ACDOCA.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Goods Issue",
+      "ACDOCA",
+      "Accounting"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Projects often fail because shipping teams ignore the status of their deliveries. If a delivery is not marked as fully shipped, the billing process cannot trigger, leaving the revenue trapped in a pending state during month end.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Shipped",
+       80
+      ],
+      [
+       "Pending",
+       20
+      ]
+     ],
+     "u": "%",
+     "t": "Delivery Status"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "You should monitor the document flow using the Manage Billing Documents app. This allows you to see exactly which deliveries are stuck. Resolving these blocks early ensures that all revenue is captured before the period closes.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Monitor",
+      "Identify",
+      "Bill"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Learn the German word Buchhaltung which means accounting. Say it as Book-hal-tung. It combines Buch for book and Haltung for keeping. It is the core of how we track our financial health during the month end process.",
+   "v": [
+    "words",
+    {
+     "e": "📚",
+     "w": [
+      "Buch",
+      "Haltung",
+      "Accounting"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Which table stores the accounting entries for goods issues?",
+   [
+    "ACDOCA",
+    "MARA",
+    "VBAK"
+   ],
+   0,
+   "ACDOCA is the central table for all financial postings in S/4HANA."
+  ],
+  [
+   "Why must deliveries be completed before month end?",
+   [
+    "To clear warehouse space",
+    "To ensure accurate revenue recognition.",
+    "To reduce system load"
+   ],
+   1,
+   "Revenue cannot be recognized until the goods issue is processed."
+  ],
+  [
+   "What does the German word Buchhaltung mean?",
+   [
+    "Shipping",
+    "Inventory",
+    "Accounting"
+   ],
+   2,
+   "Buchhaltung is the standard term for bookkeeping or accounting."
+  ]
+ ],
+ "tip": "Always prioritize clearing open deliveries to ensure financial accuracy during the closing process.",
+ "date": "2026-12-27"
+}

@@ -1,0 +1,190 @@
+{
+ "id": "sap-intercompany-sales-one-order-two-companies",
+ "track": "sap",
+ "subj": "Order to cash",
+ "title": "Intercompany sales: one order, two companies",
+ "hook": "Why does a customer order from your German sales company, but your US factory ships the goods and bills your own sister company?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business reason",
+   "sub": "",
+   "detail": "Selling across borders means the customer pays one company, but the manufacturing company must also get paid for their stock and work."
+  },
+  {
+   "id": "s2",
+   "label": "System setup",
+   "sub": "",
+   "detail": "The Sales Company records the external revenue, while the Plant Company records the transfer price revenue. The system links these to ensure internal accounting balances automatically."
+  },
+  {
+   "id": "s3",
+   "label": "Pricing logic",
+   "sub": "",
+   "detail": "You use specific pricing conditions like PI01 to calculate the transfer price between your two related companies. This ensures the plant is compensated for the goods provided."
+  },
+  {
+   "id": "s4",
+   "label": "Common failure",
+   "sub": "",
+   "detail": "People often forget to assign the customer role to the supplying plant, which stops the internal billing document from creating. This is a critical configuration step for intercompany processes."
+  },
+  {
+   "id": "s5",
+   "label": "Verification",
+   "sub": "",
+   "detail": "You check transaction VA01 to confirm the sales order triggers both the delivery and the subsequent intercompany invoice. This ensures the full cycle is correctly documented in the system."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Selling across borders means the customer pays one company, but the manufacturing company must also get paid for their stock and work.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Customer",
+      "Sales Co",
+      "Plant Co"
+     ],
+     "t": "Intercompany Flow"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "The Sales Company records the external revenue, while the Plant Company records the transfer price revenue. The system links these to ensure internal accounting balances automatically.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Sales Co",
+       100
+      ],
+      [
+       "Plant Co",
+       60
+      ]
+     ],
+     "u": "Price",
+     "t": "Revenue Recognition"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "You use specific pricing conditions like PI01 to calculate the transfer price between your two related companies. This ensures the plant is compensated for the goods provided.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Transfer Price",
+      "Independent Condition",
+      "Fixed or Percentage"
+     ],
+     "t": "Pricing Logic",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "People often forget to assign the customer role to the supplying plant, which stops the internal billing document from creating. This is a critical configuration step for intercompany processes.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Correct Setup",
+      "Plant as Customer"
+     ],
+     "b": [
+      "Missing Setup",
+      "Error in Billing"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "You check transaction VA01 to confirm the sales order triggers both the delivery and the subsequent intercompany invoice. This ensures the full cycle is correctly documented in the system.",
+   "v": [
+    "time",
+    {
+     "e": [
+      [
+       "VA01",
+       "Order"
+      ],
+      [
+       "VL01N",
+       "Delivery"
+      ],
+      [
+       "VF01",
+       "Billing"
+      ]
+     ],
+     "t": "Process Steps"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why do we use intercompany sales processing in SAP?",
+   [
+    "To record revenue in sales company and cost in plant",
+    "To give discounts to foreign customers",
+    "To avoid paying local corporate taxes"
+   ],
+   0,
+   "Intercompany handles legal entity accounting splits."
+  ],
+  [
+   "Which condition type is typically used for transfer pricing?",
+   [
+    "PR00",
+    "PI01",
+    "MWST"
+   ],
+   1,
+   "PI01 represents the intercompany price."
+  ],
+  [
+   "What is a frequent cause of intercompany billing failure?",
+   [
+    "Wrong currency on the customer master",
+    "Missing material description in English",
+    "Plant not assigned as a customer"
+   ],
+   2,
+   "The supplying plant needs a customer master record."
+  ]
+ ],
+ "tip": "Always check that your supplying plant has a valid customer master record assigned to it.",
+ "date": "2026-12-27"
+}

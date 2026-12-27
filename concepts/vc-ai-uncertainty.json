@@ -1,0 +1,196 @@
+{
+ "id": "vc-ai-uncertainty",
+ "track": "cls",
+ "subj": "Intro to AI",
+ "title": "Uncertainty",
+ "hook": "Why must a computer ever guess if math is meant to be certain?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The Real World",
+   "sub": "",
+   "detail": "Sensors in self driving cars never see the world with perfect clarity. Rain drops blur the camera lens. Dust covers the radar. To stay safe on the road, the car must make good choices even when its incoming data is noisy and incomplete."
+  },
+  {
+   "id": "s2",
+   "label": "Measuring Doubt",
+   "sub": "",
+   "detail": "We assign numbers from zero to one to represent our belief in an event. Zero means impossible. One means certain. If the car calculates a zero point eight chance of a pedestrian ahead, it brakes hard because the risk is too high to ignore."
+  },
+  {
+   "id": "s3",
+   "label": "Adding Evidence",
+   "sub": "",
+   "detail": "As new facts arrive, the computer updates its beliefs. Radar might spot an object first. Then the camera confirms a shape. Combining these weak clues creates a strong conclusion. This math of updating is how machines learn to think clearly."
+  },
+  {
+   "id": "s4",
+   "label": "Managing Risk",
+   "sub": "",
+   "detail": "Being wrong has a cost. Missing a pedestrian is catastrophic. Stopping for a plastic bag is merely annoying. The algorithm weighs the probability of each outcome against its real world cost to choose the smartest action every single time."
+  },
+  {
+   "id": "s5",
+   "label": "Embracing Limits",
+   "sub": "",
+   "detail": "Pretending the future is completely predictable leads to fragile software. By building models that accept doubt, we create systems robust enough to handle messy reality. Uncertainty is not a bug in the universe. It is the core feature to master."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Sensors in self driving cars never see the world with perfect clarity. Rain drops blur the camera lens. Dust covers the radar. To stay safe on the road, the car must make good choices even when its incoming data is noisy and incomplete.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Clean",
+       95
+      ],
+      [
+       "Rain",
+       60
+      ],
+      [
+       "Fog",
+       40
+      ]
+     ],
+     "u": "%",
+     "t": "Sensor Clarity"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "We assign numbers from zero to one to represent our belief in an event. Zero means impossible. One means certain. If the car calculates a zero point eight chance of a pedestrian ahead, it brakes hard because the risk is too high to ignore.",
+   "v": [
+    "dist",
+    {
+     "k": "normal",
+     "m": 80,
+     "s": 10,
+     "shade": [
+      70,
+      90
+     ],
+     "l": "Belief Scale"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "As new facts arrive, the computer updates its beliefs. Radar might spot an object first. Then the camera confirms a shape. Combining these weak clues creates a strong conclusion. This math of updating is how machines learn to think clearly.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Radar",
+      "Camera",
+      "Fusion"
+     ],
+     "t": "Updating Belief"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Being wrong has a cost. Missing a pedestrian is catastrophic. Stopping for a plastic bag is merely annoying. The algorithm weighs the probability of each outcome against its real world cost to choose the smartest action every single time.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Cost = Probability x Consequence",
+      "Minimize Harm"
+     ],
+     "t": "Decision Rule",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Pretending the future is completely predictable leads to fragile software. By building models that accept doubt, we create systems robust enough to handle messy reality. Uncertainty is not a bug in the universe. It is the core feature to master.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "sin(x)",
+       "y = sin(x)"
+      ]
+     ],
+     "x": [
+      0,
+      6
+     ],
+     "y": [
+      -1,
+      1
+     ],
+     "go": "sin(x)",
+     "xl": "time",
+     "yl": "state",
+     "t": "Complex Reality"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why do AI systems need to handle uncertainty?",
+   [
+    "Real world sensors provide noisy and incomplete data",
+    "Computers cannot do basic arithmetic",
+    "Sensors are always one hundred percent accurate"
+   ],
+   0,
+   "Sensors deal with weather and physical obstructions."
+  ],
+  [
+   "What does a probability of zero point eight mean?",
+   [
+    "Absolute certainty that an event is false",
+    "An eighty percent chance of belief",
+    "The computer system is completely broken"
+   ],
+   1,
+   "Numbers between zero and one represent degrees of belief."
+  ],
+  [
+   "How does the car decide when to brake?",
+   [
+    "It waits until a human pushes the pedal",
+    "It guesses randomly every few seconds",
+    "It multiplies the probability of danger by the cost"
+   ],
+   2,
+   "Decisions balance the odds of an event with its real cost."
+  ]
+ ],
+ "tip": "Math handles doubt so machines can act wisely in a messy world.",
+ "date": "2026-12-27"
+}

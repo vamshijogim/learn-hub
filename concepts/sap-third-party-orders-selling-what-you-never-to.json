@@ -1,0 +1,192 @@
+{
+ "id": "sap-third-party-orders-selling-what-you-never-to",
+ "track": "sap",
+ "subj": "Order to cash",
+ "title": "Third-party orders: selling what you never touch",
+ "hook": "Why take on inventory risk for specialized pumps when your vendor can ship straight to your customer?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business reason",
+   "sub": "",
+   "detail": "Selling goods you never stock saves warehouse space and ties up less cash. Your customer gets the pump directly from the maker, while you still manage the sale and billing."
+  },
+  {
+   "id": "s2",
+   "label": "SAP process",
+   "sub": "",
+   "detail": "SAP uses item category TAS to link your sales order directly to a purchase requisition. The system knows not to expect a goods receipt in your own warehouse for this item."
+  },
+  {
+   "id": "s3",
+   "label": "Project failure",
+   "sub": "",
+   "detail": "Projects often break when people forget to maintain the purchasing info record and vendor master data. Without these, the system cannot automatically create the purchase order."
+  },
+  {
+   "id": "s4",
+   "label": "Financial clearing",
+   "sub": "",
+   "detail": "The revenue posts when you bill the customer, and the cost posts when the vendor sends an invoice. Good program leads ensure both sides match before month end closing."
+  },
+  {
+   "id": "s5",
+   "label": "Final check",
+   "sub": "",
+   "detail": "Always test the complete chain from sales order to vendor invoice in your quality client. Checking every step early prevents costly billing blocks during go live."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Selling goods you never stock saves warehouse space and ties up less cash. Your customer gets the pump directly from the maker, while you still manage the sale and billing.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Customer order",
+      "Vendor ships",
+      "Direct profit"
+     ],
+     "t": "Fulfillment flow"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP uses item category TAS to link your sales order directly to a purchase requisition. The system knows not to expect a goods receipt in your own warehouse for this item.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Sales Order",
+       1
+      ],
+      [
+       "Purchase Requisition",
+       1
+      ],
+      [
+       "Vendor Delivery",
+       1
+      ]
+     ],
+     "u": "count",
+     "t": "S/4HANA Link"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Projects often break when people forget to maintain the purchasing info record and vendor master data. Without these, the system cannot automatically create the purchase order.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Missing info record",
+      "No automatic PO",
+      "Process stops"
+     ],
+     "t": "Common Error",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "The revenue posts when you bill the customer, and the cost posts when the vendor sends an invoice. Good program leads ensure both sides match before month end closing.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Customer Bill",
+      "Vendor Invoice",
+      "Margin Check"
+     ],
+     "t": "Matching Cycle"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Always test the complete chain from sales order to vendor invoice in your quality client. Checking every step early prevents costly billing blocks during go live.",
+   "v": [
+    "time",
+    {
+     "e": [
+      [
+       "Test 1",
+       "Create order"
+      ],
+      [
+       "Test 2",
+       "Check PO"
+      ],
+      [
+       "Test 3",
+       "Post invoice"
+      ]
+     ],
+     "t": "Test Plan"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Which item category triggers third party processing?",
+   [
+    "TAS",
+    "TAN",
+    "TANN"
+   ],
+   0,
+   "TAS is the standard item category for third-party items."
+  ],
+  [
+   "What master data is required for automatic purchase orders?",
+   [
+    "Asset master",
+    "Vendor info record",
+    "Cost center"
+   ],
+   1,
+   "The system needs pricing and vendor data from the info record."
+  ],
+  [
+   "When does the cost post in third-party orders?",
+   [
+    "Warehouse pick",
+    "Goods issue",
+    "Vendor invoice receipt"
+   ],
+   2,
+   "The vendor incurs the cost and sends you an invoice."
+  ]
+ ],
+ "tip": "Always verify vendor master data before testing third-party sales orders.",
+ "date": "2026-12-27"
+}

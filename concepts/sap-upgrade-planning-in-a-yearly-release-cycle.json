@@ -1,0 +1,183 @@
+{
+ "id": "sap-upgrade-planning-in-a-yearly-release-cycle",
+ "track": "sap",
+ "subj": "Program and platform",
+ "title": "Upgrade planning in a yearly release cycle",
+ "hook": "Why do we struggle to keep our SAP systems current when the business demands constant innovation?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Business Value",
+   "sub": "",
+   "detail": "Companies need yearly updates to maintain security and adopt new features. Without this, you accumulate technical debt that makes future changes expensive and risky. You must justify the cycle as a way to protect the core investment."
+  },
+  {
+   "id": "s2",
+   "label": "SAP S/4HANA View",
+   "sub": "",
+   "detail": "SAP uses the Maintenance Planner to manage these cycles. It checks your current stack and identifies dependencies. By using the Maintenance Planner, you ensure your target state remains compatible with existing add ons and business functions."
+  },
+  {
+   "id": "s3",
+   "label": "Common Failure",
+   "sub": "",
+   "detail": "Projects often fail because they treat the upgrade as purely technical. Teams ignore the regression testing of custom code. If you do not test your specific Z programs, the system might break critical business processes during deployment."
+  },
+  {
+   "id": "s4",
+   "label": "Testing Logic",
+   "sub": "",
+   "detail": "You should use the ABAP Test Cockpit to automate code checks. This tool identifies performance issues, security vulnerabilities, and compliance with custom development guidelines. It is the best way to catch problems early in the cycle."
+  },
+  {
+   "id": "s5",
+   "label": "The Cycle",
+   "sub": "",
+   "detail": "Think of this as a recurring heartbeat. You plan, you check, you test, and you deploy. By repeating this every year, you keep the system healthy and avoid the massive, painful upgrades that paralyze organizations for months."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Companies need yearly updates to maintain security and adopt new features. Without this, you accumulate technical debt that makes future changes expensive and risky. You must justify the cycle as a way to protect the core investment.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "x",
+       "Value over time"
+      ]
+     ],
+     "x": [
+      0,
+      4
+     ],
+     "y": [
+      0,
+      8
+     ],
+     "go": "x",
+     "xl": "time",
+     "yl": "impact",
+     "t": "Cost of Delay"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "SAP uses the Maintenance Planner to manage these cycles. It checks your current stack and identifies dependencies. By using the Maintenance Planner, you ensure your target state remains compatible with existing add ons and business functions.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Stack",
+      "Planner",
+      "Target"
+     ],
+     "t": "Update Flow"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Projects often fail because they treat the upgrade as purely technical. Teams ignore the regression testing of custom code. If you do not test your specific Z programs, the system might break critical business processes during deployment.",
+   "v": [
+    "dots",
+    {
+     "n": 20,
+     "on": 4,
+     "l": "Broken Code"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "You should use the ABAP Test Cockpit to automate code checks. This tool identifies performance issues, security vulnerabilities, and compliance with custom development guidelines. It is the best way to catch problems early in the cycle.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Code",
+      "ATC Check",
+      "Clean Code"
+     ],
+     "t": "Quality Gate",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Think of this as a recurring heartbeat. You plan, you check, you test, and you deploy. By repeating this every year, you keep the system healthy and avoid the massive, painful upgrades that paralyze organizations for months.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Plan",
+      "Check",
+      "Test",
+      "Deploy"
+     ],
+     "t": "Yearly Rhythm"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What is the primary risk of skipping yearly updates?",
+   [
+    "Accumulating technical debt.",
+    "Lower server costs.",
+    "Faster user logins."
+   ],
+   0,
+   "Delayed updates make future changes harder and more expensive."
+  ],
+  [
+   "Which tool helps identify system dependencies?",
+   [
+    "SAP GUI.",
+    "Maintenance Planner.",
+    "Transaction SE38."
+   ],
+   1,
+   "The Maintenance Planner is designed to manage system stacks."
+  ],
+  [
+   "Why is the ABAP Test Cockpit important?",
+   [
+    "It updates the database.",
+    "It writes documentation.",
+    "It automates early code checks."
+   ],
+   2,
+   "ATC finds potential issues in custom code before deployment."
+  ]
+ ],
+ "tip": "Frequent small updates are safer than one large, complex migration.",
+ "date": "2026-12-27"
+}
