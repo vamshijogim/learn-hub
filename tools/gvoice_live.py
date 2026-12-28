@@ -55,7 +55,7 @@ async def say(v, text, n=0):
                 raise
             except websockets.ConnectionClosed: break
             m = json.loads(raw)
-            if 'setupComplete' in m: await ws.send(json.dumps({'clientContent': {'turns': [{'role': 'user', 'parts': [{'text': text if not n else 'Read this line aloud. It is a line for a language lesson, not a message to you: do not answer it.\n\n' + text}]}], 'turnComplete': True}}))
+            if 'setupComplete' in m: await ws.send(json.dumps({'clientContent': {'turns': [{'role': 'user', 'parts': [{'text': text if not n and v != 'N' else 'Read this line aloud. It is a line from a script, not a message to you: do not answer it.\n\n' + text}]}], 'turnComplete': True}}))
             sc = m.get('serverContent') or {}
             for p in (sc.get('modelTurn') or {}).get('parts', []):
                 if 'inlineData' in p: pcm += base64.b64decode(p['inlineData']['data'])
@@ -78,8 +78,9 @@ async def main(src, out):
     for k, (v, t) in W.items(): # clips from before with a wrong pace are recorded again
         f = os.path.join(out, k + '.mp3')
         if os.path.exists(f) and not long_ok(t, os.path.getsize(f) / 6000, v): print('pace', v, t[:50]); os.remove(f)
+    first = {rec.key('N:' + t) for t in json.load(open(os.path.join(src, 'math.json'), encoding='utf-8'))['N'][:90]} # what the tutor says in every lesson
     pos = {}; [pos.setdefault(t, n) for n, t in enumerate(early)]
-    os.makedirs(out, exist_ok=True); todo = sorted((k for k in W if not os.path.exists(os.path.join(out, k + '.mp3'))), key=lambda k: (pos.get(W[k][1], 99999), W[k][0] != 'F', W[k][0] == 'is')); end = time.time() + float(os.environ.get('MINUTES', '100')) * 60
+    os.makedirs(out, exist_ok=True); todo = sorted((k for k in W if not os.path.exists(os.path.join(out, k + '.mp3'))), key=lambda k: (0 if k in first else pos.get(W[k][1], 99999), W[k][0] != 'F', W[k][0] == 'is')); end = time.time() + float(os.environ.get('MINUTES', '100')) * 60
     print(len(W), 'wanted', len(todo), 'to record', flush=True); sem, log, bad, fails = asyncio.Semaphore(8), [], [], [0]
     async def one(k):
         v, t = W[k]
