@@ -49,7 +49,7 @@ def main():
     except Exception: J = {'L': []}
     have = {x['id'] for x in J['L'] if x.get('v') == V and one(x, x['lv'], x['id'])}; todo = [(f'p{lv}-{n}', lv, t) for lv in PLAN for n, t in enumerate(PLAN[lv]) if f'p{lv}-{n}' not in have]; left = float(os.environ.get('MINUTES', '25')) * 60 + time.time(); fails = 0
     def keep(): J['at'] = str(T); J['L'].sort(key=lambda x: (x.get('d', ''), ), reverse=True); json.dump(J, open(F, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
-    if not any(x.get('d') == str(T) and x.get('v') == V for x in J['L']): # today's
+    if not any(x.get('d') == str(T) and x.get('v') == V and one(x, 2, x['id']) for x in J['L']): # today's
         S = [x for s, u in NEWS for x in feed(s, u)]; print('stories', len(S)); old = [x['t'] for x in J['L'] if x.get('d')][:40]
         if len(S) >= 5:
             r = ask(RULES + LEVEL[2] + f'\nToday is {T:%A %d %B %Y}. Below are things people in the United States read and search now. Choose the ONE subject that is the most useful and pleasant to chat about for her: food, home, family, weather, season, a festival within two weeks (American or Telugu), clothes, films, health habits, nature, new technology. Avoid sad, risky, political or celebrity gossip stories. Use only what the text says and claim nothing else; the questions must be easy to answer without having read it. Add "why": one short sentence in plain English on why people talk about it now. Add "s": the number of the story used, or -1 for season or festival. Not one of these again: {old}\nSTORIES: ' + json.dumps([dict(n=i, **x) for i, x in enumerate(S)], ensure_ascii=False))
