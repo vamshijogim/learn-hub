@@ -15,9 +15,9 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, dayN = d => { d = d || new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
   const did = k => { const d = dayN(), o = obj(S.log[d]); o[k] = 1; S.log[d] = o; Object.keys(S.log).forEach(x => { if (+x < d - 120) delete S.log[x]; }); save(); }, doneToday = k => !!obj(S.log[dayN()])[k];
   // ---- voice: the recording first; only a live answer uses the device's own voice, the most natural one it has
-  let J = null, VO = new Set(), cur = null, tok = 0;
-  const ready = () => J ? Promise.resolve(J) : Promise.all([fetch(DIR + 'talk.json').then(r => { if (!r.ok) throw 0; return r.json(); }), fetch(DIR + 'voice/index.json').then(r => r.ok ? r.json() : { k: [] }).catch(() => ({ k: [] }))]).then(r => { const j = r[0]; if (!j || !Array.isArray(j.scenes) || !Array.isArray(j.guide) || !Array.isArray(j.book)) throw 0; VO = new Set(arr(obj(r[1]).k)); return J = j; });
-  const key = (v, t) => window.SPEAK ? SPEAK.vkey(v + ':' + t) : '', clip = (v, t) => { const k = key(v, t); return VO.has(k) ? DIR + 'voice/' + k + '.mp3' : ''; };
+  let J = null, VO = new Set(), HV = '', cur = null, tok = 0;
+  const ready = () => J ? Promise.resolve(J) : Promise.all([fetch(DIR + 'talk.json').then(r => { if (!r.ok) throw 0; return r.json(); }), fetch(DIR + 'voice/index.json').then(r => r.ok ? r.json() : { k: [] }).catch(() => ({ k: [] }))]).then(r => { const j = r[0]; if (!j || !Array.isArray(j.scenes) || !Array.isArray(j.guide) || !Array.isArray(j.book)) throw 0; VO = new Set(arr(obj(r[1]).k)); HV = obj(r[1]).human ? '?h=' + (+r[1].human || 0) : ''; return J = j; });
+  const key = (v, t) => window.SPEAK ? SPEAK.vkey(v + ':' + t) : '', clip = (v, t) => { const k = key(v, t); return VO.has(k) ? DIR + 'voice/' + k + '.mp3' + HV : ''; };
   function hush() { tok++; if (cur) { try { cur.pause(); } catch (e) {} cur = null; } try { speechSynthesis.cancel(); } catch (e) {} }
   const GOOD = /natural|neural|online|premium|enhanced|siri|wavenet|google us|google uk/i;
   function voice(l) { let V = []; try { V = speechSynthesis.getVoices(); } catch (e) {} const w = l === 'te' ? /^te/i : /^en/i; return V.filter(v => w.test(v.lang)).sort((a, b) => (GOOD.test(b.name) - GOOD.test(a.name)) || (/US/.test(b.lang) - /US/.test(a.lang)) || (/female|ava|aria|jenny|samantha|emma/i.test(b.name) - /female|ava|aria|jenny|samantha|emma/i.test(a.name)))[0]; }
