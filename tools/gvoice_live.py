@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""The human voices of the English course in Gunateja's app: Google's live conversation voices, free, the same way tools/tts.py records the podcast.
+One teacher speaks Telugu and English in the same voice; slow lines are really spoken slowly. What was said is written down again and compared with the text: a clip that says anything else is recorded again, or left to the plain voice.
+Clips go to the branch 'gvoice' (this site is at its size limit); mana-illu/.github/workflows/gvoice.yml fetches them. Names are the same as in mana-illu/gvoice/record.py."""
+import array, asyncio, base64, difflib, importlib.util, json, os, re, subprocess, sys, time, unicodedata
+KEY = os.environ.get('GEMINI_API_KEY', ''); MODEL = os.environ.get('LIVE_MODEL', 'gemini-4-live'); RATE = 24000
+ONLY = 'Read the text the user sends aloud EXACTLY as written, word for word. Never add, translate, answer or comment; say only that text, once.'
+T = 'You are Lakshmi, a warm, smiling teacher of about forty who sits beside one adult beginner at the kitchen table. '
+CAST = {'te': ('Sulafat', T + 'You speak everyday Telugu as people in Hyderabad speak it, relaxed and encouraging, with natural rise and fall and small pauses at commas. English words inside the Telugu are said clearly in English. '),
+        'en': ('Sulafat', T + 'You say English lines in a clear, friendly, natural American accent, as you would really say them to a person, with real feeling. '),
+        'slow': ('Sulafat', T + 'You say English lines in a clear American accent, slowly, with a small gap after every word so that the learner can copy you, still warm and natural. '),
+        'A': ('Charon', 'You are a friendly American man in an everyday situation, relaxed and natural. '), 'B': ('Orus', 'You are a calm, helpful American man in an everyday situation. '), 'E': ('Leda', 'You are a friendly American woman in an everyday situation, bright and natural. ')}
+def norm(t, v):
+    t = unicodedata.normalize('NFC', t.lower()); t = re.sub(r'[\u200b-\u200d]', '', t)
+    if v != 'te':
+        for a, b in (('10:30', 'ten thirty'), ('$', ''), ('911', 'nine one one')): t = t.replace(a, b)
+        for a, b in zip('0 1 2 3 4 5 6 7 8 9 10 12 20'.split()[::-1], 'zero one two three four five six seven eight nine ten twelve twenty'.split()[::-1]): t = re.sub(r'\b' + a + r'\b', b, t)
+        return re.sub(r'[^a-z]', '', t)
+    return re.sub(r'[^\u0c00-\u0c7f]', '', t)
+def same(want, got, v):
+    a, b = norm(want, v), norm(got, v)
+    if v == 'te' and re.search('[A-Za-z]{3}', got) and len(b) < len(a): # English words may be written in English letters
+        return bool(b) and len(b) > len(a) * .3 and difflib.SequenceMatcher(None, a, b, False).ratio() > .5
+    return bool(b) and difflib.SequenceMatcher(None, a, b, False).ratio() >= (.72 if v == 'te' else .84)
+def long_ok(t, secs, v): n = max(6, len(t)); return .25 < secs < (n * .32 + 3.5 if v == 'slow' else n * .2 + 3)
+async def say(v, text):
+    import websockets
+    voice, who = CAST[v]; pcm, heard = bytearray(), []
+    async with websockets.connect(f'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key={KEY}', max_size=None, open_timeout=30) as ws:
+        await ws.send(json.dumps({'setup': {'model': 'models/' + MODEL, 'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}, 'outputAudioTranscription': {}, 'systemInstruction': {'parts': [{'text': who + ONLY}]}}}))
+        async for raw in ws:
+            m = json.loads(raw)
+            if 'setupComplete' in m: await ws.send(json.dumps({'clientContent': {'turns': [{'role': 'user', 'parts': [{'text': text}]}], 'turnComplete': True}}))
+            sc = m.get('serverContent') or {}
+            for p in (sc.get('modelTurn') or {}).get('parts', []):
+                if 'inlineData' in p: pcm += base64.b64decode(p['inlineData']['data'])
+            if (sc.get('outputTranscription') or {}).get('text'): heard.append(sc['outputTranscription']['text'])
+            if sc.get('turnComplete'): break
+    if not pcm: raise RuntimeError('no sound')
+    return bytes(pcm), ''.join(heard).strip()
+def save(pcm, f):
+    a = 'silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.06,areverse,silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.12,areverse,loudnorm=I=-17:TP=-1.5'
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-af', a, '-ac', '1', '-ar', '24000', '-b:a', '48k', '-f', 'mp3', f + '.part'], input=pcm, check=True)
+    if os.path.getsize(f + '.part') < 1500: raise RuntimeError('empty clip')
+    os.replace(f + '.part', f)
+async def main(src, out):
+    s = importlib.util.spec_from_file_location('rec', os.path.join(src, 'record.py')); rec = importlib.util.module_from_spec(s); s.loader.exec_module(rec); W = rec.wanted()
+    Z = json.load(open(os.path.join(src, 'zero.json'), encoding='utf-8')); early = [t for t in Z['S'].values()]
+    for l in Z['L']: early += [l['say']] + [x for i in l['i'] + l['b'] for x in (i['te'], i.get('tip'), i['en']) if x] + [x for d in l['d'] for x in d.values()]
+    pos = {}; [pos.setdefault(t, n) for n, t in enumerate(early)]
+    os.makedirs(out, exist_ok=True); todo = sorted((k for k in W if not os.path.exists(os.path.join(out, k + '.mp3'))), key=lambda k: pos.get(W[k][1], 99999)); end = time.time() + float(os.environ.get('MINUTES', '100')) * 60
+    print(len(W), 'wanted', len(todo), 'to record', flush=True); sem, log, bad, fails = asyncio.Semaphore(4), [], [], [0]
+    async def one(k):
+        v, t = W[k]
+        async with sem:
+            for n in range(4):
+                if time.time() > end or fails[0] > 25: return
+                try:
+                    pcm, h = await asyncio.wait_for(say(v, t), 60); secs = len(pcm) / 2 / RATE; fails[0] = 0
+                    if same(t, h, v) and long_ok(t, secs, v): save(pcm, os.path.join(out, k + '.mp3')); log.append(k); return len(log) % 100 or print(len(log), 'recorded', flush=True)
+                    print('again', v, '|', t[:60], '| said:', h[:60], '|', round(secs, 1), flush=True)
+                except Exception as e: fails[0] += 1; print('error', type(e).__name__, str(e)[:140], flush=True); await asyncio.sleep(6 * (n + 1))
+            bad.append([v, t])
+    await asyncio.gather(*[one(k) for k in todo])
+    for f in os.listdir(out):
+        if f.endswith('.mp3') and f[:-4] not in W: os.remove(os.path.join(out, f))
+    have = sorted(k for k in W if os.path.exists(os.path.join(out, k + '.mp3'))); json.dump({'k': have, 'bad': bad}, open(os.path.join(out, 'human.json'), 'w', encoding='utf-8'), ensure_ascii=False); print(len(have), 'of', len(W), 'human;', len(bad), 'left to the plain voice')
+def test():
+    assert same("I'm good, thank you", "I'm good. Thank you.", 'en') and not same("How are you?", "I am fine, how about you?", 'en') and same('Ten dollars', '$10', 'en') and same('నమస్కారం! మీరు ఎలా ఉన్నారు?', 'నమస్కారం మీరు ఎలా ఉన్నారు', 'te') and not same('మళ్ళీ చెప్పండి', 'సరే, నేను సహాయం చేస్తాను', 'te'); print('ok')
+if __name__ == '__main__': test() if '--test' in sys.argv else asyncio.run(main(sys.argv[1], sys.argv[2]))

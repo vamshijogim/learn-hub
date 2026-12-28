@@ -1,0 +1,39 @@
+name: teacher-voice
+# The human voices of the English course. Free. Daily for anything that is still missing; it ends in a minute when nothing is.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 6 * * *'
+  push:
+    branches: [main]
+    paths: ["tools/gvoice_live.py", ".github/workflows/gvoice-live.yml"]
+permissions:
+  contents: write
+concurrency: gvoice-live
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: tools
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository_owner }}/mana-illu
+          path: mi
+          sparse-checkout: gvoice
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq >/dev/null; sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q websockets
+          python tools/gvoice_live.py --test
+          U="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          git clone -q --depth 1 -b gvoice "$U" out || { mkdir out; git -C out init -q -b gvoice; git -C out remote add origin "$U"; }
+          keep() { git -C out add -A; git -C out diff --cached --quiet && return 0; git -C out -c user.name=voice-bot -c user.email=voice-bot@users.noreply.github.com commit -qm "Teacher voice"; git -C out push -q origin gvoice; }
+          for i in 1 2 3 4 5 6; do MINUTES=17 python tools/gvoice_live.py mi/gvoice out | tail -40; keep; done
