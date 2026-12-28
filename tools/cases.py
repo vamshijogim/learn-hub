@@ -5,7 +5,7 @@ import datetime as dt, html, json, os, re, sys, time, urllib.error, urllib.reque
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import talks
 ROOT = os.path.join(H, '..', 'teen'); T = dt.date.today(); MAX = 3000; VER = 2 # raise it when the checks get stricter: older questions leave the app
 JUDGE = ['gemini-3.8-flash']; ERR = {}
-BAD = re.compile(r'\b(sex\w*|porn|nude|suicid\w*|self-harm|guns?|weapons?|bombs?|abortion|trump|biden|republican|democrat|http|www)\b|[<>|~]', re.I)
+BAD = re.compile(r'\b(sex(?!ual (?:selection|reproduction))\w*|porn|nude|suicid\w*|self-harm|guns?|weapons?|bombs?|abortion|trump|biden|republican|democrat|http|www)\b|[<>|~]', re.I)
 PAGES = ['https://www.friscoisd.org/page/curriculum-and-pacing-secondary-math/', 'https://www.friscoisd.org/page/curriculum-and-pacing-secondary-science/']
 PLAN = {'bio': r'^Biology', 'geo': r'^Geometry'}
 GEO = 'mid=midpoint; gdist=distance formula; part=dividing a segment; perp=parallel and perpendicular lines; move=transformations; trans=parallel lines and transversals; proof=reasons in proofs; ext=exterior angles and triangle inequality; cong=triangle congruence; iso=isosceles triangles; med=medians, midsegments, altitudes; sim=similarity; spec=special right triangles; sohc=trigonometry; pgm=quadrilaterals and polygons; circ=circles; vol=surface area and volume'
