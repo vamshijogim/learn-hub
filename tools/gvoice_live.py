@@ -66,7 +66,7 @@ async def main(src, out):
         f = os.path.join(out, k + '.mp3')
         if os.path.exists(f) and not long_ok(t, os.path.getsize(f) / 6000, v): print('pace', v, t[:50]); os.remove(f)
     pos = {}; [pos.setdefault(t, n) for n, t in enumerate(early)]
-    os.makedirs(out, exist_ok=True); todo = sorted((k for k in W if not os.path.exists(os.path.join(out, k + '.mp3'))), key=lambda k: (pos.get(W[k][1], 99999), W[k][0] == 'is')); end = time.time() + float(os.environ.get('MINUTES', '100')) * 60
+    os.makedirs(out, exist_ok=True); todo = sorted((k for k in W if not os.path.exists(os.path.join(out, k + '.mp3'))), key=lambda k: (pos.get(W[k][1], 99999), W[k][0] != 'F', W[k][0] == 'is')); end = time.time() + float(os.environ.get('MINUTES', '100')) * 60
     print(len(W), 'wanted', len(todo), 'to record', flush=True); sem, log, bad, fails = asyncio.Semaphore(8), [], [], [0]
     async def one(k):
         v, t = W[k]
