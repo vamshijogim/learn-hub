@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   if (window.MTUTOR) return;
-  const BASE = '/learn-hub/maths/', DIR = '/mana-illu/gvoice/', EXEC = 'https://script.google.com/macros/s/AKfycbwR8BylWQUPSCn4SeTaqmNos7EBIyGoUhjiutBlzo7NGHrFgv0JeztKf9m_AgAXDrdi/exec', V = '?v=1', KEY = 'mt.v1', DAY = 864e5, GAPS = [1, 3, 7, 21, 60];
+  const BASE = '/learn-hub/maths/', DIR = '/mana-illu/gvoice/', EXEC = 'https://script.google.com/macros/s/AKfycbwR8BylWQUPSCn4SeTaqmNos7EBIyGoUhjiutBlzo7NGHrFgv0JeztKf9m_AgAXDrdi/exec', V = '?v=2', KEY = 'mt.v1', DAY = 864e5, GAPS = [1, 3, 7, 21, 60];
   let O = { app: '', up: 0, name: '', path: '' }, ov = null, L = [], C = null, S = load(), VO = null, HV = '', run = 0, ready = null;
   function load() { let o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (!o || typeof o !== 'object' || Array.isArray(o)) o = {}; const ob = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}; const st = {}; for (const [k, v] of Object.entries(ob(o.st))) { const x = ob(v); st[k] = { ok: (Array.isArray(x.ok) ? x.ok : []).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)), r: +x.r || 0, w: +x.w || 0, seen: x.seen ? 1 : 0, gap: x.gap ? 1 : 0, known: x.known ? 1 : 0, last: /^\d{4}-\d\d-\d\d$/.test(x.last) ? x.last : '', at: Math.max(0, Math.min(9, +x.at || 0)) }; }
     return { v: 1, st, mins: ob(o.mins), voice: o.voice === 0 ? 0 : 1, mic: o.mic ? 1 : 0, chk: typeof o.chk === 'string' ? o.chk : '', ai: ob(o.ai), cls: typeof o.cls === 'string' ? o.cls : '', best: Math.max(0, Math.min(999, +o.best || 0)) }; }
