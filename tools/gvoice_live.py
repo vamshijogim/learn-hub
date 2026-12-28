@@ -23,7 +23,8 @@ def same(want, got, v):
     if v == 'te' and re.search('[A-Za-z]{3}', got) and len(b) < len(a): # English words may be written in English letters
         return bool(b) and len(b) > len(a) * .3 and difflib.SequenceMatcher(None, a, b, False).ratio() > .5
     return bool(b) and difflib.SequenceMatcher(None, a, b, False).ratio() >= (.72 if v == 'te' else .84)
-def long_ok(t, secs, v): n = max(6, len(t)); return .25 < secs < (n * .32 + 3.5 if v == 'slow' else n * .2 + 3)
+def long_ok(t, secs, v): # really slow when slow, no long silence inside
+    n, w = max(6, len(t)), len(t.split()); return (max(.3, w * .42) if v == 'slow' else .25) < secs < (n * .3 + 3 if v == 'slow' else n * .16 + 1.9)
 async def say(v, text):
     import websockets
     voice, who = CAST[v]; pcm, heard = bytearray(), []
@@ -48,6 +49,9 @@ async def main(src, out):
     s = importlib.util.spec_from_file_location('rec', os.path.join(src, 'record.py')); rec = importlib.util.module_from_spec(s); s.loader.exec_module(rec); W = rec.wanted()
     Z = json.load(open(os.path.join(src, 'zero.json'), encoding='utf-8')); early = [t for t in Z['S'].values()]
     for l in Z['L']: early += [l['say']] + [x for i in l['i'] + l['b'] for x in (i['te'], i.get('tip'), i['en']) if x] + [x for d in l['d'] for x in d.values()]
+    for k, (v, t) in W.items(): # clips from before with a wrong pace are recorded again
+        f = os.path.join(out, k + '.mp3')
+        if os.path.exists(f) and not long_ok(t, os.path.getsize(f) / 6000, v): print('pace', v, t[:50]); os.remove(f)
     pos = {}; [pos.setdefault(t, n) for n, t in enumerate(early)]
     os.makedirs(out, exist_ok=True); todo = sorted((k for k in W if not os.path.exists(os.path.join(out, k + '.mp3'))), key=lambda k: pos.get(W[k][1], 99999)); end = time.time() + float(os.environ.get('MINUTES', '100')) * 60
     print(len(W), 'wanted', len(todo), 'to record', flush=True); sem, log, bad, fails = asyncio.Semaphore(4), [], [], [0]
