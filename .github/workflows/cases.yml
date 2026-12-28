@@ -30,9 +30,7 @@ jobs:
           python3 tools/cases.py --test
           git config user.name "lesson-bot"; git config user.email "lesson-bot@users.noreply.github.com"
           python3 tools/cases.py --pace || true
-          for r in 1 2 3; do
-            MINUTES=8 python3 tools/cases.py || true
-            python3 tools/cases.py --test || { git checkout -q -- teen; break; }
-            git add teen; git diff --cached --quiet || git commit -qm "New class questions"
-            for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin main && break; sleep 6; done
-          done
+          UNITS=6 python3 tools/cases.py || true
+          python3 tools/cases.py --test || git checkout -q -- teen
+          git add teen; git diff --cached --quiet || git commit -qm "New class questions"
+          for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin main && break; sleep 6; done
