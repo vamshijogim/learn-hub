@@ -1,0 +1,186 @@
+{
+ "id": "vc-french-numbers-time",
+ "track": "cls",
+ "subj": "French",
+ "title": "Numbers & Time",
+ "hook": "Why do the French say half four when we say half past three?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The Hour",
+   "sub": "",
+   "detail": "Let us start with the core. To say three o'clock, you use the word heure. You say il est trois heures. This means it is three hours. You must always use the plural hours."
+  },
+  {
+   "id": "s2",
+   "label": "Minutes to 30",
+   "sub": "",
+   "detail": "Next, we add minutes. You simply state the hour and add the number. For ten past three, say il est trois heures dix. We build it straight across. No extra words are needed here."
+  },
+  {
+   "id": "s3",
+   "label": "Half Past",
+   "sub": "",
+   "detail": "Now we reach the halfway mark. Instead of past, French uses half. You say et demie. For half past three, say il est trois heures et demie. It literally means three hours and a half."
+  },
+  {
+   "id": "s4",
+   "label": "Minutes to 60",
+   "sub": "",
+   "detail": "When we pass thirty, the logic shifts. We count the minutes remaining until the next hour. For twenty to four, you take four and subtract twenty. You say quatre heures moins vingt."
+  },
+  {
+   "id": "s5",
+   "label": "The Quarter",
+   "sub": "",
+   "detail": "Finally, we use fractions for fifteen minutes. A quarter is un quart. So a quarter past three is trois heures et quart. A quarter to four is quatre heures moins le quart."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Let us start with the core. To say three o'clock, you use the word heure. You say il est trois heures. This means it is three hours. You must always use the plural hours.",
+   "v": [
+    "eq",
+    {
+     "plain": 1,
+     "l": [
+      "il est",
+      "trois",
+      "heures"
+     ],
+     "t": "The Hour"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Next, we add minutes. You simply state the hour and add the number. For ten past three, say il est trois heures dix. We build it straight across. No extra words are needed here.",
+   "v": [
+    "time",
+    {
+     "e": [
+      [
+       "3:00",
+       "trois heures"
+      ],
+      [
+       "3:10",
+       "trois heures dix"
+      ]
+     ],
+     "t": "Adding Time"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Now we reach the halfway mark. Instead of past, French uses half. You say et demie. For half past three, say il est trois heures et demie. It literally means three hours and a half.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "3:00",
+       30
+      ],
+      [
+       "half",
+       30
+      ]
+     ],
+     "u": "m",
+     "t": "Half Past"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "When we pass thirty, the logic shifts. We count the minutes remaining until the next hour. For twenty to four, you take four and subtract twenty. You say quatre heures moins vingt.",
+   "v": [
+    "eq",
+    {
+     "plain": 1,
+     "l": [
+      "quatre heures",
+      "moins vingt",
+      "twenty to four"
+     ],
+     "t": "To the Hour"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Finally, we use fractions for fifteen minutes. A quarter is un quart. So a quarter past three is trois heures et quart. A quarter to four is quatre heures moins le quart.",
+   "v": [
+    "eq",
+    {
+     "plain": 1,
+     "l": [
+      "moins le quart",
+      "quarter to",
+      "subtraction"
+     ],
+     "t": "Quarters"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "How do you say half past two in French?",
+   [
+    "deux heures et demie",
+    "deux heures et quart",
+    "deux heures moins demie"
+   ],
+   0,
+   "et demie means and a half after the hour."
+  ],
+  [
+   "What does moins mean in French time phrases?",
+   [
+    "plus or past",
+    "minus or to",
+    "exactly at"
+   ],
+   1,
+   "moins subtracts minutes from the upcoming hour."
+  ],
+  [
+   "How do you say a quarter to five?",
+   [
+    "cinq heures et quart",
+    "quatre heures et quart",
+    "cinq heures moins le quart"
+   ],
+   2,
+   "You take the next hour, cinq, and subtract a quarter."
+  ]
+ ],
+ "tip": "French time counts forward with et until thirty, then subtracts backward with moins.",
+ "date": "2026-12-28"
+}

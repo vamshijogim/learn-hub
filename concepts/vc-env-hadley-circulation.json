@@ -1,0 +1,182 @@
+{
+ "id": "vc-env-hadley-circulation",
+ "track": "cls",
+ "subj": "Earth science",
+ "title": "Hadley Circulation",
+ "hook": "Why is the Sahara Desert dry while the Amazon is soaking wet?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Solar Heating",
+   "sub": "",
+   "detail": "Sunlight hits the equator directly, heating the air until it rises. We call this convection. Think of a hot air balloon; as air warms, it expands and becomes less dense, so it floats upward through the atmosphere."
+  },
+  {
+   "id": "s2",
+   "label": "Air Cooling",
+   "sub": "",
+   "detail": "As this air rises, it expands and cools. Cold air holds less water vapor than warm air. This causes the water to condense into heavy clouds and rain, which is why tropical rainforests exist near the equator."
+  },
+  {
+   "id": "s3",
+   "label": "Poleward Flow",
+   "sub": "",
+   "detail": "The air spreads north and south, but the Coriolis effect deflects it. As it moves toward higher latitudes, it loses moisture. By thirty degrees latitude, the air is very dry and begins to sink back down."
+  },
+  {
+   "id": "s4",
+   "label": "Desert Formation",
+   "sub": "",
+   "detail": "Descending air compresses and warms up again. This dry air creates high pressure zones that prevent clouds from forming. This is why the Sahara sits at thirty degrees north, where the air is parched and rainless."
+  },
+  {
+   "id": "s5",
+   "label": "The Cycle",
+   "sub": "",
+   "detail": "Finally, the air flows back toward the equator along the surface to replace the rising air. This complete loop is the Hadley Cell. It is a massive, constant engine that redistributes heat across our entire planet."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Sunlight hits the equator directly, heating the air until it rises. We call this convection. Think of a hot air balloon; as air warms, it expands and becomes less dense, so it floats upward through the atmosphere.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Sun hits equator",
+      "Air warms",
+      "Air rises"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "As this air rises, it expands and cools. Cold air holds less water vapor than warm air. This causes the water to condense into heavy clouds and rain, which is why tropical rainforests exist near the equator.",
+   "v": [
+    "move",
+    {
+     "k": "line",
+     "t": "Rising air cools"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "The air spreads north and south, but the Coriolis effect deflects it. As it moves toward higher latitudes, it loses moisture. By thirty degrees latitude, the air is very dry and begins to sink back down.",
+   "v": [
+    "vec",
+    {
+     "a": [
+      [
+       0,
+       3,
+       "Poleward"
+      ],
+      [
+       2,
+       -2,
+       "Coriolis"
+      ]
+     ],
+     "sum": "Deflected flow"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Descending air compresses and warms up again. This dry air creates high pressure zones that prevent clouds from forming. This is why the Sahara sits at thirty degrees north, where the air is parched and rainless.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Rain",
+       80
+      ],
+      [
+       "Dryness",
+       90
+      ]
+     ],
+     "u": "%",
+     "t": "Equator vs Desert"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Finally, the air flows back toward the equator along the surface to replace the rising air. This complete loop is the Hadley Cell. It is a massive, constant engine that redistributes heat across our entire planet.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Heat",
+      "Rise",
+      "Cool",
+      "Sink",
+      "Return"
+     ],
+     "t": "Hadley Cell"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why does rain fall at the equator?",
+   [
+    "Rising air cools and loses its moisture.",
+    "The sun creates high pressure.",
+    "High pressure forces rain down."
+   ],
+   0,
+   "Cooling air cannot hold as much water vapor as warm air."
+  ],
+  [
+   "What happens to air at thirty degrees latitude?",
+   [
+    "It rises and creates storms.",
+    "It sinks and warms up.",
+    "It stays cold and freezes."
+   ],
+   1,
+   "Dry air descends here, creating high pressure and deserts."
+  ],
+  [
+   "What is the Hadley Cell?",
+   [
+    "A layer of ozone.",
+    "A type of ocean current.",
+    "A cycle of rising and sinking air."
+   ],
+   2,
+   "It is the atmospheric loop that moves heat globally."
+  ]
+ ],
+ "tip": "Warm air rises and drops rain, while sinking air warms and creates deserts.",
+ "date": "2026-12-28"
+}
