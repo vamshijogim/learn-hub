@@ -82,12 +82,15 @@ def cooking(old):
         k = re.sub(r'[^a-z]', '', x['t'].lower())
         if k not in names: names.add(k); out.append(x)
     return out[:900]
-JOBQ = re.compile(r'telugu|bookkeep|book-keep|accounts? (payable|receivable)|data entry|seamstress|sewing|tailor|embroider|recipe|transcri|caption', re.I); JOBX = re.compile(r'\b(senior|sr|manager|lead|director|head|engineer|developer|controller|cpa|principal|architect|sales)\b', re.I)
+JOBQ = re.compile(r'telugu|bookkeep|book-keep|accounts? (payable|receivable)|seamstress|sewing|tailor|embroider|recipe|transcri|caption', re.I); JOBX = re.compile(r'\b(senior|sr|manager|lead|director|head|engineer|developer|controller|cpa|principal|architect|sales)\b', re.I)
+# only companies with a long public record: a stranger's "remote data entry" advert is the most copied trick there is
+KNOWN = re.compile(r'^(duolingo|productive playhouse|intuit|welocalize|transperfect|dataforce|appen|centific|oneforma|rws|lionbridge|telus (digital|international)|languageline.*|cyracom.*|propio.*|google|amazon.*|apple|microsoft|netflix|scribd|coursera|khan academy|bench|pilot|h&r block|robert half|kelly|persolkelly|adp|paychex|gusto|wikimedia.*|3play media|verbit.*|rev|vitac|etsy|joann|preply|italki|cambly|outschool)\b', re.I)
 def jobs(old):
     o, ok = [], 0
     def put(t, co, u, d, where, src):
-        if t and JOBQ.search(t) and not JOBX.search(t) and str(u).startswith('https://') and re.search(r'usa|united states|u\.s|worldwide|anywhere|global|north america|americas', where or 'x', re.I): o.append(dict(t=html.unescape(t)[:90], co=html.unescape(co or '')[:60], u=u, d=str(d)[:10], src=src))
-    for q in ('telugu', 'bookkeeper', 'data entry', 'transcription'):
+        u = re.sub(r'[?&]utm_[^&]*', '', str(u))
+        if t and KNOWN.search((co or '').strip()) and JOBQ.search(t) and not JOBX.search(t) and str(u).startswith('https://') and re.search(r'usa|united states|u\.s|worldwide|anywhere|global|north america|americas', where or 'x', re.I): o.append(dict(t=html.unescape(t)[:90], co=html.unescape(co or '')[:60], u=u, d=str(d)[:10], src=src))
+    for q in ('telugu', 'bookkeeper', 'transcription', 'captioning'):
         try:
             for x in json.loads(get('https://remotive.com/api/remote-jobs?limit=40&search=' + urllib.parse.quote(q))).get('jobs', []): put(x.get('title'), x.get('company_name'), x.get('url'), x.get('publication_date'), x.get('candidate_required_location'), 'Remotive')
             ok += 1
@@ -101,7 +104,7 @@ def jobs(old):
             ok += 1
         except Exception as e: print('jobicy', type(e).__name__, getattr(e, 'code', ''))
     print('job feeds read:', ok, 'fit:', len(o))
-    if not ok: o = old.get('jobs', [])
+    if not ok: o = [x for x in old.get('jobs', []) if KNOWN.search(x['co']) and JOBQ.search(x['t'])]
     lim = str(T - dt.timedelta(days=45)); u = {}; [u.setdefault((x['t'].lower(), x['co'].lower()), x) for x in sorted(o, key=lambda x: x['d'], reverse=True) if x['d'] >= lim]; return list(u.values())[:12]
 def link(u):
     """True opens, False the page is gone (404 or 410); a site that refuses robots is not called broken"""
@@ -128,6 +131,7 @@ def test():
     C = json.load(open(os.path.join(G, 'course.json'), encoding='utf8')); S = lambda t: step(t, C['stitch'])
     for t, w in [('Saree fall stitching in telugu', 's3'), ('Princess cut blouse cutting', 's10'), ('పట్టు చీరకు పికో ఎలా చేయాలి?', 's3'), ('Latest Beautiful Saree Kuchu Design', 's8'), ('New Model Puff Hands Cutting Pattern', 's7'), ('My holiday', '')]: assert S(t) == w, (t, S(t), w)
     assert BAD.search('Wait 😂 #shorts') and NOODLE.search('Veg Noodles') and NV.search('Egg rice') and not NV.search('Palak dosa'); assert not NV.search('Eggless cake') and not NV.search('Gutti Eggplant Curry'); assert dish('KIDNEY Recharged | NEPHRO SYNDROME Special Episode') == '' and dish('RAGI DOSA RECIPE | రాగి దోస 😋 #dosa') == 'Ragi Dosa', dish('RAGI DOSA RECIPE | రాగి దోస 😋 #dosa'); assert tidy('RAGI DOSA RECIPE | రాగి దోస 😋 #dosa') == 'Ragi Dosa', tidy('RAGI DOSA RECIPE | రాగి దోస 😋 #dosa')
+    assert KNOWN.search('Duolingo') and not KNOWN.search('Skillerszone') and not JOBQ.search('Remote Data Entry')
     for s in C['stitch']: assert len(s['v']) >= 3 and s['do'] and s['ok']
     print('ok')
 if __name__ == '__main__': test() if '--test' in sys.argv else sys.exit(main())
