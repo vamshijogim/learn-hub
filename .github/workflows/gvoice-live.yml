@@ -13,7 +13,9 @@ on:
     paths: ["tools/gvoice_live.py", ".github/workflows/gvoice-live.yml"]
 permissions:
   contents: write
-concurrency: gvoice-live
+concurrency:
+  group: gvoice-live
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   record:
     runs-on: ubuntu-latest
@@ -44,4 +46,4 @@ jobs:
           U="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git"
           git clone -q --depth 1 -b gvoice "$U" out || { mkdir out; git -C out init -q -b gvoice; git -C out remote add origin "$U"; }
           keep() { git -C out add -A; git -C out diff --cached --quiet && return 0; git -C out -c user.name=voice-bot -c user.email=voice-bot@users.noreply.github.com commit -q --amend --reset-author -m "Teacher voice" || git -C out -c user.name=voice-bot -c user.email=voice-bot@users.noreply.github.com commit -qm "Teacher voice"; git -C out push -q -f origin gvoice; }
-          for i in 1 2 3 4 5 6; do MINUTES=17 python tools/gvoice_live.py mi/gvoice out | tail -40; keep; done
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do MINUTES=$([ $i = 1 ] && echo 3 || echo 8) python tools/gvoice_live.py mi/gvoice out | tail -40; keep; done

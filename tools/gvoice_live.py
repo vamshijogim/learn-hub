@@ -49,6 +49,7 @@ def save(pcm, f):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-af', a, '-ac', '1', '-ar', '24000', '-b:a', '48k', '-f', 'mp3', f + '.part'], input=pcm, check=True)
     if os.path.getsize(f + '.part') < 1500: raise RuntimeError('empty clip')
     os.replace(f + '.part', f)
+WHY, ERR = [], {} # why clips were refused, and what the service answered: kept in human.json, because the run's own log is not public
 async def main(src, out):
     s = importlib.util.spec_from_file_location('rec', os.path.join(src, 'record.py')); rec = importlib.util.module_from_spec(s); s.loader.exec_module(rec); W = rec.wanted()
     Z = json.load(open(os.path.join(src, 'zero.json'), encoding='utf-8')); early = [t for t in Z['S'].values()]
@@ -68,13 +69,13 @@ async def main(src, out):
                 try:
                     pcm, h = await asyncio.wait_for(say(v, t), 60); secs = len(pcm) / 2 / RATE; fails[0] = 0
                     if same(t, h, v) and long_ok(t, secs, v): save(pcm, os.path.join(out, k + '.mp3')); log.append(k); return len(log) % 100 or print(len(log), 'recorded', flush=True)
-                    print('again', v, '|', t[:60], '| said:', h[:60], '|', round(secs, 1), flush=True)
-                except Exception as e: fails[0] += 1; print('error', type(e).__name__, str(e)[:140], flush=True); await asyncio.sleep(6 * (n + 1))
+                    WHY.append([v, t[:60], h[:60], round(secs, 1)]); print('again', v, '|', t[:60], '| said:', h[:60], '|', round(secs, 1), flush=True)
+                except Exception as e: fails[0] += 1; ERR[(type(e).__name__ + ' ' + str(e))[:110]] = ERR.get((type(e).__name__ + ' ' + str(e))[:110], 0) + 1; print('error', type(e).__name__, str(e)[:140], flush=True); await asyncio.sleep(6 * (n + 1))
             bad.append([v, t])
     await asyncio.gather(*[one(k) for k in todo])
     for f in os.listdir(out):
         if f.endswith('.mp3') and f[:-4] not in W: os.remove(os.path.join(out, f))
-    have = sorted(k for k in W if os.path.exists(os.path.join(out, k + '.mp3'))); json.dump({'k': have, 'bad': bad}, open(os.path.join(out, 'human.json'), 'w', encoding='utf-8'), ensure_ascii=False); print(len(have), 'of', len(W), 'human;', len(bad), 'left to the plain voice')
+    have = sorted(k for k in W if os.path.exists(os.path.join(out, k + '.mp3'))); json.dump({'k': have, 'bad': bad, 'why': WHY[-60:], 'err': ERR, 'new': len(log), 'at': time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime())}, open(os.path.join(out, 'human.json'), 'w', encoding='utf-8'), ensure_ascii=False); print(len(have), 'of', len(W), 'human;', len(bad), 'left to the plain voice')
 def test():
     assert same("I'm good, thank you", "I'm good. Thank you.", 'en') and not same("How are you?", "I am fine, how about you?", 'en') and same('Ten dollars', '$10', 'en') and same('నమస్కారం! మీరు ఎలా ఉన్నారు?', 'నమస్కారం మీరు ఎలా ఉన్నారు', 'te') and not same('మళ్ళీ చెప్పండి', 'సరే, నేను సహాయం చేస్తాను', 'te'); print('ok')
 if __name__ == '__main__': test() if '--test' in sys.argv else asyncio.run(main(sys.argv[1], sys.argv[2]))
