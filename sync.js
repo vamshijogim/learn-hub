@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const EXEC = 'https://script.google.com/macros/s/AKfycbwR8BylWQUPSCn4SeTaqmNos7EBIyGoUhjiutBlzo7NGHrFgv0JeztKf9m_AgAXDrdi/exec';
-  const STUDY = /^(cx\.v1|mt\.v1|tn\.v1|cp\.v1|spk\.v1|bk\.v1|vn\.v1|lead\.pos|wm\.v1\..+|mw\.v1\..+|lab\..+)$/;
+  const STUDY = /^(cx\.v1|mt\.v1|tn\.v1|sc\.v1|cp\.v1|spk\.v1|bk\.v1|vn\.v1|lead\.pos|wm\.v1\..+|mw\.v1\..+|lab\..+)$/;
   const old = k => { const m = /^done(\d{4})(\d\d)(\d\d)$/.exec(k); return !m || Date.now() - new Date(m[1], m[2] - 1, m[3]) > 21 * 864e5; };
   const APPS = {
     J: { k: k => STUDY.test(k) || /^(arc1|arcx1|bq\.v1|quest\.v1|nt\.v1\..+|kk\..+\.jeevika)$/.test(k), skip: {} },

@@ -38,6 +38,8 @@ jobs:
         timeout-minutes: 8
         continue-on-error: true
         run: node tools/mentor.mjs || echo 'mentor plan skipped'
+      - name: School tab, once a week: this year's class list, the state's newest released tests, textbook links
+        run: if [ "$(date +%u)" = 1 ]; then pip install -q openpyxl; timeout 300 python3 tools/school_feed.py || echo 'school feed skipped'; fi
       - name: Write the next missing lessons and check every picture
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -56,6 +58,7 @@ jobs:
           git config user.name "lesson-bot"
           git config user.email "lesson-bot@users.noreply.github.com"
           git add concepts audio/cx lessons-src/status.json
+          git add school
           if [ -f kidnews.json ]; then git add kidnews.json; fi
           if [ -f mentor/plan.json ]; then git add mentor; fi
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
