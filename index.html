@@ -147,7 +147,7 @@ addEventListener('message',function(e){if(e.source===parent&&parent!==window&&e.
 <div id="app"></div>
 <div id="bar"></div>
 <div id="toast"></div>
-<script>window.CX_V2=true;Object.defineProperty(window,'CX_SKIN',{get(){const t=document.documentElement.style.colorScheme;return (t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)?'studio':'manga'}})</script><script src="model_auto.js?v=1"></script><script src="speak/speak.js?v=2"></script><script src="lang/lang.js?v=1"></script><script src="role.js?v=2"></script><script src="flow.js"></script><script src="concepts.js?v=20261228a"></script><script src="classpath.js?v=20261223k"></script><script src="plaincheck.js?v=1"></script><script src="backplan.js?v=1"></script><script src="lead.js?v=4"></script><script src="labs.js?v=2"></script><script src="life.js?v=7"></script><script src="wordmap.js?v=2"></script><script src="/learn-hub/send.js?v=3"></script><script src="textsize.js?v=1"></script><script src="vidnotes.js?v=2"></script>
+<script>window.CX_V2=true;Object.defineProperty(window,'CX_SKIN',{get(){const t=document.documentElement.style.colorScheme;return (t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)?'studio':'manga'}})</script><script src="model_auto.js?v=1"></script><script src="speak/speak.js?v=2"></script><script src="lang/lang.js?v=1"></script><script src="role.js?v=2"></script><script src="flow.js"></script><script src="concepts.js?v=20261228a"></script><script src="classpath.js?v=20261223k"></script><script src="plaincheck.js?v=1"></script><script src="backplan.js?v=1"></script><script src="lead.js?v=4"></script><script src="labs.js?v=2"></script><script src="life.js?v=7"></script><script src="wordmap.js?v=3"></script><script src="/learn-hub/send.js?v=3"></script><script src="textsize.js?v=1"></script><script src="vidnotes.js?v=2"></script>
 <script>
 'use strict';
 /* ============ helpers ============ */
@@ -2434,7 +2434,7 @@ let LGB=null;views.lang=()=>'<div id="lgh"><h2 style="margin:0 0 12px">Languages
 let LFB=null;const lfPut=()=>{const h=$('#lfh');if(!h||!window.LIFE)return;if(!LFB){LFB=document.createElement('div');h.append(LFB);LIFE.mount(LFB,{app:'home',only:['win','skill','meet','brief','seven','week'],ask:t=>{U.m.chatIn=t;go('mentor');sendChat()},learn:t=>{U.m.mTopic=t;U.tab='mentor';render()},...LIFE.own('mana.life.v1')})}else h.append(LFB)};
 views.pm=()=>'<button class="opt" data-a="tab" data-t="speak" style="width:100%;margin-bottom:14px"><b>🗣️ Someone has a problem right now?</b><br><span class="mut">Type it. Get the words to say, and practise the voice.</span></button>'+(window.LIFE?'<div class="card" id="lfh"></div>':'')+(window.LEAD?LEAD.html():'')+(window.CLASSPATH?CLASSPATH.html('ulta'):'<div class="card">The guide did not load. Reload the page.</div>');
 {const _rm=views.roadmap;views.roadmap=()=>(window.VN?VN.html():'')+'<button class="opt" data-a="tab" data-t="words" style="width:100%;margin-bottom:14px"><b>🕸️ Word map</b><br><span class="mut">See how the order-to-cash words belong together, and learn them with cards.</span></button>'+'<button class="opt" data-a="tab" data-t="lang" style="width:100%;margin-bottom:14px"><b>🌍 Spanish and Tamil</b><br><span class="mut">Ten minutes a day: hear it, build it, say it.</span></button>'+_rm()+(window.LEAD?LEAD.sap():'')}
-{const _st=views.settings;views.settings=()=>(window.TSIZE?'<div class="card"><h2>Text size</h2><p class="mut">For every family app on this device.</p>'+TSIZE.html()+'</div>':'')+memoryCard()+_st();
+{const _st=views.settings;views.settings=()=>(window.TSIZE?'<div class="card"><h2>Text size</h2><p class="mut">For every family app on this device.</p>'+TSIZE.html()+'</div>':'')+(window.SYNC?'<div class="card" id="syncCard"><h2>Phone and laptop</h2><p class="mut">Your progress, notes and lessons are shared by your own devices that have Mana Illu. Articles in the Library stay on the device that made them.</p></div>':'')+memoryCard()+_st();
  const _qb2=views.qbank;views.qbank=()=>pqHtml()+_qb2();
  const _mn=views.mentor;views.mentor=()=>(memContext()?'':'<div class="card fb info"><b>Your mentor doesn\'t know you yet.</b> Tell it about your background and goals once, and every lesson, mock interview and episode will be built around you. <button class="btn sm" data-a="tab" data-t="settings">Tell my mentor</button></div>')+_mn();}
 /* New signal: whatsnew.json in this app; what was opened is kept on this device (12/22) */
@@ -2450,7 +2450,7 @@ function render(){if(window.SN_DIAG&&SN_DIAG.lt!==U.tab){SN_DIAG.lt=U.tab;snStep
   <nav>${MAINT.map(k=>{const t=TABS.find(x=>x[0]===k);return `<button class="${U.tab===k?'on':''}" data-a="tab" data-t="${k}"><b>${k==='roadmap'?'Learn':t[2]}</b></button>`}).join('')}<button class="${MAINT.includes(U.tab)?'':'on'}" data-a="moreT" aria-expanded="${!!U.more}"><b>${MAINT.includes(U.tab)?'More':esc(tabLabel())} ${U.more?'▴':'▾'}</b></button></nav>
   ${U.more?`<div class="moreg">${TABS.filter(x=>!MAINT.includes(x[0])).concat(MORE).map(([k,e,l])=>`<button class="tag ${U.tab===k?'on':''}" data-a="tab" data-t="${k}">${e} ${l}</button>`).join('')}</div>`:''}
   <main>${wnCard()}${U.tab==='pm'||U.tab==='speak'||U.tab==='lang'||U.tab==='roadmap'||U.tab==='words'?'':loStrip()}${U.load?`<div class="load">⏳ ${esc(U.load)}</div>`:''}${views[U.tab]()}${U.tab==='roadmap'?loStrip():''}${U.tab==='pm'||U.tab==='speak'||U.tab==='lang'||U.tab==='words'?'':topStrip()}</main>`;if(U.tab==='speak')spkPut();if(U.tab==='pm')lfPut();if(U.tab==='words')wmPut();if(U.tab==='lang')lgPut();else if(window.LANGC)LANGC.hush();
-  const r=$('#restore');if(r)r.onchange=restoreFile;
+  const r=$('#restore');if(r)r.onchange=restoreFile;const yc=$('#syncCard');if(yc&&window.SYNC&&!yc.querySelector('.sync-row'))yc.append(SYNC.row());
   const c=$('#chat');if(c)c.scrollTop=c.scrollHeight;
   window.scrollTo(0,y);
   document.querySelectorAll('nav,.subnav').forEach(n=>{const o=n.querySelector('.on');if(o&&n.scrollWidth>n.clientWidth)n.scrollLeft=o.offsetLeft-(n.clientWidth-o.offsetWidth)/2});
@@ -3248,5 +3248,6 @@ Object.assign(A,{
 </script>
 <script src="keep.js?v=1"></script>
 
+<script src="/learn-hub/sync.js?v=1"></script><script>if(window.SYNC)SYNC.start("S")</script>
 </body>
 </html>
