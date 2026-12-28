@@ -1,0 +1,38 @@
+name: class-questions
+# New class questions for the teen apps, and the school district's plan. Free, no Claude. Without it the apps keep what they have.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '26 8 * * *'
+    - cron: '52 21 * * *'
+  push:
+    branches: [main]
+    paths: ["tools/cases.py", "teen/bank.txt", ".github/workflows/cases.yml"]
+permissions:
+  contents: write
+concurrency: class-questions
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout: |
+            teen
+            tools
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 tools/cases.py --test
+          git config user.name "lesson-bot"; git config user.email "lesson-bot@users.noreply.github.com"
+          python3 tools/cases.py --pace || true
+          for r in 1 2 3; do
+            MINUTES=8 python3 tools/cases.py || true
+            python3 tools/cases.py --test || { git checkout -q -- teen; break; }
+            git add teen; git diff --cached --quiet || git commit -qm "New class questions"
+            for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin main && break; sleep 6; done
+          done

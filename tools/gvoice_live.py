@@ -13,9 +13,22 @@ CAST = {'te': ('Sulafat', T + 'You speak everyday Telugu as people in Hyderabad 
         'in': ('Sulafat', T + 'You say English lines in clear, educated, neutral Indian English, the way a well-spoken Indian English teacher in Hyderabad speaks: every word distinct, friendly and natural, never exaggerated. '),
         'is': ('Sulafat', T + 'You say English lines in clear, educated, neutral Indian English, slowly, with a small gap after every word so that the learner can copy you, still warm and natural. '),
         'F': ('Leda', 'You are Emma, a kind American neighbor who chats with a friend who is still learning English: warm, interested, natural, clear and a little slower than usual. '),
+        'N': ('Achird', 'You are a relaxed, friendly tutor in your twenties who sits next to one teenager and talks things over with them: warm, curious, a little playful, never like a teacher in front of a class and never like an announcer. Natural pace, small pauses where you would think, real interest when you ask something. '),
         'A': ('Charon', 'You are a friendly American man in an everyday situation, relaxed and natural. '), 'B': ('Orus', 'You are a calm, helpful American man in an everyday situation. '), 'E': ('Leda', 'You are a friendly American woman in an everyday situation, bright and natural. ')}
+def num(n):
+    n = int(n); S = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); D = 'twenty thirty forty fifty sixty seventy eighty ninety'.split()
+    if n < 20: return S[n]
+    if n < 100: return D[n // 10 - 2] + (S[n % 10] if n % 10 else '')
+    for d, w in ((10 ** 6, 'million'), (1000, 'thousand'), (100, 'hundred')):
+        if n >= d: return num(n // d) + w + (num(n % d) if n % d else '')
+def maths(t):
+    t = re.sub(r'(?<=\d),(?=\d{3})', '', t.lower()); t = re.sub(r'\$(\d+(?:\.\d+)?)', r'\1 dollars', t)
+    for a, b in (('²', ' squared '), ('³', ' cubed '), ('°', ' degrees '), ('%', ' percent '), ('+', ' plus '), ('=', ' equals '), ('−', ' minus '), ('×', ' times '), ('·', ' times '), ('÷', ' divided by '), ('π', ' pi '), ('√', ' square root of '), ('½', ' one half ')): t = t.replace(a, b)
+    t = re.sub(r'\b(\d+)/(\d+)\b', r'\1 over \2', t); t = re.sub(r'(?<!\w)-(?=\d)', ' negative ', t); t = re.sub(r'(\d)\.(\d+)', lambda m: m[1] + ' point ' + ' '.join(m[2]), t); t = re.sub(r'(\d)(st|nd|rd|th)\b', r'\1', t)
+    return re.sub(r'[^a-z]', '', re.sub(r'\d+', lambda m: num(m[0][:9]) + ' ', t).replace('hundred and ', 'hundred '))
 def norm(t, v):
     t = unicodedata.normalize('NFC', t.lower()); t = re.sub(r'[\u200b-\u200d]', '', t)
+    if v == 'N': return maths(t)
     if v != 'te':
         t = re.sub(r'\$(\d+)', r'\1 dollars', t); t = re.sub(r'\b(\d+):00\b', r'\1', t)
         for a, b in (('10:30', 'ten thirty'), ('3 o', 'three o'), ('911', 'nine one one')): t = t.replace(a, b)
@@ -84,5 +97,5 @@ async def main(src, out):
         if f.endswith('.mp3') and f[:-4] not in W: os.remove(os.path.join(out, f))
     have = sorted(k for k in W if os.path.exists(os.path.join(out, k + '.mp3'))); json.dump({'k': have, 'bad': bad, 'why': WHY[-60:], 'err': ERR, 'new': len(log), 'at': time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime())}, open(os.path.join(out, 'human.json'), 'w', encoding='utf-8'), ensure_ascii=False); print(len(have), 'of', len(W), 'human;', len(bad), 'left to the plain voice')
 def test():
-    assert same("I'm good, thank you", "I'm good. Thank you.", 'en') and not same("How are you?", "I am fine, how about you?", 'en') and same('Ten dollars', '$10', 'en') and same('నమస్కారం! మీరు ఎలా ఉన్నారు?', 'నమస్కారం మీరు ఎలా ఉన్నారు', 'te') and not same('మళ్ళీ చెప్పండి', 'సరే, నేను సహాయం చేస్తాను', 'te'); print('ok')
+    assert same("I'm good, thank you", "I'm good. Thank you.", 'en') and not same("How are you?", "I am fine, how about you?", 'en') and same('Ten dollars', '$10', 'en') and same('నమస్కారం! మీరు ఎలా ఉన్నారు?', 'నమస్కారం మీరు ఎలా ఉన్నారు', 'te') and not same('మళ్ళీ చెప్పండి', 'సరే, నేను సహాయం చేస్తాను', 'te'); assert same('One hundred eighty minus 57 is one hundred twenty three.', '180 - 57 is 123.'.replace(' - ', ' minus '), 'N') and same('You pay 2 dollars.', 'You pay $2.', 'N') and not same('What is x?', 'x is four.', 'N'); print('ok')
 if __name__ == '__main__': test() if '--test' in sys.argv else asyncio.run(main(sys.argv[1], sys.argv[2]))
