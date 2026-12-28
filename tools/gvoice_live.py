@@ -13,7 +13,8 @@ CAST = {'te': ('Sulafat', T + 'You speak everyday Telugu as people in Hyderabad 
 def norm(t, v):
     t = unicodedata.normalize('NFC', t.lower()); t = re.sub(r'[\u200b-\u200d]', '', t)
     if v != 'te':
-        for a, b in (('10:30', 'ten thirty'), ('$', ''), ('911', 'nine one one')): t = t.replace(a, b)
+        t = re.sub(r'\$(\d+)', r'\1 dollars', t); t = re.sub(r'\b(\d+):00\b', r'\1', t)
+        for a, b in (('10:30', 'ten thirty'), ('3 o', 'three o'), ('911', 'nine one one')): t = t.replace(a, b)
         for a, b in zip('0 1 2 3 4 5 6 7 8 9 10 12 20'.split()[::-1], 'zero one two three four five six seven eight nine ten twelve twenty'.split()[::-1]): t = re.sub(r'\b' + a + r'\b', b, t)
         return re.sub(r'[^a-z]', '', t)
     return re.sub(r'[^\u0c00-\u0c7f]', '', t)
