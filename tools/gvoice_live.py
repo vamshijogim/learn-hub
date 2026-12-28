@@ -9,6 +9,10 @@ T = 'You are Lakshmi, a warm, smiling teacher of about forty who sits beside one
 CAST = {'te': ('Sulafat', T + 'You speak everyday Telugu as people in Hyderabad speak it, relaxed and encouraging, with natural rise and fall and small pauses at commas. English words inside the Telugu are said clearly in English. '),
         'en': ('Sulafat', T + 'You say English lines in a clear, friendly, natural American accent, as you would really say them to a person, with real feeling. '),
         'slow': ('Sulafat', T + 'You say English lines in a clear American accent, slowly, with a small gap after every word so that the learner can copy you, still warm and natural. '),
+        # 12/27: her family found the teacher's English too American. The lines she copies are now in clear Indian English; the people she talks with stay American
+        'in': ('Sulafat', T + 'You say English lines in clear, educated, neutral Indian English, the way a well-spoken Indian English teacher in Hyderabad speaks: every word distinct, friendly and natural, never exaggerated. '),
+        'is': ('Sulafat', T + 'You say English lines in clear, educated, neutral Indian English, slowly, with a small gap after every word so that the learner can copy you, still warm and natural. '),
+        'F': ('Leda', 'You are Emma, a kind American neighbor who chats with a friend who is still learning English: warm, interested, natural, clear and a little slower than usual. '),
         'A': ('Charon', 'You are a friendly American man in an everyday situation, relaxed and natural. '), 'B': ('Orus', 'You are a calm, helpful American man in an everyday situation. '), 'E': ('Leda', 'You are a friendly American woman in an everyday situation, bright and natural. ')}
 def norm(t, v):
     t = unicodedata.normalize('NFC', t.lower()); t = re.sub(r'[\u200b-\u200d]', '', t)
@@ -24,7 +28,7 @@ def same(want, got, v):
         return bool(b) and len(b) > len(a) * .3 and difflib.SequenceMatcher(None, a, b, False).ratio() > .5
     return bool(b) and difflib.SequenceMatcher(None, a, b, False).ratio() >= (.72 if v == 'te' else .84)
 def long_ok(t, secs, v): # really slow when slow, no long silence inside
-    n, w = max(6, len(t)), len(t.split()); return (max(.3, w * .42) if v == 'slow' else .25) < secs < (n * .3 + 3 if v == 'slow' else n * .16 + 1.9)
+    n, w = max(6, len(t)), len(t.split()); return (max(.3, w * .42) if v in ('slow', 'is') else .25) < secs < (n * .3 + 3 if v in ('slow', 'is') else n * .16 + 1.9)
 async def say(v, text):
     import websockets
     voice, who = CAST[v]; pcm, heard = bytearray(), []
@@ -49,11 +53,12 @@ async def main(src, out):
     s = importlib.util.spec_from_file_location('rec', os.path.join(src, 'record.py')); rec = importlib.util.module_from_spec(s); s.loader.exec_module(rec); W = rec.wanted()
     Z = json.load(open(os.path.join(src, 'zero.json'), encoding='utf-8')); early = [t for t in Z['S'].values()]
     for l in Z['L']: early += [l['say']] + [x for i in l['i'] + l['b'] for x in (i['te'], i.get('tip'), i['en']) if x] + [x for d in l['d'] for x in d.values()]
+    early += [t for x in Z.get('R', {}).values() for t in x] + list(Z.get('C', {}).values())
     for k, (v, t) in W.items(): # clips from before with a wrong pace are recorded again
         f = os.path.join(out, k + '.mp3')
         if os.path.exists(f) and not long_ok(t, os.path.getsize(f) / 6000, v): print('pace', v, t[:50]); os.remove(f)
     pos = {}; [pos.setdefault(t, n) for n, t in enumerate(early)]
-    os.makedirs(out, exist_ok=True); todo = sorted((k for k in W if not os.path.exists(os.path.join(out, k + '.mp3'))), key=lambda k: pos.get(W[k][1], 99999)); end = time.time() + float(os.environ.get('MINUTES', '100')) * 60
+    os.makedirs(out, exist_ok=True); todo = sorted((k for k in W if not os.path.exists(os.path.join(out, k + '.mp3'))), key=lambda k: (pos.get(W[k][1], 99999), W[k][0] == 'is')); end = time.time() + float(os.environ.get('MINUTES', '100')) * 60
     print(len(W), 'wanted', len(todo), 'to record', flush=True); sem, log, bad, fails = asyncio.Semaphore(4), [], [], [0]
     async def one(k):
         v, t = W[k]

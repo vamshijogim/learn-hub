@@ -1,0 +1,36 @@
+name: talk-subjects
+# New subjects for the long English talks, every day, by the free Google AI. Without it the app keeps the subjects it has.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '34 5 * * *'
+    - cron: '12 19 * * *'
+  push:
+    branches: [main]
+    paths: ["tools/talks.py", ".github/workflows/talks.yml"]
+permissions:
+  contents: write
+concurrency: talks
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout: |
+            gunateja
+            tools
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 tools/talks.py --test
+          git config user.name "lesson-bot"; git config user.email "lesson-bot@users.noreply.github.com"
+          for r in 1 2 3; do
+            MINUTES=9 python3 tools/talks.py
+            git add gunateja/talks.json; git diff --cached --quiet || git commit -qm "New subjects to talk about"
+            for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin main && break; sleep 6; done
+          done
