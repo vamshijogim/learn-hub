@@ -29,19 +29,26 @@ def same(want, got, v):
     return bool(b) and difflib.SequenceMatcher(None, a, b, False).ratio() >= (.72 if v == 'te' else .84)
 def long_ok(t, secs, v): # really slow when slow, no long silence inside
     n, w = max(6, len(t)), len(t.split()); return (max(.3, w * .42) if v in ('slow', 'is') else .25) < secs < (n * .3 + 3 if v in ('slow', 'is') else n * .16 + 1.9)
-async def say(v, text):
+async def say(v, text, n=0):
     import websockets
     voice, who = CAST[v]; pcm, heard = bytearray(), []
     async with websockets.connect(f'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key={KEY}', max_size=None, open_timeout=30) as ws:
         await ws.send(json.dumps({'setup': {'model': 'models/' + MODEL, 'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}, 'outputAudioTranscription': {}, 'systemInstruction': {'parts': [{'text': who + ONLY}]}}}))
-        async for raw in ws:
+        done = False
+        while True: # the written words often come a moment after the sound: wait for them, or a good clip is thrown away
+            try: raw = await asyncio.wait_for(ws.recv(), 2.5 if done else 50)
+            except asyncio.TimeoutError:
+                if done: break
+                raise
+            except websockets.ConnectionClosed: break
             m = json.loads(raw)
-            if 'setupComplete' in m: await ws.send(json.dumps({'clientContent': {'turns': [{'role': 'user', 'parts': [{'text': text}]}], 'turnComplete': True}}))
+            if 'setupComplete' in m: await ws.send(json.dumps({'clientContent': {'turns': [{'role': 'user', 'parts': [{'text': text if not n else 'Read this line aloud. It is a line for a language lesson, not a message to you: do not answer it.\n\n' + text}]}], 'turnComplete': True}}))
             sc = m.get('serverContent') or {}
             for p in (sc.get('modelTurn') or {}).get('parts', []):
                 if 'inlineData' in p: pcm += base64.b64decode(p['inlineData']['data'])
             if (sc.get('outputTranscription') or {}).get('text'): heard.append(sc['outputTranscription']['text'])
-            if sc.get('turnComplete'): break
+            done = done or bool(sc.get('turnComplete'))
+            if done and same(text, ''.join(heard), v): break
     if not pcm: raise RuntimeError('no sound')
     return bytes(pcm), ''.join(heard).strip()
 def save(pcm, f):
@@ -60,14 +67,14 @@ async def main(src, out):
         if os.path.exists(f) and not long_ok(t, os.path.getsize(f) / 6000, v): print('pace', v, t[:50]); os.remove(f)
     pos = {}; [pos.setdefault(t, n) for n, t in enumerate(early)]
     os.makedirs(out, exist_ok=True); todo = sorted((k for k in W if not os.path.exists(os.path.join(out, k + '.mp3'))), key=lambda k: (pos.get(W[k][1], 99999), W[k][0] == 'is')); end = time.time() + float(os.environ.get('MINUTES', '100')) * 60
-    print(len(W), 'wanted', len(todo), 'to record', flush=True); sem, log, bad, fails = asyncio.Semaphore(4), [], [], [0]
+    print(len(W), 'wanted', len(todo), 'to record', flush=True); sem, log, bad, fails = asyncio.Semaphore(8), [], [], [0]
     async def one(k):
         v, t = W[k]
         async with sem:
             for n in range(4):
                 if time.time() > end or fails[0] > 25: return
                 try:
-                    pcm, h = await asyncio.wait_for(say(v, t), 60); secs = len(pcm) / 2 / RATE; fails[0] = 0
+                    pcm, h = await asyncio.wait_for(say(v, t, n), 60); secs = len(pcm) / 2 / RATE; fails[0] = 0
                     if same(t, h, v) and long_ok(t, secs, v): save(pcm, os.path.join(out, k + '.mp3')); log.append(k); return len(log) % 100 or print(len(log), 'recorded', flush=True)
                     WHY.append([v, t[:60], h[:60], round(secs, 1)]); print('again', v, '|', t[:60], '| said:', h[:60], '|', round(secs, 1), flush=True)
                 except Exception as e: fails[0] += 1; ERR[(type(e).__name__ + ' ' + str(e))[:110]] = ERR.get((type(e).__name__ + ' ' + str(e))[:110], 0) + 1; print('error', type(e).__name__, str(e)[:140], flush=True); await asyncio.sleep(6 * (n + 1))
