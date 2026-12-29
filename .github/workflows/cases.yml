@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '6 8 * * *' # just after the free share of the day renews, before the other jobs
+    - cron: '13 9 * * *' # second chances, because GitHub skips some: they do nothing once a day's questions are judged
+    - cron: '43 11 * * *'
+    - cron: '17 15 * * *'
     - cron: '52 21 * * *'
   push:
     branches: [main]
@@ -29,8 +32,8 @@ jobs:
         run: |
           python3 tools/cases.py --test
           git config user.name "lesson-bot"; git config user.email "lesson-bot@users.noreply.github.com"
-          python3 tools/cases.py --pace || true
           UNITS=6 python3 tools/cases.py || true
+          python3 tools/cases.py --pace || true
           python3 tools/cases.py --test || git checkout -q -- teen
           git add teen; git diff --cached --quiet || git commit -qm "New class questions"
           for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin main && break; sleep 6; done
