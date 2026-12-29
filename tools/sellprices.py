@@ -5,7 +5,7 @@ A price changes only when the page was read well and the new price is believable
 import datetime as dt, html, json, os, re, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor as Pool
 G = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'gunateja'); UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x64) AppleWebKit/537.36 Chrome/143 Safari/537.36'}
-URL = {'mana': ['https://us.manaruchulu.com/', 'https://us.manaruchulu.com/shop/'] + ['https://us.manaruchulu.com/shop/page/%d/' % i for i in range(2, 9)], 'hyd': ['https://www.hyderabadwaala.com/mckinney/menu.html'], 'san': ['https://www.santhiskitchenusa.com/'], 'nid': ['https://nidhicatering.com/' + x for x in ('indian-catering-in-dallas-tx-nidhi-catering/veg-menu/', 'indian-catering-in-dallas-tx-nidhi-catering/breakfast-menu/', 'desserts/')], 'vaa': ['https://vaaraahikitchen.com/catering.html'], 'mug': ['https://www.zingmyorder.com/restaurants/mughlai-express-indian-cuisine-catering-5355-dallas-pkwy-600-frisco-tx']}
+URL = {'aha': ['https://ahaakitchen.com/menu'], 'mana': ['https://us.manaruchulu.com/', 'https://us.manaruchulu.com/shop/'] + ['https://us.manaruchulu.com/shop/page/%d/' % i for i in range(2, 9)], 'hyd': ['https://www.hyderabadwaala.com/mckinney/menu.html'], 'san': ['https://www.santhiskitchenusa.com/'], 'nid': ['https://nidhicatering.com/' + x for x in ('indian-catering-in-dallas-tx-nidhi-catering/veg-menu/', 'indian-catering-in-dallas-tx-nidhi-catering/breakfast-menu/', 'desserts/')], 'vaa': ['https://vaaraahikitchen.com/catering.html'], 'mug': ['https://www.zingmyorder.com/restaurants/mughlai-express-indian-cuisine-catering-5355-dallas-pkwy-600-frisco-tx']}
 def get(u):
     try: return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30).read().decode('utf8', 'replace')
     except Exception: return ''
@@ -69,17 +69,23 @@ def vaa(h):
         while j > 0 and ('·' in L[j] or L[j].endswith('.') or L[j] in ('Vegetarian', 'Vegan') or '$' in L[j]): j -= 1
         o.setdefault('vaa|' + L[j], [['half tray', float(m[1])], ['full tray', float(m[2])]] if m else [['20 pieces' if q[2][0] == '2' else 'half tray', float(q[1])]])
     return o
+def aha(h):
+    o, L = {}, lines(h)
+    for a, b in zip(L, L[1:]):
+        m = re.fullmatch(r'\$([\d.]+)', b); q = re.fullmatch(r'([A-Z][^$|]{2,50}?) ?\((\d+)\)', a)
+        if m and re.match(r'[A-Z]', a): o.setdefault('aha|' + (q[1] if q else a), [[q[2] + ' pieces' if q else 'one tub' if 'Batter' in a else 'one plate' if re.search(r'Pakodi|Punugulu|65', a) else 'one box', float(m[1])]])
+    return o
 def collect(pages):
     o = {}
-    for k, f in (('mana', mana), ('hyd', hyd), ('mug', mug), ('san', san), ('nid', nid), ('vaa', vaa)):
+    for k, f in (('mana', mana), ('hyd', hyd), ('mug', mug), ('san', san), ('nid', nid), ('vaa', vaa), ('aha', aha)):
         for h in pages.get(k, []):
             for a, b in f(h).items(): o.setdefault(a, b)
     return o
 def fresh():
-    with Pool(5) as p: return collect({k: list(p.map(get, L)) for k, L in URL.items()})
+    with Pool(6) as p: return collect({k: list(p.map(get, L)) for k, L in URL.items()})
 def merge(old, new, day):
     """old file, fresh prices -> new file; the date moves only when most of what can be looked up was found"""
-    p = dict(old['p']); can = [k for k in p if k.split('|')[0] in ('mana', 'hydm', 'hydc', 'hydp', 'hydb', 'mug', 'san', 'nid', 'vaa')]; hit = 0
+    p = dict(old['p']); can = [k for k in p if k.split('|')[0] in ('mana', 'hydm', 'hydc', 'hydp', 'hydb', 'mug', 'san', 'nid', 'vaa', 'aha')]; hit = 0
     for k in can:
         n = new.get(k)
         if n and len(n) == len(p[k]) and all(a[0] == b[0] and b[1] / 2 <= a[1] <= b[1] * 2 for a, b in zip(n, p[k])): p[k] = n; hit += 1
@@ -91,6 +97,7 @@ def test():
     d = san('<li><span class="n"><a href="x">Murukulu</a></span><span class="fill"></span><span class="p">$10.99</span></li><li><span class="n"><a>Paneer Pulav</a> <span class="tag v">Serves 3</span><em>x</em></span><span class="p">$22.99</span></li>'); assert d == {'san|Murukulu': [['1 lb', 10.99]], 'san|Paneer Pulav': [['box for 3', 22.99]]}, d
     e = nid('<p>Samosa $1.50 per pc</p><p>Veg Biryani</p><p>(Long grain rice)</p><p>Small Tray $50.00</p><p>Large Tray $85.00</p><p>Extra Large  Tray $110.00</p>'); assert e == {'nid|Samosa': [['one piece', 1.5]], 'nid|Veg Biryani': [['small tray', 50.0], ['half tray', 85.0], ['full tray', 110.0]]}, e
     v = vaa('<h4>Paneer Tikka Masala</h4><p>Vegetarian · Gluten-Free</p><p>Half $79.99 Full $149.99</p>'); assert v == {'vaa|Paneer Tikka Masala': [['half tray', 79.99], ['full tray', 149.99]]}, v
+    w = aha('<h4>Idli (4)</h4><span>$7.99</span><p>x</p><h4>Idly Batter</h4><b>$6.99</b>'); assert w == {'aha|Idli': [['4 pieces', 7.99]], 'aha|Idly Batter': [['one tub', 6.99]]}, w
     o = {'at': '2026-01-01', 'p': {'mana|A': [['250 g', 8.0]], 'isw|B': [['200 g', 5.0]]}}; assert merge(o, {'mana|A': [['250 g', 9.0]]}, 'T')[0] == {'at': 'T', 'p': {'mana|A': [['250 g', 9.0]], 'isw|B': [['200 g', 5.0]]}}; assert merge(o, {'mana|A': [['250 g', 80.0]]}, 'T')[0] == o; assert merge(o, {}, 'T')[0] == o; print('sellprices: test ok')
 if __name__ == '__main__':
     if '--test' in sys.argv: test(); sys.exit()
