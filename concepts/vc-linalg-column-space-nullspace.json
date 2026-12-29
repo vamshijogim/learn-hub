@@ -1,0 +1,186 @@
+{
+ "id": "vc-linalg-column-space-nullspace",
+ "track": "cls",
+ "subj": "Linear Algebra",
+ "title": "Column Space, Nullspace",
+ "hook": "When a matrix multiplies a vector, what outputs can you actually hit, and what gets crushed to zero?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The matrix",
+   "sub": "",
+   "detail": "Think of a matrix as a machine. It takes an input vector and outputs a new vector. Look at matrix A with columns 1, 2 and 2, 4. Can this machine output any vector you want?"
+  },
+  {
+   "id": "s2",
+   "label": "Column space",
+   "sub": "",
+   "detail": "Every output is a blend of the columns. Here the second column is twice the first. Because both point along the line y equals 2x, your outputs can only ever land on that single line."
+  },
+  {
+   "id": "s3",
+   "label": "Reach of outputs",
+   "sub": "",
+   "detail": "The column space is the set of all possible outputs. If a target vector sits off that line, no input can ever reach it. Our two dimensional output space shrank down to a one dimensional line."
+  },
+  {
+   "id": "s4",
+   "label": "The nullspace",
+   "sub": "",
+   "detail": "Now ask what gets crushed to zero. If you feed in the vector 2, negative 1, the columns cancel out completely. Every vector along that input line maps directly to the zero vector."
+  },
+  {
+   "id": "s5",
+   "label": "The trade off",
+   "sub": "",
+   "detail": "The inputs were two dimensional. One dimension survived as the column space line. The missing dimension collapsed into the nullspace line. Dimensions in always equal dimensions out plus dimensions crushed."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Think of a matrix as a machine. It takes an input vector and outputs a new vector. Look at matrix A with columns 1, 2 and 2, 4. Can this machine output any vector you want?",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       4
+      ]
+     ],
+     "l": "Matrix A"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Every output is a blend of the columns. Here the second column is twice the first. Because both point along the line y equals 2x, your outputs can only ever land on that single line.",
+   "v": [
+    "vec",
+    {
+     "a": [
+      [
+       1,
+       2,
+       "col 1"
+      ],
+      [
+       2,
+       4,
+       "col 2"
+      ]
+     ],
+     "sum": "same line"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "The column space is the set of all possible outputs. If a target vector sits off that line, no input can ever reach it. Our two dimensional output space shrank down to a one dimensional line.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "output = c1 [1, 2] + c2 [2, 4]",
+      "all outputs lie on y = 2x"
+     ],
+     "t": "Column space"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Now ask what gets crushed to zero. If you feed in the vector 2, negative 1, the columns cancel out completely. Every vector along that input line maps directly to the zero vector.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "A times [2, -1] = [0, 0]",
+      "x1 + 2 x2 = 0"
+     ],
+     "t": "Nullspace equation"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "The inputs were two dimensional. One dimension survived as the column space line. The missing dimension collapsed into the nullspace line. Dimensions in always equal dimensions out plus dimensions crushed.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Column Space",
+      "dimension = 1",
+      "line of outputs"
+     ],
+     "b": [
+      "Nullspace",
+      "dimension = 1",
+      "crushed inputs"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What is the column space of a matrix?",
+   [
+    "The set of all possible output vectors",
+    "The set of inputs that give zero",
+    "The list of numbers on the diagonal"
+   ],
+   0,
+   "Column space contains every linear combination of the columns."
+  ],
+  [
+   "What does the nullspace contain?",
+   [
+    "All outputs that equal zero",
+    "All input vectors that multiply to zero",
+    "The invertibility scores of rows"
+   ],
+   1,
+   "The nullspace is the collection of all inputs x where A x is zero."
+  ],
+  [
+   "If a 3D input space has a 2D column space, what is the nullspace?",
+   [
+    "A 2D plane",
+    "A single point at zero",
+    "A 1D line"
+   ],
+   2,
+   "Input dimension 3 minus column space dimension 2 leaves 1 for nullspace."
+  ]
+ ],
+ "tip": "Column space is what you can reach, nullspace is what gets wiped out.",
+ "date": "2026-12-29"
+}
