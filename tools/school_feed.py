@@ -40,7 +40,7 @@ def tests():
                         k = re.match(CODE[s], str(c[2]).strip()); n += 1
                         if k: Q.setdefault(k[1] + k[2], []).append(int(c[0]))
             hit = sum(len(v) for k, v in Q.items() if k in have); print(s, yr, n, 'questions,', hit, 'match a lesson')
-            if n < 20 or hit < n * .55: continue # an older standard: the numbers would point to the wrong lesson
+            if n < 20 or hit < n * .55 or hit < sum(map(len, Q.values())) * .95: continue # an older standard: the numbers would point to the wrong lesson (12/28: biology 2024 slipped in at 70 %)
             key = re.search(r'href="([^"]*' + yr + r'-staar-' + f + r'-(?:answer-key|answer-keys)[^"]*\.pdf)"', h); T.append({'y': int(yr), 'u': go[1], 'k': ('' if not key else key[1] if key[1].startswith('http') else 'https://tea.texas.gov' + key[1]), 'q': Q})
         if T: out[s] = T
     if len(out) < 3: raise SystemExit('a test is missing')

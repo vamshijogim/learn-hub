@@ -39,7 +39,7 @@ jobs:
         continue-on-error: true
         run: node tools/mentor.mjs || echo 'mentor plan skipped'
       - name: School tab once a week (class list, newest released state tests, textbook links)
-        run: if [ "$(date +%u)" = 1 ]; then pip install -q openpyxl; timeout 300 python3 tools/school_feed.py || echo 'school feed skipped'; fi
+        run: if [ "$(date +%u)" = 1 ]; then pip install -q openpyxl; { timeout 300 python3 tools/school_feed.py && python3 tools/check_school_text.py; } || { git checkout -- school; echo 'school feed skipped'; }; fi
       - name: Write the next missing lessons and check every picture
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
