@@ -3,7 +3,7 @@
    from step to step, so the picture always shows what the words are saying. Drawn on canvas on the device: no services, no downloads.
    Coordinates: 360 x 300. Param forms: 5 | {v:5,d:.4,t:2} (value, delay s, duration s). Missing params keep their last value. */
 (function () {
-  if (window.CXS) return;
+  if (window.CXS && CXS.v) return;
   const W = 360, H = 300, PI = Math.PI;
   const PAL = {
     studio: { bg: '#0f1729', bg2: '#16213a', ink: '#f4f7fb', mute: '#93a1ba', grid: 'rgba(147,161,186,.15)', A: '#4cc2ff', B: '#ffc24b', C: '#ff7eb6', D: '#5ce0a0', R: '#ff7b72' },
@@ -359,15 +359,15 @@
 
   /* ---------- engine ---------- */
   function mount(host, c, skin, onTouch) {
-    const P = PAL[skin] || PAL.studio, sc = S[c.id] || (window.CXK && window.CXK.scene(c)) || pathScene(c), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const P = PAL[skin] || PAL.studio, sc = c.scene || S[c.id] || (window.CXK && window.CXK.scene(c)) || pathScene(c), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
     host.innerHTML = '<canvas class="cx-cv" role="img"></canvas><div class="cx-sl" hidden><label><span></span><input type="range"></label></div>';
     const cv = host.querySelector('canvas'), x = cv.getContext('2d'), g = pen(x, P), sl = host.querySelector('.cx-sl'), inp = sl.querySelector('input');
     let k = 0, cur = {}, from = {}, to = {}, t0 = performance.now(), T0 = t0, last = t0, raf = 0, drag = null, dT0 = 0; const s = {};
     const mix = (a, b, p) => Array.isArray(b) ? b.map((v, i) => mix(a && a[i] !== undefined ? a[i] : v, v, p)) : lerp(a === undefined ? 0 : a, b, p);
     const target = n => { const o = {}; for (let i = 0; i <= n; i++) for (const q in sc.st[i] || {}) { const v = sc.st[i][q]; o[q] = i === n && v && v.v !== undefined ? v : { v: v && v.v !== undefined ? v.v : v }; } return o; };
     function size() { const r = cv.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1), w = Math.round(r.width * d), h = Math.round(r.height * d); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } }
-    function frame(n) { raf = requestAnimationFrame(frame); size(); if (!cv.width) return; const t = still ? 99 : (n - t0) / 1000, dt = Math.min(.05, (n - last) / 1000); last = n; for (const q in to) { const o = to[q]; cur[q] = mix(from[q], o.v, still ? 1 : ez(clamp((t - (o.d || 0)) / (o.t || 1), 0, 1))); } if (drag) cur[drag.k] = drag.now; const z = Math.min(cv.width / W, cv.height / H);
-      x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = P.bg; x.fillRect(0, 0, cv.width, cv.height); x.setTransform(z, 0, 0, z, (cv.width - W * z) / 2, (cv.height - H * z) / 2); x.lineCap = 'round'; x.lineJoin = 'round'; x.globalAlpha = 1; try { sc.draw(g, cur, { t: Math.max(0, t), T: (n - T0) / 1000, k, dt, s, on: !!drag, dT: (n - dT0) / 1000 }); } catch (e) { if (!s.err) { s.err = 1; console.error('scene', c.id, k, e); } } }
+    function frame(n) { if (c.scene && !cv.isConnected && n - T0 > 1500) return; raf = requestAnimationFrame(frame); size(); if (!cv.width) return; const t = still ? c.scene ? 7 : 99 : (n - t0) / 1000, dt = Math.min(.05, (n - last) / 1000); last = n; for (const q in to) { const o = to[q]; cur[q] = mix(from[q], o.v, still ? 1 : ez(clamp((t - (o.d || 0)) / (o.t || 1), 0, 1))); } if (drag) cur[drag.k] = drag.now; const z = Math.min(cv.width / W, cv.height / H);
+      x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = P.bg; x.fillRect(0, 0, cv.width, cv.height); x.setTransform(z, 0, 0, z, (cv.width - W * z) / 2, (cv.height - H * z) / 2); x.lineCap = 'round'; x.lineJoin = 'round'; x.globalAlpha = 1; try { sc.draw(g, cur, { t: Math.max(0, t), T: still && c.scene ? 7 : (n - T0) / 1000, k, dt, s, on: !!drag, dT: (n - dT0) / 1000 }); } catch (e) { if (!s.err) { s.err = 1; console.error('scene', c.id, k, e); } } }
     function step(n) { k = n; drag = null; from = JSON.parse(JSON.stringify(cur)); to = target(n); if (!Object.keys(cur).length) { for (const q in to) from[q] = to[q].d !== undefined || to[q].t !== undefined ? (Array.isArray(to[q].v) ? to[q].v : 0) : to[q].v; } t0 = performance.now(); const N = (c.nodes || []).find(y => y.id === c.steps[n].n) || {}; cv.setAttribute('aria-label', `${N.label || c.title}. ${c.steps[n].say}`);
       const d = sc.drag && sc.drag[n]; sl.hidden = !d; if (d) { sl.querySelector('span').textContent = d.label; inp.min = d.min; inp.max = d.max; inp.step = d.step; inp.value = d.v; inp.setAttribute('aria-label', d.label); } }
     inp.addEventListener('input', () => { const d = sc.drag[k]; if (!drag) dT0 = performance.now(); drag = { k: d.k, now: +inp.value }; onTouch && onTouch(); });
@@ -375,5 +375,5 @@
     raf = requestAnimationFrame(frame);
     return { step, destroy() { cancelAnimationFrame(raf); host.innerHTML = ''; } };
   }
-  window.CXS = { mount, has: id => !!S[id], ids: Object.keys(S), pal: PAL };
+  window.CXS = { v: 2, mount, has: id => !!S[id], ids: Object.keys(S), pal: PAL };
 })();
