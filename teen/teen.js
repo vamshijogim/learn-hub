@@ -85,6 +85,6 @@
   /* a maths idea counts for today once the tutor has counted minutes today */
   const talked = () => { try { return ((T() && T().S.mins) || {})[today()] >= 3; } catch (e) { return false; } };
   const host = { esc, T, page, ACT, BAD, up, shut, ov: () => ov, run: () => run, par: f => { par = f; } };
-  function init(o) { O = Object.assign(O, o); css(); if (O.school) { const s = document.createElement('script'); s.src = '/learn-hub/school/school.js?v=5'; s.onload = () => { document.documentElement.classList.add('tn-sch'); SCHOOL.init({ grade: O.grade, first: O.school }, host).then(paint, paint); }; document.head.append(s); } prepare().then(paint, () => {}); mo = new MutationObserver(paint); paint(); if (window.MTUTOR) MTUTOR.prepare().then(paint, () => {}); setInterval(() => { if (!ov && !document.hidden) paint(); }, 4000); return api; }
+  function init(o) { O = Object.assign(O, o); css(); if (O.school) { const s = document.createElement('script'); s.src = '/learn-hub/school/school.js?v=6'; s.onload = () => { document.documentElement.classList.add('tn-sch'); SCHOOL.init({ grade: O.grade, first: O.school }, host).then(paint, paint); }; document.head.append(s); } prepare().then(paint, () => {}); mo = new MutationObserver(paint); paint(); if (window.MTUTOR) MTUTOR.prepare().then(paint, () => {}); setInterval(() => { if (!ov && !document.hidden) paint(); }, 4000); return api; }
   const api = window.TEEN = { init, paint, prepare, course, round, choices, talked, _: { S: () => S, B: () => B, draw, hit, load, pop } };
 })();

@@ -6,7 +6,7 @@ ideas = set(re.findall(r"\bid: '([a-z0-9]+)'", ''.join(open(f, encoding='utf-8')
 cov = {}
 for f in sorted(glob.glob(D + '/*.txt')):
     s = os.path.basename(f)[:-4]
-    if s in ('links', 'see'): continue
+    if s in ('links', 'see', 'more', 'voice'): continue
     ids, T, unit = set(), [], ''
     for i, l in enumerate(open(f, encoding='utf-8').read().rstrip('\n').split('\n')):
         w = f'{s}:{i + 1} '; c, r = l[:1], l[1:]
@@ -37,4 +37,15 @@ for s, Y in json.load(open(D + '/tests.json', encoding='utf-8'))['T'].items():
     for y in Y:
         for k in y['q']:
             if k not in cov[s] and not (k + str(y['y'])) in bad: bad.append(f'{s}: standard {k} is in the {y["y"]} state test and has no lesson')
+m, u, seen = '', '', {}  # practice questions: every unit of every subject has at least two
+for i, l in enumerate(open(D + '/more.txt', encoding='utf-8').read().rstrip('\n').split('\n')):
+    c, r = l[:1], l[1:].strip()
+    if c == '#': m = r
+    elif c == '@': u = r; seen[m, u] = 0
+    elif c == '?':
+        p = r.split('|'); o = p[1].split('~') if len(p) == 3 else []; q += 1; seen[m, u] = seen.get((m, u), 0) + 1
+        if len(o) != 3 or len(set(o)) != 3 or not p[2].strip(): bad.append(f'more:{i + 1} question')
+    else: bad.append(f'more:{i + 1} unknown line')
+want = {(os.path.basename(f)[:-4], l[1:].strip()) for f in glob.glob(D + '/*.txt') if os.path.basename(f)[:-4] not in ('links', 'see', 'more', 'voice') for l in open(f, encoding='utf-8') if l[0] == '@'}
+bad += [f'more: too few for {x}' for x in want if seen.get(x, 0) < 2] + [f'more: no such unit {x}' for x in seen if x not in want]
 print(n, 'topics,', q, 'questions,', len(bad), 'faults'); [print(' ', b) for b in bad]; sys.exit(1 if bad else 0)
