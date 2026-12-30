@@ -1,0 +1,183 @@
+{
+ "id": "vc-ai-language",
+ "track": "cls",
+ "subj": "Intro to AI",
+ "title": "Language",
+ "hook": "How can a machine that only understands numbers possibly know what you mean when you say hello?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Tokenization",
+   "sub": "",
+   "detail": "Computers cannot read words directly. We break a sentence like the cat sits into individual pieces called tokens. This turns human language into a list of specific units that a machine can start to track."
+  },
+  {
+   "id": "s2",
+   "label": "Vectorization",
+   "sub": "",
+   "detail": "Next, we assign each token a list of numbers called a vector. Think of these as coordinates on a map. The word cat and the word dog will have similar coordinates because they share many common contexts."
+  },
+  {
+   "id": "s3",
+   "label": "Probability",
+   "sub": "",
+   "detail": "The AI calculates the chance of one word following another. If we have the, the model looks at its training data to predict if cat or house is more likely to come next based on patterns."
+  },
+  {
+   "id": "s4",
+   "label": "Context",
+   "sub": "",
+   "detail": "Modern models use a mechanism called attention. This allows the computer to look at every word in a sentence at once to understand how they relate, rather than reading them only in a strict order."
+  },
+  {
+   "id": "s5",
+   "label": "Generation",
+   "sub": "",
+   "detail": "Finally, the model picks the most probable next token and adds it to the sequence. It repeats this loop until the thought is complete, building a coherent response one small piece at a time."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Computers cannot read words directly. We break a sentence like the cat sits into individual pieces called tokens. This turns human language into a list of specific units that a machine can start to track.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "the",
+      "cat",
+      "sits"
+     ],
+     "t": "Tokenizing"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Next, we assign each token a list of numbers called a vector. Think of these as coordinates on a map. The word cat and the word dog will have similar coordinates because they share many common contexts.",
+   "v": [
+    "vec",
+    {
+     "a": [
+      [
+       2,
+       1,
+       "cat"
+      ],
+      [
+       2,
+       2,
+       "dog"
+      ]
+     ],
+     "sum": "proximity",
+     "t": "Word Map"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "The AI calculates the chance of one word following another. If we have the, the model looks at its training data to predict if cat or house is more likely to come next based on patterns.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "cat",
+       70
+      ],
+      [
+       "house",
+       30
+      ]
+     ],
+     "u": "%",
+     "t": "Prediction"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Modern models use a mechanism called attention. This allows the computer to look at every word in a sentence at once to understand how they relate, rather than reading them only in a strict order.",
+   "v": [
+    "dots",
+    {
+     "n": 10,
+     "on": 4,
+     "l": "Attention focus"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Finally, the model picks the most probable next token and adds it to the sequence. It repeats this loop until the thought is complete, building a coherent response one small piece at a time.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Predict",
+      "Select",
+      "Append"
+     ],
+     "t": "The Loop"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What is a token in the context of AI?",
+   [
+    "A single unit of text like a word or part of a word.",
+    "A secret password for the system.",
+    "A physical coin used for payments."
+   ],
+   0,
+   "Tokens are how machines break down text into manageable data."
+  ],
+  [
+   "Why do similar words have similar vectors?",
+   [
+    "Because they have the same number of letters.",
+    "Because they appear in similar contexts in the data.",
+    "Because they start with the same sound."
+   ],
+   1,
+   "Vectors represent meaning through the patterns of usage."
+  ],
+  [
+   "What does the attention mechanism do?",
+   [
+    "It makes the computer speak faster.",
+    "It deletes unnecessary words.",
+    "It relates all words in a sentence to one another."
+   ],
+   2,
+   "Attention allows the model to understand the full context."
+  ]
+ ],
+ "tip": "AI does not think like a human; it predicts the next piece of data based on mathematical patterns.",
+ "date": "2026-12-30"
+}

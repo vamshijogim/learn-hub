@@ -1,0 +1,188 @@
+{
+ "id": "vc-finlit-loans-incl-student",
+ "track": "cls",
+ "subj": "Personal Finance",
+ "title": "Loans (incl. student)",
+ "hook": "If I offered you ten thousand dollars today but you had to pay back fifteen thousand in five years, would you take the deal?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The Cost",
+   "sub": "",
+   "detail": "A loan is renting money. You pay a fee called interest for the privilege of using someone else's cash now. The principal is the amount you borrow, and interest is the price you pay for that time."
+  },
+  {
+   "id": "s2",
+   "label": "Compound Growth",
+   "sub": "",
+   "detail": "Interest often grows on itself. This is compound interest. If you owe one hundred dollars at ten percent, you owe ten dollars in interest. If unpaid, next year you pay ten percent on one hundred ten dollars."
+  },
+  {
+   "id": "s3",
+   "label": "The Math",
+   "sub": "",
+   "detail": "Let us look at a student loan of twenty thousand dollars at five percent interest. Over ten years, you pay back far more than the original amount because the interest adds up every single month you wait."
+  },
+  {
+   "id": "s4",
+   "label": "Opportunity",
+   "sub": "",
+   "detail": "Every dollar spent on interest is a dollar you cannot save or invest. If you pay off debt early, you stop the interest from growing. You keep more of your own money for your future goals."
+  },
+  {
+   "id": "s5",
+   "label": "Vocabulary",
+   "sub": "",
+   "detail": "Learn these terms. Principal is the original sum borrowed. APR means Annual Percentage Rate, the yearly cost of the loan. Default means failing to pay back the money, which ruins your ability to borrow later."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "A loan is renting money. You pay a fee called interest for the privilege of using someone else's cash now. The principal is the amount you borrow, and interest is the price you pay for that time.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Borrow Principal",
+      "Pay Interest",
+      "Total Cost"
+     ],
+     "t": "Loan Cycle"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Interest often grows on itself. This is compound interest. If you owe one hundred dollars at ten percent, you owe ten dollars in interest. If unpaid, next year you pay ten percent on one hundred ten dollars.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "100*(1.1)^x",
+       "Debt Growth"
+      ]
+     ],
+     "x": [
+      0,
+      5
+     ],
+     "y": [
+      100,
+      160
+     ],
+     "t": "Debt Over Time"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Let us look at a student loan of twenty thousand dollars at five percent interest. Over ten years, you pay back far more than the original amount because the interest adds up every single month you wait.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Principal: 20000",
+      "Rate: 0.05",
+      "Total: 25456"
+     ],
+     "plain": 1,
+     "t": "Loan Math"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Every dollar spent on interest is a dollar you cannot save or invest. If you pay off debt early, you stop the interest from growing. You keep more of your own money for your future goals.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Debt",
+       25
+      ],
+      [
+       "Savings",
+       5
+      ]
+     ],
+     "u": "k$",
+     "t": "Money Allocation"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Learn these terms. Principal is the original sum borrowed. APR means Annual Percentage Rate, the yearly cost of the loan. Default means failing to pay back the money, which ruins your ability to borrow later.",
+   "v": [
+    "words",
+    {
+     "e": "💰",
+     "w": [
+      "Principal: Base sum",
+      "APR: Yearly cost",
+      "Default: Missed payment"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What is the principal of a loan?",
+   [
+    "The original amount of money borrowed",
+    "The interest rate charged",
+    "The total paid after ten years"
+   ],
+   0,
+   "The principal is the starting balance before interest."
+  ],
+  [
+   "Why does debt grow over time?",
+   [
+    "Because banks charge flat fees",
+    "Because interest compounds on the balance",
+    "Because the principal increases"
+   ],
+   1,
+   "Compound interest adds the cost of borrowing to the total."
+  ],
+  [
+   "What does defaulting on a loan mean?",
+   [
+    "Paying off the loan early",
+    "Borrowing more than needed",
+    "Failing to pay back the loan as agreed"
+   ],
+   2,
+   "Defaulting is a failure to meet the repayment terms."
+  ]
+ ],
+ "tip": "Borrow only what you need and pay it back as fast as you can.",
+ "date": "2026-12-30"
+}
