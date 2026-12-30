@@ -48,7 +48,68 @@ def agree(a, b, names, usual):
         p = float(A[k]['p']); q = [v for u, v in usual.get(k[0], []) if size(u) == k[1]]
         if k in B and abs(p - float(B[k]['p'])) < .005 and .1 <= p <= 60 and all(.2 <= p / v <= 1.15 for v in q) and len(norm(A[k]['u'])) <= 30: out.append({'g': k[0], 'p': round(p, 2), 'u': norm(A[k]['u']), **({'w': way(A[k].get('w'), B[k].get('w'))} if way(A[k].get('w'), B[k].get('w')) else {})})
     return out
+# Desi Mandi keeps its flier as a plain list on its own page (desimate.app): exact prices and dates, no AI. Only shelf items: no bulk cases, no kitchen food
+MSEEN = []
+MAP = {'Onions': r'\bonions?\b(?!.*(green|scallion))', 'Tomatoes': r'\btomato(es)?\b', 'Cucumber': r'cucumber', 'Curry leaves': r'curry leaves', 'Coriander': r'cilantro|coriander(?! (powder|seed))', 'Lemon': r'\blemons?\b', 'Spinach (palak)': r'spinach|palak', 'Cauliflower': r'cauliflower', 'Coconut': r'fresh coconut', 'Chicken breast': r'fresh.*boneless chicken breast',
+       'Paneer': r'\bpaneer\b(?!.*(tikka|masala|curry))', 'Toor dal': r'toor dal', 'Moong dal': r'moong dal(?!\))', 'Whole moong (also for sprouts)': r'moong whole|whole moong', 'Chana dal': r'chana dal', 'Urad dal': r'urad dal', 'Rajma': r'rajma', 'Ragi flour': r'ragi flour', 'Jowar flour': r'jowar flour', 'Idli rava': r'idli rava', 'Thick poha': r'thick poha', 'Peanuts': r'\bpeanuts\b', 'Soya chunks': r'soya chunks', 'Saunf': r'saunf|fennel seed'}
+def shelf(x):
+    if not isinstance(x, dict) or not isinstance(x.get('price'), (int, float)) or not .1 <= x['price'] <= 60 or not str(x.get('name') or '').strip(): return False
+    return not re.search(r'bulk|wholesale|\bcase\b|kitchen', f"{x['name']} {x.get('department')}", re.I) and not re.match(r'(hot|crispy|char-grilled) ', str(x['name']), re.I)
+def mandi(j, names):
+    """(from, to, items for the shopping list, the whole shelf list), or None without two real dates"""
+    f = j.get('flyer') or {}; b, e = str(f.get('validFrom') or ''), str(f.get('validTo') or '')
+    if not all(re.fullmatch(r'\d{4}-\d\d-\d\d', d) for d in (b, e)) or b > e: return None
+    X, got = [x for x in j.get('items') or [] if shelf(x)], {}
+    def tidy(t, n): return re.sub(r'\s*\((Save|Feature)[^)]*\)|100% ', '', re.sub(r'[<>"`]', '', str(t or ''))).strip()[:n]
+    for x in X:
+        for g, r in MAP.items():
+            if g in names and g not in got and re.search(r, x['name'], re.I) and not (g == 'Onions' and re.search('green|scallion', x['name'], re.I)) and size(x.get('uom')): got[g] = {'g': g, 'p': round(float(x['price']), 2), 'u': norm(x['uom'])[:30]}
+    return b, e, list(got.values()), [[tidy(x['name'], 80), round(float(x['price']), 2), tidy(x.get('uom'), 40), round(float(x.get('regularPrice') or 0), 2)] for x in X][:120]
+MO = 'january february march april may june july august september october november december'.split()
+def slugs(html, T):
+    """The weekly fliers named on desimandi.flyerify.com that are good today or start within 9 days: (from, to, name). The names carry no year: the one nearest to today counts"""
+    t, out = dt.date.fromisoformat(T), {}
+    for n, a, d1, z, d2 in re.findall(r'(desimandi-flyer-([a-z]+)-(\d{1,2})-to-(?:([a-z]+)-)?(\d{1,2}))(?![\d])', html):
+        try:
+            b = min((dt.date(y, MO.index(a) + 1, int(d1)) for y in (t.year - 1, t.year, t.year + 1)), key=lambda d: abs((d - t).days)); m = MO.index(z or a) + 1
+            e = dt.date(b.year + (m < b.month), m, int(d2))
+        except ValueError: continue
+        if b <= e <= b + dt.timedelta(14) and e >= t and b <= t + dt.timedelta(9): out[n] = (b.isoformat(), e.isoformat(), n)
+    return sorted(out.values())
+def pull(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()
+def mandi_pages(out, T):
+    """The store's current flier as pictures, for the same double reading as the other stores. Their robots.txt leaves it open"""
+    P = {}
+    try:
+        for b, e, n in slugs(pull('https://desimandi.flyerify.com/').decode('utf8', 'ignore'), T):
+            m = re.search(r'https://flyerify\.com/images/offers/\d+/' + n + r'-1-max\.(jpg|jpeg|png|webp)', pull('https://desimandi.flyerify.com/' + n).decode('utf8', 'ignore')); L = []
+            for i in range(1, PER_STORE + 1) if m else []:
+                try: x = pull(m[0].replace('-1-max.', f'-{i}-max.'))
+                except Exception: break
+                if len(x) < 5000: break
+                p = os.path.join(out, f'mandi_{b}_{i:02d}.' + m[1]); open(p, 'wb').write(x); L.append(p)
+            P[('mandi', n, b, e)] = L
+    except Exception as x: print('Desi Mandi pictures not read', type(x).__name__)
+    return P
+def add_mandi(mana, T):
+    try: j = json.load(urllib.request.urlopen(urllib.request.Request('https://desimate.app/api/flyerify/latest', headers={'User-Agent': 'Mozilla/5.0'}), timeout=30))
+    except Exception as x: print('Desi Mandi not read', type(x).__name__); return
+    names = [g['g'] for g in json.load(open(os.path.join(mana, 'deals.json'), encoding='utf8'))['groceries']]; R = mandi(j, names) if isinstance(j, dict) else None
+    o = json.load(open('fliers.json', encoding='utf8')) if os.path.exists('fliers.json') else {'v': 3, 'day': T, 'S': {}}
+    if not R or o.get('v') != 3: print('Desi Mandi: no dated flier'); return
+    b, e, L, A = R
+    N = [v for v in o['S'].values() if v['st'] == 'mandi' and v['b'] <= T <= v['e']]
+    if e < T and N: b, e, A = N[0]['b'], N[0]['e'], [] # the store's flier page is ahead of its app
+    elif e < T and MSEEN: b, e, A = *MSEEN[0], []
+    o['M'] = {'b': b, 'e': e, 'c': T, 'L': A if e >= T else []}
+    if e >= T and A: o['S'][f'mandi {b} {e}'] = {'st': 'mandi', 'b': b, 'e': e, 'c': T, 'L': L}
+    json.dump(o, open('fliers.json', 'w', encoding='utf8'), ensure_ascii=False, indent=1); print('Desi Mandi flier', b, e, 'over' if e < T else f'{len(L)} for the list, {len(A)} items')
 def test():
+    H = 'x/desimandi-flyer-december-25-to-31" desimandi-flyer-december-25-to-31-1-preview-400.jpg desimandi-flyer-december-18-to-24 desimandi-flyer-december-29-to-january-4 desimandi-flyer-smarch-3-to-9 desimandi-flyer-february-30-to-31'
+    assert slugs(H, '2026-12-30') == [('2026-12-25', '2026-12-31', 'desimandi-flyer-december-25-to-31'), ('2026-12-29', '2027-01-04', 'desimandi-flyer-december-29-to-january-4')] and slugs(H, '2027-01-02')[0][1] == '2027-01-04' and slugs('', '2026-12-30') == []
+    J = lambda **k: {'flyer': {'validFrom': '2026-12-25', 'validTo': '2026-12-31', **k}, 'items': [{'name': 'Laxmi Chana Dal (Split)', 'price': 4.99, 'regularPrice': 7.99, 'uom': '4 LB Bag'}, {'name': 'Fresh Green Onion / Scallions (Save 68%)', 'price': .79, 'uom': 'Per Bunch'}, {'name': 'Fresh Halal Boneless Chicken Breast', 'price': 5.99, 'uom': 'Per LB'}, {'name': 'Halal Boneless Chicken Breast Bulk Box', 'price': 29.99, 'uom': '25 KG Box'}, {'name': 'Hot Chicken 65', 'price': 6.99, 'uom': 'Tray'}, {'name': 'Free thing', 'price': None}, 7]}
+    R = mandi(J(), ['Onions', 'Chana dal', 'Chicken breast']); assert [x['g'] for x in R[2]] == ['Chana dal', 'Chicken breast'] and R[2][0] == {'g': 'Chana dal', 'p': 4.99, 'u': '4 lb bag'} and len(R[3]) == 3 and R[3][1][0] == 'Fresh Green Onion / Scallions', R
+    assert mandi(J(validTo='soon'), []) is None and mandi({}, []) is None and mandi(J(validTo='2026-12-01'), []) is None
     N = ['Onions', 'Eggs']; a = {'items': [{'g': 'Onions', 'p': 1.47, 'u': '3 lb bag'}, {'g': 'Eggs', 'p': 2.0, 'u': 'dozen'}, {'g': 'Beer', 'p': 9, 'u': 'each'}]}
     assert agree(a, {'items': [{'g': 'Onions', 'p': 1.47, 'u': '3-lb'}, {'g': 'Eggs', 'p': 2.5, 'u': 'dozen'}]}, N, {}) == [{'g': 'Onions', 'p': 1.47, 'u': '3 lb bag'}]
     assert agree(a, a, N, {'Onions': [('3 lb bag', 9.0)]}) == [{'g': 'Eggs', 'p': 2.0, 'u': 'dozen'}]; assert agree(a, None, N, {}) == []
@@ -65,13 +126,14 @@ def main():
         m = re.match(r'(\w+) \| (.+?) \| listed (\S+) to (\S+) \|', l)
         if m: cur = (m[1], m[2], m[3], m[4]); pages.setdefault(cur, [])
         elif cur and l.strip().endswith('.webp'): pages[cur].append(l.strip())
+    MP = mandi_pages(out, T); pages.update(MP); MSEEN[:] = [(k[2], k[3]) for k in MP if k[2] <= T <= k[3]]
     print({k: len(v) for k, v in pages.items()}); read = 0
     for (st, name, b, e), P in pages.items():
         k = f'{st} {b} {e}'
         if k in S or not P: continue   # this flier was read on an earlier day
         got, okay, gone = {}, True, False
         for i in range(0, min(len(P), PER_STORE), PER_CALL):
-            parts = [{'text': prompt(names)}] + [{'inline_data': {'mime_type': 'image/webp', 'data': base64.b64encode(open(p, 'rb').read()).decode()}} for p in P[i:i + PER_CALL]]
+            parts = [{'text': prompt(names)}] + [{'inline_data': {'mime_type': 'image/' + {'jpg': 'jpeg'}.get(p.rsplit('.', 1)[-1], p.rsplit('.', 1)[-1]), 'data': base64.b64encode(open(p, 'rb').read()).decode()}} for p in P[i:i + PER_CALL]]
             a = ask(parts, 0); c = ask(parts, 1) if a and (a.get('items') or a.get('to')) else a
             if a is None or c is None: okay = False; break
             if expired(a, c, T): gone = True; got = {}; break
@@ -79,5 +141,9 @@ def main():
         if okay: S[k] = {'st': st, 'b': b, 'e': e, 'c': T, 'L': list(got.values()), **({'old': 1} if gone else {})}; read += 1; print(k, 'an old flier, left out' if gone else str(len(got)) + ' prices')
         else: print(k, 'not read, the free AI is used up; next run tries again')
     S = {k: v for k, v in S.items() if v['e'] >= T}
-    json.dump({'v': 3, 'day': T, 'S': S}, open('fliers.json', 'w', encoding='utf8'), ensure_ascii=False, indent=1); print('fliers read', read, 'kept', len(S))
-if __name__ == '__main__': test() if '--test' in sys.argv else main() if KEY else print('No Gemini key')
+    json.dump({'v': 3, 'day': T, 'S': S, **({'M': old['M']} if old.get('M') else {})}, open('fliers.json', 'w', encoding='utf8'), ensure_ascii=False, indent=1); print('fliers read', read, 'kept', len(S))
+if __name__ == '__main__':
+    if '--test' in sys.argv: test()
+    else:
+        main() if KEY else print('No Gemini key')
+        add_mandi(sys.argv[1], dt.datetime.now(ZoneInfo('America/Chicago')).date().isoformat())
