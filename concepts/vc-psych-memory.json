@@ -1,0 +1,202 @@
+{
+ "id": "vc-psych-memory",
+ "track": "cls",
+ "subj": "Intro to Psychology",
+ "title": "Memory",
+ "hook": "Why do you remember your first day of school, but not what you ate for lunch last Tuesday?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Encoding",
+   "sub": "",
+   "detail": "Memory starts when your brain takes in new details. If you do not pay close attention, the facts never enter your mind. Imagine trying to remember a new phone number while texting someone else."
+  },
+  {
+   "id": "s2",
+   "label": "Storage",
+   "sub": "",
+   "detail": "Next comes storage. Your brain holds onto information by changing physical connections between neurons. Think of writing a grocery list in pencil. The paper holds the marks until you erase them."
+  },
+  {
+   "id": "s3",
+   "label": "Retrieval",
+   "sub": "",
+   "detail": "Retrieval is how you pull stored facts back out when needed. A strong cue helps you find the memory. Imagine looking for a red book on a messy desk versus a tidy shelf."
+  },
+  {
+   "id": "s4",
+   "label": "Forgetting",
+   "sub": "",
+   "detail": "Hermann Ebbinghaus proved we forget most new facts quickly if we do not use them. This decay happens because unused neural pathways fade. Think of a path in the woods grown over with brush."
+  },
+  {
+   "id": "s5",
+   "label": "Reconsolidation",
+   "sub": "",
+   "detail": "Every time you recall a memory, your brain alters it slightly. You do not play a video, you rebuild it. Imagine copying a drawing by hand each time you look at it."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Memory starts when your brain takes in new details. If you do not pay close attention, the facts never enter your mind. Imagine trying to remember a new phone number while texting someone else.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Input",
+      "Focus",
+      "Encoding"
+     ],
+     "t": "First Step"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Next comes storage. Your brain holds onto information by changing physical connections between neurons. Think of writing a grocery list in pencil. The paper holds the marks until you erase them.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Hour 1",
+       90
+      ],
+      [
+       "Day 1",
+       40
+      ],
+      [
+       "Week 1",
+       20
+      ]
+     ],
+     "u": "%",
+     "t": "Memory Left"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Retrieval is how you pull stored facts back out when needed. A strong cue helps you find the memory. Imagine looking for a red book on a messy desk versus a tidy shelf.",
+   "v": [
+    "vec",
+    {
+     "a": [
+      [
+       3,
+       0,
+       "Cue"
+      ],
+      [
+       0,
+       4,
+       "Memory"
+      ]
+     ],
+     "sum": "Found"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Hermann Ebbinghaus proved we forget most new facts quickly if we do not use them. This decay happens because unused neural pathways fade. Think of a path in the woods grown over with brush.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "100/(x+1)",
+       "forget"
+      ]
+     ],
+     "x": [
+      0,
+      5
+     ],
+     "y": [
+      0,
+      100
+     ],
+     "go": "100/(x+1)",
+     "xl": "days",
+     "yl": "left",
+     "t": "Decay"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Every time you recall a memory, your brain alters it slightly. You do not play a video, you rebuild it. Imagine copying a drawing by hand each time you look at it.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Store",
+      "Recall",
+      "Alter",
+      "Save"
+     ],
+     "t": "Cycle"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why do we forget most new facts quickly?",
+   [
+    "Neural pathways fade without use",
+    "Brain cells die every hour",
+    "We run out of mental space"
+   ],
+   0,
+   "Unused connections weaken over time."
+  ],
+  [
+   "What happens when you retrieve a memory?",
+   [
+    "It stays exactly the same",
+    "Your brain alters it slightly",
+    "It deletes permanently"
+   ],
+   1,
+   "Recall triggers a rebuilding process."
+  ],
+  [
+   "What is the first step of memory?",
+   [
+    "Retrieving old facts",
+    "Storing permanent data",
+    "Encoding incoming details"
+   ],
+   2,
+   "Information must enter before it is held."
+  ]
+ ],
+ "tip": "Memories are not video recordings; they are rebuilt every time you recall them.",
+ "date": "2026-12-30"
+}

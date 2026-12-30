@@ -1,0 +1,199 @@
+{
+ "id": "vc-finlit-credit-cards",
+ "track": "cls",
+ "subj": "Personal Finance",
+ "title": "Credit Cards",
+ "hook": "Why does buying coffee with plastic cost you twenty percent more next month if you only pay the minimum?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The tool",
+   "sub": "",
+   "detail": "A credit card is a short term loan from a bank. You borrow their money to buy lunch today and promise to pay them back next month."
+  },
+  {
+   "id": "s2",
+   "label": "The trap",
+   "sub": "",
+   "detail": "If you do not repay the full balance on time, the bank charges interest. This means borrowing becomes very expensive very fast."
+  },
+  {
+   "id": "s3",
+   "label": "The math",
+   "sub": "",
+   "detail": "Suppose you buy a fifty dollar jacket and pay only five dollars each month. The remaining forty five dollars grows rapidly because of high annual rates."
+  },
+  {
+   "id": "s4",
+   "label": "The terms",
+   "sub": "",
+   "detail": "APR means annual percentage rate. It tells you the yearly cost of borrowing. A twenty percent APR adds a huge amount to your debt over time."
+  },
+  {
+   "id": "s5",
+   "label": "The rule",
+   "sub": "",
+   "detail": "Always treat the plastic card like cash. Only spend what is in your bank account today so you never pay a single cent of interest."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "A credit card is a short term loan from a bank. You borrow their money to buy lunch today and promise to pay them back next month.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "bank lends",
+      "you buy",
+      "you repay"
+     ],
+     "t": "Credit Loop"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "If you do not repay the full balance on time, the bank charges interest. This means borrowing becomes very expensive very fast.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "2^x",
+       "debt"
+      ]
+     ],
+     "x": [
+      0,
+      3
+     ],
+     "y": [
+      0,
+      8
+     ],
+     "go": "2^x",
+     "xl": "time",
+     "yl": "cost",
+     "t": "Interest Growth"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Suppose you buy a fifty dollar jacket and pay only five dollars each month. The remaining forty five dollars grows rapidly because of high annual rates.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "jacket",
+       50
+      ],
+      [
+       "paid",
+       5
+      ],
+      [
+       "owed",
+       45
+      ]
+     ],
+     "u": "$",
+     "t": "Balance Example"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "APR means annual percentage rate. It tells you the yearly cost of borrowing. A twenty percent APR adds a huge amount to your debt over time.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "principal x rate",
+      "divided by twelve",
+      "monthly cost"
+     ],
+     "t": "APR Meaning",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Always treat the plastic card like cash. Only spend what is in your bank account today so you never pay a single cent of interest.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Credit Way",
+      "Borrow now",
+      "Pay later"
+     ],
+     "b": [
+      "Cash Way",
+      "Earn first",
+      "Buy now"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What is a credit card fundamentally?",
+   [
+    "A short term loan from a bank",
+    "Free money from the government",
+    "A debit card with extra rewards"
+   ],
+   0,
+   "You must pay the bank back for everything you spend."
+  ],
+  [
+   "What does APR stand for?",
+   [
+    "Average payment ratio",
+    "Annual percentage rate",
+    "Annual principal return"
+   ],
+   1,
+   "It measures the yearly cost of borrowing money."
+  ],
+  [
+   "When should you pay your credit card balance?",
+   [
+    "Only the minimum amount shown",
+    "Whenever you feel like it",
+    "In full every single month"
+   ],
+   2,
+   "Paying in full avoids all interest charges."
+  ]
+ ],
+ "tip": "Never spend money you do not already possess in your bank account.",
+ "date": "2026-12-30"
+}

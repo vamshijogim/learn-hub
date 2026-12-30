@@ -1,0 +1,190 @@
+{
+ "id": "vc-datasci-linear-regression",
+ "track": "cls",
+ "subj": "Data Science",
+ "title": "Linear Regression",
+ "hook": "If you want to predict how much a house will sell for based on its size, how do you draw the most accurate line through a cloud of data points?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The Goal",
+   "sub": "",
+   "detail": "We start with a scatter plot of house prices against square footage. We want a straight line that summarizes the trend. This helps us predict prices for houses we have not seen yet."
+  },
+  {
+   "id": "s2",
+   "label": "The Error",
+   "sub": "",
+   "detail": "No line hits every point perfectly. The vertical distance between a point and our line is called a residual. We want these gaps to be as small as possible across the entire data set."
+  },
+  {
+   "id": "s3",
+   "label": "Squaring",
+   "sub": "",
+   "detail": "We square each residual before adding them up. This ensures that positive and negative errors do not cancel each other out. It also punishes large errors more severely than small ones."
+  },
+  {
+   "id": "s4",
+   "label": "The Math",
+   "sub": "",
+   "detail": "The line equation is y equals mx plus b. We adjust the slope m and the intercept b until the sum of squared residuals is at its absolute minimum. This is the best fit."
+  },
+  {
+   "id": "s5",
+   "label": "The Result",
+   "sub": "",
+   "detail": "Once we have our best line, we have a model. If you know the square footage of a new house, you plug it into your equation to get a reliable estimate of its market price."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "We start with a scatter plot of house prices against square footage. We want a straight line that summarizes the trend. This helps us predict prices for houses we have not seen yet.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "x",
+       "Price Trend"
+      ]
+     ],
+     "x": [
+      0,
+      10
+     ],
+     "y": [
+      0,
+      10
+     ],
+     "xl": "Size",
+     "yl": "Price",
+     "t": "Trend Line"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "No line hits every point perfectly. The vertical distance between a point and our line is called a residual. We want these gaps to be as small as possible across the entire data set.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Residual = Actual - Predicted",
+      "We minimize the total error",
+      "Goal: Smallest sum of squares"
+     ],
+     "t": "Residuals",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "We square each residual before adding them up. This ensures that positive and negative errors do not cancel each other out. It also punishes large errors more severely than small ones.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Small Error",
+       1
+      ],
+      [
+       "Large Error",
+       9
+      ]
+     ],
+     "u": "Squared",
+     "t": "Error Weighting"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "The line equation is y equals mx plus b. We adjust the slope m and the intercept b until the sum of squared residuals is at its absolute minimum. This is the best fit.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "y = mx + b",
+      "m is the slope",
+      "b is the intercept"
+     ],
+     "t": "Line Equation"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Once we have our best line, we have a model. If you know the square footage of a new house, you plug it into your equation to get a reliable estimate of its market price.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Input Size",
+      "Apply Model",
+      "Predicted Price"
+     ],
+     "t": "Prediction Process"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why do we square the residuals?",
+   [
+    "To prevent negative and positive errors canceling out.",
+    "To make the numbers easier to calculate.",
+    "To increase the slope of the line."
+   ],
+   0,
+   "Squaring ensures all errors contribute positively to the total sum."
+  ],
+  [
+   "What does the intercept b represent?",
+   [
+    "The rate of price change per square foot.",
+    "The predicted price when size is zero.",
+    "The average size of all houses."
+   ],
+   1,
+   "The intercept is the value of y when x is zero."
+  ],
+  [
+   "What is a residual?",
+   [
+    "The total number of data points.",
+    "The slope of the regression line.",
+    "The vertical distance between a point and the line."
+   ],
+   2,
+   "Residuals measure how far the actual data deviates from the model."
+  ]
+ ],
+ "tip": "Linear regression finds the line that minimizes the sum of squared differences between predictions and reality.",
+ "date": "2026-12-30"
+}
