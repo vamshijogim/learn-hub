@@ -1,0 +1,182 @@
+{
+ "id": "vc-ai-neural-networks",
+ "track": "cls",
+ "subj": "Intro to AI",
+ "title": "Neural Networks",
+ "hook": "How can a pile of simple math equations learn to recognize a cat?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The Neuron",
+   "sub": "",
+   "detail": "A neuron multiplies inputs by weights and sums them. Crucially, it applies a non-linear activation function, like ReLU, to this sum. Without this non-linearity, the network could not learn complex patterns like cat faces."
+  },
+  {
+   "id": "s2",
+   "label": "The Layers",
+   "sub": "",
+   "detail": "We stack these neurons into layers. The first layer sees raw pixels of a cat. Deeper layers combine those pixels into edges, then shapes like ears, and finally the whole face. Complexity grows as we go deeper."
+  },
+  {
+   "id": "s3",
+   "label": "Weights",
+   "sub": "",
+   "detail": "Weights are just numbers that show importance. If a neuron detects a whisker, it gives that signal a high weight. We adjust these weights during training so the network learns to ignore noise and focus on cat features."
+  },
+  {
+   "id": "s4",
+   "label": "Loss Function",
+   "sub": "",
+   "detail": "How do we know if it is right? We use a loss function. It measures the gap between the guess and the truth. If the network calls a dog a cat, the loss is high, forcing the system to correct itself."
+  },
+  {
+   "id": "s5",
+   "label": "Backprop",
+   "sub": "",
+   "detail": "Backpropagation is the process of sending the error backward through the layers. It tweaks every weight slightly to reduce the total error next time. It is how the machine learns from its own mistakes over many cycles."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "A neuron multiplies inputs by weights and sums them. Crucially, it applies a non-linear activation function, like ReLU, to this sum. Without this non-linearity, the network could not learn complex patterns like cat faces.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Input",
+      "Sum",
+      "Activation"
+     ],
+     "t": "Neuron Logic"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "We stack these neurons into layers. The first layer sees raw pixels of a cat. Deeper layers combine those pixels into edges, then shapes like ears, and finally the whole face. Complexity grows as we go deeper.",
+   "v": [
+    "move",
+    {
+     "k": "line",
+     "t": "Data Flow"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Weights are just numbers that show importance. If a neuron detects a whisker, it gives that signal a high weight. We adjust these weights during training so the network learns to ignore noise and focus on cat features.",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       0.8,
+       0.1
+      ],
+      [
+       0.2,
+       0.9
+      ]
+     ],
+     "l": "Weight Matrix"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "How do we know if it is right? We use a loss function. It measures the gap between the guess and the truth. If the network calls a dog a cat, the loss is high, forcing the system to correct itself.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "(x-2)^2",
+       "Error"
+      ]
+     ],
+     "x": [
+      0,
+      4
+     ],
+     "y": [
+      0,
+      4
+     ],
+     "t": "Error Minimization"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Backpropagation is the process of sending the error backward through the layers. It tweaks every weight slightly to reduce the total error next time. It is how the machine learns from its own mistakes over many cycles.",
+   "v": [
+    "ring",
+    {
+     "n": [
+      "Forward pass",
+      "Calculate error",
+      "Adjust weights"
+     ],
+     "t": "Learning Cycle"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What is the primary role of a weight in a neuron?",
+   [
+    "To determine the importance of an input signal.",
+    "To store the final image data.",
+    "To delete incorrect pixels."
+   ],
+   0,
+   "Weights scale inputs to show how much they contribute to the output."
+  ],
+  [
+   "What does backpropagation do?",
+   [
+    "It speeds up the computer processor.",
+    "It updates weights to reduce the error.",
+    "It deletes the input data."
+   ],
+   1,
+   "It is the feedback mechanism that allows the network to learn."
+  ],
+  [
+   "Why do we use multiple layers in a network?",
+   [
+    "To make the math look harder.",
+    "To save memory on the hard drive.",
+    "To build complex patterns from simple features."
+   ],
+   2,
+   "Layers allow the model to move from simple edges to complex objects."
+  ]
+ ],
+ "tip": "Learning is just the process of adjusting weights to minimize the gap between a guess and the truth.",
+ "date": "2026-12-30"
+}
