@@ -1,0 +1,25 @@
+name: slot videos
+# Google's Gemini watches the public YouTube links in videos/links.txt and writes notes. Free key, no Claude.
+on:
+  push:
+    branches: [claude/slot-videos]
+    paths: ["slotvid/links.txt", "tools/watch_slots.py"]
+permissions:
+  contents: write
+concurrency: slot-videos
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    continue-on-error: true # a failed run never emails him; the app shows it
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: claude/slot-videos   # a queued run must start from the newest copy, or its notes clash
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 tools/watch_slots.py
+          git config user.name "lesson-bot"; git config user.email "lesson-bot@users.noreply.github.com"
+          git add slotvid; git diff --cached --quiet && exit 0; git commit -qm "Video notes"
+          for i in 1 2 3 4; do git pull -q --rebase --autostash origin claude/slot-videos && git push -q origin claude/slot-videos && exit 0; sleep 6; done; exit 1
