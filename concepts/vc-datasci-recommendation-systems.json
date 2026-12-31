@@ -1,0 +1,200 @@
+{
+ "id": "vc-datasci-recommendation-systems",
+ "track": "cls",
+ "subj": "Data Science",
+ "title": "Recommendation Systems",
+ "hook": "How does your favorite streaming service always guess the exact movie you want to watch on a Friday night?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The Goal",
+   "sub": "",
+   "detail": "We want to predict what you like. We use past choices to guess future picks. This saves time and keeps you watching."
+  },
+  {
+   "id": "s2",
+   "label": "User Vectors",
+   "sub": "",
+   "detail": "Think of your tastes as numbers. Action gets a five, romance gets a one. This turns a person into a list of scores."
+  },
+  {
+   "id": "s3",
+   "label": "Similarity",
+   "sub": "",
+   "detail": "We measure distance between two users. Close points mean similar tastes. If your friend likes these films, you probably will too."
+  },
+  {
+   "id": "s4",
+   "label": "Matrix Math",
+   "sub": "",
+   "detail": "We put all users and movies in a giant grid. Empty spots are what we need to fill in with our best calculated guesses."
+  },
+  {
+   "id": "s5",
+   "label": "The Limit",
+   "sub": "",
+   "detail": "Sometimes it fails. If you buy a gift for someone else, the system gets confused. Data shows what you did, not who you are."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "We want to predict what you like. We use past choices to guess future picks. This saves time and keeps you watching.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "past acts",
+      "math model",
+      "new pick"
+     ],
+     "t": "Goal"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Think of your tastes as numbers. Action gets a five, romance gets a one. This turns a person into a list of scores.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "action",
+       5
+      ],
+      [
+       "romance",
+       1
+      ],
+      [
+       "comedy",
+       4
+      ]
+     ],
+     "u": "score",
+     "t": "User Tastes"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "We measure distance between two users. Close points mean similar tastes. If your friend likes these films, you probably will too.",
+   "v": [
+    "dist",
+    {
+     "k": "normal",
+     "m": 50,
+     "s": 10,
+     "shade": [
+      40,
+      60
+     ],
+     "l": "Distance"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "We put all users and movies in a giant grid. Empty spots are what we need to fill in with our best calculated guesses.",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       5,
+       3,
+       0
+      ],
+      [
+       0,
+       4,
+       2
+      ],
+      [
+       1,
+       0,
+       5
+      ]
+     ],
+     "l": "Ratings Grid"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Sometimes it fails. If you buy a gift for someone else, the system gets confused. Data shows what you did, not who you are.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Data",
+      "Watches acts",
+      "Misses intent"
+     ],
+     "b": [
+      "Reality",
+      "Knows acts",
+      "Misses mood"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What does a recommendation system try to predict?",
+   [
+    "Future choices based on past data",
+    "Your exact age and location",
+    "The speed of your internet connection"
+   ],
+   0,
+   "It uses past actions to guess what you want next."
+  ],
+  [
+   "How are user tastes often represented in the math model?",
+   [
+    "As a single random letter",
+    "As a list of scores",
+    "As a historical date"
+   ],
+   1,
+   "We turn preferences into numbers to compute distance."
+  ],
+  [
+   "Why might the system fail to pick a good movie?",
+   [
+    "Because computers cannot do math",
+    "Because screens are too small",
+    "Because people sometimes buy gifts for others"
+   ],
+   2,
+   "It tracks actions, so odd purchases confuse the model."
+  ]
+ ],
+ "tip": "Data models capture your past actions, but they never truly know your changing mood.",
+ "date": "2026-12-31"
+}

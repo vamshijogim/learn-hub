@@ -1,0 +1,203 @@
+{
+ "id": "vc-ai-logic-puzzles-by-computer",
+ "track": "cls",
+ "subj": "Intro to AI",
+ "title": "Logic Puzzles by Computer",
+ "hook": "If a computer cannot think like a human, how does it solve a logic puzzle?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "State Space",
+   "sub": "",
+   "detail": "Imagine a knight on a chessboard. To find the path to a square, we map every possible move as a state. We define the problem as a set of positions rather than a human thought process."
+  },
+  {
+   "id": "s2",
+   "label": "The Goal",
+   "sub": "",
+   "detail": "We define the target state clearly. In our chess example, the goal is the specific square. Computers need this mathematical target to know when the search is finished and the task is complete."
+  },
+  {
+   "id": "s3",
+   "label": "Search Logic",
+   "sub": "",
+   "detail": "We use a search algorithm to explore branches. A breadth first search checks all moves one step away before moving deeper. This is simple but memory-intensive, so it is rarely used for very large search spaces."
+  },
+  {
+   "id": "s4",
+   "label": "Heuristics",
+   "sub": "",
+   "detail": "Sometimes the search space is too large. We use a heuristic, which is a rule of thumb to estimate distance. It helps the computer ignore bad paths and focus on those likely to succeed."
+  },
+  {
+   "id": "s5",
+   "label": "The Result",
+   "sub": "",
+   "detail": "By combining states, goals, and rules, we create a system that solves puzzles. It does not understand the game, but it follows the logic to reach a solution, though heuristics may not guarantee an optimal result."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Imagine a knight on a chessboard. To find the path to a square, we map every possible move as a state. We define the problem as a set of positions rather than a human thought process.",
+   "v": [
+    "tree",
+    {
+     "r": "Start",
+     "b": [
+      [
+       "Move 1",
+       "Branch",
+       [
+        [
+         "Goal",
+         "Leaf"
+        ],
+        [
+         "Dead",
+         "Leaf"
+        ]
+       ]
+      ],
+      [
+       "Move 2",
+       "Branch"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "We define the target state clearly. In our chess example, the goal is the specific square. Computers need this mathematical target to know when the search is finished and the task is complete.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Current Position",
+      "Target Square",
+      "Goal Found"
+     ],
+     "t": "Logic Goal",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "We use a search algorithm to explore branches. A breadth first search checks all moves one step away before moving deeper. This is simple but memory-intensive, so it is rarely used for very large search spaces.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Start",
+      "Check Neighbors",
+      "Find Goal"
+     ],
+     "t": "Search Path"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Sometimes the search space is too large. We use a heuristic, which is a rule of thumb to estimate distance. It helps the computer ignore bad paths and focus on those likely to succeed.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "x",
+       "Estimated Cost"
+      ]
+     ],
+     "x": [
+      0,
+      4
+     ],
+     "y": [
+      0,
+      8
+     ],
+     "t": "Heuristic Curve"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "By combining states, goals, and rules, we create a system that solves puzzles. It does not understand the game, but it follows the logic to reach a solution, though heuristics may not guarantee an optimal result.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Human",
+       40
+      ],
+      [
+       "Computer",
+       85
+      ]
+     ],
+     "u": "%",
+     "t": "Success Rate"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What is a heuristic in this context?",
+   [
+    "A rule to estimate the distance to a goal.",
+    "A random guess.",
+    "The final answer of the puzzle."
+   ],
+   0,
+   "Heuristics guide the search by estimating progress."
+  ],
+  [
+   "Why do we map moves as a tree?",
+   [
+    "To make the code look pretty.",
+    "To visualize all possible future states.",
+    "Because computers only like trees."
+   ],
+   1,
+   "Trees represent the branching nature of choices."
+  ],
+  [
+   "What does breadth first search do?",
+   [
+    "Checks the deepest path first.",
+    "Skips half the board.",
+    "Checks all moves at the current depth first."
+   ],
+   2,
+   "It explores layer by layer to find the shortest path."
+  ]
+ ],
+ "tip": "Computers solve logic by searching through defined possibilities using rules rather than intuition.",
+ "date": "2026-12-31"
+}
