@@ -1,0 +1,181 @@
+{
+ "id": "vc-datasci-training-and-test-data",
+ "track": "cls",
+ "subj": "Data Science",
+ "title": "Training and Test Data",
+ "hook": "Why does a computer program that scores one hundred percent on practice tests often fail completely on the final exam?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Memorization Trap",
+   "sub": "",
+   "detail": "If you feed a model every single fact it will ever need to know, it stops learning the underlying rules. Instead, it simply memorizes the specific answers. That is not intelligence. That is just a broken filing cabinet."
+  },
+  {
+   "id": "s2",
+   "label": "Split the Pool",
+   "sub": "",
+   "detail": "To prevent this trap, we split our data before training begins. We take seventy percent of our records to teach the model, and we hide the remaining thirty percent away so the algorithm never sees them early."
+  },
+  {
+   "id": "s3",
+   "label": "Training Phase",
+   "sub": "",
+   "detail": "We hand the training set to our model. It adjusts its internal weights by looking at these examples repeatedly. It learns to recognize patterns in house prices using only this designated first portion of information."
+  },
+  {
+   "id": "s4",
+   "label": "The Exam",
+   "sub": "",
+   "detail": "Next comes the test set. These are data points the model has never encountered before. We use them to grade its true performance. This reveals whether it actually grasped the concept or just memorized the answers."
+  },
+  {
+   "id": "s5",
+   "label": "Generalization",
+   "sub": "",
+   "detail": "We call this ability to handle unseen information generalization. In data science, success means performing well on data you have never seen, not scoring high on the exact records you used during your studies."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "If you feed a model every single fact it will ever need to know, it stops learning the underlying rules. Instead, it simply memorizes the specific answers. That is not intelligence. That is just a broken filing cabinet.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "practice",
+       100
+      ],
+      [
+       "real world",
+       45
+      ]
+     ],
+     "u": "%",
+     "t": "Accuracy Drop"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "To prevent this trap, we split our data before training begins. We take seventy percent of our records to teach the model, and we hide the remaining thirty percent away so the algorithm never sees them early.",
+   "v": [
+    "dots",
+    {
+     "n": 10,
+     "on": 3,
+     "l": "Test Holdout"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "We hand the training set to our model. It adjusts its internal weights by looking at these examples repeatedly. It learns to recognize patterns in house prices using only this designated first portion of information.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Data",
+      "Model",
+      "Weights"
+     ],
+     "t": "Training Flow"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Next comes the test set. These are data points the model has never encountered before. We use them to grade its true performance. This reveals whether it actually grasped the concept or just memorized the answers.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Seen Data",
+      "Training",
+      "Fitting"
+     ],
+     "b": [
+      "Unseen Data",
+      "Testing",
+      "Validation"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "We call this ability to handle unseen information generalization. In data science, success means performing well on data you have never seen, not scoring high on the exact records you used during your studies.",
+   "v": [
+    "dist",
+    {
+     "k": "normal",
+     "m": 50,
+     "s": 10,
+     "shade": [
+      30,
+      70
+     ],
+     "l": "Generalization"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why do we split our data into training and test sets?",
+   [
+    "To measure if the model generalizes to unseen information",
+    "To make the computer run faster",
+    "To save hard drive space"
+   ],
+   0,
+   "Testing on unseen data checks true understanding rather than mere memorization."
+  ],
+  [
+   "What happens if a model memorizes the training data?",
+   [
+    "It becomes smarter",
+    "It fails badly on the test data",
+    "It deletes itself"
+   ],
+   1,
+   "Memorization prevents flexible application to new situations."
+  ],
+  [
+   "What is generalization in data science?",
+   [
+    "Knowing every fact in the textbook",
+    "Running the code without errors",
+    "Doing well on data the model has never seen before"
+   ],
+   2,
+   "Generalization is the core goal of all machine learning."
+  ]
+ ],
+ "tip": "Never test a model on the same data you used to train it.",
+ "date": "2026-12-31"
+}
