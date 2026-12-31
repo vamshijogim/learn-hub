@@ -1,0 +1,201 @@
+{
+ "id": "vc-econ-externalities",
+ "track": "cls",
+ "subj": "Microeconomics",
+ "title": "Externalities",
+ "hook": "Why does driving a cheap car create a cost that you never see on the price tag?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Private Cost",
+   "sub": "",
+   "detail": "When you drive, you pay for gas and repairs. That is your private cost. Markets set prices using only these direct costs, ignoring everything else around you."
+  },
+  {
+   "id": "s2",
+   "label": "The Spillover",
+   "sub": "",
+   "detail": "Your exhaust pollutes the air we all breathe. That extra harm is a negative externality. It is a cost forced onto society by an action between two other people."
+  },
+  {
+   "id": "s3",
+   "label": "Total Cost",
+   "sub": "",
+   "detail": "To find the true cost to society, we add your private cost to the public damage. This total is always higher than what you pay at the pump."
+  },
+  {
+   "id": "s4",
+   "label": "Overproduction",
+   "sub": "",
+   "detail": "Because you only pay private costs, you drive too much. The market makes a larger quantity than what is best for everyone, causing a deadweight loss."
+  },
+  {
+   "id": "s5",
+   "label": "Correction",
+   "sub": "",
+   "detail": "Governments use taxes to fix this gap. A tax equal to the external damage raises your cost, forcing you to pay the full price of your choices."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "When you drive, you pay for gas and repairs. That is your private cost. Markets set prices using only these direct costs, ignoring everything else around you.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "gas",
+       40
+      ],
+      [
+       "car",
+       60
+      ]
+     ],
+     "u": "dollars",
+     "t": "Private Costs"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Your exhaust pollutes the air we all breathe. That extra harm is a negative externality. It is a cost forced onto society by an action between two other people.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "driving",
+      "exhaust",
+      "damage"
+     ],
+     "t": "External Cost"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "To find the true cost to society, we add your private cost to the public damage. This total is always higher than what you pay at the pump.",
+   "v": [
+    "eq",
+    {
+     "plain": 1,
+     "l": [
+      "Private Cost",
+      "+ External Cost",
+      "= Social Cost"
+     ],
+     "t": "Total Cost"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Because you only pay private costs, you drive too much. The market makes a larger quantity than what is best for everyone, causing a deadweight loss.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "x",
+       "Private"
+      ],
+      [
+       "2*x",
+       "Social"
+      ]
+     ],
+     "x": [
+      0,
+      4
+     ],
+     "y": [
+      0,
+      8
+     ],
+     "go": "2*x",
+     "xl": "Quantity",
+     "yl": "Price",
+     "t": "Market Failure"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Governments use taxes to fix this gap. A tax equal to the external damage raises your cost, forcing you to pay the full price of your choices.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "market",
+       50
+      ],
+      [
+       "taxed",
+       80
+      ]
+     ],
+     "u": "dollars",
+     "t": "Corrective Tax"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What is a negative externality?",
+   [
+    "A cost affecting third parties not involved in the trade",
+    "A tax paid directly to the government",
+    "The profit a firm makes from selling goods"
+   ],
+   0,
+   "External costs spill over to innocent bystanders."
+  ],
+  [
+   "Why does the free market fail here?",
+   [
+    "People refuse to buy cheap goods",
+    "Prices ignore costs forced onto society",
+    "Governments set prices too high"
+   ],
+   1,
+   "Private actors do not pay for the damage they cause."
+  ],
+  [
+   "How does a tax fix this market failure?",
+   [
+    "It stops all production completely",
+    "It lowers the price of the goods",
+    "It raises the private cost to match the social cost"
+   ],
+   2,
+   "Taxes make buyers face the true total cost."
+  ]
+ ],
+ "tip": "Prices only tell the truth when they include every cost.",
+ "date": "2026-12-31"
+}

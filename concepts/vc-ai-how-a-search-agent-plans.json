@@ -1,0 +1,198 @@
+{
+ "id": "vc-ai-how-a-search-agent-plans",
+ "track": "cls",
+ "subj": "Intro to AI",
+ "title": "How a Search Agent Plans",
+ "hook": "How does a chess program look ahead to win without knowing the future?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "State Space",
+   "sub": "",
+   "detail": "Think of every possible board position as a single point. We call this collection a state space. We map these out so the computer can see all choices."
+  },
+  {
+   "id": "s2",
+   "label": "Action Rules",
+   "sub": "",
+   "detail": "Rules dictate how we move between points. If a knight is on square e4, strict legal moves define the exact new squares it can reach next."
+  },
+  {
+   "id": "s3",
+   "label": "Heuristic",
+   "sub": "",
+   "detail": "We cannot look at every future turn because the math grows too fast. A heuristic guesses how good a position is right now to save time."
+  },
+  {
+   "id": "s4",
+   "label": "Minimax",
+   "sub": "",
+   "detail": "The computer alternates turns. The maximizer tries to get the highest score, while the minimizer tries to choose the move that yields the lowest score for the maximizer."
+  },
+  {
+   "id": "s5",
+   "label": "Pruning",
+   "sub": "",
+   "detail": "We cut off branches we know are useless. If one path is already terrible, searching deeper wastes power so we ignore it completely."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Think of every possible board position as a single point. We call this collection a state space. We map these out so the computer can see all choices.",
+   "v": [
+    "tree",
+    {
+     "r": "Start",
+     "b": [
+      [
+       "Move A",
+       "Branch 1",
+       [
+        [
+         "Win",
+         "Leaf"
+        ],
+        [
+         "Loss",
+         "Leaf"
+        ]
+       ]
+      ],
+      [
+       "Move B",
+       "Branch 2"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Rules dictate how we move between points. If a knight is on square e4, strict legal moves define the exact new squares it can reach next.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Current State",
+      "Legal Rule",
+      "Next State"
+     ],
+     "t": "Transitions"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "We cannot look at every future turn because the math grows too fast. A heuristic guesses how good a position is right now to save time.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Move A",
+       15
+      ],
+      [
+       "Move B",
+       45
+      ]
+     ],
+     "u": "Score",
+     "t": "Heuristic Values"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "The computer alternates turns. The maximizer tries to get the highest score, while the minimizer tries to choose the move that yields the lowest score for the maximizer.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Maximizer",
+      "Tries to win",
+      "Highest score"
+     ],
+     "b": [
+      "Minimizer",
+      "Blocks you",
+      "Lowest score"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "We cut off branches we know are useless. If one path is already terrible, searching deeper wastes power so we ignore it completely.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Branch 1: Good",
+      "Branch 2: Worse",
+      "Prune Branch 2"
+     ],
+     "t": "Alpha Beta",
+     "plain": 1
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why do search agents use heuristics?",
+   [
+    "To guess the value of states without checking every future turn",
+    "To break the rules of the game",
+    "To make the computer run slower"
+   ],
+   0,
+   "Heuristics estimate values to save time when full search is impossible."
+  ],
+  [
+   "What does a minimizer do in game theory?",
+   [
+    "Chooses the smallest board size",
+    "Assumes the opponent picks the move with the lowest score for us",
+    "Deletes useless code"
+   ],
+   1,
+   "It models an opponent who actively tries to minimize your success."
+  ],
+  [
+   "What is tree pruning?",
+   [
+    "Turning off power to the machine",
+    "Deleting the game history",
+    "Ignoring branches that cannot improve the final decision"
+   ],
+   2,
+   "Pruning saves compute time by skipping dead end paths."
+  ]
+ ],
+ "tip": "Smart planning relies on guessing wisely so you never have to search everything.",
+ "date": "2026-12-31"
+}
