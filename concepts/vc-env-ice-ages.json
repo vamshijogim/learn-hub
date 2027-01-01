@@ -1,0 +1,207 @@
+{
+ "id": "vc-env-ice-ages",
+ "track": "cls",
+ "subj": "Earth science",
+ "title": "Ice Ages",
+ "hook": "Why did huge ice sheets cover New York twenty thousand years ago, and what made them melt away completely?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Orbit shifts",
+   "sub": "",
+   "detail": "Earth does not spin in a static circle. Its path changes over thousands of years. This alters how much sunlight hits the north. We study this to see why cold cycles start."
+  },
+  {
+   "id": "s2",
+   "label": "Ice growth",
+   "sub": "",
+   "detail": "When northern summers stay cool, winter snow does not melt. That leftover white snow reflects sun heat back out to space. This feedback loop grows ice fields thick and fast across continents."
+  },
+  {
+   "id": "s3",
+   "label": "The path",
+   "sub": "",
+   "detail": "Look at a boulder in Central Park. It came from Canada. Moving glaciers dragged that rock south. We track those exact mineral types to map how the giant ice sheet advanced."
+  },
+  {
+   "id": "s4",
+   "label": "Carbon drop",
+   "sub": "",
+   "detail": "Cold oceans trap more carbon dioxide inside deep water. With less gas in the air, the planet cools even further. Physics and chemistry lock together to deepen the freeze."
+  },
+  {
+   "id": "s5",
+   "label": "Rapid thaw",
+   "sub": "",
+   "detail": "Milankovitch cycles eventually tilt Earth back toward the sun. Summer heat returns, ice sheets retreat fast, and sea levels rise by over one hundred meters in just a few thousand years."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Earth does not spin in a static circle. Its path changes over thousands of years. This alters how much sunlight hits the north. We study this to see why cold cycles start.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "sin(x)",
+       "orbit"
+      ]
+     ],
+     "x": [
+      0,
+      6
+     ],
+     "y": [
+      -1,
+      1
+     ],
+     "go": "sin(x)",
+     "xl": "time",
+     "yl": "tilt",
+     "t": "Milankovitch"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "When northern summers stay cool, winter snow does not melt. That leftover white snow reflects sun heat back out to space. This feedback loop grows ice fields thick and fast across continents.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "cool summer",
+      "less melt",
+      "more snow",
+      "ice grows"
+     ],
+     "t": "Albedo Trap"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Look at a boulder in Central Park. It came from Canada. Moving glaciers dragged that rock south. We track those exact mineral types to map how the giant ice sheet advanced.",
+   "v": [
+    "vec",
+    {
+     "a": [
+      [
+       3,
+       0,
+       "Canada"
+      ],
+      [
+       0,
+       4,
+       "New York"
+      ]
+     ],
+     "sum": "vector sum"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Cold oceans trap more carbon dioxide inside deep water. With less gas in the air, the planet cools even further. Physics and chemistry lock together to deepen the freeze.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "Warm Air",
+       280
+      ],
+      [
+       "Ice Age",
+       180
+      ]
+     ],
+     "u": "ppm",
+     "t": "CO2 Drop"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Milankovitch cycles eventually tilt Earth back toward the sun. Summer heat returns, ice sheets retreat fast, and sea levels rise by over one hundred meters in just a few thousand years.",
+   "v": [
+    "time",
+    {
+     "e": [
+      [
+       "20k ago",
+       "ice peak"
+      ],
+      [
+       "10k ago",
+       "rapid melt"
+      ],
+      [
+       "Now",
+       "warm era"
+      ]
+     ],
+     "t": "Thaw Steps"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What mainly triggers the start of an ice age cycle?",
+   [
+    "Changes in Earth's orbit and tilt",
+    "Volcanoes erupting constantly",
+    "The sun getting dimmer over time"
+   ],
+   0,
+   "Orbital shifts change how sunlight hits northern latitudes."
+  ],
+  [
+   "Why does leftover snow make the planet even colder?",
+   [
+    "It traps heat like a heavy blanket",
+    "It reflects sunlight back into space",
+    "It creates cold winds from the poles"
+   ],
+   1,
+   "White surfaces reflect solar energy instead of absorbing it."
+  ],
+  [
+   "How do scientists track where ancient ice sheets traveled?",
+   [
+    "By reading ancient human weather diaries",
+    "By measuring modern tree ring widths",
+    "By matching transported boulders to northern bedrock"
+   ],
+   2,
+   "Glaciers carry distinct rocks far south of their source."
+  ]
+ ],
+ "tip": "Earth cools when northern summers stay too cold to melt the winter snow.",
+ "date": "2027-01-01"
+}

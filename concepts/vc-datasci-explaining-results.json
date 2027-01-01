@@ -1,0 +1,188 @@
+{
+ "id": "vc-datasci-explaining-results",
+ "track": "cls",
+ "subj": "Data Science",
+ "title": "Explaining Results",
+ "hook": "Why does a model with ninety nine percent accuracy often fail completely when we show it to real users?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The problem",
+   "sub": "",
+   "detail": "We build models to help doctors spot diseases in scans. If we only show an overall score, we miss the human truth. We must explain why the model made a choice so patients stay safe."
+  },
+  {
+   "id": "s2",
+   "label": "Feature maps",
+   "sub": "",
+   "detail": "Let us look at a lung scan. We highlight the exact pixels the algorithm used to decide. This lets a radiologist check if the machine found a real tumor or just noise."
+  },
+  {
+   "id": "s3",
+   "label": "Language",
+   "sub": "",
+   "detail": "Numbers alone do not persuade a busy doctor. We translate math into plain speech using clear phrases. We say feature importance meaning how much one single trait changed the outcome."
+  },
+  {
+   "id": "s4",
+   "label": "Tradeoffs",
+   "sub": "",
+   "detail": "Simpler explanations are easier to read but often hide subtle errors. Complex summaries show the whole truth but confuse readers. You must choose the right balance for your specific audience."
+  },
+  {
+   "id": "s5",
+   "label": "Final check",
+   "sub": "",
+   "detail": "Always test your explanation on someone who did not write the code. If they make the wrong choice based on your summary, your explanation failed, no matter how good the math was."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "We build models to help doctors spot diseases in scans. If we only show an overall score, we miss the human truth. We must explain why the model made a choice so patients stay safe.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "raw scan",
+      "model guess",
+      "human check"
+     ],
+     "t": "Model Path"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Let us look at a lung scan. We highlight the exact pixels the algorithm used to decide. This lets a radiologist check if the machine found a real tumor or just noise.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "pixels",
+       42
+      ],
+      [
+       "noise",
+       18
+      ]
+     ],
+     "u": "%",
+     "t": "Pixel Weight"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Numbers alone do not persuade a busy doctor. We translate math into plain speech using clear phrases. We say feature importance meaning how much one single trait changed the outcome.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Math score",
+      "Plain speech",
+      "Trust"
+     ],
+     "t": "Translation",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Simpler explanations are easier to read but often hide subtle errors. Complex summaries show the whole truth but confuse readers. You must choose the right balance for your specific audience.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Simple",
+      "Clear",
+      "Lossy"
+     ],
+     "b": [
+      "Complex",
+      "Detailed",
+      "Dense"
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Always test your explanation on someone who did not write the code. If they make the wrong choice based on your summary, your explanation failed, no matter how good the math was.",
+   "v": [
+    "time",
+    {
+     "e": [
+      [
+       "2020",
+       "Write code"
+      ],
+      [
+       "2024",
+       "Test user"
+      ]
+     ],
+     "t": "Review"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "Why do we need to explain model results?",
+   [
+    "To help humans verify if the choice is safe and correct",
+    "To make the computer run faster",
+    "To hide mistakes from the user"
+   ],
+   0,
+   "Explanation builds trust and checks for hidden errors."
+  ],
+  [
+   "What does feature importance mean?",
+   [
+    "The total size of the dataset",
+    "How much one specific trait changed the final outcome",
+    "The speed of the processor"
+   ],
+   1,
+   "It measures the impact of individual inputs."
+  ],
+  [
+   "How do you test a good explanation?",
+   [
+    "By checking if the code has no bugs",
+    "By measuring file size in bytes",
+    "By seeing if another person makes the right choice using it"
+   ],
+   2,
+   "Good communication is proven by audience understanding."
+  ]
+ ],
+ "tip": "An answer is only as good as the user's ability to understand and trust it.",
+ "date": "2027-01-01"
+}
