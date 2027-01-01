@@ -1,0 +1,194 @@
+{
+ "id": "vc-ai-training-a-neural-net",
+ "track": "cls",
+ "subj": "Intro to AI",
+ "title": "Training a Neural Net",
+ "hook": "How can a machine learn to recognize a cat from a pile of numbers?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Data Input",
+   "sub": "",
+   "detail": "Imagine an image of a cat as a grid of pixels. We convert each pixel into a number representing brightness. This gives the computer a raw list of values to process as its starting point."
+  },
+  {
+   "id": "s2",
+   "label": "Weights",
+   "sub": "",
+   "detail": "We assign a weight to each pixel. The weight determines how much importance that pixel holds for identifying a cat. Initially, these are random, but they will change as the computer practices."
+  },
+  {
+   "id": "s3",
+   "label": "Calculation",
+   "sub": "",
+   "detail": "The computer multiplies pixel values by their weights and adds them up. This sum tells the system if the pattern matches a cat. We use math to see how far the result is from the truth."
+  },
+  {
+   "id": "s4",
+   "label": "Adjustment",
+   "sub": "",
+   "detail": "We use a method called backpropagation to tweak the weights. If the answer was wrong, we nudge the weights in the opposite direction. This reduces the error and makes the next guess better."
+  },
+  {
+   "id": "s5",
+   "label": "Iteration",
+   "sub": "",
+   "detail": "We repeat this cycle thousands of times. Each pass makes the system more accurate. Eventually, the weights stabilize, and the computer can identify a cat with high confidence every single time."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Imagine an image of a cat as a grid of pixels. We convert each pixel into a number representing brightness. This gives the computer a raw list of values to process as its starting point.",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       0,
+       255
+      ],
+      [
+       128,
+       64
+      ]
+     ],
+     "l": "Pixel values"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "We assign a weight to each pixel. The weight determines how much importance that pixel holds for identifying a cat. Initially, these are random, but they will change as the computer practices.",
+   "v": [
+    "vec",
+    {
+     "a": [
+      [
+       2,
+       2,
+       "weight A"
+      ],
+      [
+       -1,
+       1,
+       "weight B"
+      ]
+     ],
+     "sum": "importance"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "The computer multiplies pixel values by their weights and adds them up. This sum tells the system if the pattern matches a cat. We use math to see how far the result is from the truth.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "Input * Weight",
+      "Sum = Total",
+      "Error = Target - Sum"
+     ],
+     "t": "Calculation",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "We use a method called backpropagation to tweak the weights. If the answer was wrong, we nudge the weights in the opposite direction. This reduces the error and makes the next guess better.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Guess",
+      "Check Error",
+      "Adjust Weights"
+     ],
+     "t": "Learning Loop"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "We repeat this cycle thousands of times. Each pass makes the system more accurate. Eventually, the weights stabilize, and the computer can identify a cat with high confidence every single time.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "1/x",
+       "Error"
+      ]
+     ],
+     "x": [
+      0,
+      4
+     ],
+     "y": [
+      0,
+      8
+     ],
+     "t": "Error Reduction"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What is the primary purpose of weights in a neural net?",
+   [
+    "To assign importance to specific input data",
+    "To store the image permanently",
+    "To increase the speed of the hardware"
+   ],
+   0,
+   "Weights determine how much influence each input has on the final prediction."
+  ],
+  [
+   "What does backpropagation do?",
+   [
+    "It deletes incorrect image files",
+    "It adjusts weights to reduce the error",
+    "It converts pixels into colors"
+   ],
+   1,
+   "It is the mathematical process of updating weights to minimize prediction errors."
+  ],
+  [
+   "Why do we repeat the training cycle many times?",
+   [
+    "To make the computer run hotter",
+    "To memorize every single pixel",
+    "To gradually improve the accuracy of the model"
+   ],
+   2,
+   "Iteration allows the model to refine its weights through repeated error correction."
+  ]
+ ],
+ "tip": "Learning is just the process of adjusting internal values to minimize the difference between a guess and the truth.",
+ "date": "2027-01-01"
+}

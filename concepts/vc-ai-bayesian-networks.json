@@ -1,0 +1,181 @@
+{
+ "id": "vc-ai-bayesian-networks",
+ "track": "cls",
+ "subj": "Intro to AI",
+ "title": "Bayesian Networks",
+ "hook": "How can a computer make a smart choice when it only has incomplete or messy information?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The Problem",
+   "sub": "",
+   "detail": "Imagine you want to know if it will rain. You look at the clouds and the wind. We use a Bayesian Network to map these causes. It helps us calculate the chance of an event based on what we see."
+  },
+  {
+   "id": "s2",
+   "label": "The Structure",
+   "sub": "",
+   "detail": "We draw arrows to show influence. If wind causes clouds, we draw an arrow from wind to clouds. These arrows represent our beliefs about how the world works. The graph shows the path from cause to effect."
+  },
+  {
+   "id": "s3",
+   "label": "The Numbers",
+   "sub": "",
+   "detail": "Each box holds a probability. We use the word conditional, which means the chance of something happening given that something else happened first. It is the math of updating your knowledge as new facts appear."
+  },
+  {
+   "id": "s4",
+   "label": "The Update",
+   "sub": "",
+   "detail": "When you see dark clouds, you update your belief about rain. Bayes' Theorem is P(A|B) = (P(B|A) P(A)) / P(B). This formula calculates the posterior probability by using the prior, likelihood, and marginal likelihood."
+  },
+  {
+   "id": "s5",
+   "label": "The Goal",
+   "sub": "",
+   "detail": "We build these networks to handle uncertainty. By breaking complex systems into small, connected parts, we allow machines to reason like humans. It turns raw data into a clear map of what is likely to happen."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "Imagine you want to know if it will rain. You look at the clouds and the wind. We use a Bayesian Network to map these causes. It helps us calculate the chance of an event based on what we see.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Wind",
+      "Clouds",
+      "Rain"
+     ],
+     "t": "Weather Logic"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "We draw arrows to show influence. If wind causes clouds, we draw an arrow from wind to clouds. These arrows represent our beliefs about how the world works. The graph shows the path from cause to effect.",
+   "v": [
+    "tree",
+    {
+     "r": "Wind",
+     "b": [
+      [
+       "Clouds",
+       "branch",
+       [
+        [
+         "Rain",
+         "leaf"
+        ]
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Each box holds a probability. We use the word conditional, which means the chance of something happening given that something else happened first. It is the math of updating your knowledge as new facts appear.",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       "P(Rain|Cloud)",
+       0.8
+      ],
+      [
+       "P(Rain|NoCloud)",
+       0.1
+      ]
+     ],
+     "l": "Probability Table"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "When you see dark clouds, you update your belief about rain. Bayes' Theorem is P(A|B) = (P(B|A) P(A)) / P(B). This formula calculates the posterior probability by using the prior, likelihood, and marginal likelihood.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "P(A|B) = (P(B|A) * P(A))",
+      "P(B)",
+      "Posterior Probability"
+     ],
+     "t": "Bayes Theorem"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "We build these networks to handle uncertainty. By breaking complex systems into small, connected parts, we allow machines to reason like humans. It turns raw data into a clear map of what is likely to happen.",
+   "v": [
+    "dots",
+    {
+     "n": 20,
+     "on": 16,
+     "l": "High Probability"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What do the arrows in a Bayesian Network represent?",
+   [
+    "Causal influence between variables",
+    "Physical movement of objects",
+    "The exact time of an event"
+   ],
+   0,
+   "Arrows show how one variable affects the probability of another."
+  ],
+  [
+   "What does the term conditional probability describe?",
+   [
+    "The total sum of all possible outcomes",
+    "The chance of an event given other facts",
+    "The speed of a computer processor"
+   ],
+   1,
+   "It measures how new evidence changes our belief in an outcome."
+  ],
+  [
+   "Why do we use Bayesian Networks?",
+   [
+    "To write perfect code",
+    "To delete all errors",
+    "To reason under uncertainty"
+   ],
+   2,
+   "They help machines make sense of incomplete or messy data."
+  ]
+ ],
+ "tip": "Use known evidence to refine your predictions about the unknown.",
+ "date": "2027-01-01"
+}
