@@ -1,0 +1,180 @@
+{
+ "id": "vc-linalg-svd",
+ "track": "cls",
+ "subj": "Linear Algebra",
+ "title": "SVD",
+ "hook": "Why can we break any messy matrix down into pure rotation and scaling?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "The Goal",
+   "sub": "",
+   "detail": "We want to factor any matrix into three simpler parts. This is called Singular Value Decomposition, or SVD for short. It matters because it reveals the hidden axes of any linear transformation."
+  },
+  {
+   "id": "s2",
+   "label": "First Rotation",
+   "sub": "",
+   "detail": "Let us take the matrix A. We first apply an orthogonal matrix V transpose. This is a pure rotation. It spins our coordinate space so that input vectors line up with the main directions of the transformation."
+  },
+  {
+   "id": "s3",
+   "label": "The Stretch",
+   "sub": "",
+   "detail": "Next comes the middle matrix Sigma. This is a diagonal matrix. It stretches or shrinks space along those new axes. The numbers on the diagonal are singular values, measuring how much scale change happens."
+  },
+  {
+   "id": "s4",
+   "label": "Final Spin",
+   "sub": "",
+   "detail": "Then we apply a second orthogonal matrix U. This gives one more rotation. Together, U, Sigma, and V transpose turn any linear map into three clear geometric steps: rotate, stretch, and rotate again."
+  },
+  {
+   "id": "s5",
+   "label": "Why It Works",
+   "sub": "",
+   "detail": "Why do we bother with this factorization? Because it lets us rank data by importance. We keep the biggest singular values and drop the tiny noise. That is how image compression and principal component analysis work."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "We want to factor any matrix into three simpler parts. This is called Singular Value Decomposition, or SVD for short. It matters because it reveals the hidden axes of any linear transformation.",
+   "v": [
+    "flow",
+    {
+     "n": [
+      "Start Matrix",
+      "Factor into 3",
+      "Hidden Axes"
+     ],
+     "t": "The SVD Path"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "Let us take the matrix A. We first apply an orthogonal matrix V transpose. This is a pure rotation. It spins our coordinate space so that input vectors line up with the main directions of the transformation.",
+   "v": [
+    "mat",
+    {
+     "m": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     "l": "Matrix A"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "Next comes the middle matrix Sigma. This is a diagonal matrix. It stretches or shrinks space along those new axes. The numbers on the diagonal are singular values, measuring how much scale change happens.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "sigma 1",
+       5
+      ],
+      [
+       "sigma 2",
+       2
+      ]
+     ],
+     "u": "scale",
+     "t": "Singular Values"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "Then we apply a second orthogonal matrix U. This gives one more rotation. Together, U, Sigma, and V transpose turn any linear map into three clear geometric steps: rotate, stretch, and rotate again.",
+   "v": [
+    "eq",
+    {
+     "l": [
+      "A = U Sigma V^T",
+      "Rotate Stretch Rotate"
+     ],
+     "t": "Full SVD",
+     "plain": 1
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "Why do we bother with this factorization? Because it lets us rank data by importance. We keep the biggest singular values and drop the tiny noise. That is how image compression and principal component analysis work.",
+   "v": [
+    "dots",
+    {
+     "n": 10,
+     "on": 3,
+     "l": "Keep top 3 values"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What are the three components of SVD?",
+   [
+    "Two rotations and a scaling",
+    "Three translations and a shear",
+    "A determinant, trace, and rank"
+   ],
+   0,
+   "SVD factors a matrix into orthogonal matrices U and V transpose for rotation, and diagonal matrix Sigma for scaling."
+  ],
+  [
+   "What do singular values measure?",
+   [
+    "The angle of rotation",
+    "Amount of stretch along principal axes",
+    "The determinant of the matrix"
+   ],
+   1,
+   "The diagonal entries of Sigma scale the space along the axes found by V transpose."
+  ],
+  [
+   "Why is SVD useful for data compression?",
+   [
+    "It makes every matrix symmetric",
+    "It removes all negative numbers",
+    "We can drop small singular values and keep the main pattern"
+   ],
+   2,
+   "The largest singular values capture the most variance, letting us discard noise safely."
+  ]
+ ],
+ "tip": "SVD breaks any linear transformation into rotation, stretching, and rotation.",
+ "date": "2027-01-01"
+}
