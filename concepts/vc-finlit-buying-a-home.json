@@ -1,0 +1,192 @@
+{
+ "id": "vc-finlit-buying-a-home",
+ "track": "cls",
+ "subj": "Personal Finance",
+ "title": "Buying a Home",
+ "hook": "Why do forty year olds care so much about a piece of paper called a deed instead of renting a nicer flat?",
+ "nodes": [
+  {
+   "id": "s1",
+   "label": "Saving",
+   "sub": "",
+   "detail": "You save money for a deposit because banks will not lend the full cost of a flat. You need cash upfront to prove you are a safe bet."
+  },
+  {
+   "id": "s2",
+   "label": "Mortgage",
+   "sub": "",
+   "detail": "You take a mortgage, which is just a massive bank loan to buy the property. You pay it back slowly over thirty years with heavy interest added on."
+  },
+  {
+   "id": "s3",
+   "label": "Interest",
+   "sub": "",
+   "detail": "You pay interest because the bank takes a huge financial risk by lending you hundreds of thousands of pounds. That fee is the cost of borrowing."
+  },
+  {
+   "id": "s4",
+   "label": "Equity",
+   "sub": "",
+   "detail": "You build equity as you pay down the debt and the house value changes. Equity means the actual share of the property you truly own outright."
+  },
+  {
+   "id": "s5",
+   "label": "Security",
+   "sub": "",
+   "detail": "You buy stability because a fixed mortgage stops landlords from raising rent or kicking you out unexpectedly. That peace of mind has real value."
+  }
+ ],
+ "edges": [
+  [
+   "s1",
+   "s2",
+   ""
+  ],
+  [
+   "s2",
+   "s3",
+   ""
+  ],
+  [
+   "s3",
+   "s4",
+   ""
+  ],
+  [
+   "s4",
+   "s5",
+   ""
+  ]
+ ],
+ "steps": [
+  {
+   "n": "s1",
+   "say": "You save money for a deposit because banks will not lend the full cost of a flat. You need cash upfront to prove you are a safe bet.",
+   "v": [
+    "bars",
+    {
+     "d": [
+      [
+       "deposit",
+       10
+      ],
+      [
+       "loan",
+       90
+      ]
+     ],
+     "u": "%",
+     "t": "House Cost"
+    }
+   ]
+  },
+  {
+   "n": "s2",
+   "say": "You take a mortgage, which is just a massive bank loan to buy the property. You pay it back slowly over thirty years with heavy interest added on.",
+   "v": [
+    "eq",
+    {
+     "plain": 1,
+     "l": [
+      "Loan + Interest",
+      "30 Years",
+      "Your Debt"
+     ],
+     "t": "Mortgage"
+    }
+   ]
+  },
+  {
+   "n": "s3",
+   "say": "You pay interest because the bank takes a huge financial risk by lending you hundreds of thousands of pounds. That fee is the cost of borrowing.",
+   "v": [
+    "graph",
+    {
+     "f": [
+      [
+       "2^x",
+       "Cost"
+      ]
+     ],
+     "x": [
+      0,
+      3
+     ],
+     "y": [
+      1,
+      8
+     ],
+     "go": "2^x",
+     "xl": "Years",
+     "yl": "Cost",
+     "t": "Interest Over Time"
+    }
+   ]
+  },
+  {
+   "n": "s4",
+   "say": "You build equity as you pay down the debt and the house value changes. Equity means the actual share of the property you truly own outright.",
+   "v": [
+    "dots",
+    {
+     "n": 10,
+     "on": 4,
+     "l": "Equity Owned"
+    }
+   ]
+  },
+  {
+   "n": "s5",
+   "say": "You buy stability because a fixed mortgage stops landlords from raising rent or kicking you out unexpectedly. That peace of mind has real value.",
+   "v": [
+    "two",
+    {
+     "a": [
+      "Rent",
+      "Subject to price hikes",
+      "Temporary living"
+     ],
+     "b": [
+      "Buying",
+      "Fixed payments",
+      "Long term home"
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  [
+   "What is a mortgage?",
+   [
+    "A large bank loan used to buy property",
+    "Free money from the government",
+    "Rent paid to a landlord"
+   ],
+   0,
+   "A mortgage is debt you must pay back with interest."
+  ],
+  [
+   "What does equity mean?",
+   [
+    "The total size of the garden",
+    "The share of the home you actually own",
+    "The interest rate on the loan"
+   ],
+   1,
+   "Equity grows as you pay off the principal debt."
+  ],
+  [
+   "Why do banks demand a deposit?",
+   [
+    "To pay for your furniture",
+    "To prove you can do math",
+    "To reduce their risk if you cannot pay"
+   ],
+   2,
+   "A deposit shows you have personal skin in the game."
+  ]
+ ],
+ "tip": "A mortgage buys you a permanent home by trading cash today for steady payments tomorrow.",
+ "date": "2027-01-01"
+}
