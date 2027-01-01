@@ -29,9 +29,71 @@
   "Christian Peverelli": 5,
   "Alex Finn": 5,
   "Clay": 3,
-  "John Simon": 5
+  "John Simon": 5,
+  "Shaz Mathew": 5,
+  "Alex Hitt": 5
  },
  "items": [
+  {
+   "t": "Audit and Update Claude Desktop for Hidden Telemetry Checks",
+   "who": "Vaibhav Sisinty",
+   "u": "https://www.youtube.com/watch?v=7Z8--OY0HJA",
+   "d": "2026-12-31",
+   "what": "Anthropic included undocumented telemetry modules like Umber Finch and Sift in certain Claude desktop builds. Updating to version 20.10192 or higher removes Umber Finch, though secondary checks may persist.",
+   "how": [
+    "Check your current build via Claude > About Claude on Mac or Help > About Claude on Windows.",
+    "Update the application to version 20.10192 or higher and fully restart it.",
+    "Optionally contact privacy@anthropic.com to request deletion of collected diagnostic records."
+   ],
+   "try": "Inspect the desktop app's version number in settings to confirm it meets or exceeds version 20.10192.",
+   "use": "work",
+   "found": "2027-01-01"
+  },
+  {
+   "t": "Inspect Local Application Logs for Diagnostic Modules",
+   "who": "Nate Herk | AI Automation",
+   "u": "https://www.youtube.com/watch?v=9Fh08Al6QiA",
+   "d": "2026-12-31",
+   "what": "Desktop installations may store artifacts from testing scripts such as Umber Finch. Users can audit local application caches with read-only commands without exposing private user data.",
+   "how": [
+    "Quit the Claude Desktop app completely before inspecting files.",
+    "Use a local coding assistant in read-only mode without network access.",
+    "Check internal application logs and cache directories specifically for umber-finch.json or worker logs, excluding personal documents."
+   ],
+   "try": "Run a read-only script searching only the app cache folder for 'umber-finch' to see if any local traces exist.",
+   "use": "work",
+   "found": "2027-01-01"
+  },
+  {
+   "t": "Extract Structured Data Using Headless Browser Automation",
+   "who": "Alex Hitt",
+   "u": "https://www.youtube.com/watch?v=mi8kgaisZQc",
+   "d": "2027-01-01",
+   "what": "The open-source blood-browser tool renders JavaScript-heavy websites in a headless terminal environment. It extracts tables, text, and full web pages into formats like Markdown or CSV without opening an interactive UI.",
+   "how": [
+    "Install the command-line browser tool on your environment.",
+    "Define CSS selectors for target content like tables, prices, or article text.",
+    "Configure wait conditions for dynamic content to load before saving data to CSV or capturing page screenshots."
+   ],
+   "try": "Target a sample dynamic webpage from the terminal to scrape a single data table directly into a CSV file.",
+   "use": "apps",
+   "found": "2027-01-01"
+  },
+  {
+   "t": "Run Local BF16 Models Efficiently via AmaFloat",
+   "who": "Alex Hitt",
+   "u": "https://www.youtube.com/watch?v=ajMAJSuns0Q",
+   "d": "2027-01-01",
+   "what": "AmaFloat compresses BF16 model weights to approximately 67% of original size to reduce local VRAM pressure. It serves models locally over OpenAI- and Anthropic-compatible loopback API endpoints.",
+   "how": [
+    "Install AmaFloat via Vulkan binary or build from source using CUDA/Metal.",
+    "Pack and verify compatible open weights into .amaf format.",
+    "Run 'amafloat serve' on loopback address 127.0.0.1:8080 to query the model via standard API calls."
+   ],
+   "try": "Execute 'amafloat run HuggingFaceTB/SmolLM2-135M-Instruct' in the terminal to test local text generation in low memory.",
+   "use": "apps",
+   "found": "2027-01-01"
+  },
   {
    "t": "Convert PDFs and Documents to Markdown with MarkItDown",
    "who": "Brooke Wright - AI Strategist + Educator",
